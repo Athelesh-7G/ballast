@@ -1,0 +1,4 @@
+# setup mode=dirty file=/data/var/ballast_probe/dirty.dat rate_hz=0 duration_s=66 record=256 cpu=3 prio=10 | readback runmask=0x8 policy=FIFO priority=10 pid=1892377
+# dirty done: 6600 writes of 4096 B, never fsync'd
+-rw-r--r--  1 root root 27033600 2026-11-27 16:33 /data/var/ballast_probe/dirty.dat
+dirtier processes still running: 1

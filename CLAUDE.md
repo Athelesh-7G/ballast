@@ -30,6 +30,7 @@ If any source looks wrong or impossible on the real target: **stop, show the evi
 - Record every platform discovery in `docs/PLATFORM_FACTS.md`: the command run, the raw output (or the path to it), the date and the conclusion.
 - Keep `SPEC.md`, `TRACE.md`, `CLAIMS.md`, `COVERAGE.md` in step with behaviour changes, in the same commit.
 - Run the relevant checks before saying a task is complete; report the real output.
+- Before recording a fix or result as applied, re-read the changed file or re-run the test; log only the verified state.
 
 ## 4. Critical review of your own work
 Compiling is not passing. Before reporting, check for: logic errors, races and ordering (especially journal INTENT/DONE and rollback order, §7.2), unbounded waits, resource leaks, integer and time-unit mistakes (µs vs ms, monotonic clock across boots, §7.1), wrong QNX API assumptions (priorities > 63 need `PROCMGR_AID_PRIORITY`; `sched_getparam` sees one thread; FIFO equal priorities do not time-slice), and drift from the invariants BI-1…BI-13 (§8). Disagree with the plan, the user or your earlier code when evidence says so.

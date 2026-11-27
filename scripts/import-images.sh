@@ -27,6 +27,8 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "${REPO}/scripts/lib/log.sh"
+ORIG_ARGS=("$@")
 LOCK="${REPO}/workloads/images.lock.json"
 ARCHDIR="${REPO}/build/images"
 STAGE="/data/var/ballast_stage"
@@ -48,8 +50,9 @@ done
 [ -f "${LOCK}" ] || { echo "error: lock ${LOCK} not found" >&2; exit 2; }
 
 mkdir -p "${REPO}/results/logs"
-exec > >(tee -a "${REPO}/results/logs/import-images-$(date +%F).txt") 2>&1
-echo "# import-images $(date -Iseconds) lock=${LOCK#"${REPO}"/} verify_only=${VERIFY} args=${*:-} $([ "${ALL}" -eq 1 ] && echo --all) ${names[*]:-}"
+log_init "${REPO}/results/logs/import-images-$(date +%F).txt" "$0" "${ORIG_ARGS[@]}"
+log_on_signal
+echo "# lock=${LOCK#"${REPO}"/} verify_only=${VERIFY} selection=$([ "${ALL}" -eq 1 ] && echo --all || echo "${names[*]}")"
 
 # Lock entries as TSV: name ref archive archive_sha256 image_id manifest_digest
 mapfile -t entries < <(python3 - "${LOCK}" <<'EOF'

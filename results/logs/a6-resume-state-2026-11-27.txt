@@ -1,0 +1,50 @@
+# A6 RESUMED after interruption: new boot 8aa2eddfe41f2b074f9a90eec6ff305f, new QEMU pid 7132, 2026-11-27T21:56:11+05:30
+# Event: the previous QEMU (pid 37432) was killed WITHOUT a guest shutdown when the host was shut down (user's usage limit, then host power-off). This is an UNCLEAN GUEST KILL, not a durability test: no durability claim follows, and it is not an FM-4 result.
+## import-images.sh --verify-only --all
+# import-images.sh 2026-11-27T21:56:11+05:30 args=--verify-only --all
+# lock=workloads/images.lock.json verify_only=1 selection=--all
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive: ok; target: match
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+verify-only exit=0
+## target state BEFORE any cleanup
+$ qcmctl pod list
+NAME   POD ID   STATE   CREATED   
+$ qcmctl container list
+NAME   CONTAINER ID   STATE   CREATED   
+$ ls -la /data/var/ballast_probe
+total 9234
+drwxr-xr-x   2 root root    4096 2026-11-27 12:42 .
+drwxr-xr-x  13 root root    4096 2026-11-27 12:40 ..
+-rwxr-xr-x   1 root root 1202968 2026-11-27 12:40 fsync_probe
+-rw-r--r--   1 root root     149 2026-11-27 12:40 helper_r.out
+-rwxr-xr-x   1 root root 1176112 2026-11-27 12:40 inspect_probe
+-rwxr-xr-x   1 root root 1178808 2026-11-27 12:42 inspect_probe_v2
+-rwxr-xr-x   1 root root 1161368 2026-11-27 12:40 prio_probe
+$ ls -la /data/var/ballast_stage
+total 16
+drwx------   2 root root 4096 2026-11-27 12:34 .
+drwxr-xr-x  13 root root 4096 2026-11-27 12:40 ..
+$ ls -la /data/home/qnxuser
+total 32
+drwx--x---+  4 qnxuser qnxuser 4096 2026-11-27 12:40 .
+drwxr-xr-x  10 root    root    4096 2026-11-27 12:20 ..
+drwx--x---+  2 qnxuser qnxuser 4096 2026-11-27 12:20 .ssh
+-rw-r--r--   1 qnxuser qnxuser  149 2026-11-27 12:40 ballast_helper_q.out
+drwxrwx---+  2 qnxuser qnxuser 4096 2026-11-27 12:20 cores
+$ pidin ar | grep -E "ballast|inspect_probe|fsync_probe|prio_probe"
+(no probe/helper processes)
+
+## cleanup of files THIS task created on the previous boot (provenance: results/logs/a6-task3-probes-2026-11-27.txt records the put of fsync_probe/prio_probe/inspect_probe/inspect_probe_v2 to /data/var/ballast_probe and the helper output files helper_r.out and /data/home/qnxuser/ballast_helper_q.out; mtimes 12:40-12:42 UTC = 18:10-18:12 IST)
+$ ls -la /data/var/ballast_probe (after)
+total 16
+drwxr-xr-x   2 root root 4096 2026-11-27 16:26 .
+drwxr-xr-x  13 root root 4096 2026-11-27 12:40 ..
+$ ls -la /data/home/qnxuser (after)
+total 32
+drwx--x---+  4 qnxuser qnxuser 4096 2026-11-27 16:26 .
+drwxr-xr-x  10 root    root    4096 2026-11-27 12:20 ..
+drwx--x---+  2 qnxuser qnxuser 4096 2026-11-27 12:20 .ssh
+drwxrwx---+  2 qnxuser qnxuser 4096 2026-11-27 12:20 cores

@@ -1,0 +1,17 @@
+# import-images-interrupt-test.sh 2026-11-27T18:04:57+05:30 args=
+== point1-real-lock: pid 46306, process group 46306 (own group: yes); args: --verify-only --all
+   marker seen while running: sending SIGTERM to process group 46306
+   exit status 143; header: '# import-images.sh 2026-11-27T18:04:57+05:30 args=--verify-only --all'; 'interrupted by SIGTERM' lines: 1; status lines: 1 of 2
+   RESULT point1-real-lock: PASS (interrupted mid-run)
+== point2-long-lock: pid 46374, process group 46374 (own group: yes); args: --lock /home/athelesh-b/ballast/build/neg/lock-interrupt-300.json --verify-only --all
+   marker seen while running: sending SIGTERM to process group 46374
+   exit status 143; header: '# import-images.sh 2026-11-27T18:04:57+05:30 args=--lock /home/athelesh-b/ballast/build/neg/lock-interrupt-300.json --verify-only --all'; 'interrupted by SIGTERM' lines: 1; status lines: 1 of 300
+   RESULT point2-long-lock: PASS (interrupted mid-run)
+== target unchanged? separate --verify-only with the real lock:
+   == benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+      local archive: ok; target: match
+   == hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+      local archive: ok; target: match
+   verify-only result: all present with the locked image ID
+   exit 0
+SUMMARY: point1=PASS point2=PASS after=unchanged

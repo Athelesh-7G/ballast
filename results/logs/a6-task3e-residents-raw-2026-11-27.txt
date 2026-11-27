@@ -1,0 +1,247 @@
+# A6 Task 3(e) raw: inspect_probe_r2 over every process in 'pidin ar' (root), boot 8aa2eddfe41f2b074f9a90eec6ff305f, 2026-11-27T21:57:03+05:30
+@@ 1 procnto-smp-instr -mr -d 0777 -u 0777
+  open(/proc/1/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=FIFO priority=0 real_priority=1 state=2 last_cpu=0 | SchedGet -> FIFO prio=1 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x1
+  tid=2 policy=FIFO priority=0 real_priority=1 state=2 last_cpu=1 | SchedGet -> FIFO prio=1 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x2
+  tid=3 policy=FIFO priority=0 real_priority=1 state=1 last_cpu=2 | SchedGet -> FIFO prio=1 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x4
+  tid=4 policy=FIFO priority=0 real_priority=1 state=1 last_cpu=3 | SchedGet -> FIFO prio=1 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x8
+  tid=5 policy=? priority=255 real_priority=255 state=16 last_cpu=0 | SchedGet -> ? prio=255 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x1
+  tid=6 policy=? priority=255 real_priority=255 state=16 last_cpu=1 | SchedGet -> ? prio=255 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x2
+  tid=7 policy=? priority=255 real_priority=255 state=16 last_cpu=2 | SchedGet -> ? prio=255 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x4
+  tid=8 policy=? priority=255 real_priority=255 state=16 last_cpu=3 | SchedGet -> ? prio=255 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x8
+  tid=9 policy=? priority=254 real_priority=254 state=16 last_cpu=0 | SchedGet -> ? prio=254 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x1
+  tid=10 policy=? priority=254 real_priority=254 state=16 last_cpu=1 | SchedGet -> ? prio=254 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x2
+  tid=11 policy=? priority=254 real_priority=254 state=16 last_cpu=2 | SchedGet -> ? prio=254 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x4
+  tid=12 policy=? priority=254 real_priority=254 state=16 last_cpu=3 | SchedGet -> ? prio=254 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x8
+  tid=13 policy=FIFO priority=1 real_priority=1 state=12 last_cpu=65535 | SchedGet -> FIFO prio=1 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=14 policy=RR priority=10 real_priority=10 state=30 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=15 policy=RR priority=10 real_priority=10 state=1 last_cpu=2 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=16 policy=RR priority=10 real_priority=10 state=5 last_cpu=2 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=17 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=18 policy=RR priority=10 real_priority=10 state=5 last_cpu=2 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=19 policy=RR priority=10 real_priority=10 state=5 last_cpu=2 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=20 policy=RR priority=10 real_priority=10 state=5 last_cpu=2 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=21 policy=RR priority=10 real_priority=10 state=5 last_cpu=2 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=22 policy=RR priority=10 real_priority=10 state=5 last_cpu=2 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=23 policy=RR priority=10 real_priority=10 state=5 last_cpu=2 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=24 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=25 policy=RR priority=10 real_priority=10 state=5 last_cpu=2 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=26 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=27 policy=RR priority=10 real_priority=10 state=5 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=28 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=29 policy=RR priority=10 real_priority=10 state=5 last_cpu=3 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=30 policy=RR priority=10 real_priority=10 state=5 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=31 policy=RR priority=10 real_priority=10 state=1 last_cpu=3 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  threads enumerated: 31
+@@ 16387 slogger2 -U 21:21
+  open(/proc/16387/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=5 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  threads enumerated: 1
+@@ 28676 pci-server --aspace-enable --config=/proc/boot/pci_server.cfg
+  open(/proc/28676/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=5 last_cpu=3 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=2 policy=RR priority=10 real_priority=10 state=5 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=3 policy=RR priority=21 real_priority=21 state=5 last_cpu=0 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=4 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  threads enumerated: 4
+@@ 49157 devc-ser8250 -e
+  open(/proc/49157/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=2 policy=? priority=254 real_priority=254 state=16 last_cpu=0 | SchedGet -> ? prio=254 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=3 policy=? priority=254 real_priority=254 state=16 last_cpu=0 | SchedGet -> ? prio=254 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  threads enumerated: 3
+@@ 57351 ksh ksh
+  open(/proc/57351/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=6 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  threads enumerated: 1
+@@ 61446 fsevmgr
+  open(/proc/61446/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=11 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=2 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=3 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=4 policy=RR priority=10 real_priority=10 state=5 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  threads enumerated: 4
+@@ 65544 devb-eide cam user=20:20 blk cache=64M,auto=partition,vnode=2000,ncache=2000,commit=low
+  open(/proc/65544/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=11 last_cpu=3 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=2 policy=RR priority=21 real_priority=21 state=5 last_cpu=0 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=3 policy=? priority=254 real_priority=254 state=16 last_cpu=0 | SchedGet -> ? prio=254 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=4 policy=RR priority=21 real_priority=21 state=5 last_cpu=0 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=5 policy=? priority=254 real_priority=254 state=16 last_cpu=1 | SchedGet -> ? prio=254 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=6 policy=RR priority=21 real_priority=21 state=5 last_cpu=0 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=7 policy=RR priority=10 real_priority=10 state=5 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=8 policy=RR priority=10 real_priority=10 state=5 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=9 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=10 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=11 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=12 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=13 policy=RR priority=10 real_priority=10 state=5 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=14 policy=RR priority=10 real_priority=10 state=5 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=15 policy=RR priority=10 real_priority=10 state=5 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=16 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  threads enumerated: 16
+@@ 131081 random -U 22:22 -s /data/var/random/rnd-seed
+  open(/proc/131081/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=11 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=2 policy=RR priority=10 real_priority=10 state=12 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=3 policy=RR priority=10 real_priority=10 state=5 last_cpu=2 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=4 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  threads enumerated: 4
+@@ 143370 pipe -U 24:24
+  open(/proc/143370/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=11 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=2 policy=RR priority=10 real_priority=10 state=5 last_cpu=2 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=3 policy=RR priority=10 real_priority=10 state=5 last_cpu=2 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=4 policy=RR priority=10 real_priority=10 state=5 last_cpu=3 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=6 policy=RR priority=10 real_priority=10 state=5 last_cpu=3 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  threads enumerated: 5
+@@ 155659 devc-pty -U 37:37
+  open(/proc/155659/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=5 last_cpu=2 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  threads enumerated: 1
+@@ 159756 dumper -U 30:30 -d /data/var/dumper -M 1000 -D cores
+  open(/proc/159756/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=253 real_priority=253 state=5 last_cpu=0 | SchedGet -> RR prio=253 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=2 policy=RR priority=10 real_priority=10 state=5 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  threads enumerated: 2
+@@ 163853 io-sock -m phy -m pci -m usb -d vtnet_pci
+  open(/proc/163853/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=21 real_priority=21 state=11 last_cpu=1 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=2 policy=RR priority=21 real_priority=21 state=11 last_cpu=0 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=3 policy=RR priority=21 real_priority=21 state=17 last_cpu=1 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=4 policy=RR priority=21 real_priority=21 state=17 last_cpu=1 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=5 policy=RR priority=21 real_priority=21 state=17 last_cpu=2 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=6 policy=RR priority=21 real_priority=21 state=17 last_cpu=1 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=7 policy=RR priority=21 real_priority=21 state=17 last_cpu=3 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=8 policy=RR priority=21 real_priority=21 state=17 last_cpu=2 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=9 policy=RR priority=21 real_priority=21 state=17 last_cpu=1 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=10 policy=RR priority=21 real_priority=21 state=17 last_cpu=1 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=11 policy=RR priority=21 real_priority=21 state=17 last_cpu=1 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=12 policy=RR priority=21 real_priority=21 state=17 last_cpu=1 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=13 policy=RR priority=21 real_priority=21 state=17 last_cpu=0 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=14 policy=RR priority=21 real_priority=21 state=5 last_cpu=1 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=15 policy=RR priority=21 real_priority=21 state=5 last_cpu=0 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=16 policy=RR priority=21 real_priority=21 state=5 last_cpu=0 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=17 policy=RR priority=21 real_priority=21 state=5 last_cpu=3 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=18 policy=RR priority=21 real_priority=21 state=5 last_cpu=0 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=19 policy=RR priority=21 real_priority=21 state=5 last_cpu=0 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=20 policy=RR priority=21 real_priority=21 state=5 last_cpu=1 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=21 policy=RR priority=21 real_priority=21 state=17 last_cpu=0 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=22 policy=RR priority=21 real_priority=21 state=17 last_cpu=0 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=23 policy=RR priority=21 real_priority=21 state=14 last_cpu=1 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=24 policy=RR priority=21 real_priority=21 state=14 last_cpu=0 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=25 policy=RR priority=21 real_priority=21 state=5 last_cpu=0 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=26 policy=RR priority=21 real_priority=21 state=5 last_cpu=1 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=27 policy=RR priority=21 real_priority=21 state=5 last_cpu=2 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=28 policy=RR priority=21 real_priority=21 state=5 last_cpu=2 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=29 policy=RR priority=21 real_priority=21 state=5 last_cpu=0 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=30 policy=RR priority=21 real_priority=21 state=5 last_cpu=1 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=31 policy=RR priority=21 real_priority=21 state=5 last_cpu=0 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=32 policy=RR priority=21 real_priority=21 state=5 last_cpu=3 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=33 policy=RR priority=21 real_priority=21 state=5 last_cpu=3 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=34 policy=RR priority=21 real_priority=21 state=5 last_cpu=3 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=35 policy=RR priority=21 real_priority=21 state=5 last_cpu=2 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=36 policy=RR priority=21 real_priority=21 state=5 last_cpu=3 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=37 policy=RR priority=21 real_priority=21 state=17 last_cpu=2 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=38 policy=RR priority=21 real_priority=21 state=17 last_cpu=1 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=39 policy=RR priority=21 real_priority=21 state=17 last_cpu=1 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=40 policy=RR priority=21 real_priority=21 state=17 last_cpu=2 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=41 policy=RR priority=21 real_priority=21 state=17 last_cpu=1 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=42 policy=RR priority=21 real_priority=21 state=17 last_cpu=3 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=43 policy=RR priority=21 real_priority=21 state=16 last_cpu=1 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=44 policy=RR priority=21 real_priority=21 state=16 last_cpu=0 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=45 policy=RR priority=21 real_priority=21 state=16 last_cpu=0 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=46 policy=RR priority=21 real_priority=21 state=17 last_cpu=1 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=47 policy=RR priority=21 real_priority=21 state=17 last_cpu=1 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=48 policy=RR priority=21 real_priority=21 state=5 last_cpu=1 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=49 policy=RR priority=21 real_priority=21 state=5 last_cpu=1 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  threads enumerated: 49
+@@ 225297 dhcpcd: [manager] [ip4] [ip6] -bq -f /system/etc/dhcpcd/dhcpcd.conf -c /system/etc/dhcpcd/dhcpcd-run-hooks
+  open(/proc/225297/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=11 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  threads enumerated: 1
+@@ 249870 /system/bin/sshd -f /system/etc/ssh/sshd_config
+  open(/proc/249870/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=11 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  threads enumerated: 1
+@@ 253967 qconn
+  open(/proc/253967/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=11 last_cpu=2 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=2 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  threads enumerated: 2
+@@ 258064 mqueue
+  open(/proc/258064/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=5 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  threads enumerated: 1
+@@ 290835 /system/bin/ham
+  open(/proc/290835/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x1
+  tid=2 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x1
+  tid=3 policy=RR priority=253 real_priority=253 state=5 last_cpu=0 | SchedGet -> RR prio=253 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x1
+  tid=4 policy=RR priority=253 real_priority=253 state=5 last_cpu=0 | SchedGet -> RR prio=253 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x1
+  tid=5 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x1
+  tid=6 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x1
+  tid=7 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x1
+  tid=8 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x1
+  threads enumerated: 8
+@@ 307220 /system/bin/qrunc -l locations=slog2,slogpages=8,verbosity=info
+  open(/proc/307220/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=11 last_cpu=2 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=2 policy=RR priority=10 real_priority=10 state=11 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=3 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=4 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=5 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=6 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=7 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=8 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  threads enumerated: 8
+@@ 307221 /system/bin/ham -g
+  open(/proc/307221/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x1
+  threads enumerated: 1
+@@ 327702 /system/bin/qcmgr -b qcmgrbr0 -l locations=slog2,slogpages=8,verbosity=info
+  open(/proc/327702/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=11 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=2 policy=RR priority=10 real_priority=10 state=14 last_cpu=2 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=3 policy=RR priority=10 real_priority=10 state=14 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=4 policy=RR priority=10 real_priority=10 state=14 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=5 policy=RR priority=10 real_priority=10 state=14 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=6 policy=RR priority=10 real_priority=10 state=5 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=7 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=8 policy=RR priority=10 real_priority=10 state=5 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=9 policy=RR priority=10 real_priority=10 state=5 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=10 policy=RR priority=10 real_priority=10 state=5 last_cpu=2 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  threads enumerated: 10
+@@ 327703 io-usb-otg -d hcd-uhci -d hcd-ehci -d hcd-xhci
+  open(/proc/327703/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=11 last_cpu=2 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=2 policy=RR priority=10 real_priority=10 state=14 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=3 policy=RR priority=10 real_priority=10 state=14 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=4 policy=RR priority=10 real_priority=10 state=14 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=5 policy=RR priority=21 real_priority=21 state=5 last_cpu=0 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=6 policy=RR priority=10 real_priority=10 state=5 last_cpu=2 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=7 policy=RR priority=21 real_priority=21 state=5 last_cpu=0 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=8 policy=RR priority=21 real_priority=21 state=5 last_cpu=3 | SchedGet -> RR prio=21 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  threads enumerated: 8
+@@ 1056770 /system/bin/sshd-session -f /system/etc/ssh/sshd_config -R
+  open(/proc/1056770/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=11 last_cpu=3 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  threads enumerated: 1
+@@ 1064978 /system/bin/sshd-session -f /system/etc/ssh/sshd_config -R
+  open(/proc/1064978/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=11 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  threads enumerated: 1
+@@ 1064984 sh -c sh
+  open(/proc/1064984/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=10 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  threads enumerated: 1
+@@ 1069081 pidin ar
+  open(/proc/1069081/as, O_RDONLY) -> -1 (No such file or directory)
+  threads enumerated: 0
+@@ 1069083 tail -n +2
+  open(/proc/1069083/as, O_RDONLY) -> -1 (No such file or directory)
+  threads enumerated: 0
+@@ 1073178 sh -c sh
+  open(/proc/1073178/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=10 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  threads enumerated: 1

@@ -1,0 +1,96 @@
+# A6 Task 4 fsync measurement (E-Q, a platform fact, NOT a claim). Boot 8aa2eddfe41f2b074f9a90eec6ff305f, QEMU pid 7132, 2026-11-27T21:57:50+05:30. User confirmed AC power; no other host workload started.
+# probe fsync_probe_r2 (sha256 eae1181da7152fb7): --rate-hz 10 --duration-s 60 --cpu 2 --prio 65 --record 256, file /data/var/ballast_probe/fsync.dat
+## C-idle: pin --verify immediately before the condition
+threads checked: 8; mismatching: 0
+power profile: performance
+VERDICT: TIMING-READY
+--- C-idle trial 1 -> results/raw/a6/c-idle-t1.csv (21:57:50)
+# setup mode=fsync file=/data/var/ballast_probe/fsync.dat rate_hz=10 duration_s=60 record=256 cpu=2 prio=65 | readback runmask=0x4 policy=FIFO priority=65 pid=1671193
+# summary fsync_us n=599 p50=6672 p95=7369 p99=8104 max=11097 gt10ms=1 overruns=0
+# probe exit=0
+--- C-idle trial 2 -> results/raw/a6/c-idle-t2.csv (21:58:50)
+# setup mode=fsync file=/data/var/ballast_probe/fsync.dat rate_hz=10 duration_s=60 record=256 cpu=2 prio=65 | readback runmask=0x4 policy=FIFO priority=65 pid=1703961
+# summary fsync_us n=599 p50=6784 p95=7660 p99=9226 max=16125 gt10ms=1 overruns=0
+# probe exit=0
+--- C-idle trial 3 -> results/raw/a6/c-idle-t3.csv (21:59:51)
+# setup mode=fsync file=/data/var/ballast_probe/fsync.dat rate_hz=10 duration_s=60 record=256 cpu=2 prio=65 | readback runmask=0x4 policy=FIFO priority=65 pid=1736729
+# summary fsync_us n=599 p50=6793 p95=7535 p99=8074 max=9183 gt10ms=0 overruns=0
+# probe exit=0
+
+## C-dirty: pin --verify immediately before the condition; per trial a dirtier (fsync_probe_r2 --dirty: 4 KiB every 10 ms, never fsync) runs concurrently on CPU 3 at FIFO 10 for 66 s, started 2 s before the measured probe
+threads checked: 8; mismatching: 0
+power profile: performance
+VERDICT: TIMING-READY
+--- C-dirty trial 1 -> results/raw/a6/c-dirty-t1.csv (22:01:07)
+# setup mode=fsync file=/data/var/ballast_probe/fsync.dat rate_hz=10 duration_s=60 record=256 cpu=2 prio=65 | readback runmask=0x4 policy=FIFO priority=65 pid=1781786
+# summary fsync_us n=599 p50=6952 p95=7886 p99=9161 max=53849 gt10ms=3 overruns=0
+# probe exit=0
+# setup mode=dirty file=/data/var/ballast_probe/dirty.dat rate_hz=0 duration_s=66 record=256 cpu=3 prio=10 | readback runmask=0x8 policy=FIFO priority=10 pid=1769497
+# dirty done: 6600 writes of 4096 B, never fsync'd
+-rw-r--r--  1 root root 27033600 2026-11-27 16:32 /data/var/ballast_probe/dirty.dat
+dirtier processes still running: 1
+--- C-dirty trial 2 -> results/raw/a6/c-dirty-t2.csv (22:02:16)
+# setup mode=fsync file=/data/var/ballast_probe/fsync.dat rate_hz=10 duration_s=60 record=256 cpu=2 prio=65 | readback runmask=0x4 policy=FIFO priority=65 pid=1904666
+# summary fsync_us n=598 p50=19426 p95=22284 p99=23711 max=108678 gt10ms=479 overruns=1
+# probe exit=0
+# setup mode=dirty file=/data/var/ballast_probe/dirty.dat rate_hz=0 duration_s=66 record=256 cpu=3 prio=10 | readback runmask=0x8 policy=FIFO priority=10 pid=1892377
+# dirty done: 6600 writes of 4096 B, never fsync'd
+-rw-r--r--  1 root root 27033600 2026-11-27 16:33 /data/var/ballast_probe/dirty.dat
+dirtier processes still running: 1
+--- C-dirty trial 3 -> results/raw/a6/c-dirty-t3.csv (22:03:24)
+# setup mode=fsync file=/data/var/ballast_probe/fsync.dat rate_hz=10 duration_s=60 record=256 cpu=2 prio=65 | readback runmask=0x4 policy=FIFO priority=65 pid=2027546
+# summary fsync_us n=599 p50=6984 p95=8420 p99=18070 max=23150 gt10ms=19 overruns=0
+# probe exit=0
+# setup mode=dirty file=/data/var/ballast_probe/dirty.dat rate_hz=0 duration_s=66 record=256 cpu=3 prio=10 | readback runmask=0x8 policy=FIFO priority=10 pid=2015257
+# dirty done: 6600 writes of 4096 B, never fsync'd
+-rw-r--r--  1 root root 27033600 2026-11-27 16:34 /data/var/ballast_probe/dirty.dat
+dirtier processes still running: 1
+
+## correction: the 'dirtier processes still running: 1' lines above counted the grep itself (its own argv contains the pattern); precise check now:
+(no fsync_probe process running)
+total 7236
+drwxr-xr-x   2 root root    4096 2026-11-27 16:34 .
+drwxr-xr-x  13 root root    4096 2026-11-27 12:40 ..
+-rw-r--r--   1 root root  153344 2026-11-27 16:34 fsync.dat
+-rwxr-xr-x   1 root root 1202968 2026-11-27 16:26 fsync_probe_r2
+-rwxr-xr-x   1 root root 1178808 2026-11-27 16:26 inspect_probe_r2
+-rwxr-xr-x   1 root root 1161368 2026-11-27 16:26 prio_probe_r2
+
+## per-trial (recomputed on the host from results/raw/a6/*.csv; nearest-rank percentiles, µs) and pooled
+results/raw/a6/c-idle-t1.csv: n=599 p50=6672 p95=7369 p99=8104 max=11097 gt10ms=1
+   probe's own: # summary fsync_us n=599 p50=6672 p95=7369 p99=8104 max=11097 gt10ms=1 overruns=0
+   samples >10 ms (t_s, fsync_us): [(14.6, 11097)]
+results/raw/a6/c-idle-t2.csv: n=599 p50=6784 p95=7660 p99=9226 max=16125 gt10ms=1
+   probe's own: # summary fsync_us n=599 p50=6784 p95=7660 p99=9226 max=16125 gt10ms=1 overruns=0
+   samples >10 ms (t_s, fsync_us): [(57.6, 16125)]
+results/raw/a6/c-idle-t3.csv: n=599 p50=6793 p95=7535 p99=8074 max=9183 gt10ms=0
+   probe's own: # summary fsync_us n=599 p50=6793 p95=7535 p99=8074 max=9183 gt10ms=0 overruns=0
+   samples >10 ms (t_s, fsync_us): []
+POOLED c-idle: n=1797 p50=6744 p95=7533 p99=8468 max=16125 gt10ms=2
+results/raw/a6/c-dirty-t1.csv: n=599 p50=6952 p95=7886 p99=9161 max=53849 gt10ms=3
+   probe's own: # summary fsync_us n=599 p50=6952 p95=7886 p99=9161 max=53849 gt10ms=3 overruns=0
+   samples >10 ms (t_s, fsync_us): [(0.1, 53849), (24.8, 11181), (57.4, 10597)]
+results/raw/a6/c-dirty-t2.csv: n=598 p50=19426 p95=22284 p99=23711 max=108678 gt10ms=479
+   probe's own: # summary fsync_us n=598 p50=19426 p95=22284 p99=23711 max=108678 gt10ms=479 overruns=1
+   samples >10 ms (t_s, fsync_us): [(0.1, 13273), (11.2, 14038), (11.3, 26112), (11.4, 19853), (11.5, 19853), (11.6, 20754), (11.7, 20245), (11.8, 18161), (11.9, 19921), (12.0, 19939), (12.1, 20252), (12.2, 21480)] ...(+467 more)
+results/raw/a6/c-dirty-t3.csv: n=599 p50=6984 p95=8420 p99=18070 max=23150 gt10ms=19
+   probe's own: # summary fsync_us n=599 p50=6984 p95=8420 p99=18070 max=23150 gt10ms=19 overruns=0
+   samples >10 ms (t_s, fsync_us): [(0.2, 18596), (0.3, 16570), (0.4, 20821), (0.5, 20584), (0.6, 12317), (0.7, 16545), (0.8, 17292), (0.9, 18070), (1.0, 23150), (1.1, 18002), (1.2, 15027), (1.3, 17114)] ...(+7 more)
+POOLED c-dirty: n=1796 p50=7108 p95=21193 p99=22879 max=108678 gt10ms=501
+
+## probe cleanup on the target (all files below were created by this task)
+before:
+total 7236
+drwxr-xr-x   2 root root    4096 2026-11-27 16:34 .
+drwxr-xr-x  13 root root    4096 2026-11-27 12:40 ..
+-rw-r--r--   1 root root  153344 2026-11-27 16:34 fsync.dat
+-rwxr-xr-x   1 root root 1202968 2026-11-27 16:26 fsync_probe_r2
+-rwxr-xr-x   1 root root 1178808 2026-11-27 16:26 inspect_probe_r2
+-rwxr-xr-x   1 root root 1161368 2026-11-27 16:26 prio_probe_r2
+(no probe processes)
+after:
+ls: /data/var/ballast_probe: No such file or directory
+ballast_probe entries in /data/var: 0
+## images still present with the locked IDs?
+verify-only result: all present with the locked image ID
+verify-only exit=0

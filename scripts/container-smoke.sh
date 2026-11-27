@@ -15,6 +15,8 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "${REPO}/scripts/lib/log.sh"
+ORIG_ARGS=("$@")
 T="${REPO}/scripts/target.sh"
 LOCK="${REPO}/workloads/images.lock.json"
 TPL="${REPO}/workloads/templates"
@@ -32,7 +34,7 @@ LOCAL="${REPO}/build/smoke/${NAME}"; mkdir -p "${LOCAL}"
 
 mkdir -p "${REPO}/results/logs"
 LOG="${REPO}/results/logs/container-smoke-${NAME}-$(date +%Y%m%d-%H%M%S).txt"
-exec > >(trap "" INT TERM; exec tee -a "${LOG}") 2>&1   # tee ignores INT/TERM: a group signal (e.g. timeout) must not kill the log mid-cleanup
+log_init "${LOG}" "$0" "${ORIG_ARGS[@]}"   # group-signal-safe tee (scripts/lib/log.sh)
 echo "# container-smoke ${NAME} (${REF}) $(date -Iseconds)"
 
 created_pod=0; created_ctr=0; staged=0; tick=0; result="FAIL"
@@ -40,7 +42,7 @@ names_left() { "${T}" ssh root "qcmctl container list | awk 'NR>1{print \$1}' | 
 
 cleanup() {
   local rc=$? left
-  trap '' INT TERM PIPE   # a signal, or a dead log pipe, during cleanup must not cut it short
+  log_protect_cleanup   # a signal, or a dead log pipe, during cleanup must not cut it short
   set +e
   echo "-- cleanup (created: pod=${created_pod} container=${created_ctr} staged=${staged})"
   if [ "${created_ctr}" -eq 1 ]; then
@@ -60,7 +62,7 @@ cleanup() {
   [ "${result}" = "PASS" ] && exit 0 || exit 1
 }
 trap cleanup EXIT
-trap 'exit 130' INT TERM
+log_on_signal
 
 "${REPO}/scripts/import-images.sh" --verify-only "${NAME}" > /dev/null \
   || { echo "FAIL: ${NAME} is not on the target with its locked image ID (run import-images.sh ${NAME})"; exit 1; }

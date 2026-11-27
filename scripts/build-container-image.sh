@@ -19,6 +19,8 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "${REPO}/scripts/lib/log.sh"
+ORIG_ARGS=("$@")
 DEF="${REPO}/workloads/images.def"
 LOCK="${REPO}/workloads/images.lock.json"
 OUT="${REPO}/build/images"
@@ -55,7 +57,7 @@ fi
 mkdir -p "${REPO}/results/logs"
 TS="$(date +%Y%m%d-%H%M%S)"
 LOG="${REPO}/results/logs/build-container-${NAME}-${TS}.txt"
-exec > >(tee -a "${LOG}") 2>&1
+log_init "${LOG}" "$0" "${ORIG_ARGS[@]}"
 echo "# build-container-image ${NAME} ${TS} rebuild=${REBUILD}"
 echo "def: name=${NAME} source=${SRC} binary=${BIN} entrypoint=${ENTRY} tag=${TAG} image_ref=${REF}"
 

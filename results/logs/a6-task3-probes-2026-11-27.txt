@@ -1,0 +1,297 @@
+# A6 Task 3 probes 2026-11-27T18:10:08+05:30 (QEMU pid 37432); binaries: fsync_probe sha256 eae1181da7152fb7 prio_probe sha256 8d6e47705790d991 inspect_probe sha256 80d682b1429019f4 
+drwxr-xr-x  2 root root 4096 2026-11-27 12:40 /data/var/ballast_probe
+total 6916
+-rwxr-xr-x  1 root root 1202968 2026-11-27 12:40 fsync_probe
+-rwxr-xr-x  1 root root 1176112 2026-11-27 12:40 inspect_probe
+-rwxr-xr-x  1 root root 1161368 2026-11-27 12:40 prio_probe
+
+## (b) prio_probe: each case a separate invocation (fresh process from its own ssh session)
+--- target.sh ssh root '/data/var/ballast_probe/prio_probe P1'
+CASE P1 pid=11255833 ppid=11251736
+  initial: ruid=0 euid=0 rgid=0 egid=0
+    readback: pthread_getschedparam rc=0 policy=RR prio=10 | SchedGet(0,0) -> 2 (RR) prio=10
+  set SCHED_FIFO 70 (hypothesis: OK (root has PRIORITY by default)): rc=0 (EOK)
+    readback: pthread_getschedparam rc=0 policy=FIFO prio=70 | SchedGet(0,0) -> 1 (FIFO) prio=70
+  set SCHED_FIFO 63 (hypothesis: OK): rc=0 (EOK)
+    readback: pthread_getschedparam rc=0 policy=FIFO prio=63 | SchedGet(0,0) -> 1 (FIFO) prio=63
+  final: ruid=0 euid=0 rgid=0 egid=0
+exit=0
+--- target.sh ssh root '/data/var/ballast_probe/prio_probe P2'
+CASE P2 pid=11288601 ppid=11284504
+  initial: ruid=0 euid=0 rgid=0 egid=0
+    readback: pthread_getschedparam rc=0 policy=RR prio=10 | SchedGet(0,0) -> 2 (RR) prio=10
+  ability op: procmgr_ability(0, ADN_ROOT|AOP_DENY|AID_PRIORITY, EOL) -> rc=0 (EOK)
+  set SCHED_FIFO 70 (hypothesis: refused): rc=1 (Operation not permitted)
+    readback: pthread_getschedparam rc=0 policy=RR prio=10 | SchedGet(0,0) -> 2 (RR) prio=10
+  set SCHED_FIFO 63 (hypothesis: OK): rc=0 (EOK)
+    readback: pthread_getschedparam rc=0 policy=FIFO prio=63 | SchedGet(0,0) -> 1 (FIFO) prio=63
+  final: ruid=0 euid=0 rgid=0 egid=0
+exit=0
+--- target.sh ssh root '/data/var/ballast_probe/prio_probe P3'
+CASE P3 pid=11321369 ppid=11317272
+  initial: ruid=0 euid=0 rgid=0 egid=0
+    readback: pthread_getschedparam rc=0 policy=RR prio=10 | SchedGet(0,0) -> 2 (RR) prio=10
+  ability op: procmgr_ability(0, ADN_NONROOT|AOP_ALLOW|AID_PRIORITY, ADN_NONROOT|AOP_ALLOW|AID_SCHEDULE, EOL) -> rc=0 (EOK)
+  setgid(1000) -> 0 (EOK)
+  setuid(1000) -> 0 (EOK)
+  after setuid: ruid=1000 euid=1000 rgid=1000 egid=1000
+  set SCHED_FIFO 70 (hypothesis: does PRIORITY survive the UID drop? (unknown)): rc=0 (EOK)
+    readback: pthread_getschedparam rc=0 policy=FIFO prio=70 | SchedGet(0,0) -> 1 (FIFO) prio=70
+  set SCHED_FIFO 63 (hypothesis: OK): rc=0 (EOK)
+    readback: pthread_getschedparam rc=0 policy=FIFO prio=63 | SchedGet(0,0) -> 1 (FIFO) prio=63
+  final: ruid=1000 euid=1000 rgid=1000 egid=1000
+exit=0
+--- target.sh ssh qnxuser '/data/var/ballast_probe/prio_probe P4' (fresh qnxuser login; never a root process that dropped UID)
+CASE P4 pid=11354137 ppid=11350040
+  initial: ruid=1000 euid=1000 rgid=1000 egid=1000
+    readback: pthread_getschedparam rc=0 policy=RR prio=10 | SchedGet(0,0) -> 2 (RR) prio=10
+  set SCHED_FIFO 70 (hypothesis: refused (no PRIORITY for non-root)): rc=1 (Operation not permitted)
+    readback: pthread_getschedparam rc=0 policy=RR prio=10 | SchedGet(0,0) -> 2 (RR) prio=10
+  set SCHED_FIFO 63 (hypothesis: OK (unprivileged range)): rc=0 (EOK)
+    readback: pthread_getschedparam rc=0 policy=FIFO prio=63 | SchedGet(0,0) -> 1 (FIFO) prio=63
+  final: ruid=1000 euid=1000 rgid=1000 egid=1000
+exit=0
+
+## (b) control case P3c added after P1-P4 (rebuilt prio_probe sha256 8ea9d42092de397e); separate invocation
+CASE P3c pid=11427865 ppid=11415576
+  initial: ruid=0 euid=0 rgid=0 egid=0
+    readback: pthread_getschedparam rc=0 policy=RR prio=10 | SchedGet(0,0) -> 2 (RR) prio=10
+  setgid(1000) -> 0 (EOK)
+  setuid(1000) -> 0 (EOK)
+  after setuid: ruid=1000 euid=1000 rgid=1000 egid=1000
+  set SCHED_FIFO 70 (hypothesis: refused if P3's NONROOT ALLOW is what made the difference): rc=1 (Operation not permitted)
+    readback: pthread_getschedparam rc=0 policy=RR prio=10 | SchedGet(0,0) -> 2 (RR) prio=10
+  set SCHED_FIFO 63 (hypothesis: OK): rc=0 (EOK)
+    readback: pthread_getschedparam rc=0 policy=FIFO prio=63 | SchedGet(0,0) -> 1 (FIFO) prio=63
+  final: ruid=1000 euid=1000 rgid=1000 egid=1000
+exit=0
+
+## (c) helpers: 3 threads at FIFO 11/22/33, started under 'on -C 3'
+qnxuser helper start exit=0
+root helper start exit=0
+-- qnxuser helper output:
+helper pid=11493401
+helper thread tid=2 set FIFO 11 -> 0 (EOK)
+helper thread tid=3 set FIFO 22 -> 0 (EOK)
+helper thread tid=4 set FIFO 33 -> 0 (EOK)
+-- root helper output:
+helper pid=11526170
+helper thread tid=2 set FIFO 11 -> 0 (EOK)
+helper thread tid=3 set FIFO 22 -> 0 (EOK)
+helper thread tid=4 set FIFO 33 -> 0 (EOK)
+-- pidin ar:
+11493401 /data/var/ballast_probe/inspect_probe helper 
+11526170 /data/var/ballast_probe/inspect_probe helper 
+
+## (c) inspection cases (each a separate, freshly started process); helper_q pid 11493401 (uid 1000), helper_r pid 11526170 (uid 0)
+--- I1: root inspects the qnxuser helper (11493401)
+inspector pid=11624475 ruid=0 euid=0 target=11493401
+  open(/proc/11493401/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=11 last_cpu=3 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x8
+  tid=2 policy=FIFO priority=11 real_priority=11 state=11 last_cpu=3 | SchedGet -> FIFO prio=11 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x8
+  tid=3 policy=FIFO priority=22 real_priority=22 state=11 last_cpu=3 | SchedGet -> FIFO prio=22 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x8
+  tid=4 policy=FIFO priority=33 real_priority=33 state=11 last_cpu=3 | SchedGet -> FIFO prio=33 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x8
+  DCMD_PROC_TIDSTATUS(tid>=5) -> 3 (No such process) [end of thread list]
+  threads enumerated: 4
+exit=0
+--- I2: fresh qnxuser login inspects the root helper (11526170), no ability
+inspector pid=11657243 ruid=1000 euid=1000 target=11526170
+  open(/proc/11526170/as, O_RDONLY) -> -1 (Operation not permitted)
+  threads enumerated: 0
+exit=1
+--- I3: root process ALLOWs SCHEDULE (NONROOT), setuid(1000), inspects the root helper (11526170)
+inspector pid=11690011 ruid=0 euid=0 target=11526170
+  ability op: procmgr_ability(0, ADN_NONROOT|AOP_ALLOW|AID_SCHEDULE, EOL) -> 0 (EOK)
+  setgid(1000) -> 0, setuid(1000) -> 0 (EOK); now ruid=1000 euid=1000
+  open(/proc/11526170/as, O_RDONLY) -> -1 (Operation not permitted)
+  threads enumerated: 0
+exit=1
+--- control I2b: qnxuser inspects its OWN-UID helper (11493401)
+inspector pid=11722779 ruid=1000 euid=1000 target=11493401
+  open(/proc/11493401/as, O_RDONLY) -> -1 (Operation not permitted)
+  threads enumerated: 0
+exit=1
+
+## (c) additional isolated cases; rebuilt probe uploaded as inspect_probe_v2 (sha256 2b82b57b30220c9f) because the running helpers keep the original binary busy (scp: dest open Failure); targets: helper_r 11526170 (uid 0), helper_q 11493401 (uid 1000)
+--- I2c: fresh qnxuser, no abilities, SchedGet/ThreadCtlExt WITHOUT procfs on the root helper
+inspector pid=11862043 ruid=1000 euid=1000 target=11526170
+  [no procfs] tid=1 SchedGet -> Operation not permitted prio=-1 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> -1 Operation not permitted runmask=0x0
+  [no procfs] tid=2 SchedGet -> Operation not permitted prio=-1 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> -1 Operation not permitted runmask=0x0
+  [no procfs] tid=3 SchedGet -> Operation not permitted prio=-1 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> -1 Operation not permitted runmask=0x0
+  [no procfs] tid=4 SchedGet -> Operation not permitted prio=-1 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> -1 Operation not permitted runmask=0x0
+exit=0
+--- I3b: root -> ALLOW schedule (NONROOT) -> setuid(1000) -> no procfs, root helper
+inspector pid=11894811 ruid=0 euid=0 target=11526170
+  ability op: procmgr_ability(0, ADN_NONROOT|AOP_ALLOW|AID_schedule, EOL) -> 0 (EOK)
+  setgid(1000) -> 0, setuid(1000) -> 0 (EOK); now ruid=1000 euid=1000
+  [no procfs] tid=1 SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> -1 Operation not permitted runmask=0x0
+  [no procfs] tid=2 SchedGet -> FIFO prio=11 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> -1 Operation not permitted runmask=0x0
+  [no procfs] tid=3 SchedGet -> FIFO prio=22 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> -1 Operation not permitted runmask=0x0
+  [no procfs] tid=4 SchedGet -> FIFO prio=33 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> -1 Operation not permitted runmask=0x0
+exit=0
+--- I3c: root -> ALLOW schedule,xprocess_mem_read -> setuid(1000) -> procfs, root helper
+inspector pid=11927579 ruid=0 euid=0 target=11526170
+  ability op: procmgr_ability(0, ADN_NONROOT|AOP_ALLOW|AID_schedule, EOL) -> 0 (EOK)
+  ability op: procmgr_ability(0, ADN_NONROOT|AOP_ALLOW|AID_xprocess_mem_read, EOL) -> 0 (EOK)
+  setgid(1000) -> 0, setuid(1000) -> 0 (EOK); now ruid=1000 euid=1000
+  open(/proc/11526170/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=11 last_cpu=3 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> -1 Operation not permitted runmask=0x0
+  tid=2 policy=FIFO priority=11 real_priority=11 state=11 last_cpu=3 | SchedGet -> FIFO prio=11 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> -1 Operation not permitted runmask=0x0
+  tid=3 policy=FIFO priority=22 real_priority=22 state=11 last_cpu=3 | SchedGet -> FIFO prio=22 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> -1 Operation not permitted runmask=0x0
+  tid=4 policy=FIFO priority=33 real_priority=33 state=11 last_cpu=3 | SchedGet -> FIFO prio=33 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> -1 Operation not permitted runmask=0x0
+  DCMD_PROC_TIDSTATUS(tid>=5) -> 3 (No such process) [end of thread list]
+  threads enumerated: 4
+exit=0
+--- I3d: root -> ALLOW schedule,xprocess_mem_read,xprocess_debug -> setuid(1000) -> procfs, root helper
+inspector pid=11960347 ruid=0 euid=0 target=11526170
+  ability op: procmgr_ability(0, ADN_NONROOT|AOP_ALLOW|AID_schedule, EOL) -> 0 (EOK)
+  ability op: procmgr_ability(0, ADN_NONROOT|AOP_ALLOW|AID_xprocess_mem_read, EOL) -> 0 (EOK)
+  ability op: procmgr_ability(0, ADN_NONROOT|AOP_ALLOW|AID_xprocess_debug, EOL) -> 0 (EOK)
+  setgid(1000) -> 0, setuid(1000) -> 0 (EOK); now ruid=1000 euid=1000
+  open(/proc/11526170/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=11 last_cpu=3 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> -1 Operation not permitted runmask=0x0
+  tid=2 policy=FIFO priority=11 real_priority=11 state=11 last_cpu=3 | SchedGet -> FIFO prio=11 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> -1 Operation not permitted runmask=0x0
+  tid=3 policy=FIFO priority=22 real_priority=22 state=11 last_cpu=3 | SchedGet -> FIFO prio=22 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> -1 Operation not permitted runmask=0x0
+  tid=4 policy=FIFO priority=33 real_priority=33 state=11 last_cpu=3 | SchedGet -> FIFO prio=33 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> -1 Operation not permitted runmask=0x0
+  DCMD_PROC_TIDSTATUS(tid>=5) -> 3 (No such process) [end of thread list]
+  threads enumerated: 4
+exit=0
+--- I1b: root inspects ham (290835; started with on -C 0)
+inspector pid=12066843 ruid=0 euid=0 target=290835
+  open(/proc/290835/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x1
+  tid=2 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x1
+  tid=3 policy=RR priority=253 real_priority=253 state=5 last_cpu=0 | SchedGet -> RR prio=253 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x1
+  tid=4 policy=RR priority=253 real_priority=253 state=5 last_cpu=0 | SchedGet -> RR prio=253 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x1
+  tid=5 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x1
+  tid=6 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x1
+  tid=7 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x1
+  tid=8 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0x1
+  DCMD_PROC_TIDSTATUS(tid>=9) -> 3 (No such process) [end of thread list]
+  threads enumerated: 8
+exit=0
+--- I1c: root inspects qcmgr (327702; default runmask)
+inspector pid=12099611 ruid=0 euid=0 target=327702
+  open(/proc/327702/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=11 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=2 policy=RR priority=10 real_priority=10 state=14 last_cpu=3 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=3 policy=RR priority=10 real_priority=10 state=14 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=4 policy=RR priority=10 real_priority=10 state=14 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+
+## (d) pidin rmasks for the same helpers
+--- root: pidin -p 11526170 rmasks
+     pid tid name                         
+11526170   1 /ballast_probe/inspect_probe 
+	Runmask     : 0x00000008
+	Inherit Mask: 0x00000008
+11526170   2 /ballast_probe/inspect_probe 
+	Runmask     : 0x00000008
+	Inherit Mask: 0x00000008
+11526170   3 /ballast_probe/inspect_probe 
+	Runmask     : 0x00000008
+	Inherit Mask: 0x00000008
+11526170   4 /ballast_probe/inspect_probe 
+	Runmask     : 0x00000008
+	Inherit Mask: 0x00000008
+
+--- root: pidin -p 11493401 rmasks
+     pid tid name                         
+11493401   1 /ballast_probe/inspect_probe 
+	Runmask     : 0x00000008
+	Inherit Mask: 0x00000008
+11493401   2 /ballast_probe/inspect_probe 
+	Runmask     : 0x00000008
+	Inherit Mask: 0x00000008
+11493401   3 /ballast_probe/inspect_probe 
+	Runmask     : 0x00000008
+	Inherit Mask: 0x00000008
+11493401   4 /ballast_probe/inspect_probe 
+	Runmask     : 0x00000008
+	Inherit Mask: 0x00000008
+
+--- qnxuser: pidin -p 11526170 rmasks
+piddspinfo: introspection_get_proc_info() failed:      pid tid name                         
+Operation not permitted
+exit=0
+--- qnxuser: pidin -p 11493401 rmasks (own UID)
+     pid tid name                         
+11493401   1 /ballast_probe/inspect_probe 
+11493401   2 /ballast_probe/inspect_probe 
+11493401   3 /ballast_probe/inspect_probe 
+11493401   4 /ballast_probe/inspect_probe 
+
+exit=0
+
+######## RESUMED after interruption, new boot 8aa2eddfe41f2b074f9a90eec6ff305f, new QEMU pid 7132, 2026-11-27T21:56:38+05:30 ########
+# Previous-boot cases above are complete except I1c, whose output was cut by '| head -6' (no 'threads enumerated' line); I1c is re-run here. Binaries re-uploaded under resume names (same builds: inspect_probe sha256 2b82b57b30220c9f, prio_probe 8ea9d42092de397e, fsync_probe eae1181da7152fb7).
+total 6920
+-rwxr-xr-x  1 root root 1202968 2026-11-27 16:26 fsync_probe_r2
+-rwxr-xr-x  1 root root 1178808 2026-11-27 16:26 inspect_probe_r2
+-rwxr-xr-x  1 root root 1161368 2026-11-27 16:26 prio_probe_r2
+--- I1c (re-run, full output): root inspects qcmgr (327702; default runmask)
+inspector pid=1036313 ruid=0 euid=0 target=327702
+  open(/proc/327702/as, O_RDONLY) -> 3 (EOK)
+  tid=1 policy=RR priority=10 real_priority=10 state=11 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=2 policy=RR priority=10 real_priority=10 state=14 last_cpu=2 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=3 policy=RR priority=10 real_priority=10 state=14 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=4 policy=RR priority=10 real_priority=10 state=14 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=5 policy=RR priority=10 real_priority=10 state=14 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=6 policy=RR priority=10 real_priority=10 state=5 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=7 policy=RR priority=10 real_priority=10 state=5 last_cpu=0 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=8 policy=RR priority=10 real_priority=10 state=5 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=9 policy=RR priority=10 real_priority=10 state=5 last_cpu=1 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  tid=10 policy=RR priority=10 real_priority=10 state=5 last_cpu=2 | SchedGet -> RR prio=10 | ThreadCtlExt(RUNMASK_GET_AND_SET,0) -> 0 runmask=0xf
+  DCMD_PROC_TIDSTATUS(tid>=11) -> 3 (No such process) [end of thread list]
+  threads enumerated: 10
+exit=0
+
+## (e) system residents (boot 8aa2eddf..., root, inspect_probe_r2 over every 'pidin ar' process; raw: results/logs/a6-task3e-residents-raw-2026-11-27.txt)
+pid | process | threads | policy+priority counts | runmasks
+1 | procnto-smp-instr | 23 | FIFO 0 x4, FIFO 1 x1, RR 10 x18 | 0x1, 0x2, 0x4, 0x8, 0xf
+16387 | slogger2 | 1 | RR 10 x1 | 0xf
+28676 | pci-server | 4 | RR 10 x3, RR 21 x1 | 0xf
+49157 | devc-ser8250 | 1 | RR 10 x1 | 0xf
+57351 | ksh (session) | 1 | RR 10 x1 | 0xf
+61446 | fsevmgr | 4 | RR 10 x4 | 0xf
+65544 | devb-eide | 14 | RR 10 x11, RR 21 x3 | 0xf
+131081 | random | 4 | RR 10 x4 | 0xf
+143370 | pipe | 5 | RR 10 x5 | 0xf
+155659 | devc-pty | 1 | RR 10 x1 | 0xf
+159756 | dumper | 2 | RR 10 x1, RR 253 x1 | 0xf
+163853 | io-sock | 49 | RR 21 x49 | 0xf
+225297 | dhcpcd: | 1 | RR 10 x1 | 0xf
+249870 | /system/bin/sshd | 1 | RR 10 x1 | 0xf
+253967 | qconn | 2 | RR 10 x2 | 0xf
+258064 | mqueue | 1 | RR 10 x1 | 0xf
+290835 | /system/bin/ham | 8 | RR 10 x6, RR 253 x2 | 0x1
+307220 | /system/bin/qrunc | 8 | RR 10 x8 | 0xf
+307221 | /system/bin/ham | 1 | RR 10 x1 | 0x1
+327702 | /system/bin/qcmgr | 10 | RR 10 x10 | 0xf
+327703 | io-usb-otg | 8 | RR 10 x5, RR 21 x3 | 0xf
+1056770 | /system/bin/sshd-session (session) | 1 | RR 10 x1 | 0xf
+1064978 | /system/bin/sshd-session (session) | 1 | RR 10 x1 | 0xf
+1064984 | sh (session) | 1 | RR 10 x1 | 0xf
+1073178 | sh (session) | 1 | RR 10 x1 | 0xf
+(pidin/tail: transient processes of the listing itself; gone before inspection)
+
+## (f) qcmgr access
+$ ls -l /dev/containers/
+total 0
+nrw-rw----  1 root root 0 2026-11-27 16:26 qcmgr
+nrw-rw----  1 root root 0 2026-11-27 16:27 qrunc
+$ pidin ar | grep qcmgr
+  327702 /system/bin/qcmgr -b qcmgrbr0 -l locations=slog2,slogpages=8,verbosity=info 
+--- as qnxuser (fresh login):
+$ id
+uid=1000(qnxuser) gid=1000(qnxuser) groups=1000(qnxuser)
+$ ls -l /dev/containers/qcmgr
+nrw-rw----  1 root root 0 2026-11-27 16:26 /dev/containers/qcmgr
+$ : < /dev/containers/qcmgr  (open for reading)
+sh: cannot open /dev/containers/qcmgr: Permission denied
+exit=1
+$ : > /dev/containers/qcmgr  (open for writing)
+sh: cannot create /dev/containers/qcmgr: Permission denied
+exit=1
+$ qcmctl image list
+Failed to create a QCMGR handle '[Failed to open file/channel]'
+exit=1

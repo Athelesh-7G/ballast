@@ -1,0 +1,146 @@
+# A6 Task 2 facts 2026-11-27T18:05:09+05:30
+## (a) QEMU drive
+runimage:
+97:    disk_args=(-drive file=output/disk-qemu.vmdk,if=ide,id=drv0)
+138:    disk_args=(-drive file=output/disk-qemu.vmdk,if=none,id=drv0 -device virtio-blk-device,drive=drv0)
+live cmdline (/proc/37432/cmdline, -drive args):
+-drive
+file=output/disk-qemu.vmdk,if=ide,id=drv0
+disk descriptor:
+version=1
+createType="monolithicFlat"
+RW 8574641 FLAT "disk-qemu" 0
+qemu version: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+-- QEMU -drive help on cache (qemu-system-x86_64 -help):
+159:          [,cache.direct=on|off][,cache.no-flush=on|off]
+165:       [,cache=writethrough|writeback|none|directsync|unsafe][,format=f]
+-- installed QEMU docs mentioning the default cache mode:
+/usr/share/doc/qemu-system-common/system/qemu-manpage.html
+/usr/share/doc/qemu-system-common/system/invocation.html
+/usr/share/doc/qemu-system-x86/system/invocation.html
+/usr/share/doc/qemu-system-x86/system/qemu-manpage.html
+/usr/share/man/man1/qemu-system.1.gz
+-- /usr/share/doc/qemu-system-common/system/invocation.html (installed QEMU 8.2 docs), cache= text:
+
+cache.direct and cache.no-flush options (as in -blockdev), and additionally cache.writeback, which provides a default for the write-cache option of block guest devices (as in -device). The modes correspond to the following settings: cache.writeback cache.direct cache.no-flush writeback on off off none on on off writethrough off o
+The default mode is cache=writeback. aio=aioaio is “threads”, “native”, or “io_uring” and selects between pthread based disk I/O, native Linux AIO, or Linux io_uring API. format=formatSpecify which disk format will be us
+By default, the cache.writeback=on mode is used. It will report data writes as completed as soon as the data is present in the host page cache. This is safe as long as your guest OS makes sure to correctly flush disk caches where needed. If your guest OS does not handle volatile disk write caches correctly and your host crashes o
+
+-- format: none given on the command line, so QEMU probes the image format; the descriptor above is VMDK monolithicFlat (raw extent disk-qemu)
+
+## (b) target mounts and /data filesystem
+$ mount
+ifs on / type ifs 
+/dev/hd0t179 on /data type qnx6 
+/dev/hd0t178 on /system type qnx6 
+/dev/hd0t177 on /boot type qnx6 
+/dev/shmem on /dev/shmem type shmem 
+$ df -h /data
+/dev/hd0t179                4.0G      125M      3.8G       4%  /data/          
+$ pidin ar | grep -E "devb|fs-qnx6|io-blk"
+   65544 devb-eide cam user=20:20 blk cache=64M,auto=partition,vnode=2000,ncache=2000,commit=low 
+$ ls -l /dev/hd0*
+brw-------  1 root root 4,   0 2026-11-27 12:21 /dev/hd0
+brw-------  1 root root 1,  10 2026-11-27 12:21 /dev/hd0t177
+brw-------  1 root root 1,  11 2026-11-27 12:21 /dev/hd0t178
+brw-------  1 root root 1,  12 2026-11-27 12:21 /dev/hd0t179
+$ cat /proc/boot/mount_fs.sh (if present)
+fs-dos.so
+fs-qnx6.so
+fs-qtd.so
+fsevmgr
+libfsnotify.so.1
+mount
+mount_fs.sh
+umount
+$ grep -n mount /system/etc/startup/*.sh 2>/dev/null | head
+build.date
+dhcpcd
+pam
+profile
+ssh
+startup
+terminfo
+-- generated mount script on the host (qnx-vm/output/build/mount_fs.sh):
+     1	#!/bin/sh
+     2	
+     3	# Checks the magic number in the superblock to identify a file system
+     4	# check_magic <block-dev> <offset> <magic>
+     5	#    <block-dev>  Path to block device containing file system
+     6	#    <offset>     Offset to location of magic value in file system
+     7	#    <magic>      Expected value (constant reversed and expressed as an octal string)
+     8	function check_magic
+     9	{
+    10		# Output everything to files and compare the files.
+    11		dd if=$1 bs=1 skip=$2 count=4 >/dev/shmem/fs-magic1 2>/dev/null
+    12		print -Re $3 >/dev/shmem/fs-magic2
+    13		[ $(</dev/shmem/fs-magic1) = $(</dev/shmem/fs-magic2) ]
+    14	}
+    15	
+    16	
+    17	echo "---> Mounting file systems"
+    18	
+    19	if [ -e /data -a -e /system ]; then
+    20		exit 0
+    21	fi
+    22	
+    23	
+    24	mount -t qnx6 /dev/hd0t177 /boot
+    25	if [ -e /boot/onboot ]; then
+    26		echo Running onboot script
+    27		ksh /boot/onboot
+    28	fi
+    29	
+    30	
+    31	if [ -e /dev/hd0t185 ]; then
+    32		# Mounting a QTD protected file system is a two step process.  First mount the QTD
+    33		# container and then the file system contained within
+    34		mount -t qtd -o key=/proc/boot/qtd_public_key.pem  /dev/hd0t185 /dev/hd0t185-fs
+    35		if check_magic /dev/hd0t185-fs 8192 "\0042\0021\0031\0150"; then
+    36			mount -t qnx6 -o noatime  /dev/hd0t185-fs /system
+    37		elif check_magic /dev/hd0t185-fs 0 "\0377\0272\0377\0261"; then
+    38			mount -t qcfs  /dev/hd0t185-fs /system
+    39		else
+    40			echo "Don't recognise the filesystem"
+
+-- /data mount: qnx-vm/output/build/mount_fs.sh:52: 'mount -t qnx6  /dev/hd0t179 /data' (no -o options -> fs-qnx6 defaults).
+-- devb: qnx-vm/output/build/startup.sh:30 / mkqnximage inputs/startup.sh:64: 'devb-eide cam user=20:20 blk cache=64M,auto=partition,vnode=2000,ncache=2000,commit=low'.
+-- Doc ~/qnx805/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.neutrino.utilities/topic/i/io-blk.so.html ("Controlling writing operations"): "commit= level ... none, low, medium (the default), and high"; table:
+   commit=  Filesystem data | Metadata | User data
+   none     DELWRI | DELWRI | DELWRI
+   low      ASYNC  | DELWRI | DELWRI
+   medium   SYNC   | DELWRI | DELWRI
+   high     SYNC   | SYNC   | SYNC
+   "If you open a file with O_SYNC, the synchronous format is always used." "Calling fsync() always forces out any delayed-write blocks for the file, and so is useful only when commit isn't high."
+-- Doc ~/qnx805/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.neutrino.utilities/topic/f/fs-qnx6.so.html: copy-on-write "stable view to another stable view" with a superblock commit ("power-safe robustness");
+   "snapshot= freq Set the frequency of automatic snapshots; the default is 10 seconds. A filesystem snapshot is explicitly made when you call sync() or fsync(), or from this periodic timer."
+   "sync= mode ... mandatory (the default) - the drive must support synchronization to allow a filesystem to be mounted read/write. If it doesn't, the mount fails and returns EROFS."
+   "hold-eagain=0|1 ... sync operations that happen when snapshots are disabled or there's a hold count return EAGAIN" (default 0).
+   O_SYNC / O_DSYNC are not mentioned in fs-qnx6.so.html (searched); io-blk.so.html covers O_SYNC (above).
+-- Observation: /data IS mounted read-write with the default sync=mandatory, so devb-eide advertises a synchronization capability for the QEMU IDE disk. Whether QEMU's flush reaches stable host storage: QEMU 8.2 docs say cache=writeback (the default here) is "safe as long as your guest OS makes sure to correctly flush disk caches"; that host-side persistence is [UNVERIFIED] by this task, and no durability claim follows.
+
+## (c) ability API (headers + docs only)
+- ~/qnx805/target/qnx/usr/include/sys/procmgr.h:281: 'extern int procmgr_ability(pid_t __pid, unsigned __ability, ...);'
+- procmgr.h:139 'PROCMGR_AID_PRIORITY 33u /* SR: priority */'; :141 'PROCMGR_AID_SCHEDULE 35u'; :107 'PROCMGR_AID_SETUID 2u';
+  :188-198 PROCMGR_AOP_DENY 0x00010000u, _ALLOW 0x00020000u, _SUBRANGE 0x00040000u, _LOCK 0x00080000u, _INHERIT_YES 0x00400000u, _INHERIT_NO 0x00800000u,
+  PROCMGR_ADN_ROOT 0x10000000u, PROCMGR_ADN_NONROOT 0x20000000u; :185 PROCMGR_AID_EOL = PROCMGR_AID_MASK (0xffff).
+  :238/:240 DEFINE_ABILITY(PRIORITY, ..., ABLE_ALLOW_ROOT), (SCHEDULE, ..., ABLE_ALLOW_ROOT|ABLE_NO_SUBRANGE): allowed for root by default, not for non-root.
+- ~/qnx805/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.neutrino.lib_ref/topic/p/procmgr_ability.html: pid 0 = calling process; each list item = AID | AOP | ADN; list terminated by PROCMGR_AID_EOL.
+  "PROCMGR_ADN_ROOT Modify the ability of the process when it has an effective user ID of 0. PROCMGR_ADN_NONROOT ... effective user ID other than 0."
+  "PROCMGR_AOP_ALLOW ... You must have the PROCMGR_AID_ABLE_PRIV ability enabled to do this for privileged abilities." "PROCMGR_AOP_LOCK Lock the current ability so that no further changes to it can be made."
+  "PROCMGR_AOP_INHERIT_YES The changes to the ability are inherited across a spawn() or exec(). PROCMGR_AOP_INHERIT_NO ... aren't inherited ... This is the default."
+  "For a fork(), the parent's ability configuration is copied to the child verbatim, regardless of the INHERIT status".
+  Doc's own idiom: "let a process start running as root, set the abilities it needs, and then change its group and user IDs".
+  (1) deny PRIORITY for root:  procmgr_ability(0, PROCMGR_ADN_ROOT|PROCMGR_AOP_DENY|PROCMGR_AID_PRIORITY, PROCMGR_AID_EOL)
+  (2) keep PRIORITY+SCHEDULE across setuid: procmgr_ability(0, PROCMGR_ADN_NONROOT|PROCMGR_AOP_ALLOW|PROCMGR_AID_PRIORITY, PROCMGR_ADN_NONROOT|PROCMGR_AOP_ALLOW|PROCMGR_AID_SCHEDULE, PROCMGR_AID_EOL) [+ PROCMGR_AOP_LOCK optionally], then setuid(1000).
+- ~/qnx805/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.security.system/topic/manual/abilities.html: priority (privileged): "change its priority to one that's above the maximum allowed for unprivileged processes" ("usually 63, but is governed by the -P option to procnto");
+  schedule (privileged): "SchedGet(), sched_getparam(), ... SchedSet() ... for a process whose user ID is different from the calling process's real or effective user ID".
+
+## (d) thread-inspection API
+- ~/qnx805/target/qnx/usr/include/sys/procfs.h:236-247: DCMD_PROC_TIDSTATUS (= __DIOTF(_DCMD_PROC, __PROC_SUBCMD_PROCFS + 7, procfs_status)) on an fd of /proc/<pid>/as; "A procfs_status structure is passed ... with the required thread id filled in the 'tid' field"; procfs.h:50 'typedef debug_thread_t procfs_status;'.
+- ~/qnx805/target/qnx/usr/include/sys/debug.h:209-287 debug_thread64_t (= debug_thread_t, :455): pid, tid, flags, why, what, ip, sp, stkbase, tls, stksize, tid_flags, priority, real_priority, policy, state, syscall, last_cpu, timeout, ..., start_time, sutime, nsec_since_block. NO runmask/affinity field (last_cpu = last CPU it ran on, not a mask).
+- ~/qnx805/target/qnx/usr/include/sys/neutrino.h:869: 'extern int SchedGet(pid_t __pid, int __tid, struct sched_param *__param);' (returns the policy; needs PROCMGR_AID_SCHEDULE for a different UID, abilities.html).
+- neutrino.h:834 'extern int ThreadCtlExt(pid_t __pid, int __tid, int __cmd, void *__data);' :436 _NTO_TCTL_RUNMASK_GET_AND_SET 6, :440 _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT 10.
+  ~/qnx805/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.neutrino.lib_ref/topic/t/threadctl.html: "It's not possible to use ThreadCtlExt() with the _NTO_TCTL_RUNMASK_GET_AND_SET command to adjust the runmask for a thread in a different process. The specified pid must be 0 ... otherwise, the command fails" (same note for _NTO_TCTL_RUNMASK and _GET_AND_SET_INHERIT). Errors: "Not even root can target a command at a thread in a different process."
+- No other runmask interface in the SDP headers (grep -i runmask over usr/include: only spawn attributes, pthread_cluster_get_runmask, EBADRUNMASK, ThreadCtl).
+- pidin: 'rmasks' is a named output format (pidin.html: "Display the runmask and inherit mask"); the mechanism pidin uses is NOT documented -> [UNVERIFIED].
