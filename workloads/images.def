@@ -1,0 +1,7 @@
+# workloads/images.def: container image source map for scripts/build-container-image.sh (A5).
+# One image per line, whitespace-separated columns:
+#   name  source (repo-relative)  binary  entrypoint  tag
+# image_ref is always local/<name>:<tag>; the archive is build/images/<name>-<tag>.tar.
+# Static QNX binaries only (gate G2): no base image, no docker buildx.
+hello        workloads/hello/hello.c        hello  /hello  v1
+benign-work  workloads/benign-work/work.c   work   /work   v1

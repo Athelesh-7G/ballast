@@ -1,0 +1,18 @@
+# pin-qemu 20261127-175154 mode=VERIFY
+pid: 37432 (qemu-system-x86); pidfile: /home/athelesh-b/ballast/qnx-vm/output/qemu.pid
+threads (tid comm Cpus_allowed_list):
+  37432    qemu-system-x86    0,2,4,6    OK
+  37433    qemu-system-x86    0,2,4,6    OK
+  37434    qemu-system-x86    0,2,4,6    OK
+  37440    qemu-system-x86    0,2,4,6    OK
+  37441    qemu-system-x86    0,2,4,6    OK
+  37442    qemu-system-x86    0,2,4,6    OK
+  37443    qemu-system-x86    0,2,4,6    OK
+  37451    kvm-nx-lpage-re    0,2,4,6    OK
+threads checked: 8; mismatching: 0
+power profile: performance
+qemu cmdline: qemu-system-x86_64 -smp 4 --enable-kvm --cpu host -m 4G -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 -netdev bridge,br=br0,id=net0 -device virtio-net-pci,netdev=net0,mac=52:54:00:0b:c8:d5 -pidfile output/qemu.pid -nographic -kernel output/ifs.bin -serial mon:stdio -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0 -nographic 
+kernel: Linux 7.0.0-44-generic x86_64
+cpu model: 12th Gen Intel(R) Core(TM) i5-12450H
+repo HEAD: be976f9
+VERDICT: TIMING-READY

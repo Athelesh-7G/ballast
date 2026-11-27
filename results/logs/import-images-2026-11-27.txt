@@ -1,0 +1,160 @@
+# import-images 2026-11-27T17:44:09+05:30 lock=workloads/images.lock.json verify_only=0 args= --all 
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive sha256 OK (28878d7f3623918586c344443d1f501ae5a0358c9dd0fa523f8a95b90fbe3b64)
+   absent on target (confirmed just now): importing
+   staged /data/var/ballast_stage/benign-work-v1.tar (sha256 verified on target)
+   qcmctl image import exit=0: sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c
+   imported and verified (image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c); staged archive deleted
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive sha256 OK (e655b13cc9427fd87ca20416d4b9762b3c26ff3b6d5994f39addbff6e7c2e768)
+   absent on target (confirmed just now): importing
+   staged /data/var/ballast_stage/hello-v1.tar (sha256 verified on target)
+   qcmctl image import exit=0: sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d
+   imported and verified (image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d); staged archive deleted
+# import-images 2026-11-27T17:44:11+05:30 lock=workloads/images.lock.json verify_only=1 args= --all 
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive: ok; target: match
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+# import-images 2026-11-27T17:45:21+05:30 lock=workloads/images.lock.json verify_only=0 args= --all 
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive sha256 OK (28878d7f3623918586c344443d1f501ae5a0358c9dd0fa523f8a95b90fbe3b64)
+   already present with the locked image ID: skip
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive sha256 OK (e655b13cc9427fd87ca20416d4b9762b3c26ff3b6d5994f39addbff6e7c2e768)
+   already present with the locked image ID: skip
+# import-images 2026-11-27T17:45:41+05:30 lock=build/neg/lock-corrupt.json verify_only=0 args=  hello
+== hello: local/hello:v1 (archive neg/hello-v1-corrupt.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+REFUSED (exit 3): local archive sha256-mismatch(ddb7e56269a5ef876fa8f881ee2d66a6d3c99d5204d246ae537a0132fe27e5ca); expected sha256 e655b13cc9427fd87ca20416d4b9762b3c26ff3b6d5994f39addbff6e7c2e768; nothing copied
+# import-images 2026-11-27T17:45:41+05:30 lock=build/neg/lock-wrongid.json verify_only=0 args=  hello
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:0000000000000000000000000000000000000000000000000000000000000001)
+   local archive sha256 OK (e655b13cc9427fd87ca20416d4b9762b3c26ff3b6d5994f39addbff6e7c2e768)
+REFUSED (exit 4): local/hello:v1 is on the target with a different image: [{"image": "sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d", "repo_digests": ["sha256:525b5f7dcf9bfb082c866b9cf2b75e1ff67a7251cc989b1a9d8a63595c0ae70b"]}]; nothing changed
+# import-images 2026-11-27T17:45:53+05:30 lock=build/neg/lock-corrupt.json verify_only=0 args=  hello
+== hello: local/hello:v1 (archive neg/hello-v1-corrupt.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+REFUSED (exit 3): local archive sha256-mismatch(ddb7e56269a5ef876fa8f881ee2d66a6d3c99d5204d246ae537a0132fe27e5ca); expected sha256 e655b13cc9427fd87ca20416d4b9762b3c26ff3b6d5994f39addbff6e7c2e768; nothing copied
+# import-images 2026-11-27T17:45:54+05:30 lock=build/neg/lock-wrongid.json verify_only=0 args=  hello
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:0000000000000000000000000000000000000000000000000000000000000001)
+   local archive sha256 OK (e655b13cc9427fd87ca20416d4b9762b3c26ff3b6d5994f39addbff6e7c2e768)
+REFUSED (exit 4): local/hello:v1 is on the target with a different image: [{"image": "sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d", "repo_digests": ["sha256:525b5f7dcf9bfb082c866b9cf2b75e1ff67a7251cc989b1a9d8a63595c0ae70b"]}]; nothing changed
+# import-images 2026-11-27T17:46:05+05:30 lock=build/neg/lock-recovery.json verify_only=0 args=  benign-work
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d760)
+   local archive sha256 OK (28878d7f3623918586c344443d1f501ae5a0358c9dd0fa523f8a95b90fbe3b64)
+   absent on target (confirmed just now): importing
+   staged /data/var/ballast_stage/benign-work-v1.tar (sha256 verified on target)
+   qcmctl image import exit=0: sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c
+IMPORT FAILED or VERIFY MISMATCH for local/benign-work:v1: import exit 0; target state now: mismatch [{"image": "sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c", "repo_digests": ["sha256:a979c356e34f630eaca7aa7269ebf9c745dadbedce203b1a1f9c4317e0fdf095"]}]
+   staged archive kept: /data/var/ballast_stage/benign-work-v1.tar
+   full target image list (json):
+     [{"id":"local/hello","repo_tags":["v1"],"repo_digests":["sha256:525b5f7dcf9bfb082c866b9cf2b75e1ff67a7251cc989b1a9d8a63595c0ae70b"],"size":474564,"uid":{"value":0},"username":"2026-11-27T17:43:57.404638415+05:30","spec":{"image":"sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d"},"pinned":false},{"id":"local/benign-work","repo_tags":["v1"],"repo_digests":["sha256:a979c356e34f630eaca7aa7269ebf9c745dadbedce203b1a1f9c4317e0fdf095"],"size":477570,"uid":{"value":0},"username":"2026-11-27T17:43:57.795208162+05:30","spec":{"image":"sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c"},"pinned":false}]
+   local/benign-work:v1 exists and was created by this invocation (absent before our import): removing it by image_ref
+   qcmctl image remove local/benign-work:v1 exit=0: 
+   removal verified: local/benign-work:v1 no longer listed
+EXIT 5: failed import cleaned up (only the image this invocation created was removed); staged archive kept; no further imports
+# import-images 2026-11-27T17:46:07+05:30 lock=workloads/images.lock.json verify_only=0 args=  benign-work
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive sha256 OK (28878d7f3623918586c344443d1f501ae5a0358c9dd0fa523f8a95b90fbe3b64)
+   absent on target (confirmed just now): importing
+   staged /data/var/ballast_stage/benign-work-v1.tar (sha256 verified on target)
+   qcmctl image import exit=0: sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c
+   imported and verified (image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c); staged archive deleted
+# import-images 2026-11-27T17:46:08+05:30 lock=workloads/images.lock.json verify_only=1 args= --all 
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive: ok; target: match
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+# import-images 2026-11-27T17:46:15+05:30 lock=workloads/images.lock.json verify_only=1 args=  hello
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+# import-images 2026-11-27T17:46:28+05:30 lock=workloads/images.lock.json verify_only=1 args=  hello
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+# import-images 2026-11-27T17:46:46+05:30 lock=workloads/images.lock.json verify_only=1 args=  hello
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+# import-images 2026-11-27T17:46:50+05:30 lock=workloads/images.lock.json verify_only=1 args=  hello
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+# import-images 2026-11-27T17:47:50+05:30 lock=workloads/images.lock.json verify_only=1 args=  hello
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+# import-images 2026-11-27T17:47:55+05:30 lock=workloads/images.lock.json verify_only=1 args=  hello
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+# import-images 2026-11-27T17:48:01+05:30 lock=workloads/images.lock.json verify_only=1 args=  hello
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+# import-images 2026-11-27T17:48:08+05:30 lock=workloads/images.lock.json verify_only=1 args=  hello
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+# import-images 2026-11-27T17:48:14+05:30 lock=workloads/images.lock.json verify_only=1 args=  hello
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+# import-images 2026-11-27T17:48:21+05:30 lock=workloads/images.lock.json verify_only=1 args=  hello
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+# import-images 2026-11-27T17:51:54+05:30 lock=workloads/images.lock.json verify_only=1 args= --all 
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive: ok; target: absent
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: absent
+verify-only result: NOT all present/matching
+# import-images 2026-11-27T17:51:55+05:30 lock=workloads/images.lock.json verify_only=0 args= --all 
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive sha256 OK (28878d7f3623918586c344443d1f501ae5a0358c9dd0fa523f8a95b90fbe3b64)
+   absent on target (confirmed just now): importing
+   staged /data/var/ballast_stage/benign-work-v1.tar (sha256 verified on target)
+   qcmctl image import exit=0: sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c
+   imported and verified (image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c); staged archive deleted
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive sha256 OK (e655b13cc9427fd87ca20416d4b9762b3c26ff3b6d5994f39addbff6e7c2e768)
+   absent on target (confirmed just now): importing
+   staged /data/var/ballast_stage/hello-v1.tar (sha256 verified on target)
+   qcmctl image import exit=0: sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d
+   imported and verified (image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d); staged archive deleted
+# import-images 2026-11-27T17:51:57+05:30 lock=workloads/images.lock.json verify_only=1 args= --all 
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive: ok; target: match
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+# import-images 2026-11-27T17:51:57+05:30 lock=workloads/images.lock.json verify_only=1 args=  hello
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+# import-images 2026-11-27T17:52:08+05:30 lock=workloads/images.lock.json verify_only=1 args=  hello
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+# import-images 2026-11-27T17:52:13+05:30 lock=workloads/images.lock.json verify_only=1 args=  hello
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+# import-images 2026-11-27T17:52:20+05:30 lock=workloads/images.lock.json verify_only=1 args=  hello
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+# import-images 2026-11-27T17:52:26+05:30 lock=workloads/images.lock.json verify_only=1 args=  hello
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+# import-images 2026-11-27T17:52:33+05:30 lock=workloads/images.lock.json verify_only=1 args=  hello
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+# import-images 2026-11-27T17:52:39+05:30 lock=workloads/images.lock.json verify_only=1 args=  hello
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID

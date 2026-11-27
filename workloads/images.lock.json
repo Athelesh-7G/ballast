@@ -1,0 +1,43 @@
+{
+  "images": {
+    "benign-work": {
+      "archive": "benign-work-v1.tar",
+      "archive_sha256": "28878d7f3623918586c344443d1f501ae5a0358c9dd0fa523f8a95b90fbe3b64",
+      "binary": "work",
+      "binary_sha256": "fe6d1a572a4332b825680c3a736658d2d35b744b388461e8cca06ecff0c3d3b0",
+      "built_at": "2026-11-27T17:43:57+05:30",
+      "compiler": "ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0",
+      "docker_tag": "local/benign-work:v1",
+      "entrypoint": "/work",
+      "image_created": "2026-11-27T17:43:57.795208162+05:30",
+      "image_id": "sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c",
+      "image_ref": "local/benign-work:v1",
+      "layer_diff_id": "sha256:797e71a9bd2ccb3b24be41b94211d214bd3c3617aa84b5202eb5757a79fc8e71",
+      "manifest_digest": "sha256:a979c356e34f630eaca7aa7269ebf9c745dadbedce203b1a1f9c4317e0fdf095",
+      "rootfs_tar_sha256": "797e71a9bd2ccb3b24be41b94211d214bd3c3617aa84b5202eb5757a79fc8e71",
+      "source": "workloads/benign-work/work.c",
+      "source_commit": "14c68ce8ad56aa4112a338dad3a9ae7ec9de89f1",
+      "source_sha256": "1b789f22a1c257fb14c30e8f478d00cbc4b2950c8bf3dcbb584068218cfe7794"
+    },
+    "hello": {
+      "archive": "hello-v1.tar",
+      "archive_sha256": "e655b13cc9427fd87ca20416d4b9762b3c26ff3b6d5994f39addbff6e7c2e768",
+      "binary": "hello",
+      "binary_sha256": "95f3eda718f39fe70cc5b36335f129cbdcce977b2485fcce07da3465d12e28ea",
+      "built_at": "2026-11-27T17:43:57+05:30",
+      "compiler": "ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0",
+      "docker_tag": "local/hello:v1",
+      "entrypoint": "/hello",
+      "image_created": "2026-11-27T17:43:57.404638415+05:30",
+      "image_id": "sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d",
+      "image_ref": "local/hello:v1",
+      "layer_diff_id": "sha256:f31517be0f0ab3b212a9df1171c2f87078b29a4acd7aa6355bccf4e50658a417",
+      "manifest_digest": "sha256:525b5f7dcf9bfb082c866b9cf2b75e1ff67a7251cc989b1a9d8a63595c0ae70b",
+      "rootfs_tar_sha256": "f31517be0f0ab3b212a9df1171c2f87078b29a4acd7aa6355bccf4e50658a417",
+      "source": "workloads/hello/hello.c",
+      "source_commit": "14c68ce8ad56aa4112a338dad3a9ae7ec9de89f1",
+      "source_sha256": "e24c7d4659776893103e0276145a049a52269c29f27638b9771677060d2707df"
+    }
+  },
+  "schema": 1
+}

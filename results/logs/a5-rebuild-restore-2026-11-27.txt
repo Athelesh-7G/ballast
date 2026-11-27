@@ -1,0 +1,62 @@
+# A5 5.6 rebuild-restore proof 2026-11-27T17:51:54+05:30; image build results/logs/build-20261127-175014.txt (no package rebuild)
+## archives + lock before restore:
+e655b13cc9427fd87ca20416d4b9762b3c26ff3b6d5994f39addbff6e7c2e768  build/images/hello-v1.tar
+28878d7f3623918586c344443d1f501ae5a0358c9dd0fa523f8a95b90fbe3b64  build/images/benign-work-v1.tar
+465aeb42eaa911ea7c25893cac85daaaa2b1ef968b885a20c9047605e0d0f156  workloads/images.lock.json
+## re-pin + verify + target-check
+VERDICT: TIMING-READY
+pid: 37432 (qemu-system-x86); pidfile: /home/athelesh-b/ballast/qnx-vm/output/qemu.pid
+threads checked: 8; mismatching: 0
+power profile: performance
+VERDICT: TIMING-READY
+# target-check 2026-11-27T17:51:54+05:30
+PASS  sshd     permitrootlogin=without-password passwordauthentication=no
+PASS  ham      Ham Pid 290835 (/system/bin/ham), Guardian Pid 307220 (/system/bin/ham)
+PASS  boot_id  3cbc2e0ecd4901af64b4dbb8b2265341 (mode 0444, 33 bytes)
+PASS  qcmgr    pid 327702
+RESULT: 4 PASS, 0 FAIL
+target-check exit=0
+## verify-only (expect both missing, non-zero)
+# import-images 2026-11-27T17:51:54+05:30 lock=workloads/images.lock.json verify_only=1 args= --all 
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive: ok; target: absent
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: absent
+verify-only result: NOT all present/matching
+verify-only exit=1
+## import --all
+# import-images 2026-11-27T17:51:55+05:30 lock=workloads/images.lock.json verify_only=0 args= --all 
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive sha256 OK (28878d7f3623918586c344443d1f501ae5a0358c9dd0fa523f8a95b90fbe3b64)
+   absent on target (confirmed just now): importing
+   staged /data/var/ballast_stage/benign-work-v1.tar (sha256 verified on target)
+   qcmctl image import exit=0: sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c
+   imported and verified (image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c); staged archive deleted
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive sha256 OK (e655b13cc9427fd87ca20416d4b9762b3c26ff3b6d5994f39addbff6e7c2e768)
+   absent on target (confirmed just now): importing
+   staged /data/var/ballast_stage/hello-v1.tar (sha256 verified on target)
+   qcmctl image import exit=0: sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d
+   imported and verified (image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d); staged archive deleted
+import exit=0
+## verify-only (expect exit 0)
+# import-images 2026-11-27T17:51:57+05:30 lock=workloads/images.lock.json verify_only=1 args= --all 
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive: ok; target: match
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+verify-only exit=0
+## smoke
+precondition: local/hello:v1 present with the locked image ID
+pod ballast-smoke-hello-pod created: f828aed8afca511c5c32fa2beabcd349e6629c4a3ec2a484b51c1d21bc418bba
+container ballast-smoke-hello created: 59c75bc02b616d08d99b979d266daa3ce0398eba1c695929fc733881aa268219 (run_as_user 10)
+   Hello from a QNX container! tick=0
+-- cleanup (created: pod=1 container=1 staged=1)
+-- leftovers: containers/pods named ballast-smoke-hello/ballast-smoke-hello-pod: ''; staged json: ''
+SMOKE hello: PASS (tick seen: 1; log results/logs/container-smoke-hello-20261127-175157.txt)
+smoke exit=0
+## archives + lock after restore (must equal before):
+e655b13cc9427fd87ca20416d4b9762b3c26ff3b6d5994f39addbff6e7c2e768  build/images/hello-v1.tar
+28878d7f3623918586c344443d1f501ae5a0358c9dd0fa523f8a95b90fbe3b64  build/images/benign-work-v1.tar
+465aeb42eaa911ea7c25893cac85daaaa2b1ef968b885a20c9047605e0d0f156  workloads/images.lock.json

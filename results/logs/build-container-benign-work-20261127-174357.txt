@@ -1,0 +1,40 @@
+# build-container-image benign-work 20261127-174357 rebuild=0
+def: name=benign-work source=workloads/benign-work/work.c binary=work entrypoint=/work tag=v1 image_ref=local/benign-work:v1
++ qcc -V gcc_ntox86_64 -static -Wall -Wextra -Werror -o build/images/stage/benign-work/work workloads/benign-work/work.c
+rootfs tar:
+  drwxr-xr-x 0/0               0 1970-01-01 05:30 ./
+  -rwxr-xr-x 0/0         1125624 1970-01-01 05:30 ./work
++ docker import --platform linux/amd64 --change 'ENTRYPOINT ["/work"]' rootfs.tar local/benign-work:v1
+sha256:a979c356e34f630eaca7aa7269ebf9c745dadbedce203b1a1f9c4317e0fdf095
++ docker save local/benign-work:v1 -o build/images/benign-work-v1.tar
+archive checks: config blob name == its sha256; one layer; diffID == rootfs tar sha256; RepoTags has local/benign-work:v1: OK
+lock diff (workloads/images.lock.json):
+  --- /home/athelesh-b/ballast/build/images/stage/benign-work/lock.before.json	2026-11-27 17:43:57.976070079 +0530
+  +++ /home/athelesh-b/ballast/workloads/images.lock.json	2026-11-27 17:43:57.989296011 +0530
+  @@ -1,5 +1,24 @@
+   {
+     "images": {
+  +    "benign-work": {
+  +      "archive": "benign-work-v1.tar",
+  +      "archive_sha256": "28878d7f3623918586c344443d1f501ae5a0358c9dd0fa523f8a95b90fbe3b64",
+  +      "binary": "work",
+  +      "binary_sha256": "fe6d1a572a4332b825680c3a736658d2d35b744b388461e8cca06ecff0c3d3b0",
+  +      "built_at": "2026-11-27T17:43:57+05:30",
+  +      "compiler": "ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0",
+  +      "docker_tag": "local/benign-work:v1",
+  +      "entrypoint": "/work",
+  +      "image_created": "2026-11-27T17:43:57.795208162+05:30",
+  +      "image_id": "sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c",
+  +      "image_ref": "local/benign-work:v1",
+  +      "layer_diff_id": "sha256:797e71a9bd2ccb3b24be41b94211d214bd3c3617aa84b5202eb5757a79fc8e71",
+  +      "manifest_digest": "sha256:a979c356e34f630eaca7aa7269ebf9c745dadbedce203b1a1f9c4317e0fdf095",
+  +      "rootfs_tar_sha256": "797e71a9bd2ccb3b24be41b94211d214bd3c3617aa84b5202eb5757a79fc8e71",
+  +      "source": "workloads/benign-work/work.c",
+  +      "source_commit": "14c68ce8ad56aa4112a338dad3a9ae7ec9de89f1",
+  +      "source_sha256": "1b789f22a1c257fb14c30e8f478d00cbc4b2950c8bf3dcbb584068218cfe7794"
+  +    },
+       "hello": {
+         "archive": "hello-v1.tar",
+         "archive_sha256": "e655b13cc9427fd87ca20416d4b9762b3c26ff3b6d5994f39addbff6e7c2e768",
+docker tag created/updated on the host: local/benign-work:v1 (sha256:a979c356e34f630eaca7aa7269ebf9c745dadbedce203b1a1f9c4317e0fdf095)
+BUILT benign-work: build/images/benign-work-v1.tar sha256 28878d7f3623918586c344443d1f501ae5a0358c9dd0fa523f8a95b90fbe3b64; image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c; log results/logs/build-container-benign-work-20261127-174357.txt

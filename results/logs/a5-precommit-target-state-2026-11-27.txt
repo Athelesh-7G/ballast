@@ -1,0 +1,21 @@
+# A5 pre-commit target state 2026-11-27T17:53:54+05:30 (QEMU pid 37432)
+$ qcmctl pod list
+NAME   POD ID   STATE   CREATED   
+$ qcmctl container list
+NAME   CONTAINER ID   STATE   CREATED   
+$ qcmctl image list
+REPOSITORY          TAG   IMAGE ID       CREATED               SIZE     
+local/benign-work   v1    09078831cdbc   2026-11-27T17:43:57   466.38kB 
+local/hello         v1    becc439da899   2026-11-27T17:43:57   463.44kB 
+$ ls -la /data/var/ballast_stage
+total 16
+drwx------   2 root root 4096 2026-11-27 12:22 .
+drwxr-xr-x  12 root root 4096 2026-11-27 12:21 ..
+smoke-test leftovers in staging: 0
+## Task 6 check-ignore
+.gitignore:20:build/	build/images/hello-v1.tar
+.gitignore:20:build/	build/images/old/x.tar
+::	workloads/images.lock.json
+::	workloads/images.def
+::	workloads/templates/pod.json.tmpl
+::	workloads/templates/container.json.tmpl

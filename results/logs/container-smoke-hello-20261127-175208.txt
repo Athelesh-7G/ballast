@@ -1,0 +1,10 @@
+# container-smoke hello (local/hello:v1) 2026-11-27T17:52:08+05:30
+precondition: local/hello:v1 present with the locked image ID
+pod ballast-smoke-hello-pod created: c2caa3d50784b566e07fb289b109a3dc2e6128c0ad276f6658b05b42c8f05ecb
+Terminated
+-- cleanup (created: pod=1 container=0 staged=1)
+   pod remove exit=0
+-- leftovers: containers/pods named ballast-smoke-hello/ballast-smoke-hello-pod: ''; staged json: ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+SMOKE hello: FAIL (tick seen: 0; log results/logs/container-smoke-hello-20261127-175208.txt)

@@ -1,0 +1,170 @@
+#!/usr/bin/env bash
+# scripts/build-container-image.sh: build ONE container package archive and pin it (A5, gate G2, §17).
+#
+#   scripts/build-container-image.sh <name> [--rebuild]
+#
+# <name> comes from workloads/images.def. Steps (host only; never touches the target):
+#   qcc -V gcc_ntox86_64 -static -Wall -Wextra -Werror  ->  build/images/stage/<name>/rootfs/<binary>
+#   deterministic rootfs tar (GNU tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner)
+#   docker import --platform linux/amd64 --change 'ENTRYPOINT ["<entrypoint>"]'  ->  local/<name>:<tag>
+#   docker save  ->  build/images/<name>-<tag>.tar   (the file the lock pins and import ships)
+# Then the entry <name> in workloads/images.lock.json is rewritten (only that entry) with the
+# archive SHA-256, rootfs tar SHA-256, image ID (= config digest, what QNX lists), manifest digest,
+# layer diffID, source SHA-256 and commit, binary SHA-256, compiler version and build time.
+# Measured in A5 (PLATFORM_FACTS): the rootfs tar and the diffID are reproducible, but the
+# config digest and the archive are not (docker import stamps "created"), so an archive is built
+# ONCE and pinned; import never rebuilds.
+# Refuses if the archive exists, unless --rebuild (then the old archive is moved to
+# build/images/old/, never deleted). The source file must be committed (clean in git).
+set -euo pipefail
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DEF="${REPO}/workloads/images.def"
+LOCK="${REPO}/workloads/images.lock.json"
+OUT="${REPO}/build/images"
+SDP_ENV="${HOME}/qnx805/qnxsdp-env.sh"
+
+usage() { echo "usage: $0 <name> [--rebuild]   (names: $(awk '!/^#/ && NF {printf "%s ", $1}' "${DEF}"))" >&2; exit 2; }
+NAME=""; REBUILD=0
+for a in "$@"; do
+  case "${a}" in
+    --rebuild) REBUILD=1 ;;
+    -*) usage ;;
+    *) [ -z "${NAME}" ] || usage; NAME="${a}" ;;
+  esac
+done
+[ -n "${NAME}" ] || usage
+
+read -r _ SRC BIN ENTRY TAG < <(awk -v n="${NAME}" '!/^#/ && $1 == n {print; exit}' "${DEF}") || true
+[ -n "${SRC:-}" ] && [ -n "${TAG:-}" ] || { echo "error: '${NAME}' not in ${DEF#"${REPO}"/}" >&2; usage; }
+[[ "${BIN}" =~ ^[A-Za-z0-9._-]+$ ]] && [[ "${ENTRY}" == "/${BIN}" ]] || { echo "error: bad binary/entrypoint for ${NAME}" >&2; exit 2; }
+REF="local/${NAME}:${TAG}"
+ARCH="${NAME}-${TAG}.tar"
+[ -f "${REPO}/${SRC}" ] || { echo "error: source ${SRC} missing" >&2; exit 1; }
+if [ -n "$(git -C "${REPO}" status --porcelain -- "${SRC}")" ]; then
+  echo "error: ${SRC} has uncommitted changes; commit it first so the lock can name its commit" >&2; exit 1
+fi
+mkdir -p "${OUT}"
+if [ -e "${OUT}/${ARCH}" ]; then
+  if [ "${REBUILD}" -ne 1 ]; then
+    echo "REFUSED: ${OUT#"${REPO}"/}/${ARCH} exists (pinned in the lock). Use --rebuild to replace it (the old one is kept in build/images/old/)." >&2
+    exit 1
+  fi
+fi
+
+mkdir -p "${REPO}/results/logs"
+TS="$(date +%Y%m%d-%H%M%S)"
+LOG="${REPO}/results/logs/build-container-${NAME}-${TS}.txt"
+exec > >(tee -a "${LOG}") 2>&1
+echo "# build-container-image ${NAME} ${TS} rebuild=${REBUILD}"
+echo "def: name=${NAME} source=${SRC} binary=${BIN} entrypoint=${ENTRY} tag=${TAG} image_ref=${REF}"
+
+if [ -e "${OUT}/${ARCH}" ]; then
+  mkdir -p "${OUT}/old"
+  mv -n "${OUT}/${ARCH}" "${OUT}/old/${NAME}-${TAG}.${TS}.tar"
+  [ ! -e "${OUT}/${ARCH}" ] || { echo "error: could not move the old archive aside" >&2; exit 1; }
+  echo "--rebuild: old archive moved to build/images/old/${NAME}-${TAG}.${TS}.tar"
+fi
+
+ST="${OUT}/stage/${NAME}"
+rm -rf "${ST}"   # staging only (ignored build/ area; regenerated every build)
+mkdir -p "${ST}/rootfs"
+QCC_VERSION="$(
+  set +u
+  # shellcheck disable=SC1090
+  source "${SDP_ENV}" > /dev/null
+  ntox86_64-gcc --version | head -n 1
+)"
+echo "+ qcc -V gcc_ntox86_64 -static -Wall -Wextra -Werror -o build/images/stage/${NAME}/${BIN} ${SRC}"
+(
+  set +u
+  # shellcheck disable=SC1090
+  source "${SDP_ENV}" > /dev/null
+  qcc -V gcc_ntox86_64 -static -Wall -Wextra -Werror -o "${ST}/${BIN}" "${REPO}/${SRC}"
+) || { echo "COMPILE FAILED" >&2; exit 1; }
+file -b "${ST}/${BIN}" | grep -q 'statically linked' || { echo "error: ${BIN} is not statically linked" >&2; exit 1; }
+install -m 0755 "${ST}/${BIN}" "${ST}/rootfs/${BIN}"
+chmod 0755 "${ST}/rootfs"
+tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --format=gnu -C "${ST}/rootfs" -cf "${ST}/rootfs.tar" .
+echo "rootfs tar:"; tar -tvf "${ST}/rootfs.tar" | sed 's/^/  /'
+
+echo "+ docker import --platform linux/amd64 --change 'ENTRYPOINT [\"${ENTRY}\"]' rootfs.tar ${REF}"
+docker import --platform linux/amd64 --change "ENTRYPOINT [\"${ENTRY}\"]" "${ST}/rootfs.tar" "${REF}"
+echo "+ docker save ${REF} -o build/images/${ARCH}"
+docker save "${REF}" -o "${OUT}/${ARCH}"
+
+# Read the pinned values back out of the archive itself and cross-check them.
+X="${ST}/extract"; mkdir -p "${X}"
+tar -xf "${OUT}/${ARCH}" -C "${X}" manifest.json index.json
+python3 - "${X}" "${OUT}/${ARCH}" "${ST}/rootfs.tar" "${REF}" > "${ST}/values.env" <<'EOF'
+import hashlib, json, sys, tarfile
+x, archive, rootfs, ref = sys.argv[1:5]
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+man = json.load(open(f"{x}/manifest.json"))
+idx = json.load(open(f"{x}/index.json"))
+assert len(man) == 1 and len(idx["manifests"]) == 1, "expected exactly one image in the archive"
+cfg_path = man[0]["Config"]
+with tarfile.open(archive) as t:
+    cfg_bytes = t.extractfile(cfg_path).read()
+cfg_digest = hashlib.sha256(cfg_bytes).hexdigest()
+assert cfg_path == f"blobs/sha256/{cfg_digest}", "config blob name does not match its content"
+cfg = json.loads(cfg_bytes)
+diff_ids = cfg["rootfs"]["diff_ids"]
+assert len(diff_ids) == 1, "expected exactly one layer"
+rootfs_sha = sha(rootfs)
+assert diff_ids[0] == f"sha256:{rootfs_sha}", f"diffID {diff_ids[0]} != rootfs tar sha256 {rootfs_sha}"
+assert ref in man[0]["RepoTags"], f"{ref} not in RepoTags {man[0]['RepoTags']}"
+print(f"ARCHIVE_SHA256={sha(archive)}")
+print(f"ROOTFS_TAR_SHA256={rootfs_sha}")
+print(f"IMAGE_ID=sha256:{cfg_digest}")
+print(f"MANIFEST_DIGEST={idx['manifests'][0]['digest']}")
+print(f"LAYER_DIFF_ID={diff_ids[0]}")
+print(f"CREATED={cfg.get('created', '')}")
+EOF
+# shellcheck disable=SC1091
+. "${ST}/values.env"
+echo "archive checks: config blob name == its sha256; one layer; diffID == rootfs tar sha256; RepoTags has ${REF}: OK"
+
+SRC_SHA="$(sha256sum < "${REPO}/${SRC}" | cut -c1-64)"
+SRC_COMMIT="$(git -C "${REPO}" log -1 --format=%H -- "${SRC}")"
+BIN_SHA="$(sha256sum < "${ST}/${BIN}" | cut -c1-64)"
+[ -f "${LOCK}" ] || printf '{\n  "schema": 1,\n  "images": {}\n}\n' > "${LOCK}"
+cp "${LOCK}" "${ST}/lock.before.json"
+python3 - "${LOCK}" <<EOF
+import json, sys
+p = sys.argv[1]
+lock = json.load(open(p))
+lock.setdefault("schema", 1)
+lock.setdefault("images", {})
+lock["images"]["${NAME}"] = {
+    "image_ref": "${REF}",
+    "archive": "${ARCH}",
+    "archive_sha256": "${ARCHIVE_SHA256}",
+    "rootfs_tar_sha256": "${ROOTFS_TAR_SHA256}",
+    "image_id": "${IMAGE_ID}",
+    "manifest_digest": "${MANIFEST_DIGEST}",
+    "layer_diff_id": "${LAYER_DIFF_ID}",
+    "image_created": "${CREATED}",
+    "source": "${SRC}",
+    "source_sha256": "${SRC_SHA}",
+    "source_commit": "${SRC_COMMIT}",
+    "binary": "${BIN}",
+    "binary_sha256": "${BIN_SHA}",
+    "entrypoint": "${ENTRY}",
+    "compiler": "${QCC_VERSION}",
+    "built_at": "$(date -Iseconds)",
+    "docker_tag": "${REF}",
+}
+with open(p, "w") as f:
+    json.dump(lock, f, indent=2, sort_keys=True)
+    f.write("\n")
+EOF
+echo "lock diff (workloads/images.lock.json):"
+diff -u "${ST}/lock.before.json" "${LOCK}" | sed 's/^/  /' || true
+echo "docker tag created/updated on the host: ${REF} ($(docker image inspect "${REF}" --format '{{.Id}}'))"
+echo "BUILT ${NAME}: build/images/${ARCH} sha256 ${ARCHIVE_SHA256}; image_id ${IMAGE_ID}; log ${LOG#"${REPO}"/}"

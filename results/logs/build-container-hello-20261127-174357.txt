@@ -1,0 +1,42 @@
+# build-container-image hello 20261127-174357 rebuild=0
+def: name=hello source=workloads/hello/hello.c binary=hello entrypoint=/hello tag=v1 image_ref=local/hello:v1
++ qcc -V gcc_ntox86_64 -static -Wall -Wextra -Werror -o build/images/stage/hello/hello workloads/hello/hello.c
+rootfs tar:
+  drwxr-xr-x 0/0               0 1970-01-01 05:30 ./
+  -rwxr-xr-x 0/0         1118416 1970-01-01 05:30 ./hello
++ docker import --platform linux/amd64 --change 'ENTRYPOINT ["/hello"]' rootfs.tar local/hello:v1
+sha256:525b5f7dcf9bfb082c866b9cf2b75e1ff67a7251cc989b1a9d8a63595c0ae70b
++ docker save local/hello:v1 -o build/images/hello-v1.tar
+archive checks: config blob name == its sha256; one layer; diffID == rootfs tar sha256; RepoTags has local/hello:v1: OK
+lock diff (workloads/images.lock.json):
+  --- /home/athelesh-b/ballast/build/images/stage/hello/lock.before.json	2026-11-27 17:43:57.590466032 +0530
+  +++ /home/athelesh-b/ballast/workloads/images.lock.json	2026-11-27 17:43:57.605517282 +0530
+  @@ -1,4 +1,24 @@
+   {
+  -  "schema": 1,
+  -  "images": {}
+  +  "images": {
+  +    "hello": {
+  +      "archive": "hello-v1.tar",
+  +      "archive_sha256": "e655b13cc9427fd87ca20416d4b9762b3c26ff3b6d5994f39addbff6e7c2e768",
+  +      "binary": "hello",
+  +      "binary_sha256": "95f3eda718f39fe70cc5b36335f129cbdcce977b2485fcce07da3465d12e28ea",
+  +      "built_at": "2026-11-27T17:43:57+05:30",
+  +      "compiler": "ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0",
+  +      "docker_tag": "local/hello:v1",
+  +      "entrypoint": "/hello",
+  +      "image_created": "2026-11-27T17:43:57.404638415+05:30",
+  +      "image_id": "sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d",
+  +      "image_ref": "local/hello:v1",
+  +      "layer_diff_id": "sha256:f31517be0f0ab3b212a9df1171c2f87078b29a4acd7aa6355bccf4e50658a417",
+  +      "manifest_digest": "sha256:525b5f7dcf9bfb082c866b9cf2b75e1ff67a7251cc989b1a9d8a63595c0ae70b",
+  +      "rootfs_tar_sha256": "f31517be0f0ab3b212a9df1171c2f87078b29a4acd7aa6355bccf4e50658a417",
+  +      "source": "workloads/hello/hello.c",
+  +      "source_commit": "14c68ce8ad56aa4112a338dad3a9ae7ec9de89f1",
+  +      "source_sha256": "e24c7d4659776893103e0276145a049a52269c29f27638b9771677060d2707df"
+  +    }
+  +  },
+  +  "schema": 1
+   }
+docker tag created/updated on the host: local/hello:v1 (sha256:525b5f7dcf9bfb082c866b9cf2b75e1ff67a7251cc989b1a9d8a63595c0ae70b)
+BUILT hello: build/images/hello-v1.tar sha256 e655b13cc9427fd87ca20416d4b9762b3c26ff3b6d5994f39addbff6e7c2e768; image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d; log results/logs/build-container-hello-20261127-174357.txt

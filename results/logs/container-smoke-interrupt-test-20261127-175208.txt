@@ -1,0 +1,8 @@
+# container-smoke-interrupt-test hello at=[1 2 3 4 6] 2026-11-27T17:52:08+05:30 (QEMU pid 37432)
+TERM at 1s: exit 124; verdict line: 'SMOKE hello: FAIL (tick seen: 0; log results/logs/container-smoke-hello-20261127-175208.txt)'; leftovers: [] -> ok
+TERM at 2s: exit 124; verdict line: 'SMOKE hello: PASS (tick seen: 1; log results/logs/container-smoke-hello-20261127-175213.txt)'; leftovers: [] -> ok
+TERM at 3s: exit 124; verdict line: 'SMOKE hello: PASS (tick seen: 1; log results/logs/container-smoke-hello-20261127-175220.txt)'; leftovers: [] -> ok
+TERM at 4s: exit 0; verdict line: 'SMOKE hello: PASS (tick seen: 1; log results/logs/container-smoke-hello-20261127-175226.txt)'; leftovers: [] -> ok
+TERM at 6s: exit 0; verdict line: 'SMOKE hello: PASS (tick seen: 1; log results/logs/container-smoke-hello-20261127-175233.txt)'; leftovers: [] -> ok
+normal run: exit 0; SMOKE hello: PASS (tick seen: 1; log results/logs/container-smoke-hello-20261127-175239.txt); leftovers: []
+RESULT: PASS

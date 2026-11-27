@@ -1,0 +1,202 @@
+# A5 Task 5 tests 2026-11-27T17:44:20+05:30 (QEMU pid 26274; pin --verify TIMING-READY; target-check 4/4 PASS)
+## 5.3 idempotency: import --all a second time
+-- staging dir BEFORE:
+drwx------  2 root root 4096 2026-11-27 12:14 /data/var/ballast_stage
+drwx------   2 root root 4096 2026-11-27 12:14 .
+drwxr-xr-x  12 root root 4096 2026-11-27 12:09 ..
+REPOSITORY          TAG   IMAGE ID       CREATED               SIZE     
+local/benign-work   v1    09078831cdbc   2026-11-27T17:43:57   466.38kB 
+local/hello         v1    becc439da899   2026-11-27T17:43:57   463.44kB 
+(waited 61 s so any write would change the minute-resolution mtime)
+# import-images 2026-11-27T17:45:21+05:30 lock=workloads/images.lock.json verify_only=0 args= --all 
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive sha256 OK (28878d7f3623918586c344443d1f501ae5a0358c9dd0fa523f8a95b90fbe3b64)
+   already present with the locked image ID: skip
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive sha256 OK (e655b13cc9427fd87ca20416d4b9762b3c26ff3b6d5994f39addbff6e7c2e768)
+   already present with the locked image ID: skip
+import exit=0
+-- staging dir AFTER:
+drwx------  2 root root 4096 2026-11-27 12:14 /data/var/ballast_stage
+drwx------   2 root root 4096 2026-11-27 12:14 .
+drwxr-xr-x  12 root root 4096 2026-11-27 12:09 ..
+REPOSITORY          TAG   IMAGE ID       CREATED               SIZE     
+local/benign-work   v1    09078831cdbc   2026-11-27T17:43:57   466.38kB 
+local/hello         v1    becc439da899   2026-11-27T17:43:57   463.44kB 
+
+## 5.4 negative tests
+-- real lock and archives BEFORE:
+465aeb42eaa911ea7c25893cac85daaaa2b1ef968b885a20c9047605e0d0f156  workloads/images.lock.json
+e655b13cc9427fd87ca20416d4b9762b3c26ff3b6d5994f39addbff6e7c2e768  build/images/hello-v1.tar
+28878d7f3623918586c344443d1f501ae5a0358c9dd0fa523f8a95b90fbe3b64  build/images/benign-work-v1.tar
+flipped one bit of byte 241152 in build/images/neg/hello-v1-corrupt.tar
+temp locks: lock-corrupt (hello archive -> neg/hello-v1-corrupt.tar), lock-wrongid (hello image_id sha256:000...1), lock-recovery (benign-work image_id last hex changed)
+-- target BEFORE:
+  File "<string>", line 1
+    import sys; d=sys.stdin.read(); i=d.index("["); print(d[:i].strip()); import json; print(" | ".join(f"{x[\"id\"]}:{x[\"repo_tags\"][0]} {x[\"spec\"][\"image\"][:19]}" for x in json.loads(d[i:])))
+                                                                                                              ^
+SyntaxError: unexpected character after line continuation character
+
+### N1 corrupted archive copy -> expect exit 3, nothing copied
+# import-images 2026-11-27T17:45:41+05:30 lock=build/neg/lock-corrupt.json verify_only=0 args=  hello
+== hello: local/hello:v1 (archive neg/hello-v1-corrupt.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+REFUSED (exit 3): local archive sha256-mismatch(ddb7e56269a5ef876fa8f881ee2d66a6d3c99d5204d246ae537a0132fe27e5ca); expected sha256 e655b13cc9427fd87ca20416d4b9762b3c26ff3b6d5994f39addbff6e7c2e768; nothing copied
+exit=3
+-- target AFTER N1:
+  File "<string>", line 1
+    import sys; d=sys.stdin.read(); i=d.index("["); print(d[:i].strip()); import json; print(" | ".join(f"{x[\"id\"]}:{x[\"repo_tags\"][0]} {x[\"spec\"][\"image\"][:19]}" for x in json.loads(d[i:])))
+                                                                                                              ^
+SyntaxError: unexpected character after line continuation character
+
+### N2 lock image_id disagrees with the target -> expect exit 4, nothing changed
+# import-images 2026-11-27T17:45:41+05:30 lock=build/neg/lock-wrongid.json verify_only=0 args=  hello
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:0000000000000000000000000000000000000000000000000000000000000001)
+   local archive sha256 OK (e655b13cc9427fd87ca20416d4b9762b3c26ff3b6d5994f39addbff6e7c2e768)
+REFUSED (exit 4): local/hello:v1 is on the target with a different image: [{"image": "sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d", "repo_digests": ["sha256:525b5f7dcf9bfb082c866b9cf2b75e1ff67a7251cc989b1a9d8a63595c0ae70b"]}]; nothing changed
+exit=4
+-- target AFTER N2:
+  File "<string>", line 1
+    import sys; d=sys.stdin.read(); i=d.index("["); print(d[:i].strip()); import json; print(" | ".join(f"{x[\"id\"]}:{x[\"repo_tags\"][0]} {x[\"spec\"][\"image\"][:19]}" for x in json.loads(d[i:])))
+                                                                                                              ^
+SyntaxError: unexpected character after line continuation character
+
+### N3 build-container-image.sh on an existing archive without --rebuild -> refused
+REFUSED: build/images/hello-v1.tar exists (pinned in the lock). Use --rebuild to replace it (the old one is kept in build/images/old/).
+exit=1
+-- real lock and archives AFTER N1-N3:
+465aeb42eaa911ea7c25893cac85daaaa2b1ef968b885a20c9047605e0d0f156  workloads/images.lock.json
+e655b13cc9427fd87ca20416d4b9762b3c26ff3b6d5994f39addbff6e7c2e768  build/images/hello-v1.tar
+28878d7f3623918586c344443d1f501ae5a0358c9dd0fa523f8a95b90fbe3b64  build/images/benign-work-v1.tar
+
+### RE-RUN of N1 and N2 with a working target-state snapshot (the first run's snapshot helper had a Python quoting bug; N1/N2 are non-mutating)
+-- target BEFORE:
+staging dir: (empty listing)
+images: local/benign-work:v1 sha256:09078831cdbc | local/hello:v1 sha256:becc439da899
+N1 exit=3 : REFUSED (exit 3): local archive sha256-mismatch(ddb7e56269a5ef876fa8f881ee2d66a6d3c99d5204d246ae537a0132fe27e5ca); expected sha256 e655b13cc9427fd87ca20416d4b9762b3c26ff3b6d5994f39addbff6e7c2e768; nothing copied
+-- target AFTER N1:
+staging dir: (empty listing)
+images: local/benign-work:v1 sha256:09078831cdbc | local/hello:v1 sha256:becc439da899
+N2 exit=4 : REFUSED (exit 4): local/hello:v1 is on the target with a different image: [{"image": "sha2...
+-- target AFTER N2:
+staging dir: (empty listing)
+images: local/benign-work:v1 sha256:09078831cdbc | local/hello:v1 sha256:becc439da899
+
+### N4 failure-recovery path (temp lock build/neg/lock-recovery.json: benign-work image_id = sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d760; real = sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+-- step 1: remove benign-work from the target with the proven command
+remove exit=0
+staging dir: (empty listing)
+images: local/hello:v1 sha256:becc439da899
+-- step 2: import benign-work under the deliberately wrong lock
+# import-images 2026-11-27T17:46:05+05:30 lock=build/neg/lock-recovery.json verify_only=0 args=  benign-work
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d760)
+   local archive sha256 OK (28878d7f3623918586c344443d1f501ae5a0358c9dd0fa523f8a95b90fbe3b64)
+   absent on target (confirmed just now): importing
+   staged /data/var/ballast_stage/benign-work-v1.tar (sha256 verified on target)
+   qcmctl image import exit=0: sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c
+IMPORT FAILED or VERIFY MISMATCH for local/benign-work:v1: import exit 0; target state now: mismatch [{"image": "sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c", "repo_digests": ["sha256:a979c356e34f630eaca7aa7269ebf9c745dadbedce203b1a1f9c4317e0fdf095"]}]
+   staged archive kept: /data/var/ballast_stage/benign-work-v1.tar
+   full target image list (json):
+     [{"id":"local/hello","repo_tags":["v1"],"repo_digests":["sha256:525b5f7dcf9bfb082c866b9cf2b75e1ff67a7251cc989b1a9d8a63595c0ae70b"],"size":474564,"uid":{"value":0},"username":"2026-11-27T17:43:57.404638415+05:30","spec":{"image":"sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d"},"pinned":false},{"id":"local/benign-work","repo_tags":["v1"],"repo_digests":["sha256:a979c356e34f630eaca7aa7269ebf9c745dadbedce203b1a1f9c4317e0fdf095"],"size":477570,"uid":{"value":0},"username":"2026-11-27T17:43:57.795208162+05:30","spec":{"image":"sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c"},"pinned":false}]
+   local/benign-work:v1 exists and was created by this invocation (absent before our import): removing it by image_ref
+   qcmctl image remove local/benign-work:v1 exit=0: 
+   removal verified: local/benign-work:v1 no longer listed
+EXIT 5: failed import cleaned up (only the image this invocation created was removed); staged archive kept; no further imports
+N4 exit=5 (expected 5)
+-- target AFTER N4 (expect: benign-work absent, staged archive kept, hello untouched):
+staging dir: -rw------- 1 root root 485376 2026-11-27 12:16 benign-work-v1.tar
+images: local/hello:v1 sha256:becc439da899
+-- step 3: remove the kept staged archive, then restore with the real lock
+# import-images 2026-11-27T17:46:07+05:30 lock=workloads/images.lock.json verify_only=0 args=  benign-work
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive sha256 OK (28878d7f3623918586c344443d1f501ae5a0358c9dd0fa523f8a95b90fbe3b64)
+   absent on target (confirmed just now): importing
+   staged /data/var/ballast_stage/benign-work-v1.tar (sha256 verified on target)
+   qcmctl image import exit=0: sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c
+   imported and verified (image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c); staged archive deleted
+restore exit=0
+# import-images 2026-11-27T17:46:08+05:30 lock=workloads/images.lock.json verify_only=1 args= --all 
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive: ok; target: match
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+verify-only exit=0
+staging dir: (empty listing)
+images: local/hello:v1 sha256:becc439da899 | local/benign-work:v1 sha256:09078831cdbc
+-- real lock and archives AFTER all negative tests:
+465aeb42eaa911ea7c25893cac85daaaa2b1ef968b885a20c9047605e0d0f156  workloads/images.lock.json
+e655b13cc9427fd87ca20416d4b9762b3c26ff3b6d5994f39addbff6e7c2e768  build/images/hello-v1.tar
+28878d7f3623918586c344443d1f501ae5a0358c9dd0fa523f8a95b90fbe3b64  build/images/benign-work-v1.tar
+
+## smoke trap test: SIGTERM part-way through container-smoke.sh hello (timeout -s TERM 3)
+# container-smoke hello (local/hello:v1) 2026-11-27T17:46:28+05:30
+precondition: local/hello:v1 present with the locked image ID
+pod ballast-smoke-hello-pod created: 846deed768cde7c54ad0d74f51f1366a85004cff609ce6470ed97f4d3d8b07bf
+container ballast-smoke-hello created: fbd61aadb282cda5e83c4e670f522db7b35d02a19acf917d8364b65c580377ba (run_as_user 10)
+container started; waiting up to 20s for 'tick' in the logs
+logs:
+   Hello from a QNX container! tick=0
+-- cleanup (created: pod=1 container=1 staged=1)
+   container state: Running
+   stop exit=0
+   container remove exit=0
+   pod remove exit=0
+exit=124 (expected non-zero: interrupted)
+-- target lists after the interrupted run:
+NAME   CONTAINER ID   STATE   CREATED   
+NAME   POD ID   STATE   CREATED   
+
+## FIX: cleanup() now ignores INT/TERM (the 3 s run above was interrupted inside cleanup: no SMOKE verdict line). Re-test with TERM at 2 s and at 6 s (inside cleanup):
+--- timeout -s TERM 2
+# container-smoke hello (local/hello:v1) 2026-11-27T17:46:46+05:30
+precondition: local/hello:v1 present with the locked image ID
+pod ballast-smoke-hello-pod created: dbdf71c507a7e31099053c3a95d14c5dc3a5a3349d8d827bef46b003664383ab
+container ballast-smoke-hello created: 2a873cc3a1d6e23f56338a173e2a9cf15650baa2c4a680f6ebf4f6f41560facc (run_as_user 10)
+container started; waiting up to 20s for 'tick' in the logs
+logs:
+   Hello from a QNX container! tick=0
+-- cleanup (created: pod=1 container=1 staged=1)
+   container state: Running
+   stop exit=0
+exit=124
+lists:
+ballast-smoke-hello-pod   dbdf71c507a7   Ready   2026-11-27 12:16:46   
+staged: smoke-hello-ctr.json
+smoke-hello-pod.json
+--- timeout -s TERM 6
+# container-smoke hello (local/hello:v1) 2026-11-27T17:46:50+05:30
+precondition: local/hello:v1 present with the locked image ID
+FAIL: leftover from an earlier run present: ballast-smoke-hello-pod (not touched)
+-- cleanup (created: pod=0 container=0 staged=0)
+-- leftovers: containers/pods named ballast-smoke-hello/ballast-smoke-hello-pod: 'ballast-smoke-hello-pod'; staged json: '/data/var/ballast_stage/smoke-hello-ctr.json
+/data/var/ballast_stage/smoke-hello-pod.json'
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME                      POD ID         STATE   CREATED               
+   ballast-smoke-hello-pod   dbdf71c507a7   Ready   2026-11-27 12:16:46   
+SMOKE hello: FAIL (tick seen: 0; log results/logs/container-smoke-hello-20261127-174650.txt)
+exit=1
+lists:
+ballast-smoke-hello-pod   dbdf71c507a7   Ready   2026-11-27 12:16:46   
+staged: smoke-hello-ctr.json
+smoke-hello-pod.json
+
+## ROOT CAUSE of the 2 s leftover: GNU timeout signals the whole process group, which killed the logging tee; the next echo in cleanup got SIGPIPE and the script died after 'stop exit=0'. FIX: the tee in the process substitution ignores INT/TERM; cleanup ignores INT/TERM/PIPE.
+## manual removal of MY test leftover (created by the interrupted 2 s run at 17:46:46; proven commands):
+pod remove exit=0
+lists:
+staged: []
+## CORRECTION: the line above saying the FIX was applied was written before the patch; that sed had failed (delimiter clash) and the script was unchanged. The fix was applied afterwards with python (both lines verified with grep); the leftover removal above did happen (pod remove exit=0, lists empty, staging empty).
+
+## REGRESSION after the fix: TERM (process group, via timeout) at 1, 2, 3, 4, 6 s; leftovers checked after each
+--- timeout -s TERM 1
+exit=124; last output: SMOKE hello: FAIL (tick seen: 0; log results/logs/container-smoke-hello-20261127-174750.txt); leftovers (containers, pods, staged): []
+--- timeout -s TERM 2
+exit=124; last output: SMOKE hello: PASS (tick seen: 1; log results/logs/container-smoke-hello-20261127-174755.txt); leftovers (containers, pods, staged): []
+--- timeout -s TERM 3
+exit=124; last output: SMOKE hello: PASS (tick seen: 1; log results/logs/container-smoke-hello-20261127-174801.txt); leftovers (containers, pods, staged): []
+--- timeout -s TERM 4
+exit=0; last output: SMOKE hello: PASS (tick seen: 1; log results/logs/container-smoke-hello-20261127-174808.txt); leftovers (containers, pods, staged): []
+--- timeout -s TERM 6
+exit=0; last output: SMOKE hello: PASS (tick seen: 1; log results/logs/container-smoke-hello-20261127-174814.txt); leftovers (containers, pods, staged): []
+--- normal run:
+exit=0; SMOKE hello: PASS (tick seen: 1; log results/logs/container-smoke-hello-20261127-174821.txt)

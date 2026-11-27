@@ -1,0 +1,405 @@
+# A5 Task 1 facts 2026-11-27T17:38:52+05:30
+## (a) docker without sudo
+$ id -nG | tr ' ' '\n' | grep -x docker
+docker
+srw-rw---- 1 root docker 0 Nov 27 09:05 /var/run/docker.sock
+$ docker version --format ...
+client 29.1.3 / server 29.1.3 api 1.52
+exit=0
+$ docker info (selected fields)
+ServerVersion=29.1.3 StorageDriver=overlayfs DockerRootDir=/var/lib/docker Images=7 OSType=linux Arch=x86_64
+exit=0
+local/interf-qnx:v2 120a6da480e2
+local/shm-qnx:v1 e3058d91e7f0
+local/work-qnx:v1 1c6a5389040c
+local/hello-qnx:v0 b31c930fc7cd
+hello-world:latest 1e4c05b897a7
+
+## (b) qcmctl help (as root over target.sh)
+----- $ qcmctl --help
+qcmctl - QNX Container Manager Client Tool
+
+Usage:
+  qcmctl COMMAND SUBCOMMAND
+
+Commands:
+  help
+  image
+  pod
+  container
+
+Image Subcommands:
+  help
+  pull
+  import
+  list
+  remove
+  status
+
+Pod Subcommands:
+  help
+  create
+  list
+  status
+  remove
+
+Container Subcommands:
+  help
+  create
+  list
+  start
+  status
+  stop
+  remove
+  exec
+  logs
+
+Run 'qcmctl COMMAND SUBCOMMAND' with '-h' or '--help' to view command specific usage
+
+(exit=0)
+----- $ qcmctl image --help
+Image Subcommands:
+  help
+  pull
+  import
+  list
+  remove
+  status
+
+(exit=0)
+----- $ qcmctl image import --help
+
+NAME:
+    qcmctl image import - Import an image from an OCI tarball
+
+USAGE:
+    qcmctl image import [options] <image-path>
+
+OPTIONS:
+    -M, --mountpath <path>    - Mount path of the qcmgr resource manager (default: /dev/containers/qcmgr).
+    -n, --name <reg/repo>     - Import the image with given name 
+                                This is a mandatory argument
+
+(exit=0)
+----- $ qcmctl image list --help
+
+NAME:
+    qcmctl image list - Display all container images in the local store
+
+USAGE:
+    qcmctl image list [options]
+
+OPTIONS:
+    -O, --outformat <string>  - Set to 'table' for table format with column headers (default).
+                                Set to 'json' for JSON formatted output
+                                Set to 'json-auto' for a more readable JSON output with new lines and spaces
+    -M, --mountpath <path>    - Mount path of the qcmgr resource manager (default: /dev/containers/qcmgr).
+
+(exit=0)
+----- $ qcmctl image remove --help
+
+NAME:
+    qcmctl image remove - Remove an image from the local store
+
+USAGE:
+    qcmctl image remove [options] <image-id>
+
+OPTIONS:
+    -M, --mountpath <path>    - Mount path of the qcmgr resource manager (default: /dev/containers/qcmgr).
+
+(exit=0)
+----- $ qcmctl image rm --help
+Image Subcommands:
+  help
+  pull
+  import
+  list
+  remove
+  status
+
+(exit=0)
+----- $ qcmctl image delete --help
+Image Subcommands:
+  help
+  pull
+  import
+  list
+  remove
+  status
+
+(exit=0)
+----- $ qcmctl pod --help
+Pod Subcommands:
+  help
+  create
+  list
+  status
+  remove
+
+(exit=0)
+----- $ qcmctl container --help
+Container Subcommands:
+  help
+  create
+  list
+  start
+  status
+  stop
+  remove
+  exec
+  logs
+
+(exit=0)
+
+----- $ qcmctl image status --help
+USAGE:
+    qcmctl image status [options] <image-id>
+
+OPTIONS:
+    -O, --outformat <string>  - Set to 'table' for table format with column headers (default).
+                                Set to 'json' for JSON formatted output
+                                Set to 'json-auto' for a more readable JSON output with new lines and spaces
+    -M, --mountpath <path>    - Mount path of the qcmgr resource manager (default: /dev/containers/qcmgr).
+
+----- $ qcmctl pod create --help
+USAGE:
+    qcmctl pod create [options]
+
+OPTIONS:
+    -I, --injson <file>       - File path containing the pod sandbox configuration in JSON.
+                                This is a mandatory argument
+    -O, --outformat <string>  - Set to 'table' for table format with column headers (default).
+                                Set to 'json' for JSON formatted output
+                                Set to 'json-auto' for a more readable JSON output with new lines and spaces
+    -M, --mountpath <path>    - Mount path of the qcmgr resource manager (default: /dev/containers/qcmgr).
+    -n, --name <string>       - Create pod with given name (overrides configuration)
+
+----- $ qcmctl pod list --help
+USAGE:
+    qcmctl pod list [options]
+
+OPTIONS:
+    -O, --outformat <string>  - Set to 'table' for table format with column headers (default).
+                                Set to 'json' for JSON formatted output
+                                Set to 'json-auto' for a more readable JSON output with new lines and spaces
+    -M, --mountpath <path>    - Mount path of the qcmgr resource manager (default: /dev/containers/qcmgr).
+
+----- $ qcmctl pod status --help
+USAGE:
+    qcmctl pod status [options] <pod-name-or-id>
+
+OPTIONS:
+    -O, --outformat <string>  - Set to 'table' for table format with column headers (default).
+                                Set to 'json' for JSON formatted output
+                                Set to 'json-auto' for a more readable JSON output with new lines and spaces
+    -M, --mountpath <path>    - Mount path of the qcmgr resource manager (default: /dev/containers/qcmgr).
+
+----- $ qcmctl pod remove --help
+USAGE:
+    qcmctl pod remove [options] <pod-name-or-id>
+
+OPTIONS:
+    -M, --mountpath <path>    - Mount path of the qcmgr resource manager (default: /dev/containers/qcmgr).
+
+----- $ qcmctl container create --help
+USAGE:
+    qcmctl container create [options]
+
+OPTIONS:
+    -I, --injson <file>       - File path containing the pod sandbox configuration in JSON.
+                                This is a mandatory argument
+    -O, --outformat <string>  - Set to 'table' for table format with column headers (default).
+                                Set to 'json' for JSON formatted output
+                                Set to 'json-auto' for a more readable JSON output with new lines and spaces
+    -M, --mountpath <path>    - Mount path of the qcmgr resource manager (default: /dev/containers/qcmgr).
+    -n, --name <string>       - Create container with given name (overrides configuration)
+    -p, --pod <name-or-id>    - Create container using given pod (overrides configuration)
+
+----- $ qcmctl container list --help
+USAGE:
+    qcmctl container list [options]
+
+OPTIONS:
+    -O, --outformat <string>  - Set to 'table' for table format with column headers (default).
+                                Set to 'json' for JSON formatted output
+                                Set to 'json-auto' for a more readable JSON output with new lines and spaces
+    -M, --mountpath <path>    - Mount path of the qcmgr resource manager (default: /dev/containers/qcmgr).
+
+----- $ qcmctl container start --help
+USAGE:
+    qcmctl container start [options] <container-name-or-id>
+
+OPTIONS:
+    -M, --mountpath <path>    - Mount path of the qcmgr resource manager (default: /dev/containers/qcmgr).
+
+----- $ qcmctl container status --help
+USAGE:
+    qcmctl container status [options] <container-name-or-id>
+
+OPTIONS:
+    -O, --outformat <string>  - Set to 'table' for table format with column headers (default).
+                                Set to 'json' for JSON formatted output
+                                Set to 'json-auto' for a more readable JSON output with new lines and spaces
+    -M, --mountpath <path>    - Mount path of the qcmgr resource manager (default: /dev/containers/qcmgr).
+
+----- $ qcmctl container stop --help
+USAGE:
+    qcmctl container stop [options] <container-name-or-id>
+
+OPTIONS:
+    -T, --timeout <value>     - Timeout in seconds to wait for the container to stop before forcibly
+                                terminating it (default: 5).
+                                A container defined stop signal or SIGTERM will initially be sent to the container,
+                                followed by a SIGKILL if the container process does not exit within the specified
+                                timeout.
+                                Setting a timeout of 0 will send a SIGKILL immediately to the container.
+    -M, --mountpath <path>    - Mount path of the qcmgr resource manager (default: /dev/containers/qcmgr).
+
+----- $ qcmctl container remove --help
+USAGE:
+    qcmctl container remove [options] <container-name-or-id>
+
+OPTIONS:
+    -M, --mountpath <path>    - Mount path of the qcmgr resource manager (default: /dev/containers/qcmgr).
+
+----- $ qcmctl container logs --help
+USAGE:
+    qcmctl container logs [options] <container-name-or-id>
+
+OPTIONS:
+    -f, --follow              - Optionally follow the log output
+    -M, --mountpath <path>    - Mount path of the qcmgr resource manager (default: /dev/containers/qcmgr).
+
+----- json image list:
+[]
+
+## (b) which user may run qcmctl
+total 0
+nrw-rw----  1 root root 0 2026-11-27 12:09 qcmgr
+nrw-rw----  1 root root 0 2026-11-27 12:09 qrunc
+-r-xr-xr-x  1 root root 156832 2026-11-26 20:05 /system/bin/qcmctl
+root: qcmctl image list -> exit=0
+$ target.sh ssh qnxuser 'qcmctl image list'
+Failed to create a QCMGR handle '[Failed to open file/channel]'
+exit=1
+Failed to create a QCMGR handle '[Failed to open file/channel]'
+exit=1
+
+## (c) image-ID relation, proven on the gate hello archive (build/gate-legacy/hello/hello-qnx.tar, sha256 3c28875b5ba2c28755f086f5c60e37c30a8b67ce1115071989e861d469c90fd8)
+archive manifest.json Config: blobs/sha256/ea7a60130a9d3ff1e6f7c3adb2c0b83c4c5a20363fc326d10dd3091321a9486e
+archive index.json manifest digest: sha256:b31c930fc7cddbef7b1a499094e861da29ce258cd9e21ee31bf818f163445e2e
+config rootfs.diff_ids: ['sha256:1e88385482ad56f43065b46a0d22b1df001b494b5caf11d90638c52ad72f4590']
+layer blob sha256 (recomputed): caf3bf87565ab6b84ab9df553c9879fd0e01f9a9703309252d454214e3f5d7cc; file: gzip compressed data, original size modulo 2^32 1126400
+host docker: Id=sha256:b31c930fc7cddbef7b1a499094e861da29ce258cd9e21ee31bf818f163445e2e
+drwx------  2 root root 4096 2026-11-27 12:09 /data/var/ballast_stage
+target copy sha256: SHA2-256(probe-hello-qnx.tar)= 3c28875b5ba2c28755f086f5c60e37c30a8b67ce1115071989e861d469c90fd8
+$ qcmctl image import -n local/ballast-probe:v0 probe-hello-qnx.tar
+Request failed '[Invalid OCI tarball path]'
+exit=1
+$ qcmctl image list
+REPOSITORY   TAG   IMAGE ID       CREATED   SIZE   
+$ qcmctl image list -O json-auto
+[]
+## retry with an ABSOLUTE path (the only change)
+$ qcmctl image import -n local/ballast-probe:v0 /data/var/ballast_stage/probe-hello-qnx.tar
+sha256:ea7a60130a9d3ff1e6f7c3adb2c0b83c4c5a20363fc326d10dd3091321a9486e
+exit=0
+$ qcmctl image list
+REPOSITORY            TAG   IMAGE ID       CREATED               SIZE     
+local/ballast-probe   v0    ea7a60130a9d   2026-11-27T02:12:30   463.47kB 
+$ qcmctl image list -O json-auto
+[
+  {
+    "id":"local/ballast-probe",
+    "repo_tags":[
+      "v0"
+    ],
+    "repo_digests":[
+      "sha256:b31c930fc7cddbef7b1a499094e861da29ce258cd9e21ee31bf818f163445e2e"
+    ],
+    "size":474595,
+    "uid":{
+      "value":0
+    },
+    "username":"2026-11-27T02:12:30.616724158+05:30",
+    "spec":{
+      "image":"sha256:ea7a60130a9d3ff1e6f7c3adb2c0b83c4c5a20363fc326d10dd3091321a9486e"
+    },
+    "pinned":false
+  }
+]
+
+
+## (b) removal semantics (probe image local/ballast-probe:v0; probe pod/container names ballast-probe-*)
+pod create exit=0 POD=eb927a5b83274b2a0931c56fefb1acb30a2c2574f3971a7101c8136ae01b3d50
+container create exit=0 CID=72ad6c3b03eaee66a93f6e42a05a53124b051f1439443ee1e5f3650c4f5a853f
+-- remove by ref while a CREATED container uses it:
+exit=0
+start exit=0
+FIELD         VALUE         
+Name          ballast-probe-ctr
+Id            72ad6c3b03eaee66a93f6e42a05a53124b051f1439443ee1e5f3650c4f5a853f
+State         Running
+Created       2026-11-27 12:10:16
+-- remove by ref while the container is RUNNING:
+Unable to find matching image: local/ballast-probe:v0
+exit=1
+-- logs:
+Hello from a QNX container! tick=0
+Hello from a QNX container! tick=1
+Hello from a QNX container! tick=2
+-- status after exit:
+FIELD         VALUE         
+Name          ballast-probe-ctr
+Id            72ad6c3b03eaee66a93f6e42a05a53124b051f1439443ee1e5f3650c4f5a853f
+State         Exited
+Created       2026-11-27 12:10:16
+Request failed '[Invalid state of function or object]'
+stop exit=1
+container remove exit=0
+pod remove exit=0
+-- lists now:
+NAME   CONTAINER ID   STATE   CREATED   
+NAME   POD ID   STATE   CREATED   
+-- remove by ref with no user:
+Unable to find matching image: local/ballast-probe:v0
+exit=1
+
+## (b) removal by ID forms (re-import the probe image for each)
+-- remove by: sha256:ea7a60130a9d3ff1e6f7c3adb2c0b83c4c5a20363fc326d10dd3091321a9486e
+exit=0
+still listed: 0
+-- remove by: ea7a60130a9d3ff1e6f7c3adb2c0b83c4c5a20363fc326d10dd3091321a9486e
+exit=0
+still listed: 0
+-- remove by: ea7a60130a9d
+exit=0
+still listed: 0
+-- remove by: local/ballast-probe
+exit=0
+still listed: 0
+-- import the same ref twice (is a second import refused or overwriting?):
+sha256:ea7a60130a9d3ff1e6f7c3adb2c0b83c4c5a20363fc326d10dd3091321a9486e
+1st exit=0
+Request failed '[Duplicate image found in FS]'
+2nd exit=1
+local/ballast-probe   v0    ea7a60130a9d   2026-11-27T02:12:30   463.47kB 
+-- final cleanup:
+exit=0
+REPOSITORY   TAG   IMAGE ID       CREATED   SIZE   
+total 16
+drwx------   2 root root 4096 2026-11-27 12:10 .
+drwxr-xr-x  12 root root 4096 2026-11-27 12:09 ..
+
+## (d) reproducibility: hello built twice (commands below; scratch build/repro/, docker tags local/repro-hello:b1/b2)
+per build: qcc -V gcc_ntox86_64 -static -Wall -Wextra -Werror -o hello workloads/hello/hello.c; install -m 0755 hello rootfs/hello; chmod 0755 rootfs; tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --format=gnu -C rootfs -cf rootfs.tar .; docker import --platform linux/amd64 --change 'ENTRYPOINT ["/hello"]' rootfs.tar local/repro-hello:bN; docker save local/repro-hello:bN -o save.tar
+b1 binary=95f3eda718f39fe70cc5b36335f129cbdcce977b2485fcce07da3465d12e28ea rootfs_tar=f31517be0f0ab3b212a9df1171c2f87078b29a4acd7aa6355bccf4e50658a417 config=406ffa9cbc55ea91720635554790f8e74d1bb931576ffe4189d8000e02f47434 diffid=sha256:f31517be0f0ab3b212a9df1171c2f87078b29a4acd7aa6355bccf4e50658a417 manifest=sha256:809504ced230b5b2244b62f09e2be641d6c04554e26aadbecca8a07e0a5104fd save_tar=73a9bb2c7b7ccf8eff12761d464af2d7fefa727f33957878f3b8d70f4cc844db created=2026-11-27T17:41:02.752873277+05:30
+b2 binary=95f3eda718f39fe70cc5b36335f129cbdcce977b2485fcce07da3465d12e28ea rootfs_tar=f31517be0f0ab3b212a9df1171c2f87078b29a4acd7aa6355bccf4e50658a417 config=2ce37b9ccbc1a4ac17849c948273d1e638b0cfb7b861456cd18b08505cabfd2e diffid=sha256:f31517be0f0ab3b212a9df1171c2f87078b29a4acd7aa6355bccf4e50658a417 manifest=sha256:a24be1436aa31ee4cedc2b9dc68e1e8de0c7766193bfd1b6247bae4eceb7f5e6 save_tar=b01a53b5d2e3dc358c94d7d0883d5fe08ba31cd02f41e61fc03d20c4c6515350 created=2026-11-27T17:41:05.111190281+05:30
+rootfs tar listing:
+drwxr-xr-x 0/0               0 1970-01-01 05:30 ./
+-rwxr-xr-x 0/0         1118416 1970-01-01 05:30 ./hello
+toolchain: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0; qcc: /home/athelesh-b/qnx805/host/linux/x86_64/usr/bin/qcc
+
+## (e) free space
+host build/: /dev/nvme0n1p5   74G   25G   45G  36% /
+/dev/hd0t179                4.0G      124M      3.8G       4%  /data/          
