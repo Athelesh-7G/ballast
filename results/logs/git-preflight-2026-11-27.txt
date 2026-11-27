@@ -1,0 +1,257 @@
+# git preflight, Prompt 01, 2026-11-27T15:05:48+05:30
+## Is ~/ballast a git repository?
+fatal: not a git repository (or any of the parent directories): .git
+RESULT: NOT a repository before this task. Running 'git init -b main' (no commits).
+Consequences: no staged changes, nothing tracked (no qnx-vm/output/, *.tar, image or binary tracked),
+no pre-existing unstaged modifications, no tracked original paths for the four reference documents.
+
+## Initial workspace state (files, depth-unlimited, excluding qnx-vm/output/ contents)
+13784	./ballast-feasibility-gate/crit/crit
+1767	./ballast-feasibility-gate/crit/crit.c
+1118416	./ballast-feasibility-gate/hello/hello
+214	./ballast-feasibility-gate/hello/hello.c
+482304	./ballast-feasibility-gate/hello/hello-qnx.tar
+1118416	./ballast-feasibility-gate/hello/rootfs/hello
+1130528	./ballast-feasibility-gate/interf/interf
+869	./ballast-feasibility-gate/interf/interf.c
+486912	./ballast-feasibility-gate/interf/interf-qnx-v2.tar
+1130528	./ballast-feasibility-gate/interf/rootfs/interf
+27	./ballast-feasibility-gate/qnx-vm/local/misc_files/part.info
+156	./ballast-feasibility-gate/qnx-vm/local/misc_files/qtd_private_key.pem
+146	./ballast-feasibility-gate/qnx-vm/local/misc_files/qtd_public_key.pem
+1169	./ballast-feasibility-gate/qnx-vm/local/misc_files/shadow
+387	./ballast-feasibility-gate/qnx-vm/local/misc_files/ssh_host_ed25519_key
+82	./ballast-feasibility-gate/qnx-vm/local/misc_files/ssh_host_ed25519_key.pub
+2578	./ballast-feasibility-gate/qnx-vm/local/misc_files/ssh_host_rsa_key
+554	./ballast-feasibility-gate/qnx-vm/local/misc_files/ssh_host_rsa_key.pub
+2545	./ballast-feasibility-gate/qnx-vm/local/options
+98	./ballast-feasibility-gate/qnx-vm/local/snippets/data_files.custom
+86	./ballast-feasibility-gate/qnx-vm/local/snippets/ifs_files.custom
+125	./ballast-feasibility-gate/qnx-vm/local/snippets/ifs_start.custom
+919	./ballast-feasibility-gate/qnx-vm/local/snippets/post_start.custom
+83	./ballast-feasibility-gate/qnx-vm/local/snippets/profile.custom
+389	./ballast-feasibility-gate/qnx-vm/local/snippets/system_files.custom
+784	./ballast-feasibility-gate/qnx-vm/local/ssh-ident
+349	./ballast-feasibility-gate/qnx-vm/local/valgrind.files
+18289	./Ballast_Feasibility_Gate_Report_2026-11-27.md
+1133664	./ballast-feasibility-gate/shm/rootfs/shmtest
+489472	./ballast-feasibility-gate/shm/shm-qnx-v1.tar
+1133664	./ballast-feasibility-gate/shm/shmtest
+926	./ballast-feasibility-gate/shm/shmtest.c
+1125624	./ballast-feasibility-gate/work/rootfs/work
+1125624	./ballast-feasibility-gate/work/work
+540	./ballast-feasibility-gate/work/work.c
+485376	./ballast-feasibility-gate/work/work-qnx-v1.tar
+7099	./CLAUDE.md
+108775	./PROJECT_PLAN.md
+2493	./RELATED_WORK.md
+531	./results/logs/git-preflight-2026-11-27.txt
+qnx-vm/output total: 4.2G
+
+## Tracked original paths of reference documents (task 3)
+none (repository did not exist)
+Initialized empty Git repository in /home/athelesh-b/ballast/.git/
+
+## After git init
+$ git status --porcelain=v1 -uall | head (untracked only expected)
+?? Ballast_Feasibility_Gate_Report_2026-11-27.md
+?? CLAUDE.md
+?? PROJECT_PLAN.md
+?? RELATED_WORK.md
+?? ballast-feasibility-gate/crit/crit
+?? ballast-feasibility-gate/crit/crit.c
+?? ballast-feasibility-gate/hello/hello
+?? ballast-feasibility-gate/hello/hello-qnx.tar
+?? ballast-feasibility-gate/hello/hello.c
+?? ballast-feasibility-gate/hello/rootfs/hello
+?? ballast-feasibility-gate/interf/interf
+?? ballast-feasibility-gate/interf/interf-qnx-v2.tar
+?? ballast-feasibility-gate/interf/interf.c
+?? ballast-feasibility-gate/interf/rootfs/interf
+?? ballast-feasibility-gate/qnx-vm/local/misc_files/part.info
+?? ballast-feasibility-gate/qnx-vm/local/misc_files/qtd_private_key.pem
+?? ballast-feasibility-gate/qnx-vm/local/misc_files/qtd_public_key.pem
+?? ballast-feasibility-gate/qnx-vm/local/misc_files/shadow
+?? ballast-feasibility-gate/qnx-vm/local/misc_files/ssh_host_ed25519_key
+?? ballast-feasibility-gate/qnx-vm/local/misc_files/ssh_host_ed25519_key.pub
+?? ballast-feasibility-gate/qnx-vm/local/misc_files/ssh_host_rsa_key
+?? ballast-feasibility-gate/qnx-vm/local/misc_files/ssh_host_rsa_key.pub
+?? ballast-feasibility-gate/qnx-vm/local/options
+?? ballast-feasibility-gate/qnx-vm/local/snippets/data_files.custom
+?? ballast-feasibility-gate/qnx-vm/local/snippets/ifs_files.custom
+?? ballast-feasibility-gate/qnx-vm/local/snippets/ifs_start.custom
+?? ballast-feasibility-gate/qnx-vm/local/snippets/post_start.custom
+?? ballast-feasibility-gate/qnx-vm/local/snippets/profile.custom
+?? ballast-feasibility-gate/qnx-vm/local/snippets/system_files.custom
+?? ballast-feasibility-gate/qnx-vm/local/ssh-ident
+?? ballast-feasibility-gate/qnx-vm/local/valgrind.files
+?? ballast-feasibility-gate/qnx-vm/output/build/20-resolv.conf
+?? ballast-feasibility-gate/qnx-vm/output/build/boot_part.build
+?? ballast-feasibility-gate/qnx-vm/output/build/build.date
+?? ballast-feasibility-gate/qnx-vm/output/build/data.build
+?? ballast-feasibility-gate/qnx-vm/output/build/dhcpcd-run-hooks
+?? ballast-feasibility-gate/qnx-vm/output/build/disk.layout
+?? ballast-feasibility-gate/qnx-vm/output/build/expandfs.sh
+?? ballast-feasibility-gate/qnx-vm/output/build/generate_files
+?? ballast-feasibility-gate/qnx-vm/output/build/group
+?? ballast-feasibility-gate/qnx-vm/output/build/ifs.build
+?? ballast-feasibility-gate/qnx-vm/output/build/mount_fs.sh
+?? ballast-feasibility-gate/qnx-vm/output/build/passwd
+?? ballast-feasibility-gate/qnx-vm/output/build/post_startup.sh
+?? ballast-feasibility-gate/qnx-vm/output/build/qemu_options
+?? ballast-feasibility-gate/qnx-vm/output/build/shadow
+?? ballast-feasibility-gate/qnx-vm/output/build/start_net.sh
+?? ballast-feasibility-gate/qnx-vm/output/build/startup.sh
+?? ballast-feasibility-gate/qnx-vm/output/build/system.build
+?? ballast-feasibility-gate/qnx-vm/output/di.params
+?? ballast-feasibility-gate/qnx-vm/output/disk-qemu
+?? ballast-feasibility-gate/qnx-vm/output/disk-qemu.vmdk
+?? ballast-feasibility-gate/qnx-vm/output/diskimage.out
+?? ballast-feasibility-gate/qnx-vm/output/ifs.bin
+?? ballast-feasibility-gate/qnx-vm/output/inc/_boot.inc
+?? ballast-feasibility-gate/qnx-vm/output/inc/_boot_files.inc
+?? ballast-feasibility-gate/qnx-vm/output/inc/_data_files.inc
+?? ballast-feasibility-gate/qnx-vm/output/inc/_definitions.inc
+?? ballast-feasibility-gate/qnx-vm/output/inc/_dhcp.inc
+?? ballast-feasibility-gate/qnx-vm/output/inc/_generate.inc
+?? ballast-feasibility-gate/qnx-vm/output/inc/_group_file.inc
+?? ballast-feasibility-gate/qnx-vm/output/inc/_ifs_env.inc
+?? ballast-feasibility-gate/qnx-vm/output/inc/_ifs_files.inc
+?? ballast-feasibility-gate/qnx-vm/output/inc/_ifs_start.inc
+?? ballast-feasibility-gate/qnx-vm/output/inc/_passwd_file.inc
+?? ballast-feasibility-gate/qnx-vm/output/inc/_post_start.inc
+?? ballast-feasibility-gate/qnx-vm/output/inc/_profile.inc
+?? ballast-feasibility-gate/qnx-vm/output/inc/_qemu_options.inc
+?? ballast-feasibility-gate/qnx-vm/output/inc/_shadow_file.inc
+?? ballast-feasibility-gate/qnx-vm/output/inc/_startup_postfs.inc
+?? ballast-feasibility-gate/qnx-vm/output/inc/_startup_postpci.inc
+?? ballast-feasibility-gate/qnx-vm/output/inc/_system_files.inc
+?? ballast-feasibility-gate/qnx-vm/output/inc/_uids.inc
+?? ballast-feasibility-gate/qnx-vm/output/inc/options.inc
+?? ballast-feasibility-gate/qnx-vm/output/option_files/boot.builtin
+?? ballast-feasibility-gate/qnx-vm/output/option_files/data_files.builtin
+?? ballast-feasibility-gate/qnx-vm/output/option_files/data_files.custom
+?? ballast-feasibility-gate/qnx-vm/output/option_files/data_files.opt_sshd_pregen
+?? ballast-feasibility-gate/qnx-vm/output/option_files/data_files.processuser
+?? ballast-feasibility-gate/qnx-vm/output/option_files/definitions.opt_pathtrust
+?? ballast-feasibility-gate/qnx-vm/output/option_files/definitions.opt_secpol
+?? ballast-feasibility-gate/qnx-vm/output/option_files/definitions.opt_usb
+?? ballast-feasibility-gate/qnx-vm/output/option_files/definitions.options
+?? ballast-feasibility-gate/qnx-vm/output/option_files/definitions.standard
+?? ballast-feasibility-gate/qnx-vm/output/option_files/definitions.type_qemu
+?? ballast-feasibility-gate/qnx-vm/output/option_files/dhcp.standard
+?? ballast-feasibility-gate/qnx-vm/output/option_files/generate.opt_qemu
+?? ballast-feasibility-gate/qnx-vm/output/option_files/group
+?? ballast-feasibility-gate/qnx-vm/output/option_files/ifs_env.builtin
+?? ballast-feasibility-gate/qnx-vm/output/option_files/ifs_files.builtin
+?? ballast-feasibility-gate/qnx-vm/output/option_files/ifs_files.custom
+?? ballast-feasibility-gate/qnx-vm/output/option_files/ifs_files.opt_qtd
+?? ballast-feasibility-gate/qnx-vm/output/option_files/ifs_start.50.builtin
+?? ballast-feasibility-gate/qnx-vm/output/option_files/ifs_start.50.type_qemu
+?? ballast-feasibility-gate/qnx-vm/output/option_files/ifs_start.custom
+?? ballast-feasibility-gate/qnx-vm/output/option_files/ifs_start.~30.builtin
+?? ballast-feasibility-gate/qnx-vm/output/option_files/ifs_start.~80.builtin
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_aarch64_version
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_arch
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_cryptodev
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_graphics
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_guest
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_nfs
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_pathtrust
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_perl
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_pkcs11
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_policy
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_python
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_qaudit
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_qcfs
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_qfim
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_qh_config
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_qtd
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_qtsafefs
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_qvm
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_secpol
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_slm
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_ssh_ident
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_sshd_pregen
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_tcg
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_usb
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_valgrind
+?? ballast-feasibility-gate/qnx-vm/output/option_files/opt_zoneinfo
+?? ballast-feasibility-gate/qnx-vm/output/option_files/options.opt_qemu
+?? ballast-feasibility-gate/qnx-vm/output/option_files/passwd
+?? ballast-feasibility-gate/qnx-vm/output/option_files/post_start.custom
+?? ballast-feasibility-gate/qnx-vm/output/option_files/post_start.opt_usb
+?? ballast-feasibility-gate/qnx-vm/output/option_files/post_start.~50.type_qemu
+?? ballast-feasibility-gate/qnx-vm/output/option_files/profile.builtin
+?? ballast-feasibility-gate/qnx-vm/output/option_files/profile.custom
+?? ballast-feasibility-gate/qnx-vm/output/option_files/qemu
+?? ballast-feasibility-gate/qnx-vm/output/option_files/secpolused.builtin
+?? ballast-feasibility-gate/qnx-vm/output/option_files/shadow_file.standard
+?? ballast-feasibility-gate/qnx-vm/output/option_files/slm.builtin
+?? ballast-feasibility-gate/qnx-vm/output/option_files/standard
+?? ballast-feasibility-gate/qnx-vm/output/option_files/system_files.builtin
+?? ballast-feasibility-gate/qnx-vm/output/option_files/system_files.custom
+?? ballast-feasibility-gate/qnx-vm/output/option_files/system_files.opt_qaudit
+?? ballast-feasibility-gate/qnx-vm/output/option_files/system_files.opt_usb
+?? ballast-feasibility-gate/qnx-vm/output/option_files/system_files.standard
+?? ballast-feasibility-gate/qnx-vm/output/option_files/system_files.type_qemu
+?? ballast-feasibility-gate/qnx-vm/output/option_files/uids.builtin
+?? ballast-feasibility-gate/qnx-vm/output/option_files/wifi.builtin
+?? ballast-feasibility-gate/qnx-vm/output/options
+?? ballast-feasibility-gate/qnx-vm/output/procnto-smp-instr.sym
+?? ballast-feasibility-gate/shm/rootfs/shmtest
+?? ballast-feasibility-gate/shm/shm-qnx-v1.tar
+?? ballast-feasibility-gate/shm/shmtest
+?? ballast-feasibility-gate/shm/shmtest.c
+?? ballast-feasibility-gate/work/rootfs/work
+?? ballast-feasibility-gate/work/work
+?? ballast-feasibility-gate/work/work-qnx-v1.tar
+?? ballast-feasibility-gate/work/work.c
+?? results/logs/git-preflight-2026-11-27.txt
+$ git diff --cached --stat
+$ git log --oneline -20
+fatal: your current branch 'main' does not have any commits yet
+$ git ls-files | grep -E ...
+(none)
+Compiled gate binaries tracked: none (git ls-files is empty)
+
+## Task 3: reference document placement (sha256 before/after)
+### before
+6905697a6c38ebfd15e5f574aefe7e4e3219abbd2bd18981d88edb036623d818  CLAUDE.md
+56f366cc026f35ae9c7d0e588bdea240f55f848ddebb0ca073c2ef9872b3918d  PROJECT_PLAN.md
+eb427de218479012462d5ad79ddd2dc556b45be1153468bf03ec40a1dc9043a7  RELATED_WORK.md
+209f7f57626a1a928c2f07c73a328dcd87301a5a795192eb8b49c2ce2b1c8e3a  Ballast_Feasibility_Gate_Report_2026-11-27.md
+untracked: CLAUDE.md
+untracked: PROJECT_PLAN.md
+untracked: RELATED_WORK.md
+untracked: Ballast_Feasibility_Gate_Report_2026-11-27.md
+### after
+6905697a6c38ebfd15e5f574aefe7e4e3219abbd2bd18981d88edb036623d818  CLAUDE.md
+56f366cc026f35ae9c7d0e588bdea240f55f848ddebb0ca073c2ef9872b3918d  PROJECT_PLAN.md
+eb427de218479012462d5ad79ddd2dc556b45be1153468bf03ec40a1dc9043a7  docs/RELATED_WORK.md
+209f7f57626a1a928c2f07c73a328dcd87301a5a795192eb8b49c2ce2b1c8e3a  docs/gate/Ballast_Feasibility_Gate_Report_2026-11-27.md
+
+## Task 5: git check-ignore -v --no-index --non-matching (after writing .gitignore)
+::	results/logs/git-preflight-2026-11-27.txt
+::	ballast-feasibility-gate/qnx-vm/local/snippets/data_files.custom
+::	ballast-feasibility-gate/qnx-vm/local/snippets/ifs_files.custom
+::	ballast-feasibility-gate/qnx-vm/local/snippets/ifs_start.custom
+::	ballast-feasibility-gate/qnx-vm/local/snippets/post_start.custom
+::	ballast-feasibility-gate/qnx-vm/local/snippets/profile.custom
+::	ballast-feasibility-gate/qnx-vm/local/snippets/system_files.custom
+.gitignore:22:results/raw/	results/raw/probe.jsonl
+.gitignore:6:**/qnx-vm/output/	qnx-vm/output/qemu.pid
+.gitignore:6:**/qnx-vm/output/	ballast-feasibility-gate/qnx-vm/output/qemu.pid
+
+## Task 6: re-check after env-check log written
+::	results/logs/env-check-2026-11-27.txt
+::	results/logs/git-preflight-2026-11-27.txt
+::	ballast-feasibility-gate/qnx-vm/local/snippets/data_files.custom
+::	ballast-feasibility-gate/qnx-vm/local/snippets/ifs_files.custom
+::	ballast-feasibility-gate/qnx-vm/local/snippets/ifs_start.custom
+::	ballast-feasibility-gate/qnx-vm/local/snippets/post_start.custom
+::	ballast-feasibility-gate/qnx-vm/local/snippets/profile.custom
+::	ballast-feasibility-gate/qnx-vm/local/snippets/system_files.custom
+.gitignore:22:results/raw/	results/raw/probe.jsonl
+.gitignore:6:**/qnx-vm/output/	qnx-vm/output/qemu.pid
+.gitignore:6:**/qnx-vm/output/	ballast-feasibility-gate/qnx-vm/output/qemu.pid

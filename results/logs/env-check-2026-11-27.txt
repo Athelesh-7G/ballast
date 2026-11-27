@@ -1,0 +1,105 @@
+
+===== 0. Run metadata =====
+date:                              2026-11-27T15:07:40+05:30
+kernel:                            Linux 7.0.0-44-generic x86_64
+repo:                              /home/athelesh-b/ballast
+repo git HEAD:                     no commits yet
+mkqnximage target dir:             /home/athelesh-b/ballast/ballast-feasibility-gate/qnx-vm
+CPU model:                         12th Gen Intel(R) Core(TM) i5-12450H
+
+===== 1. QNX SDP =====
+qnxsdp-env.sh:                     present (/home/athelesh-b/qnx805/qnxsdp-env.sh)
+QNX_HOST:                          /home/athelesh-b/qnx805/host/linux/x86_64
+QNX_TARGET:                        /home/athelesh-b/qnx805/target/qnx
+qcc:                               /home/athelesh-b/qnx805/host/linux/x86_64/usr/bin/qcc
+mkqnximage:                        /home/athelesh-b/qnx805/host/common/bin/mkqnximage
+ntox86_64-objdump:                 /home/athelesh-b/qnx805/host/linux/x86_64/usr/bin/x86_64-pc-nto-qnx8.0.0-objdump-2.43.0
+
+===== 2. Docker =====
+docker --version:                  Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
+docker buildx:                     ABSENT (docker: unknown command: docker buildx)
+
+===== 3. KVM =====
+/dev/kvm:                          present
+permissions:                       crw-rw---- root:kvm
+rw for athelesh-b:                 yes
+qemu-system-x86_64:                QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+
+===== 4. HOST network interface used by mkqnximage QEMU =====
+(HOST side only. qcmgrbr0 is the guest's container bridge inside QNX and is not checked here.)
+OPT_NETWORK in options files:      <not set>
+runimage selection logic (/home/athelesh-b/qnx805/host/common/mkqnximage/qemu/runimage):
+    49:        OPT_NETWORK=nat
+    55:    if [ "${NET_TYPE}" = nat ]; then
+    56:        brctl show | grep -q ^virbr0
+    59:            INTF=virbr0
+    61:            INTF=br0
+    63:    elif [ "${NET_TYPE}" = bridge ]; then
+    64:        INTF=${NET_NAME}
+brctl:                             /usr/sbin/brctl
+HOST interface:                    br0
+determined by:                     derived: OPT_NETWORK=<unset, runimage default nat> + runimage logic + host bridge state (QEMU not running; not observed)
+Host bridges present:
+    docker0          DOWN           82:89:40:ca:18:63 <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+$ ip -br link show br0
+Device "br0" does not exist.
+(exit 1)
+$ ip -br addr show br0
+Device "br0" does not exist.
+(exit 1)
+/etc/qemu/bridge.conf allow lines:
+    allow virbr0
+    allow br0
+
+===== 5. CPU layout and core type =====
+$ lscpu -e
+CPU NODE SOCKET CORE L1d:L1i:L2:L3 ONLINE    MAXMHZ   MINMHZ       MHZ
+  0    0      0    0 0:0:0:0          yes 4400.0000 400.0000  484.5670
+  1    0      0    0 0:0:0:0          yes 4400.0000 400.0000  400.0000
+  2    0      0    1 4:4:1:0          yes 4400.0000 400.0000  400.3250
+  3    0      0    1 4:4:1:0          yes 4400.0000 400.0000 3258.4150
+  4    0      0    2 8:8:2:0          yes 4400.0000 400.0000 1611.0500
+  5    0      0    2 8:8:2:0          yes 4400.0000 400.0000  400.0000
+  6    0      0    3 12:12:3:0        yes 4400.0000 400.0000  400.1660
+  7    0      0    3 12:12:3:0        yes 4400.0000 400.0000  400.0000
+  8    0      0    4 20:20:5:0        yes 3300.0000 400.0000 3299.9529
+  9    0      0    5 21:21:5:0        yes 3300.0000 400.0000 3299.6260
+ 10    0      0    6 22:22:5:0        yes 3300.0000 400.0000 3299.9441
+ 11    0      0    7 23:23:5:0        yes 3300.0000 400.0000 3300.4641
+/sys/devices/cpu_core/cpus (P):    0-7
+/sys/devices/cpu_atom/cpus (E):    8-11
+cpu  pkg  core_id siblings   core_type  max_khz      class    evidence
+0    0    0       0-1        -          4400000      P-core   in cpu_core/cpus
+1    0    0       0-1        -          4400000      P-core   in cpu_core/cpus
+2    0    4       2-3        -          4400000      P-core   in cpu_core/cpus
+3    0    4       2-3        -          4400000      P-core   in cpu_core/cpus
+4    0    8       4-5        -          4400000      P-core   in cpu_core/cpus
+5    0    8       4-5        -          4400000      P-core   in cpu_core/cpus
+6    0    12      6-7        -          4400000      P-core   in cpu_core/cpus
+7    0    12      6-7        -          4400000      P-core   in cpu_core/cpus
+8    0    20      8          -          3300000      E-core   in cpu_atom/cpus
+9    0    21      9          -          3300000      E-core   in cpu_atom/cpus
+10   0    22      10         -          3300000      E-core   in cpu_atom/cpus
+11   0    23      11         -          3300000      E-core   in cpu_atom/cpus
+Distinct physical cores for logical CPUs 0,2,4,6 (key = package:core_id, plus sibling list):
+    cpu0 -> 0:0 siblings=0-1
+    cpu2 -> 0:4 siblings=2-3
+    cpu4 -> 0:8 siblings=4-5
+    cpu6 -> 0:12 siblings=6-7
+0,2,4,6 on distinct cores:         YES (4 distinct package:core_id keys)
+
+===== 6. Power profile (read only) =====
+powerprofilesctl:                  /usr/bin/powerprofilesctl
+current profile:                   performance
+
+===== 7. Disk =====
+$ df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p5   74G   25G   46G  35% /
+qnx-vm/output size:                4.2G (/home/athelesh-b/ballast/ballast-feasibility-gate/qnx-vm/output)
+
+===== 8. QEMU =====
+running:                           no (no pidfile at /home/athelesh-b/ballast/ballast-feasibility-gate/qnx-vm/output/qemu.pid)
+other qemu-system processes:       none
+
+===== end =====

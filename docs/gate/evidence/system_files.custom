@@ -1,0 +1,11 @@
+# local/snippets/system_files.custom
+# Placeholder for local list of files to add to system partition
+bin/qcmgr=usr/bin/qcmgr
+bin/qrunc=usr/bin/qrunc
+bin/qcmctl=usr/bin/qcmctl
+bin/jail=usr/sbin/jail
+bin/tar=bin/tar
+lib/libcontainer.so.1=lib/libcontainer.so.1
+[type=link] lib/libcontainer.so=libcontainer.so.1
+lib/libqrunc.so.1=usr/lib/libqrunc.so.1
+lib/libqcmgr.so.1=usr/lib/libqcmgr.so.1
