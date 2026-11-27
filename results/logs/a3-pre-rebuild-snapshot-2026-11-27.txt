@@ -1,0 +1,38 @@
+# A3 pre-rebuild snapshot, 2026-11-27, QNX ROOT CONSOLE, run by the user.
+# PROVENANCE: transcribed from console screenshots by the user's assistant ("exact values");
+# user1..user6 lines CONDENSED by the user (identical pattern). Compare by structure, sizes, timestamps.
+# QEMU pid 16840, guest IP 172.31.1.185 (A2 boot), image built 2026-11-27 ~02:06 local.
+# qcmctl image list
+REPOSITORY        TAG  IMAGE ID      CREATED              SIZE
+local/hello-qnx   v0   ea7a60130a9d  2026-11-27T02:12:30  463.47kB
+local/work-qnx    v1   58de6c876d0e  2026-11-27T02:19:49  466.39kB
+local/shm-qnx     v1   ce96972607ca  2026-11-27T02:23:20  470.09kB
+local/interf-qnx  v2   89b14ccd35e8  2026-11-27T02:26:10  467.69kB
+# df -h /data
+/dev/hd0t179   4.0G   137M   3.8G   4%  /data/
+# ls -laR /data/home | head -200
+/data/home: total 80
+drwxr-xr-x 10 root root 4096 2026-11-26 20:36 .
+drwxr-xr-x  5 root root 4096 2026-11-26 20:36 ..
+drwx--x---+ 4 qnxuser qnxuser 4096 2026-11-26 20:55 qnxuser
+drwx--x---+ 3 root root 4096 2026-11-26 20:36 root
+drwx--x---+ 4 user1..user6 (one dir each, owner = same name) 4096 2026-11-26 20:36 user1..user6
+/data/home/qnxuser: total 6068
+drwx--x---+ 2 qnxuser qnxuser    4096 2026-11-26 20:36 .ssh
+drwxrwx---+ 2 qnxuser qnxuser    4096 2026-11-26 20:36 cores
+-rwxr-xr-x  1 qnxuser qnxuser   13784 2026-11-26 20:48 crit
+-rw-------  1 qnxuser qnxuser  482304 2026-11-26 20:44 hello-qnx.tar
+-rw-------  1 qnxuser qnxuser  486912 2026-11-26 20:56 interf-qnx-v2.tar
+-rw-------  1 qnxuser qnxuser  489472 2026-11-26 20:53 shm-qnx-v1.tar
+-rwxr-xr-x  1 qnxuser qnxuser 1133664 2026-11-26 20:53 shmtest
+-rw-------  1 qnxuser qnxuser  485376 2026-11-26 20:49 work-qnx-v1.tar
+/data/home/qnxuser/.ssh: -rw------- 1 qnxuser qnxuser 39 2026-11-26 20:36 environment  (no authorized_keys)
+/data/home/qnxuser/cores: empty
+/data/home/root: drwx--x---+ 2 root root 4096 2026-11-26 20:36 .ssh
+/data/home/root/.ssh: -rw------- 1 root root 39 2026-11-26 20:36 environment  (no authorized_keys)
+/data/home/user1..user6: each has .ssh/ (environment, 39 bytes) and empty cores/, all 2026-11-26 20:36
+# ls -la /data/var/lib 2>/dev/null | head -50
+total 24
+drwxr-xr-x  3 root root 4096 2026-11-26 20:36 .
+drwxr-xr-x 11 root root 4096 2026-11-26 20:36 ..
+drwxr-x--x 12 root root 4096 2026-11-26 20:59 containers

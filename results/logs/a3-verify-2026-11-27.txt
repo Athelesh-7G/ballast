@@ -1,0 +1,342 @@
+# A3 verification log, 2026-11-27T16:02:48+05:30
+## Negative tests run while the OLD image's QEMU (pid 16840) is running
+$ scripts/build-image.sh
+pgrep: pattern that searches for process name longer than 15 characters will result in zero matches
+Try `pgrep -f' option to match against the complete command line.
+REFUSED: QEMU is running (). Stop it first (Ctrl+A then x in the QNX console).
+exit=1
+(snippet copy untouched? qnx-vm/local/snippets contents: ''; build logs: 0)
+$ scripts/target.sh ssh nobody true
+scripts/target.sh ssh <root|qnxuser> '<command>'
+scripts/target.sh put <root|qnxuser> <local-file> <remote-path>    (host -> QNX)
+scripts/target.sh [--force] get <root|qnxuser> <remote-path> <local-file>   (QNX -> host)
+error: unknown user 'nobody' (root|qnxuser)
+exit=2
+$ scripts/target.sh frob root true
+scripts/target.sh ssh <root|qnxuser> '<command>'
+scripts/target.sh put <root|qnxuser> <local-file> <remote-path>    (host -> QNX)
+scripts/target.sh [--force] get <root|qnxuser> <remote-path> <local-file>   (QNX -> host)
+error: unknown subcommand 'frob'
+exit=2
+$ scripts/target.sh ssh root
+scripts/target.sh ssh <root|qnxuser> '<command>'
+scripts/target.sh put <root|qnxuser> <local-file> <remote-path>    (host -> QNX)
+scripts/target.sh [--force] get <root|qnxuser> <remote-path> <local-file>   (QNX -> host)
+error: ssh takes exactly: <user> '<command>'
+exit=2
+$ scripts/target.sh ssh root a b
+scripts/target.sh ssh <root|qnxuser> '<command>'
+scripts/target.sh put <root|qnxuser> <local-file> <remote-path>    (host -> QNX)
+scripts/target.sh [--force] get <root|qnxuser> <remote-path> <local-file>   (QNX -> host)
+error: ssh takes exactly: <user> '<command>'
+exit=2
+$ scripts/target.sh put qnxuser /nonexistent/file /tmp/x
+scripts/target.sh ssh <root|qnxuser> '<command>'
+scripts/target.sh put <root|qnxuser> <local-file> <remote-path>    (host -> QNX)
+scripts/target.sh [--force] get <root|qnxuser> <remote-path> <local-file>   (QNX -> host)
+error: local file '/nonexistent/file' does not exist or is not a regular file
+exit=2
+$ scripts/target.sh get qnxuser /tmp/x /tmp/claude-1000/-home-athelesh-b-ballast/2df10213-7542-494c-82e8-0766e4202352/scratchpad/exists.txt
+scripts/target.sh ssh <root|qnxuser> '<command>'
+scripts/target.sh put <root|qnxuser> <local-file> <remote-path>    (host -> QNX)
+scripts/target.sh [--force] get <root|qnxuser> <remote-path> <local-file>   (QNX -> host)
+error: local destination '/tmp/claude-1000/-home-athelesh-b-ballast/2df10213-7542-494c-82e8-0766e4202352/scratchpad/exists.txt' exists (use --force to overwrite)
+exit=2
+$ scripts/target.sh --force put qnxuser /tmp/claude-1000/-home-athelesh-b-ballast/2df10213-7542-494c-82e8-0766e4202352/scratchpad/exists.txt /tmp/x-should-not-run
+scripts/target.sh ssh <root|qnxuser> '<command>'
+scripts/target.sh put <root|qnxuser> <local-file> <remote-path>    (host -> QNX)
+scripts/target.sh [--force] get <root|qnxuser> <remote-path> <local-file>   (QNX -> host)
+error: --force only applies to get
+exit=2
+$ scripts/target.sh
+scripts/target.sh ssh <root|qnxuser> '<command>'
+scripts/target.sh put <root|qnxuser> <local-file> <remote-path>    (host -> QNX)
+scripts/target.sh [--force] get <root|qnxuser> <remote-path> <local-file>   (QNX -> host)
+error: missing subcommand
+exit=2
+$ scripts/pin-qemu.sh --pidfile /tmp/claude-1000/-home-athelesh-b-ballast/2df10213-7542-494c-82e8-0766e4202352/scratchpad/no-such.pid --timeout 2
+ERROR: pidfile /tmp/claude-1000/-home-athelesh-b-ballast/2df10213-7542-494c-82e8-0766e4202352/scratchpad/no-such.pid not found after 2s (is QEMU running?)
+exit=1
+$ scripts/pin-qemu.sh --bogus
+usage: scripts/pin-qemu.sh [--verify] [--pidfile PATH] [--timeout SECONDS]
+exit=2
+$ scripts/build-image.sh --bogus
+usage: scripts/build-image.sh [--clean] [--accept-snippet-overwrite]
+exit=2
+$ scripts/run-qemu.sh extra-arg
+usage: scripts/run-qemu.sh   (no arguments)
+exit=2
+
+## FIX: pgrep -x qemu-system-x86_64 never matches (Linux comm truncated to 15 chars, 'qemu-system-x86'); the refusal above came from the pidfile check only. Replaced with pgrep -f '^qemu-system-x86_64( |$)' in build-image.sh and run-qemu.sh. Regression:
+$ pgrep -a -f '^qemu-system-x86_64( |$)' | cut -c1-60
+16840 qemu-system-x86_64 -smp 4 --enable-kvm --cpu host -m 4
+$ scripts/build-image.sh
+REFUSED: QEMU is running (16840 qemu-system-x86_64 -smp 4 --enable-kvm --cpu host -m 4G -drive file=output). Stop it first (Ctrl+A then x in the QNX console).
+exit=1
+(qnx-vm/local/snippets contents: ''; build logs: 0)
+
+## Current (OLD) image sshd compiled defaults: ROOT CONSOLE, run by the user, pasted verbatim
+# ssh -V
+OpenSSH_9.9p2, OpenSSL 3.0.20 7 Apr 2026
+# /system/bin/sshd -T -f /dev/null -h /data/var/ssh/ssh_host_ed25519_key | grep -iE 'permitrootlogin|passwordauth|kbdinteractive|usepam'
+usepam no
+permitrootlogin without-password
+passwordauthentication yes
+kbdinteractiveauthentication yes
+## QEMU stopped by the user ("QEMU: Terminated"). Host check 2026-11-27T16:06:02+05:30:
+$ pgrep -a -f "^qemu-system-x86_64( |$)"
+(no qemu-system-x86_64 process)
+$ pgrep -a qemu
+(no qemu process)
+ls: cannot access 'qnx-vm/output/qemu.pid': No such file or directory
+
+## Positive tests on the NEW image, 2026-11-27T16:09:43+05:30 (QEMU pid 19546)
+$ scripts/target.sh ssh root 'id; pidin ar | grep -E "qrunc|qcmgr"; qcmctl image list; df -h /data; ls -laR /data/home | head -200'
+uid=0(root) gid=0(root) groups=0(root)
+  290835 /system/bin/qrunc -l locations=slog2,slogpages=8,verbosity=info 
+  311316 /system/bin/qcmgr -b qcmgrbr0 -l locations=slog2,slogpages=8,verbosity=info 
+  569368 grep -E qrunc|qcmgr 
+REPOSITORY   TAG   IMAGE ID       CREATED   SIZE   
+/dev/hd0t179                4.0G      124M      3.8G       4%  /data/          
+/data/home:
+total 80
+drwxr-xr-x  10 root    root    4096 2026-11-27 10:36 .
+drwxr-xr-x   5 root    root    4096 2026-11-27 10:36 ..
+drwx--x---+  4 qnxuser qnxuser 4096 2026-11-27 10:36 qnxuser
+drwx--x---+  3 root    root    4096 2026-11-27 10:36 root
+drwx--x---+  4 user1   user1   4096 2026-11-27 10:36 user1
+drwx--x---+  4 user2   user2   4096 2026-11-27 10:36 user2
+drwx--x---+  4 user3   user3   4096 2026-11-27 10:36 user3
+drwx--x---+  4 user4   user4   4096 2026-11-27 10:36 user4
+drwx--x---+  4 user5   user5   4096 2026-11-27 10:36 user5
+drwx--x---+  4 user6   user6   4096 2026-11-27 10:36 user6
+
+/data/home/qnxuser:
+total 32
+drwx--x---+  4 qnxuser qnxuser 4096 2026-11-27 10:36 .
+drwxr-xr-x  10 root    root    4096 2026-11-27 10:36 ..
+drwx--x---+  2 qnxuser qnxuser 4096 2026-11-27 10:36 .ssh
+drwxrwx---+  2 qnxuser qnxuser 4096 2026-11-27 10:36 cores
+
+/data/home/qnxuser/.ssh:
+total 16
+drwx--x---+ 2 qnxuser qnxuser 4096 2026-11-27 10:36 .
+drwx--x---+ 4 qnxuser qnxuser 4096 2026-11-27 10:36 ..
+-rw-------  1 qnxuser qnxuser  100 2026-11-27 10:36 authorized_keys
+-rw-------  1 qnxuser qnxuser   39 2026-11-27 10:36 environment
+
+/data/home/qnxuser/cores:
+total 16
+drwxrwx---+ 2 qnxuser qnxuser 4096 2026-11-27 10:36 .
+drwx--x---+ 4 qnxuser qnxuser 4096 2026-11-27 10:36 ..
+
+/data/home/root:
+total 24
+drwx--x---+  3 root root 4096 2026-11-27 10:36 .
+drwxr-xr-x  10 root root 4096 2026-11-27 10:36 ..
+drwx--x---+  2 root root 4096 2026-11-27 10:36 .ssh
+
+/data/home/root/.ssh:
+total 16
+drwx--x---+ 2 root root 4096 2026-11-27 10:36 .
+drwx--x---+ 3 root root 4096 2026-11-27 10:36 ..
+-rw-r--r--  1 root root  100 2026-11-27 10:36 authorized_keys
+-rw-------  1 root root   39 2026-11-27 10:36 environment
+
+/data/home/user1:
+total 32
+drwx--x---+  4 user1 user1 4096 2026-11-27 10:36 .
+drwxr-xr-x  10 root  root  4096 2026-11-27 10:36 ..
+drwx--x---+  2 user1 user1 4096 2026-11-27 10:36 .ssh
+drwxrwx---+  2 user1 user1 4096 2026-11-27 10:36 cores
+
+/data/home/user1/.ssh:
+total 16
+drwx--x---+ 2 user1 user1 4096 2026-11-27 10:36 .
+drwx--x---+ 4 user1 user1 4096 2026-11-27 10:36 ..
+-rw-------  1 user1 user1   39 2026-11-27 10:36 environment
+
+/data/home/user1/cores:
+total 16
+drwxrwx---+ 2 user1 user1 4096 2026-11-27 10:36 .
+drwx--x---+ 4 user1 user1 4096 2026-11-27 10:36 ..
+
+/data/home/user2:
+total 32
+drwx--x---+  4 user2 user2 4096 2026-11-27 10:36 .
+drwxr-xr-x  10 root  root  4096 2026-11-27 10:36 ..
+drwx--x---+  2 user2 user2 4096 2026-11-27 10:36 .ssh
+drwxrwx---+  2 user2 user2 4096 2026-11-27 10:36 cores
+
+/data/home/user2/.ssh:
+total 16
+drwx--x---+ 2 user2 user2 4096 2026-11-27 10:36 .
+drwx--x---+ 4 user2 user2 4096 2026-11-27 10:36 ..
+-rw-------  1 user2 user2   39 2026-11-27 10:36 environment
+
+/data/home/user2/cores:
+total 16
+drwxrwx---+ 2 user2 user2 4096 2026-11-27 10:36 .
+drwx--x---+ 4 user2 user2 4096 2026-11-27 10:36 ..
+
+/data/home/user3:
+total 32
+drwx--x---+  4 user3 user3 4096 2026-11-27 10:36 .
+drwxr-xr-x  10 root  root  4096 2026-11-27 10:36 ..
+drwx--x---+  2 user3 user3 4096 2026-11-27 10:36 .ssh
+drwxrwx---+  2 user3 user3 4096 2026-11-27 10:36 cores
+
+/data/home/user3/.ssh:
+total 16
+drwx--x---+ 2 user3 user3 4096 2026-11-27 10:36 .
+drwx--x---+ 4 user3 user3 4096 2026-11-27 10:36 ..
+-rw-------  1 user3 user3   39 2026-11-27 10:36 environment
+
+/data/home/user3/cores:
+total 16
+drwxrwx---+ 2 user3 user3 4096 2026-11-27 10:36 .
+drwx--x---+ 4 user3 user3 4096 2026-11-27 10:36 ..
+
+/data/home/user4:
+total 32
+drwx--x---+  4 user4 user4 4096 2026-11-27 10:36 .
+drwxr-xr-x  10 root  root  4096 2026-11-27 10:36 ..
+drwx--x---+  2 user4 user4 4096 2026-11-27 10:36 .ssh
+drwxrwx---+  2 user4 user4 4096 2026-11-27 10:36 cores
+
+/data/home/user4/.ssh:
+total 16
+drwx--x---+ 2 user4 user4 4096 2026-11-27 10:36 .
+drwx--x---+ 4 user4 user4 4096 2026-11-27 10:36 ..
+-rw-------  1 user4 user4   39 2026-11-27 10:36 environment
+
+/data/home/user4/cores:
+total 16
+drwxrwx---+ 2 user4 user4 4096 2026-11-27 10:36 .
+drwx--x---+ 4 user4 user4 4096 2026-11-27 10:36 ..
+
+/data/home/user5:
+total 32
+drwx--x---+  4 user5 user5 4096 2026-11-27 10:36 .
+drwxr-xr-x  10 root  root  4096 2026-11-27 10:36 ..
+drwx--x---+  2 user5 user5 4096 2026-11-27 10:36 .ssh
+drwxrwx---+  2 user5 user5 4096 2026-11-27 10:36 cores
+
+/data/home/user5/.ssh:
+total 16
+drwx--x---+ 2 user5 user5 4096 2026-11-27 10:36 .
+drwx--x---+ 4 user5 user5 4096 2026-11-27 10:36 ..
+-rw-------  1 user5 user5   39 2026-11-27 10:36 environment
+
+/data/home/user5/cores:
+total 16
+drwxrwx---+ 2 user5 user5 4096 2026-11-27 10:36 .
+drwx--x---+ 4 user5 user5 4096 2026-11-27 10:36 ..
+
+/data/home/user6:
+total 32
+drwx--x---+  4 user6 user6 4096 2026-11-27 10:36 .
+drwxr-xr-x  10 root  root  4096 2026-11-27 10:36 ..
+drwx--x---+  2 user6 user6 4096 2026-11-27 10:36 .ssh
+drwxrwx---+  2 user6 user6 4096 2026-11-27 10:36 cores
+
+/data/home/user6/.ssh:
+total 16
+drwx--x---+ 2 user6 user6 4096 2026-11-27 10:36 .
+drwx--x---+ 4 user6 user6 4096 2026-11-27 10:36 ..
+-rw-------  1 user6 user6   39 2026-11-27 10:36 environment
+
+/data/home/user6/cores:
+total 16
+drwxrwx---+ 2 user6 user6 4096 2026-11-27 10:36 .
+drwx--x---+ 4 user6 user6 4096 2026-11-27 10:36 ..
+exit=0
+$ scripts/target.sh ssh qnxuser 'id; uname -a'
+uid=1000(qnxuser) gid=1000(qnxuser) groups=1000(qnxuser)
+QNX noname 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+exit=0
+
+## put/get round trip (qnxuser)
+local src sha256: f89a8b08ffc5a237eff47cf15663261e600c0cad956c366ae3e69a20fa41f18e
+$ scripts/target.sh put qnxuser <tmp>/a3-put-src.bin /data/home/qnxuser/a3-put-test
+exit=0
+$ scripts/target.sh get qnxuser /data/home/qnxuser/a3-put-test <tmp>/a3-get-dst.bin
+exit=0
+local dst sha256: f89a8b08ffc5a237eff47cf15663261e600c0cad956c366ae3e69a20fa41f18e
+ROUND TRIP: IDENTICAL
+remote sha256 (QNX): SHA2-256(/data/home/qnxuser/a3-put-test)= f89a8b08ffc5a237eff47cf15663261e600c0cad956c366ae3e69a20fa41f18e
+$ get to the now-existing local file without --force (negative)
+scripts/target.sh ssh <root|qnxuser> '<command>'
+scripts/target.sh put <root|qnxuser> <local-file> <remote-path>    (host -> QNX)
+scripts/target.sh [--force] get <root|qnxuser> <remote-path> <local-file>   (QNX -> host)
+error: local destination '/tmp/claude-1000/-home-athelesh-b-ballast/2df10213-7542-494c-82e8-0766e4202352/scratchpad/a3-get-dst.bin' exists (use --force to overwrite)
+exit=2
+$ cleanup
+ls: /data/home/qnxuser/a3-put-test: No such file or directory
+ls: cannot access '/tmp/claude-1000/-home-athelesh-b-ballast/2df10213-7542-494c-82e8-0766e4202352/scratchpad/a3-*': No such file or directory
+
+## NEW image effective sshd configuration (as root)
+$ scripts/target.sh ssh root 'grep -iE "permitroot|passwordauth|usepam|kbdinteractive|authorizedkeys" /system/etc/ssh/sshd_config; /system/bin/sshd -T -f /system/etc/ssh/sshd_config | grep -iE "^(permitrootlogin|passwordauthentication|kbdinteractiveauthentication|usepam|pubkeyauthentication|authorizedkeysfile|strictmodes) "'
+AuthorizedKeysFile	.ssh/authorized_keys
+UsePAM yes
+PasswordAuthentication no
+-- sshd -T:
+usepam yes
+permitrootlogin without-password
+pubkeyauthentication yes
+passwordauthentication no
+kbdinteractiveauthentication yes
+strictmodes yes
+authorizedkeysfile .ssh/authorized_keys
+exit=0
+
+## /data/var/lib and qcmctl (new image)
+total 24
+drwxr-xr-x   3 root root 4096 2026-11-27 10:37 .
+drwxr-xr-x  11 root root 4096 2026-11-27 10:37 ..
+drwxr-x--x   5 root root 4096 2026-11-27 10:37 containers
+total 40
+drwxr-x--x  5 root root 4096 2026-11-27 10:37 .
+drwxr-xr-x  3 root root 4096 2026-11-27 10:37 ..
+drwxr-x---  5 root root 4096 2026-11-27 10:37 images
+drwxr-x---  2 root root 4096 2026-11-27 10:37 logs
+drwxr-x---  2 root root 4096 2026-11-27 10:37 pods
+REPOSITORY   TAG   IMAGE ID       CREATED   SIZE   
+exit=0
+
+## Root password negative tests (NEW image), guest IP 172.31.1.186 via mkqnximage --getip, 2026-11-27T16:10:31+05:30
+## (a) as specified in the prompt (BatchMode: the client never sends a password, so this alone is not discriminating)
+$ ssh -o BatchMode=yes -o PreferredAuthentications=password -o PubkeyAuthentication=no root@172.31.1.186 true
+root@172.31.1.186: Permission denied (publickey,keyboard-interactive).
+exit=255
+## (b) discriminating: SSH_ASKPASS_REQUIRE=force supplies the documented default password (= username, gate §4 M1); value not logged
+$ SSH_ASKPASS=askpass SSH_ASKPASS_REQUIRE=force BALLAST_PW=<default for root> ssh -o PreferredAuthentications=keyboard-interactive -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1 root@172.31.1.186 'id -un'
+root@172.31.1.186: Permission denied (publickey,keyboard-interactive).
+exit=255
+$ SSH_ASKPASS=askpass SSH_ASKPASS_REQUIRE=force BALLAST_PW=<default for qnxuser> ssh -o PreferredAuthentications=keyboard-interactive -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1 qnxuser@172.31.1.186 'id -un'
+qnxuser
+exit=0
+$ SSH_ASKPASS=askpass SSH_ASKPASS_REQUIRE=force BALLAST_PW=<default for root> ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1 root@172.31.1.186 'id -un'
+root@172.31.1.186: Permission denied (publickey,keyboard-interactive).
+exit=255
+$ SSH_ASKPASS=askpass SSH_ASKPASS_REQUIRE=force BALLAST_PW=<default for qnxuser> ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1 qnxuser@172.31.1.186 'id -un'
+qnxuser@172.31.1.186: Permission denied (publickey,keyboard-interactive).
+exit=255
+
+## Preservation check: pre-rebuild snapshot (results/logs/a3-pre-rebuild-snapshot-2026-11-27.txt) vs NEW image
+## Expected loss (PLATFORM_FACTS A3-c: --build regenerates the whole disk incl. /data), item by item:
+- qcmctl image list: 4 images -> 0. LOST: local/hello-qnx v0 (ea7a60130a9d), local/work-qnx v1 (58de6c876d0e),
+  local/shm-qnx v1 (ce96972607ca), local/interf-qnx v2 (89b14ccd35e8). Re-importable from build/gate-legacy/{hello/hello-qnx.tar,
+  work/work-qnx-v1.tar, shm/shm-qnx-v1.tar, interf/interf-qnx-v2.tar} (sizes 482304/485376/489472/486912 = the lost guest copies).
+- /data/home/qnxuser files LOST: crit (13784 = build/gate-legacy/crit/crit), shmtest (1133664 = build/gate-legacy/shm/shmtest),
+  hello-qnx.tar (482304), interf-qnx-v2.tar (486912), shm-qnx-v1.tar (489472), work-qnx-v1.tar (485376). "total 6068" -> "total 32".
+- df -h /data: used 137M -> 124M (size 4.0G and avail 3.8G unchanged).
+- /data/var/lib/containers: link count 12 -> 5 (now images/, logs/, pods/), mtime 2026-11-26 20:59 -> 2026-11-27 10:37 (recreated empty at boot).
+- All /data/home timestamps 2026-11-26 20:36 / 20:55 -> 2026-11-27 10:36 (guest clock UTC = 16:06 IST, the build time).
+## Expected additions (this task):
+- /data/home/qnxuser/.ssh/authorized_keys  -rw------- qnxuser qnxuser 100 (from image/snippets/data_files.custom)
+- /data/home/root/.ssh/authorized_keys     -rw-r--r-- root root 100 (from --ssh-ident; SDP default perms)
+## Unchanged structure: /data/home has root, qnxuser, user1..user6 with the same owners and modes; each .ssh/environment 39 bytes;
+   each cores/ empty. (Snapshot user1..user6 was condensed by the user, so only structure, sizes and owners are compared.)
+## Outside /data: qrunc and qcmgr run with identical arguments; guest IP 172.31.1.185 -> 172.31.1.186 (G5, expected);
+   sshd config changed as intended (PermitRootLogin line removed). Nothing unexpected observed. NOT compared: anything not in the snapshot.

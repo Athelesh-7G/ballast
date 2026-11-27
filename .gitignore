@@ -8,6 +8,9 @@
 **/qnx-vm/local/misc_files/
 **/qnx-vm/local/ssh-ident
 
+# --- Generated copy of image/snippets/ (written by scripts/build-image.sh, A3) ---
+qnx-vm/local/snippets/
+
 # --- Images and exports ---
 *.tar
 *.img

@@ -9,9 +9,9 @@ set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SDP_ENV="${HOME}/qnx805/qnxsdp-env.sh"
 
-# Locate the mkqnximage target dir: plan path first, then the gate dir.
+# Locate the mkqnximage target dir (plan §17 path).
 QNX_VM="unknown"
-for cand in "${REPO}/qnx-vm" "${REPO}/ballast-feasibility-gate/qnx-vm"; do
+for cand in "${REPO}/qnx-vm"; do
   if [ -d "${cand}" ]; then QNX_VM="${cand}"; break; fi
 done
 

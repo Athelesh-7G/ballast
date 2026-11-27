@@ -1,0 +1,8 @@
+# A3 task 1: host-net-up.sh negative tests (RUN BY THE USER, not with sudo; output pasted verbatim)
+$ ~/ballast/scripts/host-net-up.sh --apply; echo "exit=$?"
+--apply must run as root: sudo /home/athelesh-b/ballast/scripts/host-net-up.sh --apply
+exit=1
+$ ~/ballast/scripts/host-net-up.sh --bogus; echo "exit=$?"
+usage: /home/athelesh-b/ballast/scripts/host-net-up.sh [--dry-run|--apply]
+exit=2
+# Verdict: both as expected (root refusal, non-zero; usage error, exit 2). No script change needed.

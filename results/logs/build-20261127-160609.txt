@@ -1,0 +1,58 @@
+# build-image 20261127-160609 clean=0 accept_snippet_overwrite=0
+# repo HEAD 14c68ce (worktree 18 changed paths)
+snippets: /home/athelesh-b/ballast/qnx-vm/local/snippets empty -> copying from image/snippets/
+snippets: verified identical after sync
+key: installed /home/athelesh-b/.ssh/ballast_qnx_ed25519.pub -> qnx-vm/local/misc_files/ballast_authorized_keys
+key: 256 SHA256:rfXDOrb4tv3kkDt/2CnixxnHt0jDe+/APibkI5e7zwE ballast-qnx-dev-vm (ED25519)
+host keys before:
+  3072 SHA256:M8fl3wgLXjp4KVuo4c/ei+yEtmsz/NtlWc9CNsw9060 no comment (RSA)
+  256 SHA256:QV0z0FVkqRGtENx68KR4eANtn0oEwa4k3eNRRURN+n8 no comment (ED25519)
+NOTE: this build regenerates the whole disk including /data (PLATFORM_FACTS A3-c).
+previous disk: 2026-11-27 16:05:18.398751848 +0530 4387463680 bytes
++ (cd qnx-vm && mkqnximage --type=qemu --arch=x86_64 --cpu=4 --ram=4G --data-size=4096 --ssh-ident=local/misc_files/ballast_authorized_keys --build)
+Options changed
+Generating output/build/mount_fs.sh
+Generating output/build/expandfs.sh
+Generating output/build/post_startup.sh
+Generating output/build/start_net.sh
+Generating output/build/startup.sh
+Generating output/build/passwd
+Generating output/build/group
+Generating output/build/shadow
+Generating output/build/ifs.build
+Generating output/build/system.build
+Generating output/build/data.build
+Generating output/build/qemu_options
+Building disk
+Generating system partition . . .
+Generating data partition . . .
+Generating ifs . . .
+Building boot partition . . .
+Building disk . . .
+Target type: qemu
+Architecture: x86_64
+Security: no
+Repositories:
+    
+    /home/athelesh-b/qnx805/target/qnx
+
+Options with non-default values:
+
+--cpu='4'
+--data-size='4096'
+--ram='4G'
+
+For full list of options, run "mkqnximage --options"
+mkqnximage exit=0
+post-build:
+  disk: 2026-11-27 16:06:13.100556420 +0530 4387471872 bytes
+  PermitRootLogin lines in output/build/system.build: 0
+    276:AuthorizedKeysFile	.ssh/authorized_keys
+    280:PasswordAuthentication no
+  authorized_keys entries in output/build/data.build or its include:
+    /home/athelesh-b/ballast/qnx-vm/output/build/data.build:93:[uid=1000 gid=1000 perms=600] home/qnxuser/.ssh/authorized_keys=local/misc_files/ballast_authorized_keys
+    /home/athelesh-b/ballast/qnx-vm/output/build/data.build:94:home/root/.ssh/authorized_keys=local/misc_files/ballast_authorized_keys
+    /home/athelesh-b/ballast/qnx-vm/output/inc/_data_files.inc:10:@[uid=1000 gid=1000 perms=600] home/qnxuser/.ssh/authorized_keys=local/misc_files/ballast_authorized_keys
+    /home/athelesh-b/ballast/qnx-vm/output/inc/_data_files.inc:11:@home/root/.ssh/authorized_keys=local/misc_files/ballast_authorized_keys
+  host keys unchanged (qnx-vm/local/ssh-ident remains valid)
+BUILD OK; log: /home/athelesh-b/ballast/results/logs/build-20261127-160609.txt
