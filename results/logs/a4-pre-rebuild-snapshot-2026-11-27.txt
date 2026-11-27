@@ -1,0 +1,28 @@
+# A4 pre-rebuild snapshot 2026-11-27T16:58:23+05:30, QEMU pid 19546
+$ qcmctl image list
+REPOSITORY   TAG   IMAGE ID       CREATED   SIZE   
+$ ls -la /data/home/qnxuser
+total 32
+drwx--x---+  4 qnxuser qnxuser 4096 2026-11-27 10:40 .
+drwxr-xr-x  10 root    root    4096 2026-11-27 10:36 ..
+drwx--x---+  2 qnxuser qnxuser 4096 2026-11-27 10:36 .ssh
+drwxrwx---+  2 qnxuser qnxuser 4096 2026-11-27 10:36 cores
+$ ls -la /data/home/qnxuser/.ssh
+total 16
+drwx--x---+ 2 qnxuser qnxuser 4096 2026-11-27 10:36 .
+drwx--x---+ 4 qnxuser qnxuser 4096 2026-11-27 10:40 ..
+-rw-------  1 qnxuser qnxuser  100 2026-11-27 10:36 authorized_keys
+-rw-------  1 qnxuser qnxuser   39 2026-11-27 10:36 environment
+$ ls -la /data/home/root
+total 24
+drwx--x---+  3 root root 4096 2026-11-27 10:36 .
+drwxr-xr-x  10 root root 4096 2026-11-27 10:36 ..
+drwx--x---+  2 root root 4096 2026-11-27 10:36 .ssh
+$ ls -la /data/home/root/.ssh
+total 16
+drwx--x---+ 2 root root 4096 2026-11-27 10:36 .
+drwx--x---+ 3 root root 4096 2026-11-27 10:36 ..
+-rw-r--r--  1 root root  100 2026-11-27 10:36 authorized_keys
+-rw-------  1 root root   39 2026-11-27 10:36 environment
+$ ls /tmp | grep -i ballast
+(none)

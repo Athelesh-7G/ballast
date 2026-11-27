@@ -1,0 +1,107 @@
+# build-image 20261127-170104 clean=0 accept_snippet_overwrite=0
+# repo HEAD 27595bf (worktree 20 changed paths)
+  STALE copy of post_start.custom (identical to HEAD version), refreshing; diff copy -> source:
+    --- /home/athelesh-b/ballast/qnx-vm/local/snippets/post_start.custom	2026-11-27 02:06:14.941490889 +0530
+    +++ /home/athelesh-b/ballast/image/snippets/post_start.custom	2026-11-27 16:57:03.539078036 +0530
+    @@ -11,6 +11,11 @@
+     # and resmgr_uid is the id to use for both uid and gid.  DROPROOT is used only in cases where the
+     # resource manager supports a -U option for switching to non-root.
+     
+    +# Ballast A4: per-boot boot ID first (plan sec. 7.1: created before ham and the supervisor;
+    +# its exit status is ignored so boot always continues), then HAM + Guardian on CPU 0 (sec. 5.2, sec. 5.4).
+    +/system/bin/ballast_bootid_init
+    +on -C 0 /system/bin/ham &
+    +
+     # Ballast: QNX Containers runtime
+     mkdir -p /var/lib /var/run
+     /system/bin/qrunc -l "locations=slog2,slogpages=8,verbosity=info" &
+  STALE copy of system_files.custom (identical to HEAD version), refreshing; diff copy -> source:
+    --- /home/athelesh-b/ballast/qnx-vm/local/snippets/system_files.custom	2026-11-27 01:54:11.293412740 +0530
+    +++ /home/athelesh-b/ballast/image/snippets/system_files.custom	2026-11-27 16:57:03.539187491 +0530
+    @@ -9,3 +9,14 @@
+     [type=link] lib/libcontainer.so=libcontainer.so.1
+     lib/libqrunc.so.1=usr/lib/libqrunc.so.1
+     lib/libqcmgr.so.1=usr/lib/libqcmgr.so.1
+    +
+    +# Ballast A4: HAM from the QSC package com.qnx.qnx800.target.os_services.ham 0.0.2.02005
+    +# (DT_NEEDED: ham -> libsecpol.so.1 libc.so.6 libgcc_s.so.1, all already in the IFS;
+    +#  hamctrl -> libham.so.2 libc.so.6 libgcc_s.so.1, so only libham.so.2 is added).
+    +bin/ham=usr/sbin/ham
+    +bin/hamctrl=usr/sbin/hamctrl
+    +lib/libham.so.2=usr/lib/libham.so.2
+    +# Ballast A4 target binaries (static), compiled by scripts/build-image.sh into build/target/x86_64/
+    +# and staged into the ignored qnx-vm/local/misc_files/ballast/ (resolved via the build search path ".").
+    +[perms=755] bin/ballast_bootid_init=local/misc_files/ballast/ballast_bootid_init
+    +[perms=755] bin/ham_probe=local/misc_files/ballast/ham_probe
+snippets: old copy backed up to /home/athelesh-b/ballast/build/snippets-backup-20261127-170104; replacing with image/snippets/
+snippets: verified identical after sync
+key: local/misc_files/ballast_authorized_keys up to date
+key: 256 SHA256:rfXDOrb4tv3kkDt/2CnixxnHt0jDe+/APibkI5e7zwE ballast-qnx-dev-vm (ED25519)
+host keys before:
+  3072 SHA256:M8fl3wgLXjp4KVuo4c/ei+yEtmsz/NtlWc9CNsw9060 no comment (RSA)
+  256 SHA256:QV0z0FVkqRGtENx68KR4eANtn0oEwa4k3eNRRURN+n8 no comment (ED25519)
+prereq: HAM package files present in the SDP
++ qcc -V gcc_ntox86_64 -Wall -Wextra -Werror -std=c11 -static -o build/target/x86_64/ballast_bootid_init image/bootid/ballast_bootid_init.c 
+  ballast_bootid_init: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked; sha256 e1363d7844385e79
++ qcc -V gcc_ntox86_64 -Wall -Wextra -Werror -std=c11 -static -o build/target/x86_64/ham_probe workloads/probes/ham_probe.c -lham
+  ham_probe: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked; sha256 4de5edd797193c33
+NOTE: this build regenerates the whole disk including /data (PLATFORM_FACTS A3-c).
+previous disk: 2026-11-27 16:58:27.156498322 +0530 4387471872 bytes
++ (cd qnx-vm && mkqnximage --type=qemu --arch=x86_64 --cpu=4 --ram=4G --data-size=4096 --ssh-ident=local/misc_files/ballast_authorized_keys --build)
+Generating output/build/mount_fs.sh
+Generating output/build/expandfs.sh
+Generating output/build/post_startup.sh
+Generating output/build/start_net.sh
+Generating output/build/startup.sh
+Generating output/build/passwd
+Generating output/build/group
+Generating output/build/shadow
+Generating output/build/ifs.build
+Generating output/build/system.build
+Generating output/build/data.build
+Generating output/build/qemu_options
+Building disk
+Generating system partition . . .
+Generating data partition . . .
+Generating ifs . . .
+Building boot partition . . .
+Building disk . . .
+Target type: qemu
+Architecture: x86_64
+Security: no
+Repositories:
+    
+    /home/athelesh-b/qnx805/target/qnx
+
+Options with non-default values:
+
+--cpu='4'
+--data-size='4096'
+--ram='4G'
+
+For full list of options, run "mkqnximage --options"
+mkqnximage exit=0
+post-build:
+  disk: 2026-11-27 17:01:07.588737035 +0530 4390216192 bytes
+  PermitRootLogin lines in output/build/system.build: 0
+    276:AuthorizedKeysFile	.ssh/authorized_keys
+    280:PasswordAuthentication no
+  post_startup.sh order (boot ID initializer must precede ham):
+    22:/system/bin/ballast_bootid_init
+    23:on -C 0 /system/bin/ham &
+    27:/system/bin/qrunc -l "locations=slog2,slogpages=8,verbosity=info" &
+    30:/system/bin/qcmgr -b qcmgrbr0 -l "locations=slog2,slogpages=8,verbosity=info" &
+  system.build entries for HAM and Ballast binaries:
+    360:#  hamctrl -> libham.so.2 libc.so.6 libgcc_s.so.1, so only libham.so.2 is added).
+    361:bin/ham=usr/sbin/ham
+    362:bin/hamctrl=usr/sbin/hamctrl
+    363:lib/libham.so.2=usr/lib/libham.so.2
+    366:[perms=755] bin/ballast_bootid_init=local/misc_files/ballast/ballast_bootid_init
+    367:[perms=755] bin/ham_probe=local/misc_files/ballast/ham_probe
+  authorized_keys entries in output/build/data.build or its include:
+    /home/athelesh-b/ballast/qnx-vm/output/build/data.build:93:[uid=1000 gid=1000 perms=600] home/qnxuser/.ssh/authorized_keys=local/misc_files/ballast_authorized_keys
+    /home/athelesh-b/ballast/qnx-vm/output/build/data.build:94:home/root/.ssh/authorized_keys=local/misc_files/ballast_authorized_keys
+    /home/athelesh-b/ballast/qnx-vm/output/inc/_data_files.inc:10:@[uid=1000 gid=1000 perms=600] home/qnxuser/.ssh/authorized_keys=local/misc_files/ballast_authorized_keys
+    /home/athelesh-b/ballast/qnx-vm/output/inc/_data_files.inc:11:@home/root/.ssh/authorized_keys=local/misc_files/ballast_authorized_keys
+  host keys unchanged (qnx-vm/local/ssh-ident remains valid)
+BUILD OK; log: /home/athelesh-b/ballast/results/logs/build-20261127-170104.txt

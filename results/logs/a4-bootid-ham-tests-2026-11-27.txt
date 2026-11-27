@@ -1,0 +1,230 @@
+# A4 boot-ID and HAM tests, boot 1 (QEMU pid 26274); pin --verify TIMING-READY and target-check 4/4 PASS before testing (results/logs/a4-boot1-target-check-2026-11-27.txt)
+## T1: well-formed ID present
+PASS  boot_id  221c7e38fd2102fed4999e78acdd95db (mode 0444, 33 bytes)
+## T2: same-boot idempotence (real path, default arguments)
+-r--r--r--  2 root root 33 2026-11-27 11:31 /dev/shmem/ballast_boot_id
+rerun exit=0
+T2: byte-identical after re-run
+-r--r--r--  2 root root 33 2026-11-27 11:31 /dev/shmem/ballast_boot_id
+## T3: failure paths on QNX (test_bootid_init.sh, scratch dir /dev/shmem, names ballast_test_*)
+PASS create: exit 0, well-formed (53b113bf...)
+PASS idempotent: exit 0, byte-identical
+PASS nonexistent source: exit 3, no file (ballast_bootid_init: cannot read 16 bytes from /dev/shmem/ballast_test_aux_does-not-exist: No such file or directory)
+PASS short source: exit 3, no file
+PASS all-zero source: exit 3, no file
+PASS malformed existing: exit 4, unchanged
+PASS right content, mode 0644: exit 4, unchanged
+PASS uppercase hex: exit 4
+PASS two trailing newlines: exit 4
+PASS unknown option: exit 2
+PASS missing value: exit 2
+PASS cleanup: no ballast_test_* left
+RESULT: 12 passed, 0 failed
+T3 script exit=0
+left in /dev/shmem: 0
+-r--r--r--  2 root root 33 2026-11-27 11:31 /dev/shmem/ballast_boot_id
+
+## T4: HAM restart keeps the boot ID (ham_probe run --n 10; informal E-Q sample, NOT R4, not a claim)
+-- before: /proc/ham/.info
+Ham Pid            : 290835
+Guardian Pid       : 307223
+Ham Start Time     : 2026/11/27 11:31:45:610112391
+Ham Failures       : 0
+Guardian Failures  : 0
+Num Entities       : 0
+Num Conditions     : 0
+Num Actions        : 0
+Num Fail Actions   : 0
+Current Verbosity  : 0
+HeartBeat Handling : active
+-- boot id: 221c7e38fd2102fed4999e78acdd95db
+-- run:
+trial,old_pid,new_pid,restart_latency_us,boot_id,boot_id_same
+1,1343514,1347610,492,221c7e38fd2102fed4999e78acdd95db,yes
+2,1347610,1351706,632,221c7e38fd2102fed4999e78acdd95db,yes
+3,1351706,1355802,453,221c7e38fd2102fed4999e78acdd95db,yes
+4,1355802,1359898,496,221c7e38fd2102fed4999e78acdd95db,yes
+5,1359898,1363994,533,221c7e38fd2102fed4999e78acdd95db,yes
+6,1363994,1368090,473,221c7e38fd2102fed4999e78acdd95db,yes
+7,1368090,1372186,445,221c7e38fd2102fed4999e78acdd95db,yes
+8,1372186,1376282,475,221c7e38fd2102fed4999e78acdd95db,yes
+9,1376282,1380378,615,221c7e38fd2102fed4999e78acdd95db,yes
+10,1380378,1384474,439,221c7e38fd2102fed4999e78acdd95db,yes
+# trials_completed=10 of 10; result=OK
+ham_probe exit=0
+-- victim log:
+1343514 221c7e38fd2102fed4999e78acdd95db 91121172
+1347610 221c7e38fd2102fed4999e78acdd95db 91123803
+1351706 221c7e38fd2102fed4999e78acdd95db 91125912
+1355802 221c7e38fd2102fed4999e78acdd95db 91127718
+1359898 221c7e38fd2102fed4999e78acdd95db 91129769
+1363994 221c7e38fd2102fed4999e78acdd95db 91131848
+1368090 221c7e38fd2102fed4999e78acdd95db 91133730
+1372186 221c7e38fd2102fed4999e78acdd95db 91135717
+1376282 221c7e38fd2102fed4999e78acdd95db 91137738
+1380378 221c7e38fd2102fed4999e78acdd95db 91139864
+1384474 221c7e38fd2102fed4999e78acdd95db 91141780
+## T4 post-run checks (entity gone; no victim running or respawning), twice 3 s apart
+check at 11:33:15:
+Num Entities       : 0
+Num Conditions     : 0
+Num Actions        : 0
+entity ballast_ham_probe: absent
+victims running: 0
+check at 11:33:18:
+Num Entities       : 0
+Num Conditions     : 0
+Num Actions        : 0
+entity ballast_ham_probe: absent
+victims running: 0
+
+## ham_probe extra tests (code paths written in A4)
+-- cleanup on a nonexistent entity:
+cleanup: no entity 'ballast_no_such_entity'
+exit=0
+-- usage errors:
+usage: ham_probe victim --log PATH [--bootid PATH]
+exit=0
+usage: ham_probe victim --log PATH [--bootid PATH]
+-- SIGTERM during run (--n 1000, TERM after 2 s): must detach and kill the victim
+run exit=1 (expected 1: interrupted)
+999,5775387,5779483,459,221c7e38fd2102fed4999e78acdd95db,yes
+# trials_completed=999 of 1000; result=FAIL
+csv rows before stop: 999
+entity ballast_ham_sig: absent
+Num Entities       : 0
+victims running: 0
+re-check: victims running: 0; Num Entities       : 0
+
+## T6: ham placement, priority and policy (pidin; %i = runmask and inherit mask per pidin.html)
+     pid tid name               prio 
+  290835   1 ham                 10r 
+  290835   2 ham                 10r 
+  290835   3 ham                253r 
+  290835   4 ham                253r 
+  290835   5 ham                 10r 
+  290835   6 ham                 10r 
+  290835   7 ham                 10r 
+  290835   8 ham                 10r 
+  307223   1 ham                 10r 
+-- reference rows (qcmgr, sshd):
+awk: cmd. line:1: fatal: cannot open file `/sy' for reading (No such file or directory)
+awk: cmd. line:1: fatal: cannot open file `/sy' for reading (No such file or directory)
+
+## T6 (corrected): the custom -F "%i" form printed no mask column; the named 'rmasks' format shows it
+Ham Pid=290835 Guardian Pid=307223
+-- pidin -p 290835 rmasks
+     pid tid name                         
+  290835   1 system/bin/ham               
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+  290835   2 system/bin/ham               
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+  290835   3 system/bin/ham               
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+  290835   4 system/bin/ham               
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+  290835   5 system/bin/ham               
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+  290835   6 system/bin/ham               
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+  290835   7 system/bin/ham               
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+  290835   8 system/bin/ham               
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+
+-- pidin -p 290835 sched (priority/policy)
+     pid tid name                         prio STATE          cpu ExtSched            
+  290835   1 system/bin/ham                10r RECEIVE          0                     
+  290835   2 system/bin/ham                10r RECEIVE          0                     
+  290835   3 system/bin/ham               253r RECEIVE          0                     
+  290835   4 system/bin/ham               253r RECEIVE          0                     
+  290835   5 system/bin/ham                10r RECEIVE          0                     
+  290835   6 system/bin/ham                10r RECEIVE          0                     
+  290835   7 system/bin/ham                10r RECEIVE          0                     
+  290835   8 system/bin/ham                10r RECEIVE          0                     
+-- pidin -p 307223 rmasks
+     pid tid name                         
+  307223   1 system/bin/ham               
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+
+-- pidin -p 307223 sched (priority/policy)
+     pid tid name                         prio STATE          cpu ExtSched            
+  307223   1 system/bin/ham                10r RECEIVE          0                     
+-- reference (not started with on -C): qcmgr pid 327701
+     pid tid name                         
+  327701   1 system/bin/qcmgr             
+	Runmask     : 0x0000000f
+	Inherit Mask: 0x0000000f
+-- summary: distinct runmasks over all ham+Guardian threads:
+      9 0x00000001
+
+## ham_probe usage errors (exit status of the probe itself)
+run --n 0: exit=2
+bogus mode: exit=2
+relative --cmd: exit=2
+victim without --log: exit=2
+
+## T5 reboot #1 (guest-internal shutdown; method per Task 1(g))
+before: qemu pid 26274, boot id 221c7e38fd2102fed4999e78acdd95db, guest uptime: sh: uptime: cannot execute - No such file or directory
++ target.sh ssh root '(sleep 1; shutdown) &'  (QNX shutdown: default type is reboot)
+Connection to 172.31.1.187 closed by remote host.
+ssh exit=0
+guest reachable again: yes after 10 s
+after: qemu pid 26274 (SAME process: guest reset inside QEMU)
+guest uptime: sh: uptime: cannot execute - No such file or directory
+pid: 26274 (qemu-system-x86); pidfile: /home/athelesh-b/ballast/qnx-vm/output/qemu.pid
+threads checked: 8; mismatching: 0
+power profile: performance
+VERDICT: TIMING-READY
+# target-check 2026-11-27T17:04:54+05:30
+PASS  sshd     permitrootlogin=without-password passwordauthentication=no
+PASS  ham      Ham Pid 290835 (/system/bin/ham), Guardian Pid 307221 (/system/bin/ham)
+PASS  boot_id  3e21c9d40eb63160cb89af0c3408cb0b (mode 0444, 33 bytes)
+PASS  qcmgr    pid 327702
+RESULT: 4 PASS, 0 FAIL
+boot id before: 221c7e38fd2102fed4999e78acdd95db
+boot id after:  3e21c9d40eb63160cb89af0c3408cb0b
+T5: boot ID CHANGED across reboot
+reboot#1 result exit=0
+
+## T5 reboot #2
+before: qemu pid 26274, boot id 3e21c9d40eb63160cb89af0c3408cb0b, guest uptime: CPU:X86_64 Release:8.0.0  FreeMem:3874MB/4095MB BootTime:Nov 27 11:34:38 UTC 2026 
++ target.sh ssh root '(sleep 1; shutdown) &'  (QNX shutdown: default type is reboot)
+Connection to 172.31.1.187 closed by remote host.
+ssh exit=0
+guest reachable again: yes after 7 s
+after: qemu pid 26274 (SAME process: guest reset inside QEMU)
+guest uptime: CPU:X86_64 Release:8.0.0  FreeMem:3874MB/4095MB BootTime:Nov 27 11:35:07 UTC 2026 
+pid: 26274 (qemu-system-x86); pidfile: /home/athelesh-b/ballast/qnx-vm/output/qemu.pid
+threads checked: 9; mismatching: 0
+power profile: performance
+VERDICT: TIMING-READY
+# target-check 2026-11-27T17:05:19+05:30
+PASS  sshd     permitrootlogin=without-password passwordauthentication=no
+PASS  ham      Ham Pid 290835 (/system/bin/ham), Guardian Pid 315414 (/system/bin/ham)
+PASS  boot_id  ff74c2fdf1223a7260e337de00847c2e (mode 0444, 33 bytes)
+PASS  qcmgr    pid 327701
+RESULT: 4 PASS, 0 FAIL
+boot id before: 3e21c9d40eb63160cb89af0c3408cb0b
+boot id after:  ff74c2fdf1223a7260e337de00847c2e
+T5: boot ID CHANGED across reboot
+reboot#2 result exit=0
+
+## T6 re-check on boot 3: runmasks of all ham + Guardian threads
+Ham Pid=290835 Guardian Pid=315414
+      9 0x00000001
+Ham Pid            : 290835
+Guardian Pid       : 315414
+Ham Start Time     : 2026/11/27 11:35:08:528445286
+Ham Failures       : 0
+Guardian Failures  : 0
+Num Entities       : 0

@@ -1,0 +1,11 @@
+# build-image 20261127-170056 clean=0 accept_snippet_overwrite=0
+# repo HEAD 27595bf (worktree 19 changed paths)
+snippets: /home/athelesh-b/ballast/qnx-vm/local/snippets has unexpected content
+  CHANGED (matches neither the last sync nor HEAD): profile.custom
+    --- /home/athelesh-b/ballast/image/snippets/profile.custom	2026-11-27 01:41:03.820326059 +0530
+    +++ /home/athelesh-b/ballast/qnx-vm/local/snippets/profile.custom	2026-11-27 17:00:56.877788499 +0530
+    @@ -1,2 +1,3 @@
+     # local/snippets/profile.custom
+     # Contents are included at the end of /etc/profile
+    +# simulated hand edit (A4 guard regression test)
+STOP: nothing overwritten. Move wanted changes into image/snippets/, or re-run with --accept-snippet-overwrite.

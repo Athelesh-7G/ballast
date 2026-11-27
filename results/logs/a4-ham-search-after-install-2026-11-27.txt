@@ -1,0 +1,71 @@
+# A4 Task 1(a) re-run after the user's QSC install, 2026-11-27T16:50:55+05:30
+$ find ~/qnx805 ( -iname ham -o -iname ham.h -o -iname "libham*" -o -iname hamctrl ) -not -path "*/help/*"
+/home/athelesh-b/qnx805/target/qnx/aarch64le/usr/lib/libham.a
+/home/athelesh-b/qnx805/target/qnx/aarch64le/usr/lib/libham.so
+/home/athelesh-b/qnx805/target/qnx/aarch64le/usr/lib/libham.so.2
+/home/athelesh-b/qnx805/target/qnx/aarch64le/usr/lib/libham.so.2.sym
+/home/athelesh-b/qnx805/target/qnx/aarch64le/usr/sbin/ham
+/home/athelesh-b/qnx805/target/qnx/aarch64le/usr/sbin/hamctrl
+/home/athelesh-b/qnx805/target/qnx/usr/include/ha/ham.h
+/home/athelesh-b/qnx805/target/qnx/x86_64/usr/lib/libham.a
+/home/athelesh-b/qnx805/target/qnx/x86_64/usr/lib/libham.so
+/home/athelesh-b/qnx805/target/qnx/x86_64/usr/lib/libham.so.2
+/home/athelesh-b/qnx805/target/qnx/x86_64/usr/lib/libham.so.2.sym
+/home/athelesh-b/qnx805/target/qnx/x86_64/usr/sbin/ham
+/home/athelesh-b/qnx805/target/qnx/x86_64/usr/sbin/hamctrl
+$ find $QNX_TARGET -path "*/include/ha/*"
+/home/athelesh-b/qnx805/target/qnx/usr/include/ha/ham.h
+/home/athelesh-b/qnx805/target/qnx/usr/include/ha/ham_msg.h
+installed SDP packages: 231; ids matching ham|ha|avail|guardian:
+com.qnx.qnx800.target.os_services.ham
+package dir: com.qnx.qnx800.target.os_services.ham/0.0.2.02005T202411230033L/
+AssetDescriptor.json
+assets.list
+buildinfo
+package.sig
+ResourceDescriptor.afd
+asset lists containing ham files:
+com.qnx.qnx800.target.os_services.ham/0.0.2.02005T202411230033L/assets.list
+--- x86_64 files: type, size, sha256
+== x86_64/usr/sbin/ham
+-rwxr-xr-x 1 athelesh-b athelesh-b 116056 Nov 27 16:49 /home/athelesh-b/qnx805/target/qnx/x86_64/usr/sbin/ham
+ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=48516b81285c6da7895e55dc806c7f2a, not stripped
+60867c288306672def03a87e53cfd83fbf457872073fb3a17c57d454225283cb
+== x86_64/usr/sbin/hamctrl
+-rwxr-xr-x 1 athelesh-b athelesh-b 12552 Nov 27 16:49 /home/athelesh-b/qnx805/target/qnx/x86_64/usr/sbin/hamctrl
+ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=3fa3fd45b37b5da1a384e5a80d5365d9, not stripped
+c2c8cb2c63927624e17b5178b4b19bd664d9f8029bdfcc5460f5106e60363b79
+== x86_64/usr/lib/libham.so.2
+-rwxr-xr-x 1 athelesh-b athelesh-b 40504 Nov 27 16:49 /home/athelesh-b/qnx805/target/qnx/x86_64/usr/lib/libham.so.2
+ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, BuildID[md5/uuid]=33e93c3a9672bad0ee4551e270235bc5, not stripped
+08828cfae75e324816faf489d0838c1202b1bdef68c923ae6f13a4b14ba603a3
+== x86_64/usr/lib/libham.so
+lrwxrwxrwx 1 athelesh-b athelesh-b 11 Nov 27 16:49 /home/athelesh-b/qnx805/target/qnx/x86_64/usr/lib/libham.so -> libham.so.2
+symbolic link to libham.so.2
+08828cfae75e324816faf489d0838c1202b1bdef68c923ae6f13a4b14ba603a3
+== x86_64/usr/lib/libham.a
+-rw-r--r-- 1 athelesh-b athelesh-b 820332 Nov 27 16:49 /home/athelesh-b/qnx805/target/qnx/x86_64/usr/lib/libham.a
+current ar archive
+77eb3cdd769d577c4071917346da0d7b44a4ab013bdce66e0a8720becbc77b04
+== usr/include/ha/ham.h
+-rw-r--r-- 1 athelesh-b athelesh-b 9565 Nov 27 16:49 /home/athelesh-b/qnx805/target/qnx/usr/include/ha/ham.h
+C source, ASCII text
+9258be9ce453233ec3f54976a481a7053c9dfe18e4012cb48bc0ee37404d8a41
+--- DT_NEEDED (ntox86_64-readelf -d)
+== usr/sbin/ham
+ 0x0000000000000001 (NEEDED)             Shared library: [libsecpol.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+== usr/sbin/hamctrl
+ 0x0000000000000001 (NEEDED)             Shared library: [libham.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+== usr/lib/libham.so.2
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x000000000000000e (SONAME)             Library soname: [libham.so.2]
+--- current image: which of those libs are already provided?
+qnx-vm/output/build/ifs.build:154:lib/libc.so.6
+qnx-vm/output/build/ifs.build:166:lib/libsocket.so.4
+qnx-vm/output/build/ifs.build:167:[type=link] libsocket.so=libsocket.so.4
+qnx-vm/output/build/ifs.build:170:lib/libsecpol.so.1

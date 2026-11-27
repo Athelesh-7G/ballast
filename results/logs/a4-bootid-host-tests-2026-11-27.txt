@@ -1,0 +1,13 @@
+PASS create: exit 0, well-formed (240d9b6e...)
+PASS idempotent: exit 0, byte-identical
+PASS nonexistent source: exit 3, no file (ballast_bootid_init: cannot read 16 bytes from /tmp/claude-1000/-home-athelesh-b-ballast/2df10213-7542-494c-82e8-0766e4202352/scratchpad/bt.CSIH/ballast_test_aux_does-not-exist: No such file or directory)
+PASS short source: exit 3, no file
+PASS all-zero source: exit 3, no file
+PASS malformed existing: exit 4, unchanged
+PASS right content, mode 0644: exit 4, unchanged
+PASS uppercase hex: exit 4
+PASS two trailing newlines: exit 4
+PASS unknown option: exit 2
+PASS missing value: exit 2
+PASS cleanup: no ballast_test_* left
+RESULT: 12 passed, 0 failed

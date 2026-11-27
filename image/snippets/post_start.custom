@@ -11,6 +11,11 @@
 # and resmgr_uid is the id to use for both uid and gid.  DROPROOT is used only in cases where the
 # resource manager supports a -U option for switching to non-root.
 
+# Ballast A4: per-boot boot ID first (plan sec. 7.1: created before ham and the supervisor;
+# its exit status is ignored so boot always continues), then HAM + Guardian on CPU 0 (sec. 5.2, sec. 5.4).
+/system/bin/ballast_bootid_init
+on -C 0 /system/bin/ham &
+
 # Ballast: QNX Containers runtime
 mkdir -p /var/lib /var/run
 /system/bin/qrunc -l "locations=slog2,slogpages=8,verbosity=info" &

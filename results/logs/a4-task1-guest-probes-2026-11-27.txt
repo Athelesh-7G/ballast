@@ -1,0 +1,75 @@
+# A4 Task 1 (e),(f) guest probes, 2026-11-27T16:53:20+05:30; guest = A3 image (QEMU pid 19546)
+## (e) random devices; 16 bytes read, only the LENGTH is printed
+crw-rw-r--  1 root root 0,   1 2026-11-27 10:37 /dev/random
+crw-rw-r--  1 root root 0,   1 2026-11-27 10:37 /dev/urandom
+urandom 16-byte read length: 16
+## (f) /dev/shmem O_CREAT|O_EXCL and rename(2): throwaway probe (source below), names /dev/shmem/ballast_probe_*
+create O_EXCL new: 0
+create O_EXCL existing: rc=-1 errno=File exists
+rename tmp->final (absent): rc=-1 errno=Function not implemented
+tmp after rename: EXISTS
+final content ok: no (n=-1)
+create tmp2: 0
+rename tmp2->final (exists): rc=-1 errno=Function not implemented
+cleanup: tmp gone, tmp2 gone, final gone
+exit=0
+no ballast_probe_* left
+/dev/shmem                     0         0         0     100%  (/dev/shmem)    
+drwxrwxrwt  2 root root 0 2026-11-27 11:23 /dev/shmem
+## probe source
+/* throwaway A4 Task 1(f) probe: /dev/shmem O_CREAT|O_EXCL and rename(2) */
+#include <errno.h>
+#include <fcntl.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#define D "/dev/shmem/"
+static int mk(const char *p, const char *s) {
+    int fd = open(p, O_WRONLY | O_CREAT | O_EXCL, 0644);
+    if (fd < 0) return -errno;
+    ssize_t n = write(fd, s, strlen(s));
+    int e = (n == (ssize_t)strlen(s)) ? 0 : -EIO;
+    if (fchmod(fd, 0444) != 0) e = -errno;
+    close(fd);
+    return e;
+}
+int main(void) {
+    const char *t = D "ballast_probe_tmp", *t2 = D "ballast_probe_tmp2", *f = D "ballast_probe_final";
+    unlink(t); unlink(t2); unlink(f);
+    printf("create O_EXCL new: %d\n", mk(t, "one\n"));
+    int r = open(t, O_WRONLY | O_CREAT | O_EXCL, 0644);
+    printf("create O_EXCL existing: rc=%d errno=%s\n", r, r < 0 ? strerror(errno) : "none");
+    if (r >= 0) close(r);
+    r = rename(t, f);
+    printf("rename tmp->final (absent): rc=%d errno=%s\n", r, r ? strerror(errno) : "none");
+    printf("tmp after rename: %s\n", access(t, F_OK) == 0 ? "EXISTS" : strerror(errno));
+    struct stat st; char buf[16] = {0};
+    int fd = open(f, O_RDONLY);
+    ssize_t n = fd >= 0 ? read(fd, buf, sizeof buf - 1) : -1;
+    if (fd >= 0) close(fd);
+    printf("final content ok: %s (n=%zd)\n", strcmp(buf, "one\n") == 0 ? "yes" : "no", n);
+    if (stat(f, &st) == 0) printf("final mode: %o\n", (unsigned)(st.st_mode & 07777));
+    printf("create tmp2: %d\n", mk(t2, "two\n"));
+    r = rename(t2, f);
+    printf("rename tmp2->final (exists): rc=%d errno=%s\n", r, r ? strerror(errno) : "none");
+    unlink(t); unlink(t2); unlink(f);
+    printf("cleanup: tmp %s, tmp2 %s, final %s\n", access(t, F_OK) ? "gone" : "LEFT", access(t2, F_OK) ? "gone" : "LEFT", access(f, F_OK) ? "gone" : "LEFT");
+    return 0;
+}
+-r--r--r--  2 root root 4 2026-11-27 11:23 /dev/shmem/ballast_probe_rd
+0000000   a   b   c  \n
+0000004
+4
+0
+as cmdline ctl exefile mappings pmap vmstat 
+qcmgr pid=311316
+exefile: /system/bin/qcmgr
+total 0
+----------  1 root root 5885952 2026-11-27 11:25 as
+----------  1 root root       0 2026-11-27 11:25 cmdline
+----------  1 root root       0 2026-11-27 11:25 ctl
+----------  1 root root       0 2026-11-27 11:25 exefile
+----------  1 root root       0 2026-11-27 11:25 mappings
+----------  1 root root       0 2026-11-27 11:25 pmap
+----------  1 root root       0 2026-11-27 11:25 vmstat

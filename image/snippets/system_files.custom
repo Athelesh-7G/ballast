@@ -9,3 +9,14 @@ lib/libcontainer.so.1=lib/libcontainer.so.1
 [type=link] lib/libcontainer.so=libcontainer.so.1
 lib/libqrunc.so.1=usr/lib/libqrunc.so.1
 lib/libqcmgr.so.1=usr/lib/libqcmgr.so.1
+
+# Ballast A4: HAM from the QSC package com.qnx.qnx800.target.os_services.ham 0.0.2.02005
+# (DT_NEEDED: ham -> libsecpol.so.1 libc.so.6 libgcc_s.so.1, all already in the IFS;
+#  hamctrl -> libham.so.2 libc.so.6 libgcc_s.so.1, so only libham.so.2 is added).
+bin/ham=usr/sbin/ham
+bin/hamctrl=usr/sbin/hamctrl
+lib/libham.so.2=usr/lib/libham.so.2
+# Ballast A4 target binaries (static), compiled by scripts/build-image.sh into build/target/x86_64/
+# and staged into the ignored qnx-vm/local/misc_files/ballast/ (resolved via the build search path ".").
+[perms=755] bin/ballast_bootid_init=local/misc_files/ballast/ballast_bootid_init
+[perms=755] bin/ham_probe=local/misc_files/ballast/ham_probe

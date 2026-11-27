@@ -1,0 +1,12 @@
+## target-check with QEMU DOWN (negative test)
+# target-check 2026-11-27T16:59:38+05:30
+FAIL  sshd     target not reachable (target.sh exit 3: error: QEMU is not running (no live pid in /home/athelesh-b/ballast/qnx-vm/output/qemu.pid))
+FAIL  ham      target not reachable (target.sh exit 3: error: QEMU is not running (no live pid in /home/athelesh-b/ballast/qnx-vm/output/qemu.pid))
+FAIL  boot_id  target not reachable (target.sh exit 3: error: QEMU is not running (no live pid in /home/athelesh-b/ballast/qnx-vm/output/qemu.pid))
+FAIL  qcmgr    target not reachable (target.sh exit 3: error: QEMU is not running (no live pid in /home/athelesh-b/ballast/qnx-vm/output/qemu.pid))
+RESULT: 4 FAIL
+
+real	0m0.018s
+user	0m0.009s
+sys	0m0.010s
+exit=1

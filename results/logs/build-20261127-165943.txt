@@ -1,0 +1,37 @@
+# build-image 20261127-165943 clean=0 accept_snippet_overwrite=0
+# repo HEAD 27595bf (worktree 17 changed paths)
+snippets: /home/athelesh-b/ballast/qnx-vm/local/snippets differs from image/snippets/
+  DIFFERS: post_start.custom
+    --- /home/athelesh-b/ballast/image/snippets/post_start.custom	2026-11-27 16:57:03.539078036 +0530
+    +++ /home/athelesh-b/ballast/qnx-vm/local/snippets/post_start.custom	2026-11-27 02:06:14.941490889 +0530
+    @@ -11,11 +11,6 @@
+     # and resmgr_uid is the id to use for both uid and gid.  DROPROOT is used only in cases where the
+     # resource manager supports a -U option for switching to non-root.
+     
+    -# Ballast A4: per-boot boot ID first (plan sec. 7.1: created before ham and the supervisor;
+    -# its exit status is ignored so boot always continues), then HAM + Guardian on CPU 0 (sec. 5.2, sec. 5.4).
+    -/system/bin/ballast_bootid_init
+    -on -C 0 /system/bin/ham &
+    -
+     # Ballast: QNX Containers runtime
+     mkdir -p /var/lib /var/run
+     /system/bin/qrunc -l "locations=slog2,slogpages=8,verbosity=info" &
+  DIFFERS: system_files.custom
+    --- /home/athelesh-b/ballast/image/snippets/system_files.custom	2026-11-27 16:57:03.539187491 +0530
+    +++ /home/athelesh-b/ballast/qnx-vm/local/snippets/system_files.custom	2026-11-27 01:54:11.293412740 +0530
+    @@ -9,14 +9,3 @@
+     [type=link] lib/libcontainer.so=libcontainer.so.1
+     lib/libqrunc.so.1=usr/lib/libqrunc.so.1
+     lib/libqcmgr.so.1=usr/lib/libqcmgr.so.1
+    -
+    -# Ballast A4: HAM from the QSC package com.qnx.qnx800.target.os_services.ham 0.0.2.02005
+    -# (DT_NEEDED: ham -> libsecpol.so.1 libc.so.6 libgcc_s.so.1, all already in the IFS;
+    -#  hamctrl -> libham.so.2 libc.so.6 libgcc_s.so.1, so only libham.so.2 is added).
+    -bin/ham=usr/sbin/ham
+    -bin/hamctrl=usr/sbin/hamctrl
+    -lib/libham.so.2=usr/lib/libham.so.2
+    -# Ballast A4 target binaries (static), compiled by scripts/build-image.sh into build/target/x86_64/
+    -# and staged into the ignored qnx-vm/local/misc_files/ballast/ (resolved via the build search path ".").
+    -[perms=755] bin/ballast_bootid_init=local/misc_files/ballast/ballast_bootid_init
+    -[perms=755] bin/ham_probe=local/misc_files/ballast/ham_probe
+STOP: nothing overwritten. Move wanted changes into image/snippets/, or re-run with --accept-snippet-overwrite.

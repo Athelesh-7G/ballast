@@ -1,0 +1,12 @@
+## target-check against the pre-A4 (A3) image: expected sshd PASS, ham FAIL, boot_id FAIL, qcmgr PASS
+# target-check 2026-11-27T16:58:17+05:30
+PASS  sshd     permitrootlogin=without-password passwordauthentication=no
+FAIL  ham      Ham Pid 'none' Guardian Pid 'none' (/proc/ham/.info: cat: /proc/ham/.info: No such file or directory)
+FAIL  boot_id  mode/type not -r--r--r--: 'ls: /dev/shmem/ballast_boot_id: No such file or directory'
+PASS  qcmgr    pid 311316
+RESULT: 2 PASS, 2 FAIL
+
+real	0m0.214s
+user	0m0.033s
+sys	0m0.046s
+exit=1

@@ -1,0 +1,6 @@
+# target-check 2026-11-27T17:02:37+05:30
+PASS  sshd     permitrootlogin=without-password passwordauthentication=no
+PASS  ham      Ham Pid 290835 (/system/bin/ham), Guardian Pid 307223 (/system/bin/ham)
+PASS  boot_id  221c7e38fd2102fed4999e78acdd95db (mode 0444, 33 bytes)
+PASS  qcmgr    pid 327701
+RESULT: 4 PASS, 0 FAIL

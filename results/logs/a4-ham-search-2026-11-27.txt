@@ -1,0 +1,20 @@
+# A4 Task 1(a): is ham in SDP 8.0.5? 2026-11-27T16:41:07+05:30
+$ find ~/qnx805 ( -iname ham -o -iname ham.h -o -iname "libham*" -o -iname hamctrl ) -not -path "*/help/*"
+(end: no matches above = none)
+$ find $QNX_TARGET -path "*/include/ha/*"
+(end)
+installed SDP packages: 230; ids matching ham|ha|avail|guardian:
+(none)
+asset lists containing sbin/ham, bin/ham, libham, include/ha/:
+(none)
+HAM documentation present (docs only): /home/athelesh-b/qnx805/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.ham (plugin name: name=QNX High Availability Framework); utilities pages: hamctrl.html ham.html 
+Doc quote (com.qnx.doc.ham/topic/hamover_HAMSTARTSTOP.html): 'You start a HAM by running the ham utility' ... 'When a HAM starts, it also starts the Guardian process for itself.'
+$ grep -n -w "ham|libham" qnx-vm/output/build/*.build
+(none in current image build files)
+$ scripts/target.sh ssh root (guest search)
+no ham/libham in /system/lib or /proc/boot
+no ham process
+--- related, for options only: SLM
+/home/athelesh-b/qnx805/target/qnx/x86_64/usr/sbin/slm
+89:OPT_SLM='no'
+90:DEF_OPT_SLM='no'
