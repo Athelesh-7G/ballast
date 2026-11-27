@@ -1,0 +1,76 @@
+# A2 preflight, 2026-11-27T15:26:04+05:30
+## HEAD
+9f7d180 chore: bootstrap Ballast repository (plan v13.2, gate evidence, env check)
+## git status --porcelain=v1 -uall
+?? ballast-feasibility-gate/qnx-vm/local/options
+?? ballast-feasibility-gate/qnx-vm/local/valgrind.files
+?? results/logs/a2-preflight-2026-11-27.txt
+## QEMU
+ls: cannot access 'ballast-feasibility-gate/qnx-vm/output/qemu.pid': No such file or directory
+$ pgrep -a qemu-system
+(no qemu-system process)
+## Destinations must not exist
+absent: qnx-vm
+absent: vehicle
+absent: workloads
+absent: build
+## Disk
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p5   74G   25G   46G  36% /
+4.2G	ballast-feasibility-gate/qnx-vm
+## Same filesystem? (stat -c %d)
+source parent ballast-feasibility-gate: 66309
+dest parent . (~/ballast):            66309
+## Full file list of ballast-feasibility-gate (excluding qnx-vm/output contents)
+d       4096 ballast-feasibility-gate
+d       4096 ballast-feasibility-gate/crit
+f      13784 ballast-feasibility-gate/crit/crit
+f       1767 ballast-feasibility-gate/crit/crit.c
+d       4096 ballast-feasibility-gate/hello
+f    1118416 ballast-feasibility-gate/hello/hello
+f        214 ballast-feasibility-gate/hello/hello.c
+f     482304 ballast-feasibility-gate/hello/hello-qnx.tar
+d       4096 ballast-feasibility-gate/hello/rootfs
+f    1118416 ballast-feasibility-gate/hello/rootfs/hello
+d       4096 ballast-feasibility-gate/interf
+f    1130528 ballast-feasibility-gate/interf/interf
+f        869 ballast-feasibility-gate/interf/interf.c
+f     486912 ballast-feasibility-gate/interf/interf-qnx-v2.tar
+d       4096 ballast-feasibility-gate/interf/rootfs
+f    1130528 ballast-feasibility-gate/interf/rootfs/interf
+d       4096 ballast-feasibility-gate/qnx-vm
+d       4096 ballast-feasibility-gate/qnx-vm/local
+d       4096 ballast-feasibility-gate/qnx-vm/local/misc_files
+f         27 ballast-feasibility-gate/qnx-vm/local/misc_files/part.info
+f        156 ballast-feasibility-gate/qnx-vm/local/misc_files/qtd_private_key.pem
+f        146 ballast-feasibility-gate/qnx-vm/local/misc_files/qtd_public_key.pem
+f       1169 ballast-feasibility-gate/qnx-vm/local/misc_files/shadow
+f        387 ballast-feasibility-gate/qnx-vm/local/misc_files/ssh_host_ed25519_key
+f         82 ballast-feasibility-gate/qnx-vm/local/misc_files/ssh_host_ed25519_key.pub
+f       2578 ballast-feasibility-gate/qnx-vm/local/misc_files/ssh_host_rsa_key
+f        554 ballast-feasibility-gate/qnx-vm/local/misc_files/ssh_host_rsa_key.pub
+d       4096 ballast-feasibility-gate/qnx-vm/local/opt_defaults
+f       2545 ballast-feasibility-gate/qnx-vm/local/options
+d       4096 ballast-feasibility-gate/qnx-vm/local/opt_scripts
+d       4096 ballast-feasibility-gate/qnx-vm/local/snippets
+f         98 ballast-feasibility-gate/qnx-vm/local/snippets/data_files.custom
+f         86 ballast-feasibility-gate/qnx-vm/local/snippets/ifs_files.custom
+f        125 ballast-feasibility-gate/qnx-vm/local/snippets/ifs_start.custom
+f        919 ballast-feasibility-gate/qnx-vm/local/snippets/post_start.custom
+f         83 ballast-feasibility-gate/qnx-vm/local/snippets/profile.custom
+f        389 ballast-feasibility-gate/qnx-vm/local/snippets/system_files.custom
+f        784 ballast-feasibility-gate/qnx-vm/local/ssh-ident
+f        349 ballast-feasibility-gate/qnx-vm/local/valgrind.files
+d       4096 ballast-feasibility-gate/qnx-vm/output
+d       4096 ballast-feasibility-gate/shm
+d       4096 ballast-feasibility-gate/shm/rootfs
+f    1133664 ballast-feasibility-gate/shm/rootfs/shmtest
+f     489472 ballast-feasibility-gate/shm/shm-qnx-v1.tar
+f    1133664 ballast-feasibility-gate/shm/shmtest
+f        926 ballast-feasibility-gate/shm/shmtest.c
+d       4096 ballast-feasibility-gate/work
+d       4096 ballast-feasibility-gate/work/rootfs
+f    1125624 ballast-feasibility-gate/work/rootfs/work
+f    1125624 ballast-feasibility-gate/work/work
+f        540 ballast-feasibility-gate/work/work.c
+f     485376 ballast-feasibility-gate/work/work-qnx-v1.tar

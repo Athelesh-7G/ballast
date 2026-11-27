@@ -1,0 +1,88 @@
+# A2 boot verification, 2026-11-27T15:36:29+05:30
+## host bridge and dnsmasq
+$ ip -br link show br0
+br0              UP             da:d8:91:43:7a:0d <BROADCAST,MULTICAST,UP,LOWER_UP> 
+$ ip -br addr show br0
+br0              UP             172.31.1.1/24 fe80::d8d8:91ff:fe43:7a0d/64 
+$ ip link show master br0
+7: tap0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel master br0 state UNKNOWN mode DEFAULT group default qlen 1000
+    link/ether fe:17:3d:36:ab:09 brd ff:ff:ff:ff:ff:ff
+$ ps -o pid,lstart,user,args -C dnsmasq
+    PID                  STARTED USER     COMMAND
+  16579 Fri Nov 27 15:31:39 2026 nobody   dnsmasq --interface=br0 --bind-interfaces --except-interface=lo0 --dhcp-range=172.31.1.2,172.31.1.254
+$ ps -o pid,lstart,args -C qemu-system-x86_64
+    PID                  STARTED COMMAND
+  16840 Fri Nov 27 15:34:51 2026 qemu-system-x86_64 -smp 4 --enable-kvm --cpu host -m 4G -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 -netdev bridge,br=br0,id=net0 -device virtio-net-pci,netdev=net0,mac=52:54:00:0b:c8:d5 -pidfile output/qemu.pid -nographic -kernel output/ifs.bin -serial mon:stdio -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0 -nographic
+$ uptime -s   (host boot time)
+2026-11-27 14:35:38
+## host-net-check (after)
+# host-net-check 2026-11-27T15:36:29+05:30  (HOST side; read only)
+INFO     OPT_NETWORK in /home/athelesh-b/ballast/qnx-vm/local/options: <unset> -> nat (check-net:18-19)
+OK       qemu-system-x86_64: /usr/bin/qemu-system-x86_64
+OK       brctl: /usr/sbin/brctl
+OK       qemu-bridge-helper: /usr/lib/qemu/qemu-bridge-helper
+OK       helper owned by root
+OK       helper is setuid
+INFO     virbr0 absent: mkqnximage will use br0 (check-net:84-98)
+OK       /etc/qemu/bridge.conf has 'allow br0'
+OK       br0 exists
+INFO     ip -br link show br0: br0              UP             da:d8:91:43:7a:0d <BROADCAST,MULTICAST,UP,LOWER_UP> 
+OK       br0 administratively UP
+OK       br0 has 172.31.1.1/24 (net.sh:70)
+OK       dnsmasq running with interface=br0 (check-net:100)
+         5 S nobody     16579    2493  0  80   0 -  4273 -      15:31 ?        00:00:00 dnsmasq --interface=br0 --bind-interfaces --except-interface=lo0 --dhcp-range=172.31.1.2,172.31.1.254
+OK       arp present (getip)
+OK       ping present (getip)
+INFO     host bridges: docker0(DOWN) br0(UP) 
+INFO     172.31.1.0/24 not used by any other interface
+INFO     dnsmasq system service: inactive
+# result: 0 missing
+exit=0
+## guest IP
+$ (source ~/qnx805/qnxsdp-env.sh; cd ~/ballast/qnx-vm; mkqnximage --getip)
+172.31.1.185
+## ping
+$ ping -c 3 172.31.1.185
+PING 172.31.1.185 (172.31.1.185) 56(84) bytes of data.
+64 bytes from 172.31.1.185: icmp_seq=1 ttl=64 time=0.166 ms
+64 bytes from 172.31.1.185: icmp_seq=2 ttl=64 time=0.147 ms
+64 bytes from 172.31.1.185: icmp_seq=3 ttl=64 time=0.242 ms
+
+--- 172.31.1.185 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2084ms
+rtt min/avg/max/mdev = 0.147/0.185/0.242/0.041 ms
+## qemu.pid
+-rw------- 1 athelesh-b athelesh-b 6 Nov 27 15:34 qnx-vm/output/qemu.pid
+pid=16840
+## QEMU thread affinity (read only)
+$ taskset -a -p 16840
+pid 16840's current affinity mask: fff
+pid 16841's current affinity mask: fff
+pid 16848's current affinity mask: fff
+pid 16850's current affinity mask: fff
+pid 16851's current affinity mask: fff
+pid 16852's current affinity mask: fff
+pid 16860's current affinity mask: fff
+## ssh as qnxuser (Claude, BatchMode, non-interactive)
+$ ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/ballast/qnx-vm/local/ssh-ident qnxuser@172.31.1.185 '…'
+qnxuser@172.31.1.185: Permission denied (publickey,keyboard-interactive).
+exit=255   (host key verified against qnx-vm/local/ssh-ident; password auth required)
+
+## ssh as qnxuser (RUN BY THE USER, password typed by the user; output pasted verbatim)
+$ ssh -o UserKnownHostsFile=$HOME/ballast/qnx-vm/local/ssh-ident qnxuser@172.31.1.185 'uname -a; pidin -f an | grep -E "qrunc|qcmgr"; ls /system/bin/qcmctl'
+QNX noname 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+/system/bin/qcmctl
+(note from the user: "pidin -f an | grep" printed nothing; that format does not show process names usable by grep)
+
+## Root console (RUN BY THE USER on the QEMU serial console; output pasted verbatim)
+# pidin ar | grep -E "qrunc|qcmgr"
+  290835 /system/bin/qrunc -l locations=slog2,slogpages=8,verbosity=info
+  311316 /system/bin/qcmgr -b qcmgrbr0 -l locations=slog2,slogpages=8,verbosity=info
+# qcmctl image list
+REPOSITORY       TAG  IMAGE ID      CREATED              SIZE
+local/hello-qnx  v0   ea7a60130a9d  2026-11-27T02:12:30  463.47kB
+local/work-qnx   v1   58de6c876d0e  2026-11-27T02:19:49  466.39kB
+local/shm-qnx    v1   ce96972607ca  2026-11-27T02:23:20  470.09kB
+local/interf-qnx v2   89b14ccd35e8  2026-11-27T02:26:10  467.69kB
+
+## QEMU left running for the user (not stopped by Claude).

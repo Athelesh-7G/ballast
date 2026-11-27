@@ -1,0 +1,17 @@
+# host-net-check 2026-11-27T15:29:04+05:30  (HOST side; read only)
+INFO     OPT_NETWORK in /home/athelesh-b/ballast/qnx-vm/local/options: <unset> -> nat (check-net:18-19)
+OK       qemu-system-x86_64: /usr/bin/qemu-system-x86_64
+OK       brctl: /usr/sbin/brctl
+OK       qemu-bridge-helper: /usr/lib/qemu/qemu-bridge-helper
+OK       helper owned by root
+OK       helper is setuid
+INFO     virbr0 absent: mkqnximage will use br0 (check-net:84-98)
+OK       /etc/qemu/bridge.conf has 'allow br0'
+MISSING  br0 does not exist (check-net:93-98)
+MISSING  no dnsmasq with interface=br0 (check-net:100; started by net.sh:76)
+OK       arp present (getip)
+OK       ping present (getip)
+INFO     host bridges: docker0(DOWN) 
+INFO     172.31.1.0/24 not used by any other interface
+INFO     dnsmasq system service: inactive
+# result: 2 missing

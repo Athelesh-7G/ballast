@@ -1,0 +1,80 @@
+# A2 leftover move, 2026-11-27T15:26:25+05:30
+## BEFORE: find ballast-feasibility-gate (type size path)
+d       4096 ballast-feasibility-gate
+d       4096 ballast-feasibility-gate/crit
+f      13784 ballast-feasibility-gate/crit/crit
+d       4096 ballast-feasibility-gate/hello
+f    1118416 ballast-feasibility-gate/hello/hello
+f     482304 ballast-feasibility-gate/hello/hello-qnx.tar
+d       4096 ballast-feasibility-gate/hello/rootfs
+f    1118416 ballast-feasibility-gate/hello/rootfs/hello
+d       4096 ballast-feasibility-gate/interf
+f    1130528 ballast-feasibility-gate/interf/interf
+f     486912 ballast-feasibility-gate/interf/interf-qnx-v2.tar
+d       4096 ballast-feasibility-gate/interf/rootfs
+f    1130528 ballast-feasibility-gate/interf/rootfs/interf
+d       4096 ballast-feasibility-gate/shm
+d       4096 ballast-feasibility-gate/shm/rootfs
+f    1133664 ballast-feasibility-gate/shm/rootfs/shmtest
+f     489472 ballast-feasibility-gate/shm/shm-qnx-v1.tar
+f    1133664 ballast-feasibility-gate/shm/shmtest
+d       4096 ballast-feasibility-gate/work
+d       4096 ballast-feasibility-gate/work/rootfs
+f    1125624 ballast-feasibility-gate/work/rootfs/work
+f    1125624 ballast-feasibility-gate/work/work
+f     485376 ballast-feasibility-gate/work/work-qnx-v1.tar
+## sha256 before
+798e3952cd769057058ff005996cf47957a2276d119da947cb31e52a57f4240e  ballast-feasibility-gate/crit/crit
+95f3eda718f39fe70cc5b36335f129cbdcce977b2485fcce07da3465d12e28ea  ballast-feasibility-gate/hello/hello
+3c28875b5ba2c28755f086f5c60e37c30a8b67ce1115071989e861d469c90fd8  ballast-feasibility-gate/hello/hello-qnx.tar
+95f3eda718f39fe70cc5b36335f129cbdcce977b2485fcce07da3465d12e28ea  ballast-feasibility-gate/hello/rootfs/hello
+f68772fd6ef0a5e8790de2ee2a7540c9fa515d2aa2d90e8c7177c9e842704368  ballast-feasibility-gate/interf/interf
+6e9d49c315ff34ab5f21046dba82e811bf9b1620e16757bcf17ef8a59513077b  ballast-feasibility-gate/interf/interf-qnx-v2.tar
+f68772fd6ef0a5e8790de2ee2a7540c9fa515d2aa2d90e8c7177c9e842704368  ballast-feasibility-gate/interf/rootfs/interf
+bf06c08b496bc2a4c7c8f0ede0860d39de845c8e4493bb814fe51a82a6c72c8d  ballast-feasibility-gate/shm/rootfs/shmtest
+a04e408d5eeac2c67fb3fcdf42ceeedf282593474209fbc20dc59bed66579f08  ballast-feasibility-gate/shm/shm-qnx-v1.tar
+bf06c08b496bc2a4c7c8f0ede0860d39de845c8e4493bb814fe51a82a6c72c8d  ballast-feasibility-gate/shm/shmtest
+fe6d1a572a4332b825680c3a736658d2d35b744b388461e8cca06ecff0c3d3b0  ballast-feasibility-gate/work/rootfs/work
+fe6d1a572a4332b825680c3a736658d2d35b744b388461e8cca06ecff0c3d3b0  ballast-feasibility-gate/work/work
+c390ca2c65d5529d95d3e0049dfe59aee4a2867f3351c1e43a7ff1112cade1bd  ballast-feasibility-gate/work/work-qnx-v1.tar
+## AFTER: find build/gate-legacy
+d       4096 build/gate-legacy
+d       4096 build/gate-legacy/crit
+f      13784 build/gate-legacy/crit/crit
+d       4096 build/gate-legacy/hello
+f    1118416 build/gate-legacy/hello/hello
+f     482304 build/gate-legacy/hello/hello-qnx.tar
+d       4096 build/gate-legacy/hello/rootfs
+f    1118416 build/gate-legacy/hello/rootfs/hello
+d       4096 build/gate-legacy/interf
+f    1130528 build/gate-legacy/interf/interf
+f     486912 build/gate-legacy/interf/interf-qnx-v2.tar
+d       4096 build/gate-legacy/interf/rootfs
+f    1130528 build/gate-legacy/interf/rootfs/interf
+d       4096 build/gate-legacy/shm
+d       4096 build/gate-legacy/shm/rootfs
+f    1133664 build/gate-legacy/shm/rootfs/shmtest
+f     489472 build/gate-legacy/shm/shm-qnx-v1.tar
+f    1133664 build/gate-legacy/shm/shmtest
+d       4096 build/gate-legacy/work
+d       4096 build/gate-legacy/work/rootfs
+f    1125624 build/gate-legacy/work/rootfs/work
+f    1125624 build/gate-legacy/work/work
+f     485376 build/gate-legacy/work/work-qnx-v1.tar
+## sha256 after
+798e3952cd769057058ff005996cf47957a2276d119da947cb31e52a57f4240e  build/gate-legacy/crit/crit
+95f3eda718f39fe70cc5b36335f129cbdcce977b2485fcce07da3465d12e28ea  build/gate-legacy/hello/hello
+3c28875b5ba2c28755f086f5c60e37c30a8b67ce1115071989e861d469c90fd8  build/gate-legacy/hello/hello-qnx.tar
+95f3eda718f39fe70cc5b36335f129cbdcce977b2485fcce07da3465d12e28ea  build/gate-legacy/hello/rootfs/hello
+f68772fd6ef0a5e8790de2ee2a7540c9fa515d2aa2d90e8c7177c9e842704368  build/gate-legacy/interf/interf
+6e9d49c315ff34ab5f21046dba82e811bf9b1620e16757bcf17ef8a59513077b  build/gate-legacy/interf/interf-qnx-v2.tar
+f68772fd6ef0a5e8790de2ee2a7540c9fa515d2aa2d90e8c7177c9e842704368  build/gate-legacy/interf/rootfs/interf
+bf06c08b496bc2a4c7c8f0ede0860d39de845c8e4493bb814fe51a82a6c72c8d  build/gate-legacy/shm/rootfs/shmtest
+a04e408d5eeac2c67fb3fcdf42ceeedf282593474209fbc20dc59bed66579f08  build/gate-legacy/shm/shm-qnx-v1.tar
+bf06c08b496bc2a4c7c8f0ede0860d39de845c8e4493bb814fe51a82a6c72c8d  build/gate-legacy/shm/shmtest
+fe6d1a572a4332b825680c3a736658d2d35b744b388461e8cca06ecff0c3d3b0  build/gate-legacy/work/rootfs/work
+fe6d1a572a4332b825680c3a736658d2d35b744b388461e8cca06ecff0c3d3b0  build/gate-legacy/work/work
+c390ca2c65d5529d95d3e0049dfe59aee4a2867f3351c1e43a7ff1112cade1bd  build/gate-legacy/work/work-qnx-v1.tar
+## remaining under ballast-feasibility-gate (find -mindepth 1)
+(end)
+## ballast-feasibility-gate/ was empty (find -mindepth 1 printed nothing); removed with rmdir

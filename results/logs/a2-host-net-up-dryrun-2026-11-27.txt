@@ -1,0 +1,9 @@
+# host-net-up 2026-11-27T15:29:04+05:30 mode=DRY-RUN
+ok, skip:  /usr/lib/qemu/qemu-bridge-helper owned by root
+ok, skip:  /usr/lib/qemu/qemu-bridge-helper is setuid
+ok, skip:  /etc/qemu/bridge.conf has 'allow br0'
+would run: /usr/sbin/brctl addbr br0
+would run: ip addr replace 172.31.1.1/24 dev br0
+would run: ip link set br0 up
+would run: /usr/sbin/dnsmasq --interface=br0 --bind-interfaces --except-interface=lo0 --dhcp-range=172.31.1.2,172.31.1.254
+# done. Verify with: scripts/host-net-check.sh
