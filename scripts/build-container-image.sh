@@ -5,6 +5,7 @@
 #
 # <name> comes from workloads/images.def. Steps (host only; never touches the target):
 #   qcc -V gcc_ntox86_64 -static -Wall -Wextra -Werror  ->  build/images/stage/<name>/rootfs/<binary>
+#   (an images.def entry declared "dynamic" omits -static and pins its interpreter and NEEDED list; A7)
 #   deterministic rootfs tar (GNU tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner)
 #   docker import --platform linux/amd64 --change 'ENTRYPOINT ["<entrypoint>"]'  ->  local/<name>:<tag>
 #   docker save  ->  build/images/<name>-<tag>.tar   (the file the lock pins and import ships)
@@ -37,9 +38,17 @@ for a in "$@"; do
 done
 [ -n "${NAME}" ] || usage
 
-read -r _ SRC BIN ENTRY TAG < <(awk -v n="${NAME}" '!/^#/ && $1 == n {print; exit}' "${DEF}") || true
+read -r _ SRC BIN ENTRY TAG LINK LIBS < <(awk -v n="${NAME}" '!/^#/ && $1 == n {print; exit}' "${DEF}") || true
 [ -n "${SRC:-}" ] && [ -n "${TAG:-}" ] || { echo "error: '${NAME}' not in ${DEF#"${REPO}"/}" >&2; usage; }
 [[ "${BIN}" =~ ^[A-Za-z0-9._-]+$ ]] && [[ "${ENTRY}" == "/${BIN}" ]] || { echo "error: bad binary/entrypoint for ${NAME}" >&2; exit 2; }
+# optional 6th column: link mode, static (default) or dynamic (A7: QNX SDP 8.0.5 has no static
+# libsocket, so a networked binary must be dynamic; its loader/libraries come from container mounts)
+# optional 7th column: comma-separated link libraries (e.g. -lsocket); "-" or absent = none
+LINK="${LINK:-static}"; [ "${LINK}" = "-" ] && LINK=static
+[ "${LINK}" = static ] || [ "${LINK}" = dynamic ] || { echo "error: bad link column '${LINK}' for ${NAME} (static|dynamic)" >&2; exit 2; }
+LIBS="${LIBS:-}"; [ "${LIBS}" = "-" ] && LIBS=""
+[ -z "${LIBS}" ] || [[ "${LIBS}" =~ ^-l[a-z0-9_]+(,-l[a-z0-9_]+)*$ ]] || { echo "error: bad link-libs column '${LIBS}' for ${NAME}" >&2; exit 2; }
+LIBARGS=(); [ -z "${LIBS}" ] || IFS=, read -r -a LIBARGS <<< "${LIBS}"
 REF="local/${NAME}:${TAG}"
 ARCH="${NAME}-${TAG}.tar"
 [ -f "${REPO}/${SRC}" ] || { echo "error: source ${SRC} missing" >&2; exit 1; }
@@ -59,7 +68,7 @@ TS="$(date +%Y%m%d-%H%M%S)"
 LOG="${REPO}/results/logs/build-container-${NAME}-${TS}.txt"
 log_init "${LOG}" "$0" "${ORIG_ARGS[@]}"
 echo "# build-container-image ${NAME} ${TS} rebuild=${REBUILD}"
-echo "def: name=${NAME} source=${SRC} binary=${BIN} entrypoint=${ENTRY} tag=${TAG} image_ref=${REF}"
+echo "def: name=${NAME} source=${SRC} binary=${BIN} entrypoint=${ENTRY} tag=${TAG} image_ref=${REF} link=${LINK} link_libs=${LIBS:--}"
 
 if [ -e "${OUT}/${ARCH}" ]; then
   mkdir -p "${OUT}/old"
@@ -77,14 +86,25 @@ QCC_VERSION="$(
   source "${SDP_ENV}" > /dev/null
   ntox86_64-gcc --version | head -n 1
 )"
-echo "+ qcc -V gcc_ntox86_64 -static -Wall -Wextra -Werror -o build/images/stage/${NAME}/${BIN} ${SRC}"
+STATIC_FLAG=(); [ "${LINK}" = static ] && STATIC_FLAG=(-static)
+echo "+ qcc -V gcc_ntox86_64 ${STATIC_FLAG[*]:+${STATIC_FLAG[*]} }-Wall -Wextra -Werror -o build/images/stage/${NAME}/${BIN} ${SRC}${LIBS:+ ${LIBARGS[*]}}"
 (
   set +u
   # shellcheck disable=SC1090
   source "${SDP_ENV}" > /dev/null
-  qcc -V gcc_ntox86_64 -static -Wall -Wextra -Werror -o "${ST}/${BIN}" "${REPO}/${SRC}"
+  qcc -V gcc_ntox86_64 ${STATIC_FLAG[@]+"${STATIC_FLAG[@]}"} -Wall -Wextra -Werror -o "${ST}/${BIN}" "${REPO}/${SRC}" ${LIBARGS[@]+"${LIBARGS[@]}"}
 ) || { echo "COMPILE FAILED" >&2; exit 1; }
-file -b "${ST}/${BIN}" | grep -q 'statically linked' || { echo "error: ${BIN} is not statically linked" >&2; exit 1; }
+if [ "${LINK}" = static ]; then
+  file -b "${ST}/${BIN}" | grep -q 'statically linked' || { echo "error: ${BIN} is not statically linked" >&2; exit 1; }
+  INTERP=""; NEEDED=""
+else
+  file -b "${ST}/${BIN}" | grep -q 'dynamically linked' || { echo "error: ${BIN} declared dynamic but is not dynamically linked" >&2; exit 1; }
+  RE="${HOME}/qnx805/host/linux/x86_64/usr/bin/x86_64-pc-nto-qnx8.0.0-readelf"
+  INTERP="$("${RE}" -l "${ST}/${BIN}" | sed -n 's/.*Requesting program interpreter: \(.*\)]/\1/p')"
+  NEEDED="$("${RE}" -d "${ST}/${BIN}" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | paste -sd, -)"
+  [ -n "${INTERP}" ] && [ -n "${NEEDED}" ] || { echo "error: could not read interpreter/NEEDED of ${BIN}" >&2; exit 1; }
+  echo "dynamic binary: interpreter=${INTERP} needed=${NEEDED} (none of these is in the image; the container config must mount them)"
+fi
 install -m 0755 "${ST}/${BIN}" "${ST}/rootfs/${BIN}"
 chmod 0755 "${ST}/rootfs"
 tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --format=gnu -C "${ST}/rootfs" -cf "${ST}/rootfs.tar" .
@@ -162,6 +182,12 @@ lock["images"]["${NAME}"] = {
     "built_at": "$(date -Iseconds)",
     "docker_tag": "${REF}",
 }
+if "${LINK}" != "static":  # recorded only for non-default builds (older entries stay byte-identical)
+    lock["images"]["${NAME}"]["link"] = "${LINK}"
+    lock["images"]["${NAME}"]["interpreter"] = "${INTERP}"
+    lock["images"]["${NAME}"]["needed"] = "${NEEDED}".split(",")
+if "${LIBS}":
+    lock["images"]["${NAME}"]["link_libs"] = "${LIBS}"
 with open(p, "w") as f:
     json.dump(lock, f, indent=2, sort_keys=True)
     f.write("\n")
