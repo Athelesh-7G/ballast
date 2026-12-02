@@ -41,11 +41,22 @@ done
 read -r _ SRC BIN ENTRY TAG LINK LIBS < <(awk -v n="${NAME}" '!/^#/ && $1 == n {print; exit}' "${DEF}") || true
 [ -n "${SRC:-}" ] && [ -n "${TAG:-}" ] || { echo "error: '${NAME}' not in ${DEF#"${REPO}"/}" >&2; usage; }
 [[ "${BIN}" =~ ^[A-Za-z0-9._-]+$ ]] && [[ "${ENTRY}" == "/${BIN}" ]] || { echo "error: bad binary/entrypoint for ${NAME}" >&2; exit 2; }
-# optional 6th column: link mode, static (default) or dynamic (A7: QNX SDP 8.0.5 has no static
-# libsocket, so a networked binary must be dynamic; its loader/libraries come from container mounts)
+# optional 6th column: link mode (A7: QNX SDP 8.0.5 has no static libsocket, so a networked binary
+# must be dynamic):
+#   static               default; -static, enforced
+#   dynamic              dynamic binary only; loader/libraries must come from elsewhere (A7: this
+#                        did NOT start in a container, see PLATFORM_FACTS R1 diagnosis)
+#   dynamic-sdp          QNX-documented layout ("Building a base QNX Container image"): the loader and
+#                        the NEEDED closure are copied from $QNX_TARGET/x86_64 into /proc/boot/ in the
+#                        image, plus the symlink /usr/lib/ldqnx-64.so.2 -> /proc/boot/ldqnx-64.so.2;
+#                        every file 0755, every directory 0755, all root:root
+#   dynamic-sdp-nointerp the same WITHOUT the /usr/lib/ldqnx-64.so.2 symlink (A7 negative control only)
+#   The image archive then holds SDP library bytes: it lives only under the ignored build/ and is
+#   never committed or published. The lock records each library name, its path relative to
+#   $QNX_TARGET and its SHA-256.
 # optional 7th column: comma-separated link libraries (e.g. -lsocket); "-" or absent = none
 LINK="${LINK:-static}"; [ "${LINK}" = "-" ] && LINK=static
-[ "${LINK}" = static ] || [ "${LINK}" = dynamic ] || { echo "error: bad link column '${LINK}' for ${NAME} (static|dynamic)" >&2; exit 2; }
+case "${LINK}" in static|dynamic|dynamic-sdp|dynamic-sdp-nointerp) ;; *) echo "error: bad link column '${LINK}' for ${NAME} (static|dynamic|dynamic-sdp|dynamic-sdp-nointerp)" >&2; exit 2 ;; esac
 LIBS="${LIBS:-}"; [ "${LIBS}" = "-" ] && LIBS=""
 [ -z "${LIBS}" ] || [[ "${LIBS}" =~ ^-l[a-z0-9_]+(,-l[a-z0-9_]+)*$ ]] || { echo "error: bad link-libs column '${LIBS}' for ${NAME}" >&2; exit 2; }
 LIBARGS=(); [ -z "${LIBS}" ] || IFS=, read -r -a LIBARGS <<< "${LIBS}"
@@ -103,9 +114,59 @@ else
   INTERP="$("${RE}" -l "${ST}/${BIN}" | sed -n 's/.*Requesting program interpreter: \(.*\)]/\1/p')"
   NEEDED="$("${RE}" -d "${ST}/${BIN}" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | paste -sd, -)"
   [ -n "${INTERP}" ] && [ -n "${NEEDED}" ] || { echo "error: could not read interpreter/NEEDED of ${BIN}" >&2; exit 1; }
-  echo "dynamic binary: interpreter=${INTERP} needed=${NEEDED} (none of these is in the image; the container config must mount them)"
+  echo "dynamic binary: interpreter=${INTERP} needed=${NEEDED}"
 fi
 install -m 0755 "${ST}/${BIN}" "${ST}/rootfs/${BIN}"
+SDP_LIBS_JSON="[]"
+if [ "${LINK}" = dynamic-sdp ] || [ "${LINK}" = dynamic-sdp-nointerp ]; then
+  QT="$(set +u; source "${SDP_ENV}" > /dev/null; echo "${QNX_TARGET}")"
+  [ -d "${QT}/x86_64" ] || { echo "error: QNX_TARGET/x86_64 not found" >&2; exit 1; }
+  # loader + transitive NEEDED closure, each found in $QNX_TARGET/x86_64/{lib,usr/lib}; copied to /proc/boot/
+  SDP_LIBS_JSON="$(python3 - "${RE}" "${QT}" "${ST}/${BIN}" "${INTERP}" "${ST}/rootfs" <<'PYEOF'
+import hashlib, json, os, re, shutil, subprocess, sys
+readelf, qt, binary, interp, rootfs = sys.argv[1:6]
+def needed(path):
+    out = subprocess.run([readelf, "-d", path], capture_output=True, text=True, check=True).stdout
+    return re.findall(r"\(NEEDED\).*\[(.*)\]", out)
+def find(name):
+    for d in ("lib", "usr/lib"):
+        p = os.path.join(qt, "x86_64", d, name)
+        if os.path.isfile(p):
+            return p
+    sys.exit("error: %s not found under QNX_TARGET/x86_64/{lib,usr/lib}" % name)
+want, todo, found = [], list(needed(binary)), {}
+while todo:
+    n = todo.pop(0)
+    if n in found:
+        continue
+    found[n] = find(n)
+    want.append(n)
+    todo += needed(found[n])
+loader = os.path.basename(interp)
+found[loader] = find(loader)
+boot = os.path.join(rootfs, "proc", "boot")
+os.makedirs(boot, exist_ok=True)
+recs = []
+for n in [loader] + want:
+    src = os.path.realpath(found[n])
+    dst = os.path.join(boot, n)
+    shutil.copyfile(src, dst)
+    os.chmod(dst, 0o755)
+    h = hashlib.sha256(open(dst, "rb").read()).hexdigest()
+    recs.append({"name": n, "source": os.path.relpath(found[n], qt), "sha256": h})
+print(json.dumps(recs, sort_keys=True))
+PYEOF
+)" || { echo "error: library copy failed" >&2; exit 1; }
+  chmod 0755 "${ST}/rootfs/proc" "${ST}/rootfs/proc/boot"
+  if [ "${LINK}" = dynamic-sdp ]; then
+    mkdir -p "${ST}/rootfs/usr/lib"; chmod 0755 "${ST}/rootfs/usr" "${ST}/rootfs/usr/lib"
+    ln -s "/proc/boot/$(basename "${INTERP}")" "${ST}/rootfs${INTERP}"
+    echo "layout: SDP libraries in /proc/boot + symlink ${INTERP} -> /proc/boot/$(basename "${INTERP}")"
+  else
+    echo "layout: SDP libraries in /proc/boot, NO ${INTERP} symlink (negative control)"
+  fi
+  echo "sdp libraries: ${SDP_LIBS_JSON}"
+fi
 chmod 0755 "${ST}/rootfs"
 tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --format=gnu -C "${ST}/rootfs" -cf "${ST}/rootfs.tar" .
 echo "rootfs tar:"; tar -tvf "${ST}/rootfs.tar" | sed 's/^/  /'
@@ -184,6 +245,9 @@ lock["images"]["${NAME}"] = {
 }
 if "${LINK}" != "static":  # recorded only for non-default builds (older entries stay byte-identical)
     lock["images"]["${NAME}"]["link"] = "${LINK}"
+    if "${LINK}".startswith("dynamic-sdp"):
+        lock["images"]["${NAME}"]["sdp_libs"] = json.loads('''${SDP_LIBS_JSON}''')
+        lock["images"]["${NAME}"]["interp_symlink"] = "${LINK}" == "dynamic-sdp"
     lock["images"]["${NAME}"]["interpreter"] = "${INTERP}"
     lock["images"]["${NAME}"]["needed"] = "${NEEDED}".split(",")
 if "${LIBS}":

@@ -5,8 +5,13 @@
 # link: static (default; gate G2, no base image, no docker buildx) or dynamic (A7: QNX SDP 8.0.5 has
 # no static libsocket, so a networked binary is dynamic; the image still holds only the binary, and
 # the loader and libraries come from read-only host-path mounts in the container configuration).
+# A7 R1b adds dynamic-sdp (QNX-documented layout: SDP loader + NEEDED closure in /proc/boot/ inside the
+# image, /usr/lib/ldqnx-64.so.2 symlink) and dynamic-sdp-nointerp (same without the symlink; negative
+# control); see the column notes in scripts/build-container-image.sh.
 # link-libs: comma-separated, e.g. -lsocket ("-" = none).
 hello        workloads/hello/hello.c        hello  /hello  v1
 benign-work  workloads/benign-work/work.c   work   /work   v1
 sched-ctr    workloads/probes/sched_ctr.c     sched_ctr     /sched_ctr     v1  static
 netprobe     workloads/probes/netprobe_srv.c  netprobe_srv  /netprobe_srv  v1  dynamic  -lsocket
+netprobe-sdp    workloads/probes/netprobe_srv.c  netprobe_srv  /netprobe_srv  v1  dynamic-sdp           -lsocket
+netprobe-noint  workloads/probes/netprobe_srv.c  netprobe_srv  /netprobe_srv  v1  dynamic-sdp-nointerp  -lsocket
