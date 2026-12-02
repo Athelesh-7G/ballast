@@ -1,0 +1,13 @@
+# A8 Task 1 (g)(iii) CSV capacity vs /dev/shmem (RAM) free space; 2026-12-03T02:32:11+05:30
+$ [root] pidin info | FreeMem -> 3871 MB
+$ python3 scripts/lib/a8-params.py capacity config/functions.json --free-mb 3871
+config_sha256=0086a81b7052ae8fa5ef6da36e111b328875cba50595cfd81ad39d36c416ca91
+max_duration_s=60 record_margin=1.2
+lka_steer: capacity 7200 rows x max 192 B/row = 1382400 B
+actuator_gw: capacity 7440 rows x max 256 B/row = 1904640 B
+vehicle_plant: capacity 80640 rows x max 224 B/row = 18063360 B
+total CSV bytes per run (upper bound) = 21350400 (20.36 MiB)
+free RAM given = 3871 MiB; /dev/shmem is RAM-backed (df reports 0, PLATFORM_FACTS A8 (g))
+rule: CSVs of one run kept in /dev/shmem must use <= 10% of free RAM = 405903769 B
+DECISION: keep durations and capacities from config (fits)
+exit=0

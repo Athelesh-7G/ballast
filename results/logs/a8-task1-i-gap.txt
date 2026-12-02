@@ -1,0 +1,28 @@
+# A8 Task 1 (i) visible_us -> post_publish_us gap (stamp; one release store of the head; stamp), 100000 publications; producer CPU 1 FIFO 60, consumer CPU 2 FIFO 64 spinning on the head; root (fallback identity); 2026-12-03T02:12:48+05:30
+--- repetition 1
+sync-created
+$ [root] a8probe gap-prod /ballast_a8_sync_i 100000 1 60   (consumer: gap-cons /ballast_a8_sync_i 2 64, started first)
+place uid=0 euid=0 cpu=1 prio=60: runmask_set rc=0 errno=0(EOK) readback run=0x2 inh=0x2 | setsched rc=0(EOK) readback policy=FIFO prio=60 -> OK
+visible_us -> post_publish_us gap (stamp, release store, stamp) n=100000 min=15 p50=24 p99=26 max=8074 (ns)
+place uid=0 euid=0 cpu=2 prio=64: runmask_set rc=0 errno=0(EOK) readback run=0x4 inh=0x4 | setsched rc=0(EOK) readback policy=FIFO prio=64 -> OK
+gap consumer cpu=2: observed 72868 head advances, last head=100000
+shm_unlink /ballast_a8_sync_i -> 0 EOK
+--- repetition 2
+sync-created
+$ [root] a8probe gap-prod /ballast_a8_sync_i 100000 1 60   (consumer: gap-cons /ballast_a8_sync_i 2 64, started first)
+place uid=0 euid=0 cpu=1 prio=60: runmask_set rc=0 errno=0(EOK) readback run=0x2 inh=0x2 | setsched rc=0(EOK) readback policy=FIFO prio=60 -> OK
+visible_us -> post_publish_us gap (stamp, release store, stamp) n=100000 min=15 p50=24 p99=28 max=91237 (ns)
+place uid=0 euid=0 cpu=2 prio=64: runmask_set rc=0 errno=0(EOK) readback run=0x4 inh=0x4 | setsched rc=0(EOK) readback policy=FIFO prio=64 -> OK
+gap consumer cpu=2: observed 75965 head advances, last head=100000
+shm_unlink /ballast_a8_sync_i -> 0 EOK
+--- repetition 3
+sync-created
+$ [root] a8probe gap-prod /ballast_a8_sync_i 100000 1 60   (consumer: gap-cons /ballast_a8_sync_i 2 64, started first)
+place uid=0 euid=0 cpu=1 prio=60: runmask_set rc=0 errno=0(EOK) readback run=0x2 inh=0x2 | setsched rc=0(EOK) readback policy=FIFO prio=60 -> OK
+visible_us -> post_publish_us gap (stamp, release store, stamp) n=100000 min=15 p50=25 p99=32 max=13877 (ns)
+place uid=0 euid=0 cpu=2 prio=64: runmask_set rc=0 errno=0(EOK) readback run=0x4 inh=0x4 | setsched rc=0(EOK) readback policy=FIFO prio=64 -> OK
+gap consumer cpu=2: observed 99958 head advances, last head=100000
+shm_unlink /ballast_a8_sync_i -> 0 EOK
+$ leftovers
+none
+no a8probe running

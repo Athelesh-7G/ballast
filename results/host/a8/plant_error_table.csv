@@ -1,0 +1,15 @@
+# plant remainder-step error table (E-H, host, from build/host/a8.params)
+# remainder = gap - max_substeps*substep; method: 20 x 1000 us Euler + ONE Euler step over the remainder, vs 1 ms Euler throughout
+state,gap_ms,remainder_ms,lag,abs_err_e_y_m,abs_err_e_psi_rad,abs_err_s_m
+"bend, delta=0, e_y=0.2 m, e_psi=0.01 rad",21,1.000,1,0.000000e+00,0.000000e+00,0.000000e+00
+"bend, delta=0, e_y=0.2 m, e_psi=0.01 rad",35,15.000,1,1.679946e-04,3.469447e-18,5.684342e-14
+"bend, delta=0, e_y=0.2 m, e_psi=0.01 rad",100,80.000,1,5.055895e-03,1.647987e-17,3.126388e-13
+"bend, delta=0, e_y=0.2 m, e_psi=0.01 rad",500,480.000,1,1.839267e-01,9.367507e-17,4.831691e-13
+"bend, delta=L*kappa (feed-forward), e_y=0, e_psi=0",21,1.000,1,0.000000e+00,0.000000e+00,0.000000e+00
+"bend, delta=L*kappa (feed-forward), e_y=0, e_psi=0",35,15.000,1,6.532145e-09,9.264423e-23,5.684342e-14
+"bend, delta=L*kappa (feed-forward), e_y=0, e_psi=0",100,80.000,1,1.965865e-07,4.235165e-22,3.126388e-13
+"bend, delta=L*kappa (feed-forward), e_y=0, e_psi=0",500,480.000,1,7.151765e-06,1.757593e-20,4.831691e-13
+"bend, delta=+0.10 (clamp), e_y=0.5 m, e_psi=-0.02 rad",21,1.000,1,0.000000e+00,0.000000e+00,0.000000e+00
+"bend, delta=+0.10 (clamp), e_y=0.5 m, e_psi=-0.02 rad",35,15.000,1,1.392749e-03,4.336809e-19,5.684342e-14
+"bend, delta=+0.10 (clamp), e_y=0.5 m, e_psi=-0.02 rad",100,80.000,1,4.190979e-02,7.632783e-17,3.126388e-13
+"bend, delta=+0.10 (clamp), e_y=0.5 m, e_psi=-0.02 rad",500,480.000,1,1.513116e+00,1.831868e-15,4.831691e-13

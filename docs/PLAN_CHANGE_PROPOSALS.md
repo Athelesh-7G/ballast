@@ -80,3 +80,66 @@ All proposals below are from A6 (27 Nov 2026). None is applied; each awaits appr
 - **Step A/E must measure and test before the design is relied on:** the latency of the decision-ring step, the request-ring step and the `kill()` escalation under load; failure behaviour with the region absent, inaccessible, invalid, torn, unpublishable or not mapped in time; the kill ability missing; the supervisor killed mid-publish; a reader seeing a torn record. Results recorded in `PLATFORM_FACTS.md`.
 - **Status:** **OPEN**, to be decided with the plan revision that is under review.
 - **Decision:** ACCEPTED as a DESIGN requirement (plan v13.9); measurement obligations OPEN until A8 designs and A13/E measure.
+
+## P-A8-1: `e2e_us` is measured at publication (`visible_us`), not at gateway reception (plan §4A.1 "`e2e_us` = command received by `actuator_gw` − release")
+
+- **Evidence (A8, E-Q):** `results/qnx/a8/summary.md`. The gateway's freshness verdict is decided on the command's visibility stamp (`visible_us ≤ D_c`, Amendment 1 A3/A4), so a command that became visible before the deadline is FRESH even when the gateway handles it later (`gw_late_handling`). In R-A (18000 cycles) the gateway's reception delay (`rx_delay_us` = handled − visible) was p50 22, p99 144, max 2794 µs. Measured as "received by gw − release", the same cycles would be later by that amount, and a reception delay caused by the gateway itself would count against the controller. The visible → post-publish gap that bounds the stamp's resolution is p50 0, p99 1, max 5 µs in R-A, and p50 24–25 ns, max 91.2 µs in Task 1 (i) (`results/logs/a8-task1-i-gap.txt`).
+- **Plan text affected:** §4A.1 definition of `e2e_us` (line "`e2e_us` = command received by `actuator_gw` − release") and the sentence "A controller that finished on time but whose command reached the gateway late counts as late."
+- **Impact:** with the plan's definition, a slow gateway (another function's fault) makes LKA look late; with A8's definition, the controller's evidence covers controller plus publication, and gateway reception is reported separately (`rx_delay_us`, `gw_late_handling`).
+- **Options (none applied):** (a) define `e2e_us = visible_us − release_us` and report `rx_delay_us` beside it (A8 as built); (b) keep the plan's definition and add `visible_us` as a second field; (c) record both and let the profile name the one the budget applies to.
+- **Recommendation:** (a).
+- **Status:** OPEN.
+
+## P-A8-2: the harness processes run as root (plan §5.2 actor table: `lka_steer` "none needed (≤ 63)", `vehicle_plant` privilege none)
+
+- **Evidence (A8 Task 1 (b), (c), (h), E-Q):** `results/logs/a8-task1-b-pulse.txt`, `results/logs/a8-task1-c-pulseorder.txt`, `results/logs/a8-task1-h-mlock.txt`; PLATFORM_FACTS rows "A8 (b)", "A8 (c)" and "A8 (h)". A non-root (`qnxuser`) sender's `MsgSendPulse` to a channel owned by a root process fails with EPERM, both through `name_open` and through `ConnectAttach(pid, chid)`. `actuator_gw` must be root (FIFO 64 needs `PROCMGR_AID_PRIORITY`) and `lka_steer` must pulse it. Separately, `mlockall()` from non-root fails with EPERM (`PROCMGR_AID_MEM_LOCK`, `sys/procmgr.h:125`). By Prompt 10's decision rule all four harness processes (`lka_steer`, `actuator_gw`, `vehicle_plant`, `vmode`) run as root in A8, with the region at 0660.
+- **Plan text affected:** §5.2 actor table, privilege column for `lka_steer` and `vehicle_plant`.
+- **Impact:** a protected function and the plant run with root's default abilities. For the demo this is a harness choice, not a property of Ballast. It does not change what the supervisor measures, but it weakens the "least privilege" story and must not be shown as the production arrangement.
+- **Options (none applied):** (a) keep root for the harness and say so in §5.2 (A8 as built); (b) run `lka_steer` and `vehicle_plant` as non-root with explicit abilities granted by a root launcher (`procmgr_ability` for signalling to the gateway's uid and `PROCMGR_AID_MEM_LOCK`), `[UNVERIFIED]` whether `PROCMGR_AID_SIGNAL` covers pulses; (c) drop the lka → gw pulse and let the gateway wake only on its timer (then every cycle is decided at `D_c`, and the event path is lost); (d) run the gateway as non-root at priority ≤ 63, which would put it below the supervisor-side order in §5.2.
+- **Recommendation:** (a) for A8–A13, with (b) investigated in step A if time allows.
+- **Status:** OPEN.
+
+## P-A8-3: plant remainder step and wake rate (plan §4A.3 "advances the state over the remaining interval in a single analytic step"; no wake rate given)
+
+- **Evidence:** host table `results/host/a8/plant_error_table.csv` (E-H, `make host-artifacts`): A8 advances the remainder with **one explicit-Euler step**, not an analytic step. Against 1 ms sub-steps over the same gap, |Δe_y| is 0 at a 21 ms gap, 1.680e-04 to 1.393e-03 m at 35 ms, 5.056e-03 to 4.191e-02 m at 100 ms and 1.839e-01 to 1.513 m at 500 ms (worst: δ = +0.10 at e_y 0.5 m). In every A8 QNX run `lag events` = 0 (`results/qnx/a8/summary.md`, E-Q), so no remainder step was taken. The plant wakes every 1 ms (`config/functions.json` `vehicle_plant.wake_ms`, `[ASSUMPTION]`); late wakes are skipped, not burst (skipped wakes per run 9–54 in `summary.md`).
+- **Plan text affected:** §4A.3 "Process and timing" paragraph.
+- **Impact:** the plan's "analytic" wording overstates what the plant does; a long gap (≥ 100 ms) gives centimetre-to-metre errors, but the step is always flagged (`plant_lag`, `lag_ms`) and the Cockpit greys out the vehicle pane, so a lagged state is never shown as a real deviation.
+- **Options (none applied):** (a) say "one explicit-Euler step over the remaining interval" and add the wake rate (1 ms) to §4A.3 (A8 as built); (b) implement the closed-form solution of the kinematic model for constant δ and κ over the remainder (κ changes at the bend start, so the step must be split there); (c) remove the remainder step and drop the time (the plant then runs slower than real time while lagged).
+- **Recommendation:** (a); the step never occurred in the baseline.
+- **Status:** OPEN.
+
+## P-A8-4: an RT pulse receiver needs a fixed-priority channel (plan §5.2 thread table: supervisor threads at FIFO 65/66/70, `actuator_gw` at FIFO 64)
+
+- **Evidence (A8 Task 1 (c), E-Q):** `results/logs/a8-task1-c-pulseorder.txt` lines 57–61: a FIFO 64 thread that receives a priority-10 pulse on a default channel continues at **priority 10** after `MsgReceive`; on a `ChannelCreate(_NTO_CHF_FIXED_PRIORITY)` channel it stays at 64. `name_attach()` cannot set that flag, so A8's gateway creates its channel with `ChannelCreate(_NTO_CHF_FIXED_PRIORITY)` and publishes its pid and chid in the region.
+- **Plan text affected:** §5.2 thread table (every thread that waits for pulses), and §7.2's ring/channel protocol for the forward path ("A8 design obligation").
+- **Impact:** any supervisor thread at FIFO 65/66/70 that receives a pulse from a lower-priority sender (a timer at a low priority, a non-RT process) would silently drop to the sender's priority, below `actuator_gw` and possibly below the candidate, which defeats the priority order §5.2 relies on.
+- **Options (none applied):** (a) require `_NTO_CHF_FIXED_PRIORITY` on every channel of a thread whose priority the plan fixes, and add a readback test after a pulse; (b) set every pulse's priority explicitly to the receiver's priority (fragile: one sender with a wrong value breaks it); (c) avoid pulses on those threads (poll or use timers only).
+- **Recommendation:** (a).
+- **Status:** OPEN.
+
+## P-A8-5: what "LKA is inactive" means in PARKED (plan §13 step A "Vehicle-mode source … In PARKED, `v = 0` and LKA is inactive")
+
+- **Evidence (A8 R-C, E-Q):** `results/qnx/a8/summary.md`: in PARKED `lka_steer` keeps its 10 ms cycle and commands δ = 0 with the `inactive` flag (700 cycles); `actuator_gw` keeps judging freshness (2000 FRESH, 0 LATE over the run); the plant holds the state (7003 rows with v = 0.000, e_y 0.0, s 100.02 m).
+- **Plan text affected:** §13 step A vehicle-mode source line; §4A.1 budget semantics while PARKED.
+- **Impact:** if "inactive" meant that LKA stops cycling, `fn_deadline` would have no evidence in PARKED and would read UNKNOWN or LATE; scenario 13 and every PARKED-allowed update would then be judged on missing data.
+- **Options (none applied):** (a) "inactive" = LKA keeps its schedule and commands zero, flagged `inactive`; its deadline evidence stays valid (A8 as built); (b) LKA stops in PARKED and `fn_deadline` is suspended for it while PARKED, a new rule for the evidence layer.
+- **Recommendation:** (a).
+- **Status:** OPEN.
+
+## P-A8-6: DEGRADED → ACTIVE cannot happen with the §4A.2 thresholds (plan §4A.2 state table)
+
+- **Evidence (host, E-H):** `tests/vehicle/test_gw.c` `sm_characterisation_degraded_to_active_unreachable_with_plan_thresholds` (in `make verify-host`). DEGRADED is entered with ≥ 3 late in the last 10 cycles; leaving it for ACTIVE needs 0 late in the last 50, i.e. 50 cycles (500 ms) after the last late cycle; but DEGRADED → UNAVAILABLE fires when the time in DEGRADED exceeds 300 ms (30 cycles). The late cycles that caused DEGRADED are still in the 50-cycle window when the 300 ms limit passes, so every real sequence reaches UNAVAILABLE first. The transition is implemented and tested directly through the transition table (`sm_transition_table_rows`). In R-B (`summary.md`, E-Q) the observed sequence was ACTIVE → DEGRADED (+20 ms) → UNAVAILABLE (+90 ms).
+- **Plan text affected:** §4A.2 transition thresholds.
+- **Impact:** a short burst of late cycles (3 in 10) always ends in UNAVAILABLE and a 200-cycle (2 s) recovery with a ramp-out and ramp-in, instead of a return to ACTIVE; the DEGRADED row is dead.
+- **Options (none applied):** (a) make the DEGRADED → ACTIVE window shorter than the DEGRADED time limit (for example 0 late in the last 20); (b) make the DEGRADED time limit longer than the recovery window (for example > 500 ms); (c) accept and document that DEGRADED is a transitional state only.
+- **Recommendation:** (a) or (b), decided with the scenario designs in A12/A13; A8 keeps the plan's thresholds.
+- **Status:** OPEN.
+
+## P-A8-7: the first baseline breaches the LKA 0-warning budget (plan §4A.1 budget "0 misses, 0 warnings (100 samples)")
+
+- **Evidence (A8 R-A, E-Q):** `results/qnx/a8/summary.md`: 18000 cycles, 0 LATE, **5 warnings** (e2e > 3000 µs), in 5 of 180 one-second windows (per run 2, 1, 2), e2e max 3997 µs. Each of the 5 warning cycles had a late `lka_steer` wake of 1756–2912 µs, against an R-A wake-lateness p99 of 409 µs (`results/logs/a8-warn-cycles.txt`); no candidate and no supervisor were running. Synthetic work per cycle differs between runs (work part p50 995–1199 µs in R-A; cause `[UNVERIFIED]`, §6 of `docs/VEHICLE_HARNESS.md`).
+- **Plan text affected:** §4A.1 LKA budget; the baseline-first rule for judging candidates.
+- **Impact:** with "0 warnings per window", the unloaded baseline itself would fail `fn_deadline` in 5 of 180 windows, so a candidate would be blamed for warnings the platform produces without it; promote/rollback evidence would be noise.
+- **Options (none applied):** (a) budget on misses only (0 LATE) and report warnings as a trend; (b) a warning budget per window derived from the baseline (for example the baseline's maximum per window, 1); (c) find and remove the cause of the late wakes first (QEMU host scheduling, `[UNVERIFIED]`), then re-measure; (d) raise the warning threshold.
+- **Recommendation:** (c) investigated in step A, then (b) with the measured value; never (d) without evidence.
+- **Status:** OPEN.

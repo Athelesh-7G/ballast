@@ -1,0 +1,65 @@
+cc -std=c11 -O2 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L -pthread -o build/host/test_params tests/vehicle/test_params.c vehicle/common/bv_params.c vehicle/common/bv_model.c vehicle/common/bv_shm.c vehicle/common/bv_gw.c vehicle/common/bv_lka.c vehicle/common/bv_rec.c vehicle/common/bv_mode.c -lm
+cc -std=c11 -O2 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L -pthread -o build/host/test_model tests/vehicle/test_model.c vehicle/common/bv_params.c vehicle/common/bv_model.c vehicle/common/bv_shm.c vehicle/common/bv_gw.c vehicle/common/bv_lka.c vehicle/common/bv_rec.c vehicle/common/bv_mode.c -lm
+cc -std=c11 -O2 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L -pthread -o build/host/test_shm tests/vehicle/test_shm.c vehicle/common/bv_params.c vehicle/common/bv_model.c vehicle/common/bv_shm.c vehicle/common/bv_gw.c vehicle/common/bv_lka.c vehicle/common/bv_rec.c vehicle/common/bv_mode.c -lm
+cc -std=c11 -O2 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L -pthread -o build/host/test_gw tests/vehicle/test_gw.c vehicle/common/bv_params.c vehicle/common/bv_model.c vehicle/common/bv_shm.c vehicle/common/bv_gw.c vehicle/common/bv_lka.c vehicle/common/bv_rec.c vehicle/common/bv_mode.c -lm
+cc -std=c11 -O2 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L -pthread -o build/host/test_lka_rec_mode tests/vehicle/test_lka_rec_mode.c vehicle/common/bv_params.c vehicle/common/bv_model.c vehicle/common/bv_shm.c vehicle/common/bv_gw.c vehicle/common/bv_lka.c vehicle/common/bv_rec.c vehicle/common/bv_mode.c -lm
+cc -std=c11 -O2 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L -o build/host/plant_errtab vehicle/tools/plant_errtab.c vehicle/common/bv_params.c vehicle/common/bv_model.c vehicle/common/bv_shm.c vehicle/common/bv_gw.c vehicle/common/bv_lka.c vehicle/common/bv_rec.c vehicle/common/bv_mode.c -lm
+== build/host/test_params
+ok   config_values_match_plan
+ok   rejects_missing_duplicate_unknown_bad
+ok   rejects_inconsistent_values
+tests/vehicle/test_params.c: 29 checks, 0 failed
+== build/host/test_model
+ok   curvature_switch_at_bend_start
+ok   delta_clamp
+ok   parked_does_not_move
+ok   substeps_and_lag
+ok   remainder_step_error_is_small_and_reported
+ok   departure_boundary
+ok   tlc
+  sanity (not a claim): delta=0 from bend entry -> departure after 1.032 s
+ok   sanity_not_a_claim_no_assist_leaves_lane_in_about_one_second
+  sanity (not a claim): closed loop 30 s: max |e_y| 0.00165 m, zero crossings 1, final e_y 0.000004 m
+  sanity (not a claim): linearised damping ratio 0.770, natural frequency 3.849 rad/s
+ok   sanity_not_a_claim_closed_loop_keeps_lane_well_damped
+tests/vehicle/test_model.c: 50 checks, 0 failed
+== build/host/test_shm
+ok   region_init_and_validate
+ok   region_rejections
+ok   attach_wait_bounded
+ok   seqlock_states
+  concurrent seqlock: ok=959767 torn=0 unavailable=1039327
+ok   seqlock_no_torn_reads_under_concurrency
+ok   ring_visible_is_last_step_before_head_store
+ok   ring_backlog_and_overflow_never_overwrites
+ok   ring_spsc_concurrent_in_order_intact
+tests/vehicle/test_shm.c: 51 checks, 0 failed
+== build/host/test_gw
+ok   freshness_boundary_inclusive_deadline
+ok   warning_boundary
+ok   event_path_decides_before_deadline_and_not_earlier_cycles_out_of_order
+ok   empty_ring_gives_late_at_deadline_only
+ok   timer_handling_with_multiple_queued_commands
+ok   a4_fresh_applied_even_when_handled_after_deadline
+ok   a4_late_holds_and_late_command_discarded
+ok   race_discarded_counts_entries_visible_in_time_but_seen_after_late
+ok   duplicate_decreasing_and_duplicate_cycle
+ok   sequence_wraps_at_2_pow_32
+ok   sm_two_of_ten_stays_active_three_degrades
+ok   sm_tenth_late_of_fifty_lands_at_90_ms
+ok   sm_degraded_longer_than_300_ms_goes_unavailable
+ok   sm_transition_table_rows
+ok   sm_characterisation_degraded_to_active_unreachable_with_plan_thresholds
+ok   sm_ramp_out_then_200_clean_cycles_and_ramp_in
+ok   sm_199_clean_cycles_not_enough
+tests/vehicle/test_gw.c: 113 checks, 0 failed
+== build/host/test_lka_rec_mode
+ok   lka_stale_boundary_and_hold
+ok   lka_parked_commands_zero_inactive
+ok   lka_t0_rounding
+ok   records_overflow_and_capacity
+ok   csv_rows_match_headers
+ok   run_id_and_boot_id
+ok   mode_requests
+tests/vehicle/test_lka_rec_mode.c: 44 checks, 0 failed
+verify-host: all host tests passed

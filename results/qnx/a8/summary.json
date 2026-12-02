@@ -1,0 +1,1061 @@
+{
+ "evidence_class": "E-Q",
+ "excluded_runs": [
+  "a8-RA-20261203T023215",
+  "a8-RD-20261203T023306",
+  "a8-RA-20261203T024139",
+  "a8-RA-20261203T023344",
+  "a8-RA-20261203T023458",
+  "a8-RA-20261203T023611",
+  "a8-RB-20261203T023728",
+  "a8-RC-20261203T023810",
+  "a8-RD-20261203T023842"
+ ],
+ "generator": "scripts/analyze-harness.py",
+ "percentiles": "nearest-rank",
+ "pooled_RA": {
+  "cycles_total": 18000,
+  "gw_e2e_us_fresh": {
+   "max": 3997,
+   "min": 810,
+   "n": 18000,
+   "p50": 1302,
+   "p95": 1566,
+   "p99": 1615
+  },
+  "gw_rx_delay_us_fresh": {
+   "max": 2794,
+   "min": 8,
+   "n": 18000,
+   "p50": 22,
+   "p95": 111,
+   "p99": 144
+  },
+  "handler_us_max": 122.504,
+  "late_total": 0,
+  "lka_compute_us": {
+   "max": 3996,
+   "min": 810,
+   "n": 18000,
+   "p50": 1302,
+   "p95": 1565,
+   "p99": 1615
+  },
+  "lka_wake_lateness_us": {
+   "max": 2912,
+   "min": 192,
+   "n": 18000,
+   "p50": 272,
+   "p95": 358,
+   "p99": 409
+  },
+  "runs": [
+   "a8-RA-20261203T024202",
+   "a8-RA-20261203T024315",
+   "a8-RA-20261203T024428"
+  ],
+  "visible_to_post_publish_us": {
+   "max": 5,
+   "min": 0,
+   "n": 18000,
+   "p50": 0,
+   "p95": 0,
+   "p99": 1
+  },
+  "warn_total": 5
+ },
+ "runs": [
+  {
+   "boot_id": "2188701ce30fd532a4737f6a8516bfdf",
+   "complete": {
+    "actuator_gw": true,
+    "lka_steer": true,
+    "vehicle_plant": true
+   },
+   "config_sha256": "0086a81b7052ae8fa5ef6da36e111b328875cba50595cfd81ad39d36c416ca91",
+   "cycles_planned": 6000,
+   "files_sha256": {
+    "actuator_gw.csv": "c57510251f4753fd303007cb658ea2849ecc00efcd6a5de47507c4a25bd0b906",
+    "actuator_gw.meta": "02215f3c4316ee7da21fa3bc892984f245ea73b5bfdfe65e3dc78c6e7f67c752",
+    "lka_steer.csv": "af15781cdaa3b5deba26d4f80ac376416e0e52ff28eae207e31d3576c2acfeba",
+    "lka_steer.meta": "3ae6ba19c911c4c4ca7cc0d33da24bc52176c720c03b3d6315caab0444653cbe",
+    "vehicle_plant.csv": "c29914198c04b31ee397997a464e8a2d8b4966ecae7e985e7d748f30a2f5e91a",
+    "vehicle_plant.meta": "ecc1d154538096537bf06d99cf36343c0d6fa92a275f6fc8b8ed6cd69cf0c154"
+   },
+   "gw": {
+    "dec_rejected": 0,
+    "discarded": 0,
+    "dup_ignored": 0,
+    "e2e_us_fresh": {
+     "max": 3943,
+     "min": 853,
+     "n": 6000,
+     "p50": 1298,
+     "p95": 1419,
+     "p99": 1465
+    },
+    "final_state": "ACTIVE",
+    "fresh": 6000,
+    "gw_late_handling": 0,
+    "handler_us_per_handling": {
+     "max": 31.395,
+     "min": 1.236,
+     "n": 6000,
+     "p50": 4.436,
+     "p95": 5.792,
+     "p99": 9.399
+    },
+    "late": 0,
+    "malformed": 0,
+    "race_discarded": 0,
+    "ring_depth_max": 1,
+    "rx_delay_us_fresh": {
+     "max": 1883,
+     "min": 9,
+     "n": 6000,
+     "p50": 21,
+     "p95": 102,
+     "p99": 143
+    },
+    "transitions": [],
+    "wakes": {
+     "cmd": 6000,
+     "other": 0,
+     "timer": 0
+    },
+    "warn": 2,
+    "windows_1s": {
+     "count": 60,
+     "max_late": 0,
+     "max_warn": 1,
+     "windows_with_late_or_warn": 2
+    }
+   },
+   "lka": {
+    "calibration": {
+     "calib_round_medians_us": "710,1043,994"
+    },
+    "cmd_lost": 0,
+    "compute_us": {
+     "max": 3943,
+     "min": 853,
+     "n": 6000,
+     "p50": 1298,
+     "p95": 1418,
+     "p99": 1465
+    },
+    "inactive": 0,
+    "injected_cycles": [],
+    "stale_plant": 0,
+    "visible_to_post_publish_us": {
+     "max": 1,
+     "min": 0,
+     "n": 6000,
+     "p50": 0,
+     "p95": 0,
+     "p99": 1
+    },
+    "wake_lateness_us": {
+     "max": 2912,
+     "min": 221,
+     "n": 6000,
+     "p50": 284,
+     "p95": 369,
+     "p99": 424
+    },
+    "work_iters": 2717069,
+    "work_part_us": {
+     "max": 1544,
+     "min": 619,
+     "n": 6000,
+     "p50": 1009,
+     "p95": 1077,
+     "p99": 1096
+    }
+   },
+   "mlockall": {
+    "actuator_gw": "EOK",
+    "lka_steer": "EOK",
+    "vehicle_plant": "EOK"
+   },
+   "placement": {
+    "actuator_gw": "uid=0 cpu=2 prio=64 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=64 -> OK",
+    "lka_steer": "uid=0 cpu=1 prio=60 runmask_set=0(EOK) run=0x2 inherit=0x2 setsched=0(EOK) policy=FIFO prio=60 -> OK",
+    "vehicle_plant": "uid=0 cpu=2 prio=20 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=20 -> OK"
+   },
+   "plant": {
+    "act_unavailable": 0,
+    "departure_ms_after_t0": null,
+    "e_y_final_m": 4.19874616e-06,
+    "lag_events": 0,
+    "max_abs_e_y_m": 0.000897990342,
+    "max_lag_us": 0,
+    "min_tlc_ms": 106248.003,
+    "mode_changes": [
+     {
+      "mode": "DRIVE",
+      "ts_ms_after_t0": -536.246
+     }
+    ],
+    "plant_age_ms": {
+     "max": 0.974,
+     "min": 0.034,
+     "n": 59953,
+     "p50": 0.504,
+     "p95": 0.588,
+     "p99": 0.616
+    },
+    "rows_in_window": 59953,
+    "s_final_m": 1210.54,
+    "skipped_wakes": 54
+   },
+   "rows": {
+    "actuator_gw": 6000,
+    "lka_steer": 6000,
+    "vehicle_plant": 67146
+   },
+   "run_id": "a8-RA-20261203T024202",
+   "scenario": "RA",
+   "t0_us": 4217390000
+  },
+  {
+   "boot_id": "2188701ce30fd532a4737f6a8516bfdf",
+   "complete": {
+    "actuator_gw": true,
+    "lka_steer": true,
+    "vehicle_plant": true
+   },
+   "config_sha256": "0086a81b7052ae8fa5ef6da36e111b328875cba50595cfd81ad39d36c416ca91",
+   "cycles_planned": 6000,
+   "files_sha256": {
+    "actuator_gw.csv": "17a38a558ea8d2e10bed1cf1f7ec159c9c0ed5d4800d3b7f4ee8bf597a770b5e",
+    "actuator_gw.meta": "5f11feb99841b0bf46392c76bafdb48d7b7689989c86a31520bd215465f15dc4",
+    "lka_steer.csv": "e06e04e9214ac57063fb7e350138c81ac8b89373705e9c82ad4ede8d555a8e63",
+    "lka_steer.meta": "9c6773418ba82fb2502047d2d14afd976a7bba4c10037e99e23ea3e8dc04a34b",
+    "vehicle_plant.csv": "683c895db082675b64d838c0ffc0248a1c3e634872f941b96738abaecf98798b",
+    "vehicle_plant.meta": "2491ad16dffca921550b4c824055e634093d0310cc2e0ad08c1da716898b7523"
+   },
+   "gw": {
+    "dec_rejected": 0,
+    "discarded": 0,
+    "dup_ignored": 0,
+    "e2e_us_fresh": {
+     "max": 3256,
+     "min": 953,
+     "n": 6000,
+     "p50": 1475,
+     "p95": 1603,
+     "p99": 1641
+    },
+    "final_state": "ACTIVE",
+    "fresh": 6000,
+    "gw_late_handling": 0,
+    "handler_us_per_handling": {
+     "max": 122.504,
+     "min": 1.346,
+     "n": 6000,
+     "p50": 4.464,
+     "p95": 6.744,
+     "p99": 24.989
+    },
+    "late": 0,
+    "malformed": 0,
+    "race_discarded": 0,
+    "ring_depth_max": 1,
+    "rx_delay_us_fresh": {
+     "max": 2763,
+     "min": 8,
+     "n": 6000,
+     "p50": 30,
+     "p95": 118,
+     "p99": 144
+    },
+    "transitions": [],
+    "wakes": {
+     "cmd": 6000,
+     "other": 0,
+     "timer": 0
+    },
+    "warn": 1,
+    "windows_1s": {
+     "count": 60,
+     "max_late": 0,
+     "max_warn": 1,
+     "windows_with_late_or_warn": 1
+    }
+   },
+   "lka": {
+    "calibration": {
+     "calib_round_medians_us": "489,1230,1031"
+    },
+    "cmd_lost": 0,
+    "compute_us": {
+     "max": 3255,
+     "min": 953,
+     "n": 6000,
+     "p50": 1475,
+     "p95": 1603,
+     "p99": 1641
+    },
+    "inactive": 0,
+    "injected_cycles": [],
+    "stale_plant": 0,
+    "visible_to_post_publish_us": {
+     "max": 5,
+     "min": 0,
+     "n": 6000,
+     "p50": 0,
+     "p95": 0,
+     "p99": 1
+    },
+    "wake_lateness_us": {
+     "max": 1756,
+     "min": 208,
+     "n": 6000,
+     "p50": 271,
+     "p95": 357,
+     "p99": 409
+    },
+    "work_iters": 3225204,
+    "work_part_us": {
+     "max": 1859,
+     "min": 735,
+     "n": 6000,
+     "p50": 1199,
+     "p95": 1274,
+     "p99": 1296
+    }
+   },
+   "mlockall": {
+    "actuator_gw": "EOK",
+    "lka_steer": "EOK",
+    "vehicle_plant": "EOK"
+   },
+   "placement": {
+    "actuator_gw": "uid=0 cpu=2 prio=64 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=64 -> OK",
+    "lka_steer": "uid=0 cpu=1 prio=60 runmask_set=0(EOK) run=0x2 inherit=0x2 setsched=0(EOK) policy=FIFO prio=60 -> OK",
+    "vehicle_plant": "uid=0 cpu=2 prio=20 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=20 -> OK"
+   },
+   "plant": {
+    "act_unavailable": 0,
+    "departure_ms_after_t0": null,
+    "e_y_final_m": 4.19874616e-06,
+    "lag_events": 0,
+    "max_abs_e_y_m": 0.00109114073,
+    "max_lag_us": 0,
+    "min_tlc_ms": 88539.17,
+    "mode_changes": [
+     {
+      "mode": "DRIVE",
+      "ts_ms_after_t0": -535.816
+     }
+    ],
+    "plant_age_ms": {
+     "max": 0.966,
+     "min": 0.019,
+     "n": 59976,
+     "p50": 0.061,
+     "p95": 0.144,
+     "p99": 0.172
+    },
+    "rows_in_window": 59976,
+    "s_final_m": 1210.54,
+    "skipped_wakes": 29
+   },
+   "rows": {
+    "actuator_gw": 6000,
+    "lka_steer": 6000,
+    "vehicle_plant": 67171
+   },
+   "run_id": "a8-RA-20261203T024315",
+   "scenario": "RA",
+   "t0_us": 4290590000
+  },
+  {
+   "boot_id": "2188701ce30fd532a4737f6a8516bfdf",
+   "complete": {
+    "actuator_gw": true,
+    "lka_steer": true,
+    "vehicle_plant": true
+   },
+   "config_sha256": "0086a81b7052ae8fa5ef6da36e111b328875cba50595cfd81ad39d36c416ca91",
+   "cycles_planned": 6000,
+   "files_sha256": {
+    "actuator_gw.csv": "a93acfbfe6ba872e46ddd33a25646702043271773217495eed09a1383bef95e3",
+    "actuator_gw.meta": "5dfb6c317c846216eea4930924b46cbbbc69b9a8d7809e94754ff9ae4b6748a2",
+    "lka_steer.csv": "91611d34bb4805b2989e9d85726080a16556eb14377d9f2a489350d9e46e8d1c",
+    "lka_steer.meta": "7a6338f1e0b762d6c9a3e96c591d63158e0b95b06492e9b3f7d8f11686591586",
+    "vehicle_plant.csv": "128b2ea6c40419a888e9303b01ee999aa7fd1f8dc32d155862abdefe40c9b40d",
+    "vehicle_plant.meta": "8d322f1fcbe16e40bcffe75bf6c154d2702528499da8d0fb86f2cd6fb306c93f"
+   },
+   "gw": {
+    "dec_rejected": 0,
+    "discarded": 0,
+    "dup_ignored": 0,
+    "e2e_us_fresh": {
+     "max": 3997,
+     "min": 810,
+     "n": 6000,
+     "p50": 1258,
+     "p95": 1374,
+     "p99": 1418
+    },
+    "final_state": "ACTIVE",
+    "fresh": 6000,
+    "gw_late_handling": 0,
+    "handler_us_per_handling": {
+     "max": 106.331,
+     "min": 1.172,
+     "n": 6000,
+     "p50": 4.391,
+     "p95": 5.779,
+     "p99": 11.201
+    },
+    "late": 0,
+    "malformed": 0,
+    "race_discarded": 0,
+    "ring_depth_max": 1,
+    "rx_delay_us_fresh": {
+     "max": 2794,
+     "min": 9,
+     "n": 6000,
+     "p50": 21,
+     "p95": 110,
+     "p99": 142
+    },
+    "transitions": [],
+    "wakes": {
+     "cmd": 6000,
+     "other": 0,
+     "timer": 0
+    },
+    "warn": 2,
+    "windows_1s": {
+     "count": 60,
+     "max_late": 0,
+     "max_warn": 1,
+     "windows_with_late_or_warn": 2
+    }
+   },
+   "lka": {
+    "calibration": {
+     "calib_round_medians_us": "748,994,1006"
+    },
+    "cmd_lost": 0,
+    "compute_us": {
+     "max": 3996,
+     "min": 810,
+     "n": 6000,
+     "p50": 1257,
+     "p95": 1374,
+     "p99": 1418
+    },
+    "inactive": 0,
+    "injected_cycles": [],
+    "stale_plant": 0,
+    "visible_to_post_publish_us": {
+     "max": 1,
+     "min": 0,
+     "n": 6000,
+     "p50": 0,
+     "p95": 0,
+     "p99": 1
+    },
+    "wake_lateness_us": {
+     "max": 2733,
+     "min": 192,
+     "n": 6000,
+     "p50": 258,
+     "p95": 342,
+     "p99": 391
+    },
+    "work_iters": 2673891,
+    "work_part_us": {
+     "max": 1526,
+     "min": 609,
+     "n": 6000,
+     "p50": 995,
+     "p95": 1060,
+     "p99": 1074
+    }
+   },
+   "mlockall": {
+    "actuator_gw": "EOK",
+    "lka_steer": "EOK",
+    "vehicle_plant": "EOK"
+   },
+   "placement": {
+    "actuator_gw": "uid=0 cpu=2 prio=64 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=64 -> OK",
+    "lka_steer": "uid=0 cpu=1 prio=60 runmask_set=0(EOK) run=0x2 inherit=0x2 setsched=0(EOK) policy=FIFO prio=60 -> OK",
+    "vehicle_plant": "uid=0 cpu=2 prio=20 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=20 -> OK"
+   },
+   "plant": {
+    "act_unavailable": 0,
+    "departure_ms_after_t0": null,
+    "e_y_final_m": 4.19874616e-06,
+    "lag_events": 0,
+    "max_abs_e_y_m": 0.00126524501,
+    "max_lag_us": 0,
+    "min_tlc_ms": 75889.861,
+    "mode_changes": [
+     {
+      "mode": "DRIVE",
+      "ts_ms_after_t0": -538.266
+     }
+    ],
+    "plant_age_ms": {
+     "max": 1.0,
+     "min": 0.146,
+     "n": 59960,
+     "p50": 0.497,
+     "p95": 0.577,
+     "p99": 0.605
+    },
+    "rows_in_window": 59960,
+    "s_final_m": 1210.58,
+    "skipped_wakes": 44
+   },
+   "rows": {
+    "actuator_gw": 6000,
+    "lka_steer": 6000,
+    "vehicle_plant": 67156
+   },
+   "run_id": "a8-RA-20261203T024428",
+   "scenario": "RA",
+   "t0_us": 4363790000
+  },
+  {
+   "boot_id": "2188701ce30fd532a4737f6a8516bfdf",
+   "complete": {
+    "actuator_gw": true,
+    "lka_steer": false,
+    "vehicle_plant": true
+   },
+   "config_sha256": "0086a81b7052ae8fa5ef6da36e111b328875cba50595cfd81ad39d36c416ca91",
+   "cycles_planned": 3000,
+   "files_sha256": {
+    "actuator_gw.csv": "a14f552e361530fe29536478db79a43d8407a0da4239a1dc92b0ff8d568729af",
+    "actuator_gw.meta": "3ce677b0287c4030c45fc731e0faadb1a1364fcf1443a2d918f870c4667dc4e4",
+    "vehicle_plant.csv": "dcff9ce2f08900c8517f76875ec3fb50aea4662cdaac7cbc9564f8535426bfe2",
+    "vehicle_plant.meta": "268de9a42acd9ebb964192f879294513d0763576919a3f1329650dba6352f494"
+   },
+   "gw": {
+    "dec_rejected": 0,
+    "discarded": 0,
+    "dup_ignored": 0,
+    "e2e_us_fresh": {
+     "max": 1561,
+     "min": 789,
+     "n": 947,
+     "p50": 1237,
+     "p95": 1351,
+     "p99": 1414
+    },
+    "final_state": "UNAVAILABLE",
+    "fresh": 947,
+    "gw_late_handling": 0,
+    "handler_us_per_handling": {
+     "max": 25.682,
+     "min": 1.223,
+     "n": 3000,
+     "p50": 4.462,
+     "p95": 5.879,
+     "p99": 9.144
+    },
+    "late": 2053,
+    "malformed": 0,
+    "race_discarded": 0,
+    "ring_depth_max": 1,
+    "rx_delay_us_fresh": {
+     "max": 201,
+     "min": 10,
+     "n": 947,
+     "p50": 21,
+     "p95": 116,
+     "p99": 142
+    },
+    "transitions": [
+     {
+      "cycle": 949,
+      "from": "ACTIVE",
+      "release_ms_after_t0": 9490.0,
+      "to": "DEGRADED"
+     },
+     {
+      "cycle": 956,
+      "from": "DEGRADED",
+      "release_ms_after_t0": 9560.0,
+      "to": "UNAVAILABLE"
+     }
+    ],
+    "wakes": {
+     "cmd": 947,
+     "other": 0,
+     "timer": 2053
+    },
+    "warn": 0,
+    "windows_1s": {
+     "count": 30,
+     "max_late": 100,
+     "max_warn": 0,
+     "windows_with_late_or_warn": 21
+    }
+   },
+   "mlockall": {
+    "actuator_gw": "EOK",
+    "lka_steer": null,
+    "vehicle_plant": "EOK"
+   },
+   "placement": {
+    "actuator_gw": "uid=0 cpu=2 prio=64 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=64 -> OK",
+    "lka_steer": "n/a (killed: no meta)",
+    "vehicle_plant": "uid=0 cpu=2 prio=20 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=20 -> OK"
+   },
+   "plant": {
+    "act_unavailable": 0,
+    "departure_ms_after_t0": 10689.2,
+    "e_y_final_m": -264.086153,
+    "lag_events": 0,
+    "max_abs_e_y_m": 264.086153,
+    "max_lag_us": 0,
+    "min_tlc_ms": 0.0,
+    "mode_changes": [
+     {
+      "mode": "DRIVE",
+      "ts_ms_after_t0": -533.047
+     }
+    ],
+    "plant_age_ms": {
+     "max": 0.8,
+     "min": 0.056,
+     "n": 29990,
+     "p50": 0.268,
+     "p95": 0.351,
+     "p99": 0.381
+    },
+    "rows_in_window": 29990,
+    "s_final_m": 610.64,
+    "skipped_wakes": 13
+   },
+   "rows": {
+    "actuator_gw": 3000,
+    "lka_steer": 0,
+    "vehicle_plant": 37187
+   },
+   "run_id": "a8-RB-20261203T024541",
+   "scenario": "RB",
+   "scenario_RB": {
+    "applied_delta_zero_cycle": 975,
+    "applied_delta_zero_ms_after_first_missing_deadline": 280.0,
+    "at_unavailable": {
+     "e_y_m": 4.19869244e-06,
+     "s_m": 201.96,
+     "tlc_ms": -1.0
+    },
+    "departure_ms_after_first_missing_deadline": 1214.2,
+    "first_missing_deadline_ms_after_t0": 9475.0,
+    "first_of_persistent_late_cycles": 947,
+    "to_DEGRADED_cycle": 949,
+    "to_DEGRADED_ms_after_first_missing_deadline": 20.0,
+    "to_UNAVAILABLE_cycle": 956,
+    "to_UNAVAILABLE_ms_after_first_missing_deadline": 90.0
+   },
+   "t0_us": 4437050000
+  },
+  {
+   "boot_id": "2188701ce30fd532a4737f6a8516bfdf",
+   "complete": {
+    "actuator_gw": true,
+    "lka_steer": true,
+    "vehicle_plant": true
+   },
+   "config_sha256": "0086a81b7052ae8fa5ef6da36e111b328875cba50595cfd81ad39d36c416ca91",
+   "cycles_planned": 2000,
+   "files_sha256": {
+    "actuator_gw.csv": "d074f432a77608edbadabc8b0a0b063dde5e90da2fce5db33ec6d33047481516",
+    "actuator_gw.meta": "c8d3356b916a421583615a3f32bba20ad456e726ef5940129dc870aaeb37e33b",
+    "lka_steer.csv": "aa7b240213c9ab01cbd101538c90885157cd1e818c7d1f5aa832e51063d5be81",
+    "lka_steer.meta": "8b5473d4cebbd02fa7094f99f37a18720d436f0040643580ff5919ea92f087c4",
+    "vehicle_plant.csv": "23a5ddb5aab2f078224c77d87abdc59b897f0442918587de0eebe61993176db6",
+    "vehicle_plant.meta": "cb3e6f10a93162241c02ee801331f4606af055b3824fdf200ee1bd097307a70d"
+   },
+   "gw": {
+    "dec_rejected": 0,
+    "discarded": 0,
+    "dup_ignored": 0,
+    "e2e_us_fresh": {
+     "max": 2555,
+     "min": 876,
+     "n": 2000,
+     "p50": 1373,
+     "p95": 1489,
+     "p99": 1533
+    },
+    "final_state": "ACTIVE",
+    "fresh": 2000,
+    "gw_late_handling": 0,
+    "handler_us_per_handling": {
+     "max": 45.33,
+     "min": 1.938,
+     "n": 2000,
+     "p50": 4.494,
+     "p95": 6.263,
+     "p99": 23.71
+    },
+    "late": 0,
+    "malformed": 0,
+    "race_discarded": 0,
+    "ring_depth_max": 1,
+    "rx_delay_us_fresh": {
+     "max": 2219,
+     "min": 11,
+     "n": 2000,
+     "p50": 21,
+     "p95": 81,
+     "p99": 139
+    },
+    "transitions": [],
+    "wakes": {
+     "cmd": 2000,
+     "other": 0,
+     "timer": 0
+    },
+    "warn": 0,
+    "windows_1s": {
+     "count": 20,
+     "max_late": 0,
+     "max_warn": 0,
+     "windows_with_late_or_warn": 0
+    }
+   },
+   "lka": {
+    "calibration": {
+     "calib_round_medians_us": "736,999,904"
+    },
+    "cmd_lost": 0,
+    "compute_us": {
+     "max": 2555,
+     "min": 876,
+     "n": 2000,
+     "p50": 1373,
+     "p95": 1489,
+     "p99": 1532
+    },
+    "inactive": 700,
+    "injected_cycles": [],
+    "stale_plant": 0,
+    "visible_to_post_publish_us": {
+     "max": 1,
+     "min": 0,
+     "n": 2000,
+     "p50": 0,
+     "p95": 0,
+     "p99": 1
+    },
+    "wake_lateness_us": {
+     "max": 1338,
+     "min": 179,
+     "n": 2000,
+     "p50": 240,
+     "p95": 321,
+     "p99": 371
+    },
+    "work_iters": 3008972,
+    "work_part_us": {
+     "max": 1555,
+     "min": 686,
+     "n": 2000,
+     "p50": 1130,
+     "p95": 1195,
+     "p99": 1208
+    }
+   },
+   "mlockall": {
+    "actuator_gw": "EOK",
+    "lka_steer": "EOK",
+    "vehicle_plant": "EOK"
+   },
+   "placement": {
+    "actuator_gw": "uid=0 cpu=2 prio=64 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=64 -> OK",
+    "lka_steer": "uid=0 cpu=1 prio=60 runmask_set=0(EOK) run=0x2 inherit=0x2 setsched=0(EOK) policy=FIFO prio=60 -> OK",
+    "vehicle_plant": "uid=0 cpu=2 prio=20 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=20 -> OK"
+   },
+   "plant": {
+    "act_unavailable": 0,
+    "departure_ms_after_t0": null,
+    "e_y_final_m": 4.19874614e-06,
+    "lag_events": 0,
+    "max_abs_e_y_m": 0.00109118134,
+    "max_lag_us": 0,
+    "min_tlc_ms": 88539.17,
+    "mode_changes": [
+     {
+      "mode": "DRIVE",
+      "ts_ms_after_t0": -530.987
+     },
+     {
+      "mode": "PARKED",
+      "ts_ms_after_t0": 4471.183
+     },
+     {
+      "mode": "DRIVE",
+      "ts_ms_after_t0": 11476.194
+     }
+    ],
+    "plant_age_ms": {
+     "max": 0.954,
+     "min": 0.159,
+     "n": 19989,
+     "p50": 0.2,
+     "p95": 0.273,
+     "p99": 0.302
+    },
+    "rows_in_window": 19989,
+    "s_final_m": 270.5,
+    "skipped_wakes": 13
+   },
+   "rows": {
+    "actuator_gw": 2000,
+    "lka_steer": 2000,
+    "vehicle_plant": 27187
+   },
+   "run_id": "a8-RC-20261203T024623",
+   "scenario": "RC",
+   "scenario_RC": {
+    "lka_inactive_cycles": 700,
+    "parked_e_y_range_m": [
+     0.0,
+     0.0
+    ],
+    "parked_rows": 7003,
+    "parked_s_range_m": [
+     100.02,
+     100.02
+    ],
+    "parked_v_values": [
+     "0.000"
+    ]
+   },
+   "t0_us": 4478940000
+  },
+  {
+   "boot_id": "2188701ce30fd532a4737f6a8516bfdf",
+   "complete": {
+    "actuator_gw": true,
+    "lka_steer": true,
+    "vehicle_plant": true
+   },
+   "config_sha256": "0086a81b7052ae8fa5ef6da36e111b328875cba50595cfd81ad39d36c416ca91",
+   "cycles_planned": 2000,
+   "files_sha256": {
+    "actuator_gw.csv": "846f9b9a01ad4f35c6045131471a986093e89790afc92e2542413832a514ce05",
+    "actuator_gw.meta": "341233c5bc88007e4a27406dbabdc334c82235f983c62d8a93165f208e140767",
+    "lka_steer.csv": "bdac26fb5c01dc71536d4bf8b39f6aff5d705f826251ba560b5a1cd5228fa756",
+    "lka_steer.meta": "371651f12c79df9f9e0adcb6901423641171ec905f44b75bc1d11874be9de2e5",
+    "vehicle_plant.csv": "14bd0efa3c00307d4d9a6f0644bfd8a5028136449b42c4bfd1b7ee102c95e6a9",
+    "vehicle_plant.meta": "24c5960273acda7ef3e2dda095fd4282ff720db8f7525ca6e3e4a560f75bf306"
+   },
+   "gw": {
+    "dec_rejected": 1,
+    "discarded": 1,
+    "dup_ignored": 1,
+    "e2e_us_fresh": {
+     "max": 2328,
+     "min": 760,
+     "n": 1999,
+     "p50": 878,
+     "p95": 1339,
+     "p99": 1424
+    },
+    "final_state": "ACTIVE",
+    "fresh": 1999,
+    "gw_late_handling": 0,
+    "handler_us_per_handling": {
+     "max": 34.706,
+     "min": 1.951,
+     "n": 2000,
+     "p50": 4.673,
+     "p95": 6.134,
+     "p99": 11.776
+    },
+    "late": 1,
+    "malformed": 0,
+    "race_discarded": 0,
+    "ring_depth_max": 2,
+    "rx_delay_us_fresh": {
+     "max": 2367,
+     "min": 12,
+     "n": 1999,
+     "p50": 51,
+     "p95": 131,
+     "p99": 150
+    },
+    "transitions": [],
+    "wakes": {
+     "cmd": 2002,
+     "other": 0,
+     "timer": 1
+    },
+    "warn": 0,
+    "windows_1s": {
+     "count": 20,
+     "max_late": 1,
+     "max_warn": 0,
+     "windows_with_late_or_warn": 1
+    }
+   },
+   "lka": {
+    "calibration": {
+     "calib_round_medians_us": "772,1010,1005"
+    },
+    "cmd_lost": 0,
+    "compute_us": {
+     "max": 2325,
+     "min": 760,
+     "n": 1997,
+     "p50": 878,
+     "p95": 1339,
+     "p99": 1423
+    },
+    "inactive": 0,
+    "injected_cycles": [
+     300,
+     600,
+     900
+    ],
+    "stale_plant": 0,
+    "visible_to_post_publish_us": {
+     "max": 1,
+     "min": 0,
+     "n": 2000,
+     "p50": 0,
+     "p95": 0,
+     "p99": 1
+    },
+    "wake_lateness_us": {
+     "max": 1049,
+     "min": 174,
+     "n": 2000,
+     "p50": 232,
+     "p95": 320,
+     "p99": 397
+    },
+    "work_iters": 2552260,
+    "work_part_us": {
+     "max": 1315,
+     "min": 582,
+     "n": 1997,
+     "p50": 630,
+     "p95": 1101,
+     "p99": 1181
+    }
+   },
+   "mlockall": {
+    "actuator_gw": "EOK",
+    "lka_steer": "EOK",
+    "vehicle_plant": "EOK"
+   },
+   "placement": {
+    "actuator_gw": "uid=0 cpu=2 prio=64 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=64 -> OK",
+    "lka_steer": "uid=0 cpu=1 prio=60 runmask_set=0(EOK) run=0x2 inherit=0x2 setsched=0(EOK) policy=FIFO prio=60 -> OK",
+    "vehicle_plant": "uid=0 cpu=2 prio=20 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=20 -> OK"
+   },
+   "plant": {
+    "act_unavailable": 0,
+    "departure_ms_after_t0": null,
+    "e_y_final_m": 4.19874616e-06,
+    "lag_events": 0,
+    "max_abs_e_y_m": 0.000367701835,
+    "max_lag_us": 0,
+    "min_tlc_ms": 265624.501,
+    "mode_changes": [
+     {
+      "mode": "DRIVE",
+      "ts_ms_after_t0": -533.028
+     }
+    ],
+    "plant_age_ms": {
+     "max": 0.71,
+     "min": 0.198,
+     "n": 19993,
+     "p50": 0.236,
+     "p95": 0.32,
+     "p99": 0.353
+    },
+    "rows_in_window": 19993,
+    "s_final_m": 410.64,
+    "skipped_wakes": 9
+   },
+   "rows": {
+    "actuator_gw": 2000,
+    "lka_steer": 2000,
+    "vehicle_plant": 27191
+   },
+   "run_id": "a8-RD-20261203T024656",
+   "scenario": "RD",
+   "scenario_RD": {
+    "cycle_300": {
+     "cmd_seq": "301",
+     "cycle": "300",
+     "dec_rejected": "0",
+     "discarded": "0",
+     "dup_ignored": "1",
+     "fn_state": "ACTIVE",
+     "fresh": "1",
+     "late": "0"
+    },
+    "cycle_301": {
+     "cmd_seq": "302",
+     "cycle": "301",
+     "dec_rejected": "0",
+     "discarded": "0",
+     "dup_ignored": "1",
+     "fn_state": "ACTIVE",
+     "fresh": "1",
+     "late": "0"
+    },
+    "cycle_600": {
+     "cmd_seq": "601",
+     "cycle": "600",
+     "dec_rejected": "1",
+     "discarded": "0",
+     "dup_ignored": "1",
+     "fn_state": "ACTIVE",
+     "fresh": "1",
+     "late": "0"
+    },
+    "cycle_601": {
+     "cmd_seq": "602",
+     "cycle": "601",
+     "dec_rejected": "1",
+     "discarded": "0",
+     "dup_ignored": "1",
+     "fn_state": "ACTIVE",
+     "fresh": "1",
+     "late": "0"
+    },
+    "cycle_900": {
+     "cmd_seq": "0",
+     "cycle": "900",
+     "dec_rejected": "1",
+     "discarded": "0",
+     "dup_ignored": "1",
+     "fn_state": "ACTIVE",
+     "fresh": "0",
+     "late": "1"
+    },
+    "cycle_901": {
+     "cmd_seq": "902",
+     "cycle": "901",
+     "dec_rejected": "1",
+     "discarded": "1",
+     "dup_ignored": "1",
+     "fn_state": "ACTIVE",
+     "fresh": "1",
+     "late": "0"
+    }
+   },
+   "t0_us": 4511430000
+  }
+ ]
+}

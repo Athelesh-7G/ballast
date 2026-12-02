@@ -1,0 +1,66 @@
+{
+  "schema": "ballast-functions/1",
+  "note": "Single source of every A8 runtime parameter. Each value's origin (plan section or [ASSUMPTION]) is listed in docs/VEHICLE_HARNESS.md section 1. Rendered into per-process key=value files by scripts/lib/a8-params.py; the processes have no built-in defaults.",
+  "functions": {
+    "lka_steer": {
+      "process": "lka_steer",
+      "cpu": 1,
+      "period_ms": 10,
+      "deadline_ms": 5,
+      "warn_ms": 3,
+      "class": "safety-relevant",
+      "window_ms": 1000,
+      "budget": { "max_misses": 0, "max_warnings": 0, "samples": 100 },
+      "max_age_ms": 30,
+      "unknown_reaction_ms": 50,
+      "allowed_candidate_cpus": [3]
+    }
+  },
+  "lka_steer": {
+    "work_us": 1000,
+    "start_lead_ms": 200,
+    "max_plant_age_ms": 20
+  },
+  "controller": {
+    "k_y": 0.1,
+    "k_psi": 0.8
+  },
+  "actuator_gw": {
+    "ring_capacity": 16,
+    "degrade_window": 10,
+    "degrade_late": 3,
+    "unavail_window": 50,
+    "unavail_late": 10,
+    "degraded_max_ms": 300,
+    "recover_window": 50,
+    "unavail_recover_window": 200,
+    "ramp_ms": 200
+  },
+  "vehicle_plant": {
+    "wake_ms": 1,
+    "substep_ms": 1,
+    "max_substeps": 20,
+    "v_mps": 20.0,
+    "wheelbase_m": 2.7,
+    "bend_start_m": 100.0,
+    "bend_kappa_per_m": 0.004,
+    "delta_max_rad": 0.10,
+    "departure_m": 0.85,
+    "initial_mode": "DRIVE"
+  },
+  "placement": {
+    "lka_steer": { "cpu": 1, "policy": "FIFO", "priority": 60 },
+    "actuator_gw": { "cpu": 2, "policy": "FIFO", "priority": 64 },
+    "vehicle_plant": { "cpu": 2, "policy": "FIFO", "priority": 20 },
+    "timer_pulse_priority": 64
+  },
+  "run": {
+    "max_duration_s": 60,
+    "attach_timeout_ms": 5000,
+    "end_grace_ms": 2000,
+    "record_margin": 1.2,
+    "lka_csv_row_max_bytes": 192,
+    "gw_csv_row_max_bytes": 256,
+    "plant_csv_row_max_bytes": 224
+  }
+}

@@ -1,0 +1,5 @@
+# A8 Task 1 (h) mlockall/mlock; 2026-12-03T02:11:51+05:30
+$ [qnxuser] a8probe mlock
+uid=1000 mlockall(MCL_CURRENT|MCL_FUTURE) -> -1 errno=1(Operation not permitted); mlock(4 MiB heap buffer) -> -1 errno=1(Operation not permitted)
+$ [root] a8probe mlock
+uid=0 mlockall(MCL_CURRENT|MCL_FUTURE) -> 0 errno=0(EOK); mlock(4 MiB heap buffer) -> 0 errno=0(EOK)

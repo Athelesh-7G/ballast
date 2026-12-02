@@ -1,0 +1,23 @@
+# A8 Task 1 (a) shm across uids; 2026-12-03T02:03:55+05:30; boot_id 2188701ce30fd532a4737f6a8516bfdf
+$ [qnxuser] a8probe shm-create /ballast_a8_probe_a
+shm-create /ballast_a8_probe_a uid=1000: fchmod 0660 rc=0, ftruncate 4096 rc=0, owner uid=1000 gid=1000 mode=660 size=4096, fresh region zero-filled=yes, wrote 0xA8A8A8A8 at 0; second O_CREAT|O_EXCL -> -1 errno=17(File exists)
+nrw-rw----  2 qnxuser qnxuser 4096 2026-12-02 20:33 /dev/shmem/ballast_a8_probe_a
+$ [qnxuser, third process of the plant uid] a8probe shm-attach /ballast_a8_probe_a 64 0x11110001  (mode section write)
+shm-attach /ballast_a8_probe_a uid=1000: mmap RW ok; word0=0xa8a8a8a8; wrote 0x11110001 at offset 64, read back 0x11110001 -> OK
+$ [root, default abilities] a8probe shm-attach /ballast_a8_probe_a 128 0x22220002  (gw maps RW)
+shm-attach /ballast_a8_probe_a uid=0: mmap RW ok; word0=0xa8a8a8a8; wrote 0x22220002 at offset 128, read back 0x22220002 -> OK
+$ [qnxuser] re-read both words
+shm-attach /ballast_a8_probe_a uid=1000: mmap RW ok; word0=0xa8a8a8a8; wrote 0x33330003 at offset 192, read back 0x33330003 -> OK
+$ [qnxuser] shm-unlink
+shm_unlink /ballast_a8_probe_a -> 0 EOK
+--- reverse direction (root creates, qnxuser attaches)
+$ [root] a8probe shm-create /ballast_a8_probe_a2
+shm-create /ballast_a8_probe_a2 uid=0: fchmod 0660 rc=0, ftruncate 4096 rc=0, owner uid=0 gid=0 mode=660 size=4096, fresh region zero-filled=yes, wrote 0xA8A8A8A8 at 0; second O_CREAT|O_EXCL -> -1 errno=17(File exists)
+nrw-rw----  2 root root 4096 2026-12-02 20:33 /dev/shmem/ballast_a8_probe_a2
+$ [qnxuser] shm-attach /ballast_a8_probe_a2 (expected EACCES: 0660 root:root and qnxuser not in group)
+shm-attach /ballast_a8_probe_a2 uid=1000: shm_open O_RDWR failed: Permission denied
+uid=1000(qnxuser) gid=1000(qnxuser) groups=1000(qnxuser)
+$ [root] shm-unlink
+shm_unlink /ballast_a8_probe_a2 -> 0 EOK
+$ leftovers
+none

@@ -1,0 +1,36 @@
+# A8 Task 1 (b) name_attach/name_open/MsgSendPulse across uids; 2026-12-03T02:04:12+05:30
+--- receiver root (gw role), sender qnxuser (lka role)
+$ [qnxuser] a8probe name-send ballast_a8_b 7 4242
+name_open ballast_a8_b uid=1000 coid=1073741825 OK; MsgSendPulse code=7 value=4242 -> -1 Operation not permitted
+$ [root] a8probe name-recv ballast_a8_b 5 (output)
+name_attach ballast_a8_b uid=0 chid=1 OK
+name-recv done pulses=0
+--- receiver qnxuser, sender root (reverse)
+$ [root] a8probe name-send ballast_a8_b2 9 777
+name_open ballast_a8_b2 uid=0 coid=1073741825 OK; MsgSendPulse code=9 value=777 -> 0 EOK
+$ [qnxuser] a8probe name-send ballast_a8_b2 9 778 (same uid)
+name_open ballast_a8_b2 uid=1000 coid=1073741825 OK; MsgSendPulse code=9 value=778 -> 0 EOK
+$ [qnxuser] a8probe name-recv ballast_a8_b2 5 (output)
+name_attach ballast_a8_b2 uid=1000 chid=1 OK
+received pulse code=9 value=777 scoid=65537
+received pulse code=9 value=778 scoid=65538
+name-recv done pulses=2
+$ leftovers
+none
+no a8probe running
+--- 2026-12-03T02:11:08+05:30 harness mechanism: root receiver ChannelCreate(_NTO_CHF_FIXED_PRIORITY), qnxuser sender ConnectAttach(pid,chid) + MsgSendPulse (5 trials)
+sync-created by qnxuser
+$ [qnxuser] a8probe po-send - /ballast_a8_sync_b3 1 60
+place uid=1000 euid=1000 cpu=1 prio=60: runmask_set rc=0 errno=0(EOK) readback run=0x2 inh=0x2 | setsched rc=0(EOK) readback policy=FIFO prio=60 -> OK
+ConnectAttach pid=3792921 chid=1 -> coid=1073741825
+$ [root] receiver output
+place uid=0 euid=0 cpu=2 prio=64: runmask_set rc=0 errno=0(EOK) readback run=0x4 inh=0x4 | setsched rc=0(EOK) readback policy=FIFO prio=64 -> OK
+  channel: ChannelCreate(_NTO_CHF_FIXED_PRIORITY) chid=1 pid=3792921 published in the sync region
+  self-test: MsgSendPulse(self side-channel coid=1073741825) -> 0; MsgReceive(chid=1) -> rc=0 code=3 errno=0
+  receiver thread priority after the last MsgReceive=64
+pulse-order: iterations=5; dequeue order differs from arrival order (timer pulse, later, received first)=0; same order=0; incomplete=5; sender pulse sent after T2=0; sender pulse prio=60 (sender thread), timer pulse prio=64
+  diagnostics: system pulses=0 messages replied=0 MsgReceive errors=5 (last errno 260 Connection timed out) trials without sender ack=0 trials missing a pulse=5 timer_settime errors=0 sender MsgSendPulse failures=5 (errno 1)
+shm_unlink /ballast_a8_sync_b3 -> 0 EOK
+$ leftovers
+none
+no a8probe running

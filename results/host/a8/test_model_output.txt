@@ -1,0 +1,13 @@
+ok   curvature_switch_at_bend_start
+ok   delta_clamp
+ok   parked_does_not_move
+ok   substeps_and_lag
+ok   remainder_step_error_is_small_and_reported
+ok   departure_boundary
+ok   tlc
+  sanity (not a claim): delta=0 from bend entry -> departure after 1.032 s
+ok   sanity_not_a_claim_no_assist_leaves_lane_in_about_one_second
+  sanity (not a claim): closed loop 30 s: max |e_y| 0.00165 m, zero crossings 1, final e_y 0.000004 m
+  sanity (not a claim): linearised damping ratio 0.770, natural frequency 3.849 rad/s
+ok   sanity_not_a_claim_closed_loop_keeps_lane_well_damped
+tests/vehicle/test_model.c: 50 checks, 0 failed

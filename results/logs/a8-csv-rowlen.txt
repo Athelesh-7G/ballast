@@ -1,0 +1,21 @@
+# A8 CSV maximum row length per process (bytes incl. newline) over the baseline rerun set; 2026-12-03T02:52:16+05:30
+$ for each run dir and process: awk max(length+1) over the CSV (header included)
+a8-RA-20261203T024202 lka_steer max_row_bytes=156
+a8-RA-20261203T024202 actuator_gw max_row_bytes=207
+a8-RA-20261203T024202 vehicle_plant max_row_bytes=207
+a8-RA-20261203T024315 lka_steer max_row_bytes=156
+a8-RA-20261203T024315 actuator_gw max_row_bytes=207
+a8-RA-20261203T024315 vehicle_plant max_row_bytes=208
+a8-RA-20261203T024428 lka_steer max_row_bytes=156
+a8-RA-20261203T024428 actuator_gw max_row_bytes=207
+a8-RA-20261203T024428 vehicle_plant max_row_bytes=208
+a8-RB-20261203T024541 lka_steer absent
+a8-RB-20261203T024541 actuator_gw max_row_bytes=207
+a8-RB-20261203T024541 vehicle_plant max_row_bytes=198
+a8-RC-20261203T024623 lka_steer max_row_bytes=156
+a8-RC-20261203T024623 actuator_gw max_row_bytes=207
+a8-RC-20261203T024623 vehicle_plant max_row_bytes=203
+a8-RD-20261203T024656 lka_steer max_row_bytes=156
+a8-RD-20261203T024656 actuator_gw max_row_bytes=207
+a8-RD-20261203T024656 vehicle_plant max_row_bytes=206
+configured upper bounds (config/functions.json run.*_csv_row_max_bytes): {'lka_csv_row_max_bytes': 192, 'gw_csv_row_max_bytes': 256, 'plant_csv_row_max_bytes': 224}

@@ -1,0 +1,16 @@
+# A8 Task 1 (d) release jitter, 10 ms absolute clock_nanosleep, CPU 1, FIFO 60; 2026-12-03T02:11:29+05:30
+$ [qnxuser] a8probe jitter 1000 10 1 60
+place uid=1000 euid=1000 cpu=1 prio=60: runmask_set rc=0 errno=0(EOK) readback run=0x2 inh=0x2 | setsched rc=0(EOK) readback policy=FIFO prio=60 -> OK
+jitter uid=1000 cpu=1 FIFO 60 period=10 ms: release lateness (wake - release) n=1000 min=706504 p50=765094 p99=920662 max=1019671 (ns)
+$ [root] a8probe jitter 1000 10 1 60  (root fallback identity)
+place uid=0 euid=0 cpu=1 prio=60: runmask_set rc=0 errno=0(EOK) readback run=0x2 inh=0x2 | setsched rc=0(EOK) readback policy=FIFO prio=60 -> OK
+jitter uid=0 cpu=1 FIFO 60 period=10 ms: release lateness (wake - release) n=1000 min=622021 p50=678630 p99=807581 max=3537479 (ns)
+--- 2026-12-03T02:12:04+05:30 releases aligned to multiples of the period (A8_ALIGN=1)
+$ [qnxuser] A8_ALIGN=1 a8probe jitter 1000 10 1 60
+place uid=1000 euid=1000 cpu=1 prio=60: runmask_set rc=0 errno=0(EOK) readback run=0x2 inh=0x2 | setsched rc=0(EOK) readback policy=FIFO prio=60 -> OK
+releases aligned to multiples of 10000000 ns of CLOCK_MONOTONIC
+jitter uid=1000 cpu=1 FIFO 60 period=10 ms: release lateness (wake - release) n=1000 min=561584 p50=619105 p99=755456 max=1531306 (ns)
+$ [root] A8_ALIGN=1 a8probe jitter 1000 10 1 60
+place uid=0 euid=0 cpu=1 prio=60: runmask_set rc=0 errno=0(EOK) readback run=0x2 inh=0x2 | setsched rc=0(EOK) readback policy=FIFO prio=60 -> OK
+releases aligned to multiples of 10000000 ns of CLOCK_MONOTONIC
+jitter uid=0 cpu=1 FIFO 60 period=10 ms: release lateness (wake - release) n=1000 min=561201 p50=617528 p99=740567 max=847420 (ns)

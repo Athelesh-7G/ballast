@@ -1,0 +1,79 @@
+# A8 Task 1 (c) pulse order, clock, cross-CPU stamps; 2026-12-03T02:05:05+05:30; root identities (fallback after (b))
+sync-created
+$ [root] a8probe po-recv ballast_a8_c /ballast_a8_sync_c 1000 2 64 64   (sender: po-send ... 1 60, root)
+place uid=0 euid=0 cpu=2 prio=64: runmask_set rc=0 errno=0(EOK) readback run=0x4 inh=0x4 | setsched rc=0(EOK) readback policy=FIFO prio=64 -> OK
+sender never ready
+$ sender output
+place uid=0 euid=0 cpu=1 prio=60: runmask_set rc=0 errno=0(EOK) readback run=0x2 inh=0x2 | setsched rc=0(EOK) readback policy=FIFO prio=60 -> OK
+name_open: No such file or directory
+shm_unlink /ballast_a8_sync_c -> 0 EOK
+$ [qnxuser] a8probe clock
+uid=1000 clock_getres(CLOCK_MONOTONIC)=1000000 ns; clock_gettime overhead=23.9 ns/call (mean of 1000000); ClockCycles() ok, cycles_per_sec=2496423461; over a 100 ms sleep: ClockCycles-derived 100841016 ns vs clock_gettime 100841914 ns (diff -898 ns)
+$ [root] a8probe clock
+uid=0 clock_getres(CLOCK_MONOTONIC)=1000000 ns; clock_gettime overhead=24.0 ns/call (mean of 1000000); ClockCycles() ok, cycles_per_sec=2496423461; over a 100 ms sleep: ClockCycles-derived 100426564 ns vs clock_gettime 100427471 ns (diff -907 ns)
+--- cross-CPU monotonic consistency: A on CPU 1 FIFO 60, B on CPU 2 FIFO 64, 100000 ping-pong pairs
+sync-created
+place uid=0 euid=0 cpu=1 prio=60: runmask_set rc=0 errno=0(EOK) readback run=0x2 inh=0x2 | setsched rc=0(EOK) readback policy=FIFO prio=60 -> OK
+xcpu role=A(origin) cpu=1: pairs=100000 violations (later stamp < earlier stamp of the other process)=0 min_diff=42 ns
+  observed (own stamp - other's earlier stamp) n=100000 min=42 p50=104 p99=160 max=15830 (ns)
+place uid=0 euid=0 cpu=2 prio=64: runmask_set rc=0 errno=0(EOK) readback run=0x4 inh=0x4 | setsched rc=0(EOK) readback policy=FIFO prio=64 -> OK
+xcpu role=B(observer) cpu=2: pairs=100000 violations (later stamp < earlier stamp of the other process)=0 min_diff=34 ns
+  observed (own stamp - other's earlier stamp) n=100000 min=34 p50=45 p99=104 max=11671 (ns)
+shm_unlink /ballast_a8_sync_x -> 0 EOK
+$ leftovers
+none
+no a8probe running
+--- RERUN 2026-12-03T02:05:30+05:30: first attempt above failed because the driver started the sender before the receiver's name_attach (probe sequencing bug)
+sync-created
+$ [root] a8probe po-send ballast_a8_c /ballast_a8_sync_c 1 60   (receiver: po-recv ... 1000 2 64 64, root, started first)
+place uid=0 euid=0 cpu=1 prio=60: runmask_set rc=0 errno=0(EOK) readback run=0x2 inh=0x2 | setsched rc=0(EOK) readback policy=FIFO prio=60 -> OK
+$ receiver output
+place uid=0 euid=0 cpu=2 prio=64: runmask_set rc=0 errno=0(EOK) readback run=0x4 inh=0x4 | setsched rc=0(EOK) readback policy=FIFO prio=64 -> OK
+pulse-order: iterations=1000; dequeue order differs from arrival order (timer pulse, later, received first)=0; same order=0; incomplete=1000; sender pulse sent after T2=0; sender pulse prio=60 (sender thread), timer pulse prio=64
+shm_unlink /ballast_a8_sync_c -> 0 EOK
+$ leftovers
+none
+no a8probe running
+--- RERUN 2 2026-12-03T02:09:53+05:30: rerun 1 above reported every trial incomplete. Root cause (probe bug): positional initializer {{0,0},{t}} for struct itimerspec; QNX <time.h> declares it_value FIRST, so it_value=0 disarmed the timer. Fixed with designated initializers; timertest below confirms delivery.
+$ [root] a8probe timertest
+timer variant 0 (prio 30, abs): MsgRegisterEvent=0 timer_create=0 timer_settime=0 -> MsgReceive rc=0 errno=0 code=2 value=0 after 2174789 ns
+timer variant 1 (registered event, abs): MsgRegisterEvent=0 timer_create=0 timer_settime=0 -> MsgReceive rc=0 errno=0 code=2 value=1 after 2916950 ns
+timer variant 2 (PRIO_INHERIT, abs): MsgRegisterEvent=0 timer_create=0 timer_settime=0 -> MsgReceive rc=0 errno=0 code=2 value=2 after 2982849 ns
+timer variant 3 (prio 30, relative): MsgRegisterEvent=0 timer_create=0 timer_settime=0 -> MsgReceive rc=0 errno=0 code=2 value=3 after 2995518 ns
+sync-created
+$ [root] a8probe po-send ballast_a8_c /ballast_a8_sync_c 1 60   (receiver: po-recv ... 1000 2 64 64, root, started first)
+place uid=0 euid=0 cpu=1 prio=60: runmask_set rc=0 errno=0(EOK) readback run=0x2 inh=0x2 | setsched rc=0(EOK) readback policy=FIFO prio=60 -> OK
+$ receiver output
+place uid=0 euid=0 cpu=2 prio=64: runmask_set rc=0 errno=0(EOK) readback run=0x4 inh=0x4 | setsched rc=0(EOK) readback policy=FIFO prio=64 -> OK
+  self-test: MsgSendPulse(self side-channel coid=1073741826) -> 0; MsgReceive(chid=1) -> rc=0 code=3 errno=0
+pulse-order: iterations=1000; dequeue order differs from arrival order (timer pulse, later, received first)=1000; same order=0; incomplete=0; sender pulse sent after T2=1; sender pulse prio=60 (sender thread), timer pulse prio=64
+  diagnostics: system pulses=0 messages replied=0 MsgReceive errors=0 (last errno 0 ) trials without sender ack=0 trials missing a pulse=0 timer_settime errors=0 sender MsgSendPulse failures=0 (errno 0)
+  arrival lead of the sender pulse over the timer pulse (T2 - sender send stamp) n=1000 min=-295748 p50=1406182 p99=1953679 max=1979434 (ns)
+  gap between the two MsgReceive returns n=1000 min=737 p50=948 p99=1643 max=6576 (ns)
+shm_unlink /ballast_a8_sync_c -> 0 EOK
+$ leftovers
+none
+no a8probe running
+--- 2026-12-03T02:10:22+05:30 receiver priority after a lower-priority pulse
+$ [root] a8probe prioflt
+place uid=0 euid=0 cpu=2 prio=64: runmask_set rc=0 errno=0(EOK) readback run=0x4 inh=0x4 | setsched rc=0(EOK) readback policy=FIFO prio=64 -> OK
+channel default flags: received pulse (prio 10) rc=0; thread priority after MsgReceive=10
+channel _NTO_CHF_FIXED_PRIORITY: received pulse (prio 10) rc=0; thread priority after MsgReceive=64
+--- RERUN 3 2026-12-03T02:10:47+05:30: same test on a ChannelCreate(_NTO_CHF_FIXED_PRIORITY) channel (the harness configuration; sender connects by pid/chid)
+sync-created
+$ [root] a8probe po-send - /ballast_a8_sync_c 1 60   (receiver: A8_PO_FIXED=1 po-recv - ... 1000 2 64 64, root, started first)
+place uid=0 euid=0 cpu=1 prio=60: runmask_set rc=0 errno=0(EOK) readback run=0x2 inh=0x2 | setsched rc=0(EOK) readback policy=FIFO prio=60 -> OK
+ConnectAttach pid=3604505 chid=1 -> coid=1073741825
+$ receiver output
+place uid=0 euid=0 cpu=2 prio=64: runmask_set rc=0 errno=0(EOK) readback run=0x4 inh=0x4 | setsched rc=0(EOK) readback policy=FIFO prio=64 -> OK
+  channel: ChannelCreate(_NTO_CHF_FIXED_PRIORITY) chid=1 pid=3604505 published in the sync region
+  self-test: MsgSendPulse(self side-channel coid=1073741825) -> 0; MsgReceive(chid=1) -> rc=0 code=3 errno=0
+  receiver thread priority after the last MsgReceive=64
+pulse-order: iterations=1000; dequeue order differs from arrival order (timer pulse, later, received first)=1000; same order=0; incomplete=0; sender pulse sent after T2=0; sender pulse prio=60 (sender thread), timer pulse prio=64
+  diagnostics: system pulses=0 messages replied=0 MsgReceive errors=0 (last errno 0 ) trials without sender ack=0 trials missing a pulse=0 timer_settime errors=0 sender MsgSendPulse failures=0 (errno 0)
+  arrival lead of the sender pulse over the timer pulse (T2 - sender send stamp) n=1000 min=875005 p50=1406982 p99=1949017 max=1985279 (ns)
+  gap between the two MsgReceive returns n=1000 min=448 p50=521 p99=890 max=1432 (ns)
+shm_unlink /ballast_a8_sync_c -> 0 EOK
+$ leftovers
+none
+no a8probe running

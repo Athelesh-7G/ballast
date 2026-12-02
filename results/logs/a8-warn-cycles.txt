@@ -1,0 +1,6 @@
+# A8 R-A: every warning cycle (gw warn=1) with lka wake lateness (ts_us - release_us) and work part (compute_us - lateness); 2026-12-03T02:53:54+05:30
+a8-RA-20261203T024202 cycle 51 e2e_us 3943 wake_lateness_us 2912 work_part_us 1031
+a8-RA-20261203T024202 cycle 201 e2e_us 3204 wake_lateness_us 2108 work_part_us 1096
+a8-RA-20261203T024315 cycle 4068 e2e_us 3256 wake_lateness_us 1756 work_part_us 1499
+a8-RA-20261203T024428 cycle 451 e2e_us 3997 wake_lateness_us 2673 work_part_us 1323
+a8-RA-20261203T024428 cycle 1122 e2e_us 3804 wake_lateness_us 2733 work_part_us 1071

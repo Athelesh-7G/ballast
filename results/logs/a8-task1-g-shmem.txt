@@ -1,0 +1,38 @@
+# A8 Task 1 (g) /dev/shmem file operations; 2026-12-03T02:12:36+05:30
+--- as qnxuser
+$ [qnxuser] a8probe shmfile /dev/shmem/ballast_a8_probe_g_qnxuser 0 ; sha256 ; a8probe shmfile ... 1
+created /dev/shmem/ballast_a8_probe_g_qnxuser; one write(1 MiB) -> 1048576; close -> 0 (no fsync)
+-rw-r-----  2 qnxuser qnxuser 1048576 2026-12-02 20:42 /dev/shmem/ballast_a8_probe_g_qnxuser
+SHA2-256(/dev/shmem/ballast_a8_probe_g_qnxuser)= 06b7bbfb7824aa03382051691630eb26de85102d1b08a81e907ec0744cd8a286
+read back 1048576 bytes; byte-identical to the written pattern: yes
+second open O_CREAT|O_EXCL on the existing name -> -1 errno=17(File exists)
+unlink -> 0
+mkdir /dev/shmem/ballast_a8_dirtest -> -1 errno=89(Function not implemented)
+--- as root
+$ [root] a8probe shmfile /dev/shmem/ballast_a8_probe_g_root 0 ; sha256 ; a8probe shmfile ... 1
+created /dev/shmem/ballast_a8_probe_g_root; one write(1 MiB) -> 1048576; close -> 0 (no fsync)
+-rw-r-----  2 root root 1048576 2026-12-02 20:42 /dev/shmem/ballast_a8_probe_g_root
+SHA2-256(/dev/shmem/ballast_a8_probe_g_root)= 06b7bbfb7824aa03382051691630eb26de85102d1b08a81e907ec0744cd8a286
+read back 1048576 bytes; byte-identical to the written pattern: yes
+second open O_CREAT|O_EXCL on the existing name -> -1 errno=17(File exists)
+unlink -> 0
+mkdir /dev/shmem/ballast_a8_dirtest -> -1 errno=89(Function not implemented)
+$ host: sha256 of the same 1 MiB pattern (i*31+7)&0xff
+06b7bbfb7824aa03382051691630eb26de85102d1b08a81e907ec0744cd8a286
+$ [root] df -k /dev/shmem ; df -k ; sysinfo/pidin mem
+/dev/shmem                     0         0         0     100%  (/dev/shmem)    
+---
+ifs                        10464     10464         0     100%  /               
+/dev/hd0t179             4195736    130784   4064952       4%  /data/          
+/dev/hd0t178               80472     60612     19860      76%  /system/        
+/dev/hd0t177               11064     11028        36     100%  /boot/          
+/dev/hd0                 4287320   4287320         0     100%                  
+/dev/shmem                     0         0         0     100%  (/dev/shmem)    
+---
+CPU:X86_64 Release:8.0.0  FreeMem:3869MB/4095MB BootTime:Dec 02 20:01:46 UTC 2026
+Processes: 26, Threads: 166
+Processor1: 590510 Intel 686 F6M154S3 2496MHz FPU 
+Processor2: 590510 Intel 686 F6M154S3 2496MHz FPU 
+Processor3: 590510 Intel 686 F6M154S3 2496MHz FPU 
+$ leftovers
+none

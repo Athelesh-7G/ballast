@@ -1,0 +1,18 @@
+# A8 Task 1 (e) ClockCycles/SYSPAGE from non-root and (f) placement readback without procmgr_ability; 2026-12-03T02:11:50+05:30
+$ [qnxuser] a8probe clock
+uid=1000 clock_getres(CLOCK_MONOTONIC)=1000000 ns; clock_gettime overhead=23.5 ns/call (mean of 1000000); ClockCycles() ok, cycles_per_sec=2496423461; over a 100 ms sleep: ClockCycles-derived 101006164 ns vs clock_gettime 101007124 ns (diff -960 ns)
+$ [qnxuser] a8probe place 1 60   (mask 0x2, FIFO 60)
+place uid=1000 euid=1000 cpu=1 prio=60: runmask_set rc=0 errno=0(EOK) readback run=0x2 inh=0x2 | setsched rc=0(EOK) readback policy=FIFO prio=60 -> OK
+exit=0
+$ [root, default abilities, no procmgr_ability() call] a8probe place 2 64   (mask 0x4, FIFO 64)
+place uid=0 euid=0 cpu=2 prio=64: runmask_set rc=0 errno=0(EOK) readback run=0x4 inh=0x4 | setsched rc=0(EOK) readback policy=FIFO prio=64 -> OK
+exit=0
+$ [root] a8probe place 2 20   (plant: mask 0x4, FIFO 20)
+place uid=0 euid=0 cpu=2 prio=20: runmask_set rc=0 errno=0(EOK) readback run=0x4 inh=0x4 | setsched rc=0(EOK) readback policy=FIFO prio=20 -> OK
+exit=0
+$ [root] a8probe place 1 60   (lka under the root fallback)
+place uid=0 euid=0 cpu=1 prio=60: runmask_set rc=0 errno=0(EOK) readback run=0x2 inh=0x2 | setsched rc=0(EOK) readback policy=FIFO prio=60 -> OK
+exit=0
+$ [qnxuser] a8probe place 2 64   (negative: non-root above 63)
+place uid=1000 euid=1000 cpu=2 prio=64: runmask_set rc=0 errno=0(EOK) readback run=0x4 inh=0x4 | setsched rc=1(Operation not permitted) readback policy=RR prio=10 -> MISMATCH
+exit=1
