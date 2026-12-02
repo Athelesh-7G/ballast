@@ -1,0 +1,77 @@
+# import-images.sh 2026-12-02T19:53:34+05:30 args=--verify-only --all
+# lock=workloads/images.lock.json verify_only=1 selection=--all
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive: ok; target: match
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+== netprobe: local/netprobe:v1 (archive netprobe-v1.tar, image_id sha256:669428ba6fa0900f0cdbbc4c10945cbb25edcb10b191e3bdc0d64cbdfebb2bb2)
+   local archive: ok; target: match
+== sched-ctr: local/sched-ctr:v1 (archive sched-ctr-v1.tar, image_id sha256:0da6dc2834712f37665a6f1bdfcdb95f161db920634e785364fc8586e0a58c55)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+# import-images.sh 2026-12-02T19:53:54+05:30 args=--verify-only --all
+# lock=workloads/images.lock.json verify_only=1 selection=--all
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive: ok; target: match
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+== netprobe: local/netprobe:v1 (archive netprobe-v1.tar, image_id sha256:669428ba6fa0900f0cdbbc4c10945cbb25edcb10b191e3bdc0d64cbdfebb2bb2)
+   local archive: ok; target: match
+== sched-ctr: local/sched-ctr:v1 (archive sched-ctr-v1.tar, image_id sha256:0da6dc2834712f37665a6f1bdfcdb95f161db920634e785364fc8586e0a58c55)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+# import-images.sh 2026-12-02T20:09:52+05:30 args=--verify-only --all
+# lock=workloads/images.lock.json verify_only=1 selection=--all
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive: ok; target: match
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+== netprobe: local/netprobe:v1 (archive netprobe-v1.tar, image_id sha256:669428ba6fa0900f0cdbbc4c10945cbb25edcb10b191e3bdc0d64cbdfebb2bb2)
+   local archive: ok; target: match
+== sched-ctr: local/sched-ctr:v1 (archive sched-ctr-v1.tar, image_id sha256:0da6dc2834712f37665a6f1bdfcdb95f161db920634e785364fc8586e0a58c55)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+# import-images.sh 2026-12-02T20:13:28+05:30 args=netprobe-sdp netprobe-noint
+# lock=workloads/images.lock.json verify_only=0 selection=netprobe-sdp netprobe-noint
+== netprobe-sdp: local/netprobe-sdp:v1 (archive netprobe-sdp-v1.tar, image_id sha256:59b4d388e9353d49e40b4dcb8fca38643ef2240e340f640ca772d6a0565223d3)
+   local archive sha256 OK (c255b6bc72d60d88af562338f9b5466fcf90714867ee7b0e1d9303641acc2554)
+   absent on target (confirmed just now): importing
+   staged /data/var/ballast_stage/netprobe-sdp-v1.tar (sha256 verified on target)
+   qcmctl image import exit=0: sha256:59b4d388e9353d49e40b4dcb8fca38643ef2240e340f640ca772d6a0565223d3
+   imported and verified (image_id sha256:59b4d388e9353d49e40b4dcb8fca38643ef2240e340f640ca772d6a0565223d3); staged archive deleted
+== netprobe-noint: local/netprobe-noint:v1 (archive netprobe-noint-v1.tar, image_id sha256:5722eac1ab5e30d2f7e59c2ba7bbd43a8862f3182eac87f68768167ab122a416)
+   local archive sha256 OK (c54d5441814e333a5cfa43bf1f3c8902f377c29f0b37b7f70c2b700ed1c88f68)
+   absent on target (confirmed just now): importing
+   staged /data/var/ballast_stage/netprobe-noint-v1.tar (sha256 verified on target)
+   qcmctl image import exit=0: sha256:5722eac1ab5e30d2f7e59c2ba7bbd43a8862f3182eac87f68768167ab122a416
+   imported and verified (image_id sha256:5722eac1ab5e30d2f7e59c2ba7bbd43a8862f3182eac87f68768167ab122a416); staged archive deleted
+# import-images.sh 2026-12-02T20:13:31+05:30 args=--verify-only --all
+# lock=workloads/images.lock.json verify_only=1 selection=--all
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive: ok; target: match
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+== netprobe: local/netprobe:v1 (archive netprobe-v1.tar, image_id sha256:669428ba6fa0900f0cdbbc4c10945cbb25edcb10b191e3bdc0d64cbdfebb2bb2)
+   local archive: ok; target: match
+== netprobe-noint: local/netprobe-noint:v1 (archive netprobe-noint-v1.tar, image_id sha256:5722eac1ab5e30d2f7e59c2ba7bbd43a8862f3182eac87f68768167ab122a416)
+   local archive: ok; target: match
+== netprobe-sdp: local/netprobe-sdp:v1 (archive netprobe-sdp-v1.tar, image_id sha256:59b4d388e9353d49e40b4dcb8fca38643ef2240e340f640ca772d6a0565223d3)
+   local archive: ok; target: match
+== sched-ctr: local/sched-ctr:v1 (archive sched-ctr-v1.tar, image_id sha256:0da6dc2834712f37665a6f1bdfcdb95f161db920634e785364fc8586e0a58c55)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+# import-images.sh 2026-12-02T20:25:17+05:30 args=--verify-only --all
+# lock=workloads/images.lock.json verify_only=1 selection=--all
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive: ok; target: match
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+== netprobe: local/netprobe:v1 (archive netprobe-v1.tar, image_id sha256:669428ba6fa0900f0cdbbc4c10945cbb25edcb10b191e3bdc0d64cbdfebb2bb2)
+   local archive: ok; target: match
+== netprobe-noint: local/netprobe-noint:v1 (archive netprobe-noint-v1.tar, image_id sha256:5722eac1ab5e30d2f7e59c2ba7bbd43a8862f3182eac87f68768167ab122a416)
+   local archive: ok; target: match
+== netprobe-sdp: local/netprobe-sdp:v1 (archive netprobe-sdp-v1.tar, image_id sha256:59b4d388e9353d49e40b4dcb8fca38643ef2240e340f640ca772d6a0565223d3)
+   local archive: ok; target: match
+== sched-ctr: local/sched-ctr:v1 (archive sched-ctr-v1.tar, image_id sha256:0da6dc2834712f37665a6f1bdfcdb95f161db920634e785364fc8586e0a58c55)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID

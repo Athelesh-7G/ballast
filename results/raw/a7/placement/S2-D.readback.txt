@@ -1,0 +1,5 @@
+RB pid=26046490 tid=1 policy=FIFO priority=70 real_priority=70 state=11 rm1=0xf rc1=0 rm2=0xf rc2=0 inh1=0xf inhrun1=0xf irc1=0 inh2=0xf inhrun2=0xf irc2=0
+RB pid=26046490 tid=2 policy=FIFO priority=50 real_priority=50 state=11 rm1=0xf rc1=0 rm2=0xf rc2=0 inh1=0xf inhrun1=0xf irc1=0 inh2=0xf inhrun2=0xf irc2=0
+RB pid=26046490 tid=3 policy=FIFO priority=55 real_priority=55 state=11 rm1=0xf rc1=0 rm2=0xf rc2=0 inh1=0xf inhrun1=0xf irc1=0 inh2=0xf inhrun2=0xf irc2=0
+RB pid=26046490 tid=4 policy=FIFO priority=60 real_priority=60 state=11 rm1=0xf rc1=0 rm2=0xf rc2=0 inh1=0xf inhrun1=0xf irc1=0 inh2=0xf inhrun2=0xf irc2=0
+RB-END pid=26046490 threads=4

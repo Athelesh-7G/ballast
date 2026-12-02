@@ -1,0 +1,51 @@
+# a7-net.sh 2026-12-02T20:17:44+05:30 args=n2
+# a7-net n2 boot a971978383839555ffb99129ce82daf8 2026-12-02T20:17:44+05:30
+   config ballast-a7-n2-pod1: {"config":{"metadata":{"name":"ballast-a7-n2-pod1"},"qnx":{"network_namespace":0},"hostname":"ballast-a7-n2-pod1"}}
+   pod create ballast-a7-n2-pod1 exit=0 -> c8979f12f0dbb4021e0459228014f9e90f296aea4d3c5ce118bbc9a497f4c433
+   config ballast-a7-n2-srv1: {"pod_sandbox_id":"c8979f12f0dbb4021e0459228014f9e90f296aea4d3c5ce118bbc9a497f4c433","config":{"metadata":{"name":"ballast-a7-n2-srv1"},"image":{"image":"local/netprobe-sdp:v1"},"envs":[{"key":"NETPROBE_PORT","value":"18080"},{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-n2-srv1 exit=0 -> ca92b11673bd07dc93568632d228b2258a3fdbf2a548a7c7d2c48b6560a49200
+   start ballast-a7-n2-srv1 exit=0
+   state ballast-a7-n2-srv1: Running
+N2 cycle 1: pod c8979f12f0db IP 172.17.0.11 state Running
+   stop ballast-a7-n2-srv1 exit=0
+   container remove ballast-a7-n2-srv1 exit=0
+   pod remove ballast-a7-n2-pod1 exit=0
+   config ballast-a7-n2-pod2: {"config":{"metadata":{"name":"ballast-a7-n2-pod2"},"qnx":{"network_namespace":0},"hostname":"ballast-a7-n2-pod2"}}
+   pod create ballast-a7-n2-pod2 exit=0 -> 0be84ac77069fe2a9a5b2f85f067c9ce153f16a4c4b15503d5f4e21d470853e0
+   config ballast-a7-n2-srv2: {"pod_sandbox_id":"0be84ac77069fe2a9a5b2f85f067c9ce153f16a4c4b15503d5f4e21d470853e0","config":{"metadata":{"name":"ballast-a7-n2-srv2"},"image":{"image":"local/netprobe-sdp:v1"},"envs":[{"key":"NETPROBE_PORT","value":"18080"},{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-n2-srv2 exit=0 -> 7e4a4c8a67b30583521348011ac510451db42c05598d0cb6bf80a153647fa0a4
+   start ballast-a7-n2-srv2 exit=0
+   state ballast-a7-n2-srv2: Running
+N2 cycle 2: pod 0be84ac77069 IP 172.17.0.12 state Running
+   stop ballast-a7-n2-srv2 exit=0
+   container remove ballast-a7-n2-srv2 exit=0
+   pod remove ballast-a7-n2-pod2 exit=0
+   config ballast-a7-n2-pod3: {"config":{"metadata":{"name":"ballast-a7-n2-pod3"},"qnx":{"network_namespace":0},"hostname":"ballast-a7-n2-pod3"}}
+   pod create ballast-a7-n2-pod3 exit=0 -> ade5fe76be0870b8e30d09f8f3567c7fbfbea57d1f1dac5f175271a906987f1b
+   config ballast-a7-n2-srv3: {"pod_sandbox_id":"ade5fe76be0870b8e30d09f8f3567c7fbfbea57d1f1dac5f175271a906987f1b","config":{"metadata":{"name":"ballast-a7-n2-srv3"},"image":{"image":"local/netprobe-sdp:v1"},"envs":[{"key":"NETPROBE_PORT","value":"18080"},{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-n2-srv3 exit=0 -> a7ee0229396d94cc08fb31566714f3851bd769b88af6c203bcc4ef086d35650d
+   start ballast-a7-n2-srv3 exit=0
+   state ballast-a7-n2-srv3: Running
+N2 cycle 3: pod ade5fe76be08 IP 172.17.0.13 state Running
+   stop ballast-a7-n2-srv3 exit=0
+   container remove ballast-a7-n2-srv3 exit=0
+   pod remove ballast-a7-n2-pod3 exit=0
+   config ballast-a7-n2-restart-pod: {"config":{"metadata":{"name":"ballast-a7-n2-restart-pod"},"qnx":{"network_namespace":0},"hostname":"ballast-a7-n2-restart-pod"}}
+   pod create ballast-a7-n2-restart-pod exit=0 -> 8e148dc0df0411e6b5ec9df3668cbfd324dd5b8e5ae573348eff11106e359987
+   config ballast-a7-n2-restart-srv: {"pod_sandbox_id":"8e148dc0df0411e6b5ec9df3668cbfd324dd5b8e5ae573348eff11106e359987","config":{"metadata":{"name":"ballast-a7-n2-restart-srv"},"image":{"image":"local/netprobe-sdp:v1"},"envs":[{"key":"NETPROBE_PORT","value":"18080"},{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-n2-restart-srv exit=0 -> a1874636b5a8b9dd0122f85332ca3365daf61a24c9ce0090c3dedc1d107133c1
+   start ballast-a7-n2-restart-srv exit=0
+   state ballast-a7-n2-restart-srv: Running
+N2 restart: before stop IP 172.17.0.14 pid 16601114
+   stop exit=0; state Exited; IP now 172.17.0.14
+   restart (start on the Exited container) exit=0
+N2 restart: after start state Running IP 172.17.0.14 pid 16850970
+RESULT mode=once ip=172.17.0.14 port=18080 uid=0 connect=ok errno=0(EOK) connect_us=247 reply="netprobe v1 16850970" read=eof total_us=444
+-- a7 cleanup: containers=(ballast-a7-n2-restart-srv) pods=(ballast-a7-n2-restart-pod) staged=8
+   stop ballast-a7-n2-restart-srv exit=0
+   container remove ballast-a7-n2-restart-srv exit=0
+   pod remove ballast-a7-n2-restart-pod exit=0
+-- a7 leftovers (prefix ballast-a7-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+a7-net n2 exit=0 (log results/logs/a7-net-n2-20261202-201744.txt)

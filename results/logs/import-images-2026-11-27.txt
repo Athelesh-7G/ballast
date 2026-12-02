@@ -228,3 +228,10 @@ verify-only result: all present with the locked image ID
 == hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
    local archive: ok; target: match
 verify-only result: all present with the locked image ID
+# import-images.sh 2026-11-27T23:59:19+05:30 args=--verify-only --all
+# lock=workloads/images.lock.json verify_only=1 selection=--all
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive: ok; target: match
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID

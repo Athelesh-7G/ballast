@@ -1,0 +1,51 @@
+# build-container-image.sh 2026-11-28T00:19:07+05:30 args=netprobe
+# build-container-image netprobe 20261128-001907 rebuild=0
+def: name=netprobe source=workloads/probes/netprobe_srv.c binary=netprobe_srv entrypoint=/netprobe_srv tag=v1 image_ref=local/netprobe:v1 link=dynamic link_libs=-lsocket
++ qcc -V gcc_ntox86_64 -Wall -Wextra -Werror -o build/images/stage/netprobe/netprobe_srv workloads/probes/netprobe_srv.c -lsocket
+dynamic binary: interpreter=/usr/lib/ldqnx-64.so.2 needed=libsocket.so.4,libc.so.6,libgcc_s.so.1 (none of these is in the image; the container config must mount them)
+rootfs tar:
+  drwxr-xr-x 0/0               0 1970-01-01 05:30 ./
+  -rwxr-xr-x 0/0           18904 1970-01-01 05:30 ./netprobe_srv
++ docker import --platform linux/amd64 --change 'ENTRYPOINT ["/netprobe_srv"]' rootfs.tar local/netprobe:v1
+sha256:a46a7bc19cee0169d610075a801dc53948a136b9a31c54e2edd52b35e014e77b
++ docker save local/netprobe:v1 -o build/images/netprobe-v1.tar
+archive checks: config blob name == its sha256; one layer; diffID == rootfs tar sha256; RepoTags has local/netprobe:v1: OK
+lock diff (workloads/images.lock.json):
+  --- /home/athelesh-b/ballast/build/images/stage/netprobe/lock.before.json	2026-11-28 00:19:07.632370885 +0530
+  +++ /home/athelesh-b/ballast/workloads/images.lock.json	2026-11-28 00:19:07.649464956 +0530
+  @@ -38,6 +38,33 @@
+         "source_commit": "14c68ce8ad56aa4112a338dad3a9ae7ec9de89f1",
+         "source_sha256": "e24c7d4659776893103e0276145a049a52269c29f27638b9771677060d2707df"
+       },
+  +    "netprobe": {
+  +      "archive": "netprobe-v1.tar",
+  +      "archive_sha256": "51bc6d6ee2e97cd370dc02ad8f8135c1c6e6bca9457768272bf5e69060b2786c",
+  +      "binary": "netprobe_srv",
+  +      "binary_sha256": "aa7c2357d4260a7992e2f8f561d6469eeb3114740071b09520856eb6c645b4fb",
+  +      "built_at": "2026-11-28T00:19:07+05:30",
+  +      "compiler": "ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0",
+  +      "docker_tag": "local/netprobe:v1",
+  +      "entrypoint": "/netprobe_srv",
+  +      "image_created": "2026-11-28T00:19:07.466811022+05:30",
+  +      "image_id": "sha256:669428ba6fa0900f0cdbbc4c10945cbb25edcb10b191e3bdc0d64cbdfebb2bb2",
+  +      "image_ref": "local/netprobe:v1",
+  +      "interpreter": "/usr/lib/ldqnx-64.so.2",
+  +      "layer_diff_id": "sha256:44b5db46919dd064c2d165ca80e2986a66ed7e02d872ae011c52cb77e0817e85",
+  +      "link": "dynamic",
+  +      "link_libs": "-lsocket",
+  +      "manifest_digest": "sha256:a46a7bc19cee0169d610075a801dc53948a136b9a31c54e2edd52b35e014e77b",
+  +      "needed": [
+  +        "libsocket.so.4",
+  +        "libc.so.6",
+  +        "libgcc_s.so.1"
+  +      ],
+  +      "rootfs_tar_sha256": "44b5db46919dd064c2d165ca80e2986a66ed7e02d872ae011c52cb77e0817e85",
+  +      "source": "workloads/probes/netprobe_srv.c",
+  +      "source_commit": "a20d67515d38179570c5bba10f0493ea3a782a68",
+  +      "source_sha256": "e6c0c397b7a02dab35a893bd9156a84e2af4ecfaab58762ee5a125754a39936f"
+  +    },
+       "sched-ctr": {
+         "archive": "sched-ctr-v1.tar",
+         "archive_sha256": "55fb09930f720dd7b330144a8530e5c8d9fbd8c75611748327d0aeb0f1f8e705",
+docker tag created/updated on the host: local/netprobe:v1 (sha256:a46a7bc19cee0169d610075a801dc53948a136b9a31c54e2edd52b35e014e77b)
+BUILT netprobe: build/images/netprobe-v1.tar sha256 51bc6d6ee2e97cd370dc02ad8f8135c1c6e6bca9457768272bf5e69060b2786c; image_id sha256:669428ba6fa0900f0cdbbc4c10945cbb25edcb10b191e3bdc0d64cbdfebb2bb2; log results/logs/build-container-netprobe-20261128-001907.txt

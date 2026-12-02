@@ -1,0 +1,38 @@
+# a7-net.sh 2026-12-02T20:15:06+05:30 args=diag-static
+# a7-net diag-static boot a971978383839555ffb99129ce82daf8 2026-12-02T20:15:06+05:30
+   config ballast-a7-diag-pod: {"config":{"metadata":{"name":"ballast-a7-diag-pod"},"qnx":{"network_namespace":0},"hostname":"ballast-a7-diag-pod"}}
+   pod create ballast-a7-diag-pod exit=0 -> 0baf49f6320f5bac0c5bab51b7021fafedccc23d1e4cdcda08709e80914d5443
+   config ballast-a7-diag-static: {"pod_sandbox_id":"0baf49f6320f5bac0c5bab51b7021fafedccc23d1e4cdcda08709e80914d5443","config":{"metadata":{"name":"ballast-a7-diag-static"},"image":{"image":"local/benign-work:v1"},"envs":[{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-diag-static exit=0 -> 34179a26ae218ca1297f2dbb0ed817d50797665193a6f8e5dfb20ef67d0db99d
+   start ballast-a7-diag-static exit=0
+   state ballast-a7-diag-static: Running
+## status
+FIELD         VALUE         
+Name          ballast-a7-diag-static
+Id            34179a26ae218ca1297f2dbb0ed817d50797665193a6f8e5dfb20ef67d0db99d
+State         Running
+Created       2026-12-02 14:45:07
+Started       2026-12-02 14:45:07
+PID           8089626
+Stop Signal   SIGTERM
+## logs
+work tick=0
+## slog
+Dec 02 14:24:20.860                   qrunc.307220              default      0  [3af1cc025a5b8a616a67306cae72540a108a100028006fc90436ae4161e20c25] Failed to launch container process: 'No such file or directory'
+Dec 02 14:24:20.860                   qrunc.307220              default      0  [3af1cc025a5b8a616a67306cae72540a108a100028006fc90436ae4161e20c25] Failed to run container: 'No such file or directory'
+Dec 02 14:44:24.368                   qrunc.307220              default      0  posix_spawnp() failed: 'No such file or directory'
+Dec 02 14:44:24.368                   qrunc.307220              default      0  [8e3a77e13c40f2f13eeb35c1ace44e995ce59e45980b78226bf28f7f533c6bdd] Failed to launch container process: 'No such file or directory'
+Dec 02 14:44:24.368                   qrunc.307220              default      0  [8e3a77e13c40f2f13eeb35c1ace44e995ce59e45980b78226bf28f7f533c6bdd] Failed to run container: 'No such file or directory'
+Dec 02 14:24:20.860                   qcmgr.327701              default      0  Failed to start container: [No such file or directory]
+Dec 02 14:24:20.860                   qcmgr.327701              default      0  qrunc failed to start container '3af1cc025a5b8a616a67306cae72540a108a100028006fc90436ae4161e20c25' [No such file or directory]
+Dec 02 14:44:24.368                   qcmgr.327701              default      0  Failed to start container: [No such file or directory]
+Dec 02 14:44:24.368                   qcmgr.327701              default      0  qrunc failed to start container '8e3a77e13c40f2f13eeb35c1ace44e995ce59e45980b78226bf28f7f533c6bdd' [No such file or directory]
+DIAG-STATIC-RESULT: state Running
+-- a7 cleanup: containers=(ballast-a7-diag-static) pods=(ballast-a7-diag-pod) staged=2
+   stop ballast-a7-diag-static exit=0
+   container remove ballast-a7-diag-static exit=0
+   pod remove ballast-a7-diag-pod exit=0
+-- a7 leftovers (prefix ballast-a7-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+a7-net diag-static exit=0 (log results/logs/a7-net-diag-static-20261202-201506.txt)

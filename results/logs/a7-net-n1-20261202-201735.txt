@@ -1,0 +1,43 @@
+# a7-net.sh 2026-12-02T20:17:35+05:30 args=n1
+# a7-net n1 boot a971978383839555ffb99129ce82daf8 2026-12-02T20:17:35+05:30
+   config ballast-a7-n1-pod: {"config":{"metadata":{"name":"ballast-a7-n1-pod"},"qnx":{"network_namespace":0},"hostname":"ballast-a7-n1-pod"}}
+   pod create ballast-a7-n1-pod exit=0 -> f66aff819dee3f63eb63ab0e984ab1009830e9f1f8c9c696e0d704c9a0528984
+   config ballast-a7-n1-srv: {"pod_sandbox_id":"f66aff819dee3f63eb63ab0e984ab1009830e9f1f8c9c696e0d704c9a0528984","config":{"metadata":{"name":"ballast-a7-n1-srv"},"image":{"image":"local/netprobe-sdp:v1"},"envs":[{"key":"NETPROBE_PORT","value":"18080"},{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-n1-srv exit=0 -> 5f5430a446969bdd823b2d951c2200a27d1b1d5fb20ac3b7c8e12157d009f77f
+   start ballast-a7-n1-srv exit=0
+   state ballast-a7-n1-srv: Running
+pod IP (qcmctl pod status -O json .status.network.ip): 172.17.0.10
+N1a trial 1 (native root):
+RESULT mode=once ip=172.17.0.10 port=18080 uid=0 connect=ok errno=0(EOK) connect_us=234 reply="netprobe v1 13922330" read=eof total_us=467
+N1a trial 2 (native root):
+RESULT mode=once ip=172.17.0.10 port=18080 uid=0 connect=ok errno=0(EOK) connect_us=115 reply="netprobe v1 13922330" read=eof total_us=320
+N1a trial 3 (native root):
+RESULT mode=once ip=172.17.0.10 port=18080 uid=0 connect=ok errno=0(EOK) connect_us=125 reply="netprobe v1 13922330" read=eof total_us=344
+N1b trial 1 (native qnxuser):
+RESULT mode=once ip=172.17.0.10 port=18080 uid=1000 connect=ok errno=0(EOK) connect_us=85 reply="netprobe v1 13922330" read=eof total_us=291
+N1b trial 2 (native qnxuser):
+RESULT mode=once ip=172.17.0.10 port=18080 uid=1000 connect=ok errno=0(EOK) connect_us=120 reply="netprobe v1 13922330" read=eof total_us=334
+N1b trial 3 (native qnxuser):
+RESULT mode=once ip=172.17.0.10 port=18080 uid=1000 connect=ok errno=0(EOK) connect_us=98 reply="netprobe v1 13922330" read=eof total_us=339
+## server log
+netprobe ev=listen t_ns=1549843967358 pid=13922330 port=18080 mode=reply version=v1 uid=10
+netprobe ev=accept t_ns=1551665543662 pid=13922330 peer=172.17.0.1:60047
+netprobe ev=reply t_ns=1551665581070 pid=13922330 bytes=21
+netprobe ev=accept t_ns=1551826305623 pid=13922330 peer=172.17.0.1:59425
+netprobe ev=reply t_ns=1551826340156 pid=13922330 bytes=21
+netprobe ev=accept t_ns=1551987212054 pid=13922330 peer=172.17.0.1:25790
+netprobe ev=reply t_ns=1551987250235 pid=13922330 bytes=21
+netprobe ev=accept t_ns=1552148535626 pid=13922330 peer=172.17.0.1:53152
+netprobe ev=reply t_ns=1552148568959 pid=13922330 bytes=21
+netprobe ev=accept t_ns=1552309300726 pid=13922330 peer=172.17.0.1:11707
+netprobe ev=reply t_ns=1552309339632 pid=13922330 bytes=21
+netprobe ev=accept t_ns=1552468416021 pid=13922330 peer=172.17.0.1:20475
+netprobe ev=reply t_ns=1552468459783 pid=13922330 bytes=21
+-- a7 cleanup: containers=(ballast-a7-n1-srv) pods=(ballast-a7-n1-pod) staged=2
+   stop ballast-a7-n1-srv exit=0
+   container remove ballast-a7-n1-srv exit=0
+   pod remove ballast-a7-n1-pod exit=0
+-- a7 leftovers (prefix ballast-a7-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+a7-net n1 exit=0 (log results/logs/a7-net-n1-20261202-201735.txt)

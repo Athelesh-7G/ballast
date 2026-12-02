@@ -1,0 +1,52 @@
+# A7 resume state check 2026-12-02T19:53:34+05:30: host was powered off (laptop shutdown/limit) after 2026-11-28 00:23; previous boot 8aa2eddf... was killed uncleanly (an unclean-kill EVENT, not a durability or FM-4 test). New boot a971978383839555ffb99129ce82daf8, QEMU pid 7014
+## images
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive: ok; target: match
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+== netprobe: local/netprobe:v1 (archive netprobe-v1.tar, image_id sha256:669428ba6fa0900f0cdbbc4c10945cbb25edcb10b191e3bdc0d64cbdfebb2bb2)
+   local archive: ok; target: match
+== sched-ctr: local/sched-ctr:v1 (archive sched-ctr-v1.tar, image_id sha256:0da6dc2834712f37665a6f1bdfcdb95f161db920634e785364fc8586e0a58c55)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+## pods / containers / images (target)
+NAME   POD ID   STATE   CREATED   
+NAME   CONTAINER ID   STATE   CREATED   
+REPOSITORY          TAG   IMAGE ID       CREATED               SIZE     
+local/benign-work   v1    09078831cdbc   2026-11-27T17:43:57   466.38kB 
+local/hello         v1    becc439da899   2026-11-27T17:43:57   463.44kB 
+local/netprobe      v1    669428ba6fa0   2026-11-28T00:19:07   6.21kB   
+local/sched-ctr     v1    0da6dc283471   2026-11-28T00:19:02   480.01kB 
+## staging and probe dir
+/data/var/ballast_probe:
+total 7274
+drwxr-xr-x   2 root root    4096 2026-11-27 18:48 .
+drwxr-xr-x  13 root root    4096 2026-11-27 18:47 ..
+-rwxr-xr-x   1 root root 1322736 2026-11-27 18:47 ham_probe
+-rwxr-xr-x   1 root root 1178872 2026-11-27 18:47 inspect_probe
+-rwxr-xr-x   1 root root   18640 2026-11-27 18:47 netprobe_cli
+-rwxr-xr-x   1 root root   18904 2026-11-27 18:47 netprobe_srv
+-rwxr-xr-x   1 root root 1177704 2026-11-27 18:47 sched_ctr
+
+/data/var/ballast_stage:
+total 16
+drwx------   2 root root 4096 2026-11-27 18:53 .
+drwxr-xr-x  13 root root 4096 2026-11-27 18:47 ..
+no probe processes
+## probe binary hashes: target vs local build/probes
+sh: sha256sum: cannot execute - No such file or directory
+DIFF ham_probe target= local=c6351eac3c0a8b11
+sh: sha256sum: cannot execute - No such file or directory
+DIFF inspect_probe target= local=9c58cfee7952c2cf
+sh: sha256sum: cannot execute - No such file or directory
+DIFF netprobe_cli target= local=ceca105aa5af6a43
+sh: sha256sum: cannot execute - No such file or directory
+DIFF netprobe_srv target= local=aa7c2357d4260a79
+sh: sha256sum: cannot execute - No such file or directory
+DIFF sched_ctr target= local=d535f11a82c54ccf
+## correction: the target has no sha256sum (the DIFF lines above had an empty target hash, not a mismatch); re-check with openssl dgst -sha256
+MATCH ham_probe c6351eac3c0a8b11
+MATCH inspect_probe 9c58cfee7952c2cf
+MATCH netprobe_cli ceca105aa5af6a43
+MATCH netprobe_srv aa7c2357d4260a79
+MATCH sched_ctr d535f11a82c54ccf

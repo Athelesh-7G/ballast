@@ -1,1 +1,1 @@
-{"pod_sandbox_id":"@POD_ID@","config":{"metadata":{"name":"@CTR_NAME@"},"image":{"image":"@IMAGE_REF@"},"qnx":{"security_context":{"run_as_user":@RUN_AS_USER@,"run_as_group":@RUN_AS_GROUP@}}}}
+{"pod_sandbox_id":"@POD_ID@","config":{"metadata":{"name":"@CTR_NAME@"},"image":{"image":"@IMAGE_REF@"},@COMMAND_MEMBER@@ARGS_MEMBER@@ENVS_MEMBER@@MOUNTS_MEMBER@"qnx":{@RESOURCES_MEMBER@"security_context":{"run_as_user":@RUN_AS_USER@,"run_as_group":@RUN_AS_GROUP@}}}}

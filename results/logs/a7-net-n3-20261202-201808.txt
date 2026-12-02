@@ -1,0 +1,127 @@
+# a7-net.sh 2026-12-02T20:18:08+05:30 args=n3
+# a7-net n3 boot a971978383839555ffb99129ce82daf8 2026-12-02T20:18:08+05:30
+   config ballast-a7-n3a-pod: {"config":{"metadata":{"name":"ballast-a7-n3a-pod"},"qnx":{"network_namespace":0},"hostname":"ballast-a7-n3a-pod"}}
+   pod create ballast-a7-n3a-pod exit=0 -> 7a75f73b1df0a7dbc4dc3bb65c5a7fa0cbd4859b32f1aba1fd4009165e9a3138
+   config ballast-a7-n3a-srv: {"pod_sandbox_id":"7a75f73b1df0a7dbc4dc3bb65c5a7fa0cbd4859b32f1aba1fd4009165e9a3138","config":{"metadata":{"name":"ballast-a7-n3a-srv"},"image":{"image":"local/netprobe-sdp:v1"},"envs":[{"key":"NETPROBE_PORT","value":"18080"},{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-n3a-srv exit=0 -> f812f0639a1096c8e364228a825f2a2ab603792a51f4f76fe597c3827aa5f9aa
+   start ballast-a7-n3a-srv exit=0
+   state ballast-a7-n3a-srv: Running
+N3a pod IP 172.17.0.15; sanity connect:
+RESULT mode=once ip=172.17.0.15 port=18080 uid=0 connect=ok errno=0(EOK) connect_us=222 reply="netprobe v1 17788954" read=eof total_us=462
+   stop exit=0 state Exited
+N3a trial 1 (pod up, container stopped):
+RESULT mode=once ip=172.17.0.15 port=18080 uid=0 connect=refused errno=261(Connection refused) connect_us=120 reply="-" read=- total_us=226
+N3a trial 2 (pod up, container stopped):
+RESULT mode=once ip=172.17.0.15 port=18080 uid=0 connect=refused errno=261(Connection refused) connect_us=107 reply="-" read=- total_us=215
+N3a trial 3 (pod up, container stopped):
+RESULT mode=once ip=172.17.0.15 port=18080 uid=0 connect=refused errno=261(Connection refused) connect_us=120 reply="-" read=- total_us=243
+   stop ballast-a7-n3a-srv skipped (state Exited)
+   container remove ballast-a7-n3a-srv exit=0
+   pod remove ballast-a7-n3a-pod exit=0
+N3b trial 1 (pod removed, former IP 172.17.0.15):
+RESULT mode=once ip=172.17.0.15 port=18080 uid=0 connect=timeout errno=260(Connection timed out) connect_us=10000615 reply="-" read=- total_us=10000769
+N3b trial 2 (pod removed, former IP 172.17.0.15):
+RESULT mode=once ip=172.17.0.15 port=18080 uid=0 connect=timeout errno=260(Connection timed out) connect_us=10000506 reply="-" read=- total_us=10000677
+N3b trial 3 (pod removed, former IP 172.17.0.15):
+RESULT mode=once ip=172.17.0.15 port=18080 uid=0 connect=timeout errno=260(Connection timed out) connect_us=10000146 reply="-" read=- total_us=10000316
+   config ballast-a7-n3c-pod1: {"config":{"metadata":{"name":"ballast-a7-n3c-pod1"},"qnx":{"network_namespace":0},"hostname":"ballast-a7-n3c-pod1"}}
+   pod create ballast-a7-n3c-pod1 exit=0 -> 6c9fca2420d1d09dc31f1dd2fc43ece7b98bd319371390a0a960fd0e5de1cece
+   config ballast-a7-n3c-srv1: {"pod_sandbox_id":"6c9fca2420d1d09dc31f1dd2fc43ece7b98bd319371390a0a960fd0e5de1cece","config":{"metadata":{"name":"ballast-a7-n3c-srv1"},"image":{"image":"local/netprobe-sdp:v1"},"envs":[{"key":"NETPROBE_PORT","value":"18080"},{"key":"NETPROBE_MODE","value":"hold"},{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-n3c-srv1 exit=0 -> f98794b28594eb32bed049e7267992dc3f5298badfee72bdad5329e5d15935c1
+   start ballast-a7-n3c-srv1 exit=0
+   state ballast-a7-n3c-srv1: Running
+N3c trial 1 (held connection to 172.17.0.16, then: qcmctl container stop -T 5):
+RESULT mode=hold ip=172.17.0.16 port=18080 uid=0 connect=ok connect_us=183 cmd="qcmctl" cmd_exit=0 cmd_us=1894 event=eof event_errno=0(EOK) event_us=1566 bytes_echoed=0 watch_ms=10000
+netprobe ev=listen t_ns=1617422077705 pid=18587674 port=18080 mode=hold version=v1 uid=10
+netprobe ev=accept t_ns=1619076570321 pid=18587674 peer=172.17.0.1:15101
+netprobe ev=hold_open t_ns=1619076590101 pid=18587674 peer=172.17.0.1:15101
+   stop ballast-a7-n3c-srv1 skipped (state Exited)
+   container remove ballast-a7-n3c-srv1 exit=0
+   pod remove ballast-a7-n3c-pod1 exit=0
+   config ballast-a7-n3c-pod2: {"config":{"metadata":{"name":"ballast-a7-n3c-pod2"},"qnx":{"network_namespace":0},"hostname":"ballast-a7-n3c-pod2"}}
+   pod create ballast-a7-n3c-pod2 exit=0 -> 748b3753c2d72d50f94d04731cfe1e5359d4848e0933cddf9c694638a0ffb8b7
+   config ballast-a7-n3c-srv2: {"pod_sandbox_id":"748b3753c2d72d50f94d04731cfe1e5359d4848e0933cddf9c694638a0ffb8b7","config":{"metadata":{"name":"ballast-a7-n3c-srv2"},"image":{"image":"local/netprobe-sdp:v1"},"envs":[{"key":"NETPROBE_PORT","value":"18080"},{"key":"NETPROBE_MODE","value":"hold"},{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-n3c-srv2 exit=0 -> 662e75e6eacf5d985d0f5c95d7226491143c08c250b55d1088f5fc153fa96edd
+   start ballast-a7-n3c-srv2 exit=0
+   state ballast-a7-n3c-srv2: Running
+N3c trial 2 (held connection to 172.17.0.17, then: qcmctl container stop -T 5):
+RESULT mode=hold ip=172.17.0.17 port=18080 uid=0 connect=ok connect_us=273 cmd="qcmctl" cmd_exit=0 cmd_us=1799 event=eof event_errno=0(EOK) event_us=1485 bytes_echoed=0 watch_ms=10000
+netprobe ev=listen t_ns=1620983453241 pid=19161114 port=18080 mode=hold version=v1 uid=10
+netprobe ev=accept t_ns=1622637824163 pid=19161114 peer=172.17.0.1:56258
+netprobe ev=hold_open t_ns=1622637844480 pid=19161114 peer=172.17.0.1:56258
+   stop ballast-a7-n3c-srv2 skipped (state Exited)
+   container remove ballast-a7-n3c-srv2 exit=0
+   pod remove ballast-a7-n3c-pod2 exit=0
+   config ballast-a7-n3c-pod3: {"config":{"metadata":{"name":"ballast-a7-n3c-pod3"},"qnx":{"network_namespace":0},"hostname":"ballast-a7-n3c-pod3"}}
+   pod create ballast-a7-n3c-pod3 exit=0 -> 65c9e27510e1b61198032afb415c7740fb35d3644ffe9be53144285cddcc3c8d
+   config ballast-a7-n3c-srv3: {"pod_sandbox_id":"65c9e27510e1b61198032afb415c7740fb35d3644ffe9be53144285cddcc3c8d","config":{"metadata":{"name":"ballast-a7-n3c-srv3"},"image":{"image":"local/netprobe-sdp:v1"},"envs":[{"key":"NETPROBE_PORT","value":"18080"},{"key":"NETPROBE_MODE","value":"hold"},{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-n3c-srv3 exit=0 -> 353bccfc4b7bc4600d8c00b6ff277552779bb9786dc4f6d05a45f6b55c4f5820
+   start ballast-a7-n3c-srv3 exit=0
+   state ballast-a7-n3c-srv3: Running
+N3c trial 3 (held connection to 172.17.0.18, then: qcmctl container stop -T 5):
+RESULT mode=hold ip=172.17.0.18 port=18080 uid=0 connect=ok connect_us=268 cmd="qcmctl" cmd_exit=0 cmd_us=1852 event=eof event_errno=0(EOK) event_us=1542 bytes_echoed=0 watch_ms=10000
+netprobe ev=listen t_ns=1624592762522 pid=19734554 port=18080 mode=hold version=v1 uid=10
+netprobe ev=accept t_ns=1626250751381 pid=19734554 peer=172.17.0.1:18015
+netprobe ev=hold_open t_ns=1626250769746 pid=19734554 peer=172.17.0.1:18015
+   stop ballast-a7-n3c-srv3 skipped (state Exited)
+   container remove ballast-a7-n3c-srv3 exit=0
+   pod remove ballast-a7-n3c-pod3 exit=0
+   config ballast-a7-n3d-pod1: {"config":{"metadata":{"name":"ballast-a7-n3d-pod1"},"qnx":{"network_namespace":0},"hostname":"ballast-a7-n3d-pod1"}}
+   pod create ballast-a7-n3d-pod1 exit=0 -> 08709c15683ccd6b14df222146e72379553e22b3dec8ba775b7282279e927aa0
+   config ballast-a7-n3d-srv1: {"pod_sandbox_id":"08709c15683ccd6b14df222146e72379553e22b3dec8ba775b7282279e927aa0","config":{"metadata":{"name":"ballast-a7-n3d-srv1"},"image":{"image":"local/netprobe-sdp:v1"},"envs":[{"key":"NETPROBE_PORT","value":"18080"},{"key":"NETPROBE_MODE","value":"hold"},{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-n3d-srv1 exit=0 -> bb73317695dad8dc19c1d3aadc908e9ac32db9d3c5f404312c30a031e3ae54e1
+   start ballast-a7-n3d-srv1 exit=0
+   state ballast-a7-n3d-srv1: Running
+N3d trial 1 (held connection to 172.17.0.19, then: qcmctl pod remove, container still running):
+Request failed '[Invalid state of function or object]'
+RESULT mode=hold ip=172.17.0.19 port=18080 uid=0 connect=ok connect_us=207 cmd="qcmctl" cmd_exit=1 cmd_us=21128 event=timeout event_errno=0(EOK) event_us=-1 bytes_echoed=475 watch_ms=10000
+   after pod remove: container state 'Running'; pod list:
+ballast-a7-n3d-pod1   08709c15683c   Ready   2026-12-02 14:48:54   
+-- a7 cleanup: containers=(ballast-a7-n3d-srv1) pods=(ballast-a7-n3d-pod1) staged=10
+   stop ballast-a7-n3d-srv1 exit=0
+   container remove ballast-a7-n3d-srv1 exit=0
+   pod remove ballast-a7-n3d-pod1 exit=0
+-- a7 leftovers (prefix ballast-a7-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+   config ballast-a7-n3d-pod2: {"config":{"metadata":{"name":"ballast-a7-n3d-pod2"},"qnx":{"network_namespace":0},"hostname":"ballast-a7-n3d-pod2"}}
+   pod create ballast-a7-n3d-pod2 exit=0 -> 8a096e49b486eacad18761e32681bc18f202cee3bd94a51b19f9786fc21e68ca
+   config ballast-a7-n3d-srv2: {"pod_sandbox_id":"8a096e49b486eacad18761e32681bc18f202cee3bd94a51b19f9786fc21e68ca","config":{"metadata":{"name":"ballast-a7-n3d-srv2"},"image":{"image":"local/netprobe-sdp:v1"},"envs":[{"key":"NETPROBE_PORT","value":"18080"},{"key":"NETPROBE_MODE","value":"hold"},{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-n3d-srv2 exit=0 -> 15ea0bdd73bd0837bc771d1a674e4346acfa126b68c388ab06d681dba6a06f51
+   start ballast-a7-n3d-srv2 exit=0
+   state ballast-a7-n3d-srv2: Running
+N3d trial 2 (held connection to 172.17.0.20, then: qcmctl pod remove, container still running):
+Request failed '[Invalid state of function or object]'
+RESULT mode=hold ip=172.17.0.20 port=18080 uid=0 connect=ok connect_us=246 cmd="qcmctl" cmd_exit=1 cmd_us=20828 event=timeout event_errno=0(EOK) event_us=-1 bytes_echoed=475 watch_ms=10000
+   after pod remove: container state 'Running'; pod list:
+ballast-a7-n3d-pod2   8a096e49b486   Ready   2026-12-02 14:49:08   
+-- a7 cleanup: containers=(ballast-a7-n3d-srv2) pods=(ballast-a7-n3d-pod2) staged=2
+   stop ballast-a7-n3d-srv2 exit=0
+   container remove ballast-a7-n3d-srv2 exit=0
+   pod remove ballast-a7-n3d-pod2 exit=0
+-- a7 leftovers (prefix ballast-a7-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+   config ballast-a7-n3d-pod3: {"config":{"metadata":{"name":"ballast-a7-n3d-pod3"},"qnx":{"network_namespace":0},"hostname":"ballast-a7-n3d-pod3"}}
+   pod create ballast-a7-n3d-pod3 exit=0 -> 980233742498126966da07c8c1287162ef1a185766119fdc170ce313fbae0b89
+   config ballast-a7-n3d-srv3: {"pod_sandbox_id":"980233742498126966da07c8c1287162ef1a185766119fdc170ce313fbae0b89","config":{"metadata":{"name":"ballast-a7-n3d-srv3"},"image":{"image":"local/netprobe-sdp:v1"},"envs":[{"key":"NETPROBE_PORT","value":"18080"},{"key":"NETPROBE_MODE","value":"hold"},{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-n3d-srv3 exit=0 -> 8b17619343bb330f4f11eadd8c623f857a7b9b446db7ead8f957d882b5ea9683
+   start ballast-a7-n3d-srv3 exit=0
+   state ballast-a7-n3d-srv3: Running
+N3d trial 3 (held connection to 172.17.0.21, then: qcmctl pod remove, container still running):
+Request failed '[Invalid state of function or object]'
+RESULT mode=hold ip=172.17.0.21 port=18080 uid=0 connect=ok connect_us=255 cmd="qcmctl" cmd_exit=1 cmd_us=21191 event=timeout event_errno=0(EOK) event_us=-1 bytes_echoed=475 watch_ms=10000
+   after pod remove: container state 'Running'; pod list:
+ballast-a7-n3d-pod3   980233742498   Ready   2026-12-02 14:49:23   
+-- a7 cleanup: containers=(ballast-a7-n3d-srv3) pods=(ballast-a7-n3d-pod3) staged=2
+   stop ballast-a7-n3d-srv3 exit=0
+   container remove ballast-a7-n3d-srv3 exit=0
+   pod remove ballast-a7-n3d-pod3 exit=0
+-- a7 leftovers (prefix ballast-a7-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+-- a7 cleanup: containers=() pods=() staged=0
+-- a7 leftovers (prefix ballast-a7-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+a7-net n3 exit=0 (log results/logs/a7-net-n3-20261202-201808.txt)

@@ -1,0 +1,170 @@
+# a7-net.sh 2026-12-02T20:16:24+05:30 args=attempt netprobe-sdp att2 --argv=env --dl-debug
+# a7-net attempt boot a971978383839555ffb99129ce82daf8 2026-12-02T20:16:24+05:30
+## attempt att2: image local/netprobe-sdp:v1 (link=dynamic-sdp interp_symlink=True image_id=sha256:59b4d388e9353d49e40b4dcb8fca38643ef2240e340f640ca772d6a0565223d3) dl_debug=1 argv=env
+   config ballast-a7-net-pod: {"config":{"metadata":{"name":"ballast-a7-net-pod"},"qnx":{"network_namespace":0},"hostname":"ballast-a7-net-pod"}}
+   pod create ballast-a7-net-pod exit=0 -> 463703f0f564196adf7fa69fa690792c57097c06e844c43e7cc79daf4b312fbc
+   config ballast-a7-net-att2: {"pod_sandbox_id":"463703f0f564196adf7fa69fa690792c57097c06e844c43e7cc79daf4b312fbc","config":{"metadata":{"name":"ballast-a7-net-att2"},"image":{"image":"local/netprobe-sdp:v1"},"envs":[{"key":"NETPROBE_PORT","value":"18080"},{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"},{"key":"DL_DEBUG","value":"libs"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-net-att2 exit=0 -> eb42e4b831078cb96713e1305846c95ab3ffa9c9c6308ae0539d17a4ed7dac8d
+   start ballast-a7-net-att2 exit=0
+   state ballast-a7-net-att2: Running
+## status
+FIELD         VALUE         
+Name          ballast-a7-net-att2
+Id            eb42e4b831078cb96713e1305846c95ab3ffa9c9c6308ae0539d17a4ed7dac8d
+State         Running
+Created       2026-12-02 14:46:25
+Started       2026-12-02 14:46:25
+PID           10829850
+Stop Signal   SIGTERM
+## container logs (loader output appears here with DL_DEBUG=libs)
+libs: load_object: attempt load of libsocket.so.4
+libs: find_file:2522: name=libsocket.so.4 libpath=/proc/boot:/system/lib rpath=NULL runpath=NULL
+libs: searchpath:2503: name=libsocket.so.4 path=/proc/boot:/system/lib
+libs: searchpath:2475: trying /proc/boot/libsocket.so.4
+libs: ldd:sopen_elf_and_verify:2437:/proc/boot/libsocket.so.4: file opened
+libs: searchpath:2481:/proc/boot/libsocket.so.4: success
+libs: libsocket.so.4: found; real path:/proc/boot/libsocket.so.4
+libs: load_elf: Shared library base: 0x5107aae000
+libs: load_elf: libsocket.so.4 relro segment is now lazy mapping; 5107af4000-5107af6000
+libs: load_elf: loaded lib at addr 5107aae000(text) 5107af4068(data)
+libs: object libsocket.so.4 loaded; real soname: libsocket.so.4 loaded from: /proc/boot/libsocket.so.4
+libs: load_object: attempt load of libc.so.6
+libs: find_file:2522: name=libc.so.6 libpath=/proc/boot:/system/lib rpath=NULL runpath=NULL
+libs: searchpath:2503: name=libc.so.6 path=/proc/boot:/system/lib
+libs: searchpath:2475: trying /proc/boot/libc.so.6
+libs: ldd:sopen_elf_and_verify:2437:/proc/boot/libc.so.6: file opened
+libs: searchpath:2481:/proc/boot/libc.so.6: success
+libs: libc.so.6: found; real path:/proc/boot/libc.so.6
+libs: load_elf: Shared library base: 0x5107afd000
+libs: load_elf: libc.so.6 relro segment is now lazy mapping; 5107ba4000-5107ba8000
+libs: load_elf: loaded lib at addr 5107afd000(text) 5107ba43d0(data)
+libs: object libc.so.6 loaded; real soname: libc.so.6 loaded from: /proc/boot/libc.so.6
+libs: load_object: attempt load of libgcc_s.so.1
+libs: find_file:2522: name=libgcc_s.so.1 libpath=/proc/boot:/system/lib rpath=NULL runpath=NULL
+libs: searchpath:2503: name=libgcc_s.so.1 path=/proc/boot:/system/lib
+libs: searchpath:2475: trying /proc/boot/libgcc_s.so.1
+libs: ldd:sopen_elf_and_verify:2437:/proc/boot/libgcc_s.so.1: file opened
+libs: searchpath:2481:/proc/boot/libgcc_s.so.1: success
+libs: libgcc_s.so.1: found; real path:/proc/boot/libgcc_s.so.1
+libs: load_elf: Shared library base: 0x5107bb0000
+libs: load_elf: libgcc_s.so.1 relro segment is now lazy mapping; 5107bcc000-5107bcd000
+libs: load_elf: loaded lib at addr 5107bb0000(text) 5107bccc70(data)
+libs: object libgcc_s.so.1 loaded; real soname: libgcc_s.so.1 loaded from: /proc/boot/libgcc_s.so.1
+
+libs: init: libgcc_s.so.1 obj->refcount: 1
+libs: init: libc.so.6 obj->refcount: 1
+libs: init: ldqnx-64.so.2 obj->refcount: 0
+libs: init: libsocket.so.4 obj->refcount: 1
+netprobe ev=listen t_ns=1478848946361 pid=10829850 port=18080 mode=reply version=v1 uid=10
+## qrunc/qcmgr slog lines for container eb42e4b831078cb96713e1305846c95ab3ffa9c9c6308ae0539d17a4ed7dac8d
+Dec 02 14:24:20.860                   qrunc.307220              default      0  [3af1cc025a5b8a616a67306cae72540a108a100028006fc90436ae4161e20c25] Failed to launch container process: 'No such file or directory'
+Dec 02 14:24:20.860                   qrunc.307220              default      0  [3af1cc025a5b8a616a67306cae72540a108a100028006fc90436ae4161e20c25] Failed to run container: 'No such file or directory'
+Dec 02 14:44:24.368                   qrunc.307220              default      0  posix_spawnp() failed: 'No such file or directory'
+Dec 02 14:44:24.368                   qrunc.307220              default      0  [8e3a77e13c40f2f13eeb35c1ace44e995ce59e45980b78226bf28f7f533c6bdd] Failed to launch container process: 'No such file or directory'
+Dec 02 14:44:24.368                   qrunc.307220              default      0  [8e3a77e13c40f2f13eeb35c1ace44e995ce59e45980b78226bf28f7f533c6bdd] Failed to run container: 'No such file or directory'
+Dec 02 14:24:20.860                   qcmgr.327701              default      0  Failed to start container: [No such file or directory]
+Dec 02 14:24:20.860                   qcmgr.327701              default      0  qrunc failed to start container '3af1cc025a5b8a616a67306cae72540a108a100028006fc90436ae4161e20c25' [No such file or directory]
+Dec 02 14:44:24.368                   qcmgr.327701              default      0  Failed to start container: [No such file or directory]
+Dec 02 14:44:24.368                   qcmgr.327701              default      0  qrunc failed to start container '8e3a77e13c40f2f13eeb35c1ace44e995ce59e45980b78226bf28f7f533c6bdd' [No such file or directory]
+pod IP 172.17.0.7
+listen line seen
+## one native root connect
+RESULT mode=once ip=172.17.0.7 port=18080 uid=0 connect=ok errno=0(EOK) connect_us=270 reply="netprobe v1 10829850" read=eof total_us=492
+## /dev/socket write test inside the container (never writes data), as the container user 10
+libs: load_object: attempt load of libsocket.so.4
+libs: find_file:2522: name=libsocket.so.4 libpath=/proc/boot:/system/lib rpath=NULL runpath=NULL
+libs: searchpath:2503: name=libsocket.so.4 path=/proc/boot:/system/lib
+libs: searchpath:2475: trying /proc/boot/libsocket.so.4
+libs: ldd:sopen_elf_and_verify:2437:/proc/boot/libsocket.so.4: file opened
+libs: searchpath:2481:/proc/boot/libsocket.so.4: success
+libs: libsocket.so.4: found; real path:/proc/boot/libsocket.so.4
+libs: load_elf: Shared library base: 0x4b5a5f8000
+libs: load_elf: libsocket.so.4 relro segment is now lazy mapping; 4b5a63e000-4b5a640000
+libs: load_elf: loaded lib at addr 4b5a5f8000(text) 4b5a63e068(data)
+libs: object libsocket.so.4 loaded; real soname: libsocket.so.4 loaded from: /proc/boot/libsocket.so.4
+libs: load_object: attempt load of libc.so.6
+libs: find_file:2522: name=libc.so.6 libpath=/proc/boot:/system/lib rpath=NULL runpath=NULL
+libs: searchpath:2503: name=libc.so.6 path=/proc/boot:/system/lib
+libs: searchpath:2475: trying /proc/boot/libc.so.6
+libs: ldd:sopen_elf_and_verify:2437:/proc/boot/libc.so.6: file opened
+libs: searchpath:2481:/proc/boot/libc.so.6: success
+libs: libc.so.6: found; real path:/proc/boot/libc.so.6
+libs: load_elf: Shared library base: 0x4b5a647000
+libs: load_elf: libc.so.6 relro segment is now lazy mapping; 4b5a6ee000-4b5a6f2000
+libs: load_elf: loaded lib at addr 4b5a647000(text) 4b5a6ee3d0(data)
+libs: object libc.so.6 loaded; real soname: libc.so.6 loaded from: /proc/boot/libc.so.6
+libs: load_object: attempt load of libgcc_s.so.1
+libs: find_file:2522: name=libgcc_s.so.1 libpath=/proc/boot:/system/lib rpath=NULL runpath=NULL
+libs: searchpath:2503: name=libgcc_s.so.1 path=/proc/boot:/system/lib
+libs: searchpath:2475: trying /proc/boot/libgcc_s.so.1
+libs: ldd:sopen_elf_and_verify:2437:/proc/boot/libgcc_s.so.1: file opened
+libs: searchpath:2481:/proc/boot/libgcc_s.so.1: success
+libs: libgcc_s.so.1: found; real path:/proc/boot/libgcc_s.so.1
+libs: load_elf: Shared library base: 0x4b5a6fa000
+libs: load_elf: libgcc_s.so.1 relro segment is now lazy mapping; 4b5a716000-4b5a717000
+libs: load_elf: loaded lib at addr 4b5a6fa000(text) 4b5a716c70(data)
+libs: object libgcc_s.so.1 loaded; real soname: libgcc_s.so.1 loaded from: /proc/boot/libgcc_s.so.1
+
+libs: init: libgcc_s.so.1 obj->refcount: 1
+libs: init: libc.so.6 obj->refcount: 1
+libs: init: ldqnx-64.so.2 obj->refcount: 0
+libs: init: libsocket.so.4 obj->refcount: 1
+WTEST path=/dev/socket kind=dir op=mkdir rc=-1 errno=90(Too many levels of symbolic links or prefixes) uid=10 verdict=refused
+WTEST path=/dev/socket kind=dir op=create rc=-1 errno=2(No such file or directory) uid=10 verdict=refused
+WTEST-SUMMARY writable=0 paths=1
+libs: fini: libsocket.so.4 obj->refcount: 1
+libs: fini: ldqnx-64.so.2 obj->refcount: 0
+libs: fini: libc.so.6 obj->refcount: 1
+libs: fini: libgcc_s.so.1 obj->refcount: 1
+exec-exit=0
+## container logs after
+libs: load_object: attempt load of libsocket.so.4
+libs: find_file:2522: name=libsocket.so.4 libpath=/proc/boot:/system/lib rpath=NULL runpath=NULL
+libs: searchpath:2503: name=libsocket.so.4 path=/proc/boot:/system/lib
+libs: searchpath:2475: trying /proc/boot/libsocket.so.4
+libs: ldd:sopen_elf_and_verify:2437:/proc/boot/libsocket.so.4: file opened
+libs: searchpath:2481:/proc/boot/libsocket.so.4: success
+libs: libsocket.so.4: found; real path:/proc/boot/libsocket.so.4
+libs: load_elf: Shared library base: 0x5107aae000
+libs: load_elf: libsocket.so.4 relro segment is now lazy mapping; 5107af4000-5107af6000
+libs: load_elf: loaded lib at addr 5107aae000(text) 5107af4068(data)
+libs: object libsocket.so.4 loaded; real soname: libsocket.so.4 loaded from: /proc/boot/libsocket.so.4
+libs: load_object: attempt load of libc.so.6
+libs: find_file:2522: name=libc.so.6 libpath=/proc/boot:/system/lib rpath=NULL runpath=NULL
+libs: searchpath:2503: name=libc.so.6 path=/proc/boot:/system/lib
+libs: searchpath:2475: trying /proc/boot/libc.so.6
+libs: ldd:sopen_elf_and_verify:2437:/proc/boot/libc.so.6: file opened
+libs: searchpath:2481:/proc/boot/libc.so.6: success
+libs: libc.so.6: found; real path:/proc/boot/libc.so.6
+libs: load_elf: Shared library base: 0x5107afd000
+libs: load_elf: libc.so.6 relro segment is now lazy mapping; 5107ba4000-5107ba8000
+libs: load_elf: loaded lib at addr 5107afd000(text) 5107ba43d0(data)
+libs: object libc.so.6 loaded; real soname: libc.so.6 loaded from: /proc/boot/libc.so.6
+libs: load_object: attempt load of libgcc_s.so.1
+libs: find_file:2522: name=libgcc_s.so.1 libpath=/proc/boot:/system/lib rpath=NULL runpath=NULL
+libs: searchpath:2503: name=libgcc_s.so.1 path=/proc/boot:/system/lib
+libs: searchpath:2475: trying /proc/boot/libgcc_s.so.1
+libs: ldd:sopen_elf_and_verify:2437:/proc/boot/libgcc_s.so.1: file opened
+libs: searchpath:2481:/proc/boot/libgcc_s.so.1: success
+libs: libgcc_s.so.1: found; real path:/proc/boot/libgcc_s.so.1
+libs: load_elf: Shared library base: 0x5107bb0000
+libs: load_elf: libgcc_s.so.1 relro segment is now lazy mapping; 5107bcc000-5107bcd000
+libs: load_elf: loaded lib at addr 5107bb0000(text) 5107bccc70(data)
+libs: object libgcc_s.so.1 loaded; real soname: libgcc_s.so.1 loaded from: /proc/boot/libgcc_s.so.1
+
+libs: init: libgcc_s.so.1 obj->refcount: 1
+libs: init: libc.so.6 obj->refcount: 1
+libs: init: ldqnx-64.so.2 obj->refcount: 0
+libs: init: libsocket.so.4 obj->refcount: 1
+netprobe ev=listen t_ns=1478848946361 pid=10829850 port=18080 mode=reply version=v1 uid=10
+netprobe ev=accept t_ns=1482345405246 pid=10829850 peer=172.17.0.1:64184
+netprobe ev=reply t_ns=1482345442062 pid=10829850 bytes=21
+ATTEMPT-RESULT att2: RUNNING
+-- a7 cleanup: containers=(ballast-a7-net-att2) pods=(ballast-a7-net-pod) staged=2
+   stop ballast-a7-net-att2 exit=0
+   container remove ballast-a7-net-att2 exit=0
+   pod remove ballast-a7-net-pod exit=0
+-- a7 leftovers (prefix ballast-a7-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+a7-net attempt exit=0 (log results/logs/a7-net-attempt-20261202-201624.txt)

@@ -1,0 +1,4 @@
+     pid name                                uid        gid       euid       egid       suid       sgid grouplist                               
+24326170 sched_ctr                            10         10         10         10         10         10 
+     pid name                             sid    pgrp    ppid   child
+24326170 sched_ctr                    24326170 24326170  307220        

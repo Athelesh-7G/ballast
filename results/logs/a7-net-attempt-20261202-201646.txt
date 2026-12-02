@@ -1,0 +1,37 @@
+# a7-net.sh 2026-12-02T20:16:46+05:30 args=attempt netprobe-noint control --argv=env --dl-debug
+# a7-net attempt boot a971978383839555ffb99129ce82daf8 2026-12-02T20:16:46+05:30
+## attempt control: image local/netprobe-noint:v1 (link=dynamic-sdp-nointerp interp_symlink=False image_id=sha256:5722eac1ab5e30d2f7e59c2ba7bbd43a8862f3182eac87f68768167ab122a416) dl_debug=1 argv=env
+   config ballast-a7-net-pod: {"config":{"metadata":{"name":"ballast-a7-net-pod"},"qnx":{"network_namespace":0},"hostname":"ballast-a7-net-pod"}}
+   pod create ballast-a7-net-pod exit=0 -> b60e1c59893efa3949bb9a0641891dd335e57e09961900dd4c9502df2bf50da6
+   config ballast-a7-net-control: {"pod_sandbox_id":"b60e1c59893efa3949bb9a0641891dd335e57e09961900dd4c9502df2bf50da6","config":{"metadata":{"name":"ballast-a7-net-control"},"image":{"image":"local/netprobe-noint:v1"},"envs":[{"key":"NETPROBE_PORT","value":"18080"},{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"},{"key":"DL_DEBUG","value":"libs"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-net-control exit=0 -> 216d3235dec15cb473d61ba4d0d5c3f8cc496a126a7e8619b4735fd334b8b39b
+Request failed '[Error returned from the low-level runtime]'
+   start ballast-a7-net-control exit=1 (refused)
+   state ballast-a7-net-control: Created
+## status
+FIELD         VALUE         
+Name          ballast-a7-net-control
+Id            216d3235dec15cb473d61ba4d0d5c3f8cc496a126a7e8619b4735fd334b8b39b
+State         Created
+Created       2026-12-02 14:46:46
+Stop Signal   SIGTERM
+## container logs (loader output appears here with DL_DEBUG=libs)
+## qrunc/qcmgr slog lines for container 216d3235dec15cb473d61ba4d0d5c3f8cc496a126a7e8619b4735fd334b8b39b
+Dec 02 14:44:24.368                   qrunc.307220              default      0  [8e3a77e13c40f2f13eeb35c1ace44e995ce59e45980b78226bf28f7f533c6bdd] Failed to launch container process: 'No such file or directory'
+Dec 02 14:44:24.368                   qrunc.307220              default      0  [8e3a77e13c40f2f13eeb35c1ace44e995ce59e45980b78226bf28f7f533c6bdd] Failed to run container: 'No such file or directory'
+Dec 02 14:46:47.060                   qrunc.307220              default      0  posix_spawnp() failed: 'Can't access shared library'
+Dec 02 14:46:47.060                   qrunc.307220              default      0  [216d3235dec15cb473d61ba4d0d5c3f8cc496a126a7e8619b4735fd334b8b39b] Failed to launch container process: 'Can't access shared library'
+Dec 02 14:46:47.060                   qrunc.307220              default      0  [216d3235dec15cb473d61ba4d0d5c3f8cc496a126a7e8619b4735fd334b8b39b] Failed to run container: 'Can't access shared library'
+Dec 02 14:44:24.368                   qcmgr.327701              default      0  Failed to start container: [No such file or directory]
+Dec 02 14:44:24.368                   qcmgr.327701              default      0  qrunc failed to start container '8e3a77e13c40f2f13eeb35c1ace44e995ce59e45980b78226bf28f7f533c6bdd' [No such file or directory]
+Dec 02 14:46:47.060                   qcmgr.327701              default      0  Failed to start container: [Can't access shared library]
+Dec 02 14:46:47.060                   qcmgr.327701              default      0  qrunc failed to start container '216d3235dec15cb473d61ba4d0d5c3f8cc496a126a7e8619b4735fd334b8b39b' [Can't access shared library]
+ATTEMPT-RESULT control: NOT RUNNING (state Created)
+-- a7 cleanup: containers=(ballast-a7-net-control) pods=(ballast-a7-net-pod) staged=2
+   stop ballast-a7-net-control skipped (state Created)
+   container remove ballast-a7-net-control exit=0
+   pod remove ballast-a7-net-pod exit=0
+-- a7 leftovers (prefix ballast-a7-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+a7-net attempt exit=0 (log results/logs/a7-net-attempt-20261202-201646.txt)

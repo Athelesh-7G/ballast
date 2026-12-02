@@ -1,0 +1,241 @@
+# A7 Task 1 facts 2026-11-28T00:03:49+05:30 boot 8aa2eddfe41f2b074f9a90eec6ff305f
+## qcmctl --help
+qcmctl - QNX Container Manager Client Tool
+
+Usage:
+  qcmctl COMMAND SUBCOMMAND
+
+Commands:
+  help
+  image
+  pod
+  container
+
+Image Subcommands:
+  help
+  pull
+  import
+  list
+  remove
+  status
+
+Pod Subcommands:
+  help
+  create
+  list
+  status
+  remove
+
+Container Subcommands:
+  help
+  create
+  list
+  start
+  status
+  stop
+  remove
+  exec
+  logs
+
+Run 'qcmctl COMMAND SUBCOMMAND' with '-h' or '--help' to view command specific usage
+
+exit=1
+## qcmctl container --help
+Container Subcommands:
+  help
+  create
+  list
+  start
+  status
+  stop
+  remove
+  exec
+  logs
+
+exit=1
+## qcmctl pod --help
+Pod Subcommands:
+  help
+  create
+  list
+  status
+  remove
+
+exit=1
+## qcmctl container status --help
+
+NAME:
+    qcmctl container status - Get the status of a container
+
+USAGE:
+    qcmctl container status [options] <container-name-or-id>
+
+OPTIONS:
+    -O, --outformat <string>  - Set to 'table' for table format with column headers (default).
+                                Set to 'json' for JSON formatted output
+                                Set to 'json-auto' for a more readable JSON output with new lines and spaces
+    -M, --mountpath <path>    - Mount path of the qcmgr resource manager (default: /dev/containers/qcmgr).
+
+exit=0
+## qcmctl container create --help
+
+NAME:
+    qcmctl container create - Create a container in a pod sandbox
+
+USAGE:
+    qcmctl container create [options]
+
+OPTIONS:
+    -I, --injson <file>       - File path containing the pod sandbox configuration in JSON.
+                                This is a mandatory argument
+    -O, --outformat <string>  - Set to 'table' for table format with column headers (default).
+                                Set to 'json' for JSON formatted output
+                                Set to 'json-auto' for a more readable JSON output with new lines and spaces
+    -M, --mountpath <path>    - Mount path of the qcmgr resource manager (default: /dev/containers/qcmgr).
+    -n, --name <string>       - Create container with given name (overrides configuration)
+    -p, --pod <name-or-id>    - Create container using given pod (overrides configuration)
+
+exit=0
+## qcmctl container exec --help
+
+NAME:
+    qcmctl container exec - Execute a command in a running container
+
+USAGE:
+    qcmctl container exec [options] <container-id> -- <command> [args]
+
+OPTIONS:
+    -T, --timeout <value>     - Timeout in seconds to wait for a command in synchronous mode (default: 0)
+                                Setting a timeout of 0 effectively waits forever
+    -i, --stdin               - Stream STDIN in interactive mode (default: false)
+    -t, --tty                 - Allocate a pseudo-TTY in interactive mode (default: false)
+    -U, --user <uid[:gid]>    - Run the command as the specified uid/gid inside the container
+    -M, --mountpath <path>    - Mount path of the qcmgr resource manager (default: /dev/containers/qcmgr).
+
+exit=0
+## qcmctl pod status --help
+
+NAME:
+    qcmctl pod status - Get the status of a pod sandbox
+
+USAGE:
+    qcmctl pod status [options] <pod-name-or-id>
+
+OPTIONS:
+    -O, --outformat <string>  - Set to 'table' for table format with column headers (default).
+                                Set to 'json' for JSON formatted output
+                                Set to 'json-auto' for a more readable JSON output with new lines and spaces
+    -M, --mountpath <path>    - Mount path of the qcmgr resource manager (default: /dev/containers/qcmgr).
+
+exit=0
+## qcmctl pod create --help
+
+NAME:
+    qcmctl pod create - Create a pod sandbox
+
+USAGE:
+    qcmctl pod create [options]
+
+OPTIONS:
+    -I, --injson <file>       - File path containing the pod sandbox configuration in JSON.
+                                This is a mandatory argument
+    -O, --outformat <string>  - Set to 'table' for table format with column headers (default).
+                                Set to 'json' for JSON formatted output
+                                Set to 'json-auto' for a more readable JSON output with new lines and spaces
+    -M, --mountpath <path>    - Mount path of the qcmgr resource manager (default: /dev/containers/qcmgr).
+    -n, --name <string>       - Create pod with given name (overrides configuration)
+
+exit=0
+## qcmgr process args
+     pid Arguments
+  327702 /system/bin/qcmgr -b qcmgrbr0 -l locations=slog2,slogpages=8,verbosity=info 
+     pid Arguments
+  307220 /system/bin/qrunc -l locations=slog2,slogpages=8,verbosity=info 
+enc0: flags=0<> metric 0 mtu 1536
+	options=0<>
+	groups: enc
+	nd6 options=21<PERFORMNUD,AUTO_LINKLOCAL>
+lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> metric 0 mtu 16384
+	options=680003<RXCSUM,TXCSUM,LINKSTATE,RXCSUM_IPV6,TXCSUM_IPV6>
+	inet 127.0.0.1 netmask 0xff000000
+	inet6 ::1 prefixlen 128
+	inet6 fe80::1%lo0 prefixlen 64 scopeid 0x2
+	groups: lo
+	nd6 options=21<PERFORMNUD,AUTO_LINKLOCAL>
+pflog0: flags=0<> metric 0 mtu 33152
+	options=0<>
+	groups: pflog
+pfsync0: flags=0<> metric 0 mtu 1500
+	options=0<>
+	groups: pfsync
+vtnet0: flags=8843<UP,BROADCAST,RUNNING,SIMPLEX,MULTICAST> metric 0 mtu 1500
+	options=4c07bb<RXCSUM,TXCSUM,VLAN_MTU,VLAN_HWTAGGING,JUMBO_MTU,VLAN_HWCSUM,TSO4,TSO6,LRO,VLAN_HWTSO,LINKSTATE,TXCSUM_IPV6>
+	ether 52:54:00:0b:c8:d5
+	inet6 fe80::5054:ff:fe0b:c8d5%vtnet0 prefixlen 64 scopeid 0x5
+	inet 172.31.1.185 netmask 0xffffff00 broadcast 172.31.1.255
+	media: Ethernet autoselect (10Gbase-T <full-duplex>)
+	status: active
+	nd6 options=1<PERFORMNUD>
+qcmgrbr0: flags=8843<UP,BROADCAST,RUNNING,SIMPLEX,MULTICAST> metric 0 mtu 1500
+	options=64c39b<RXCSUM,TXCSUM,VLAN_MTU,VLAN_HWTAGGING,VLAN_HWCSUM,TSO4,TSO6,TOE4,TOE6,VLAN_HWTSO,RXCSUM_IPV6,TXCSUM_IPV6>
+	ether 8a:2c:47:6a:4e:7b
+	inet 172.17.0.1 netmask 0xffff0000 broadcast 172.17.255.255
+	groups: bridge
+Status: Disabled                              Debug: Urgent
+
+State Table                          Total             Rate
+
+## Documentation facts (fetched 2026-11-28; BASE = https://www.qnx.com/developers/docs/8.0/com.qnx.doc.containers.user_guide/topic/)
+(source pages read through a fetch agent; field names quoted exactly; BASE/about.html returned 404)
+(a) container config, BASE/appendix_container_config.html:
+  - "cpu_affinity" (string): "A processor affinity mask or runmask used to associate the container processes to a specific processor or cluster of processors"; "cpu_cluster" (string): "A CPU cluster name"; mutually exclusive; default all CPUs.
+    Parent path: only the sample shows one: "qnx": {"resources": {"rlimits": [...], "cpu_cluster": "_all"}}; cpu_affinity has no sample -> config.qnx.resources.cpu_affinity is INFERRED [UNVERIFIED until tested below].
+    Value format (hex / decimal / CPU list): NOT documented. Per-thread / inherit-mask behaviour: NOT documented.
+  - "command" (array of strings, overrides image Entrypoint), "args" (array of strings, overrides image Cmd), "working_dir" (string),
+    "envs" (array of {"key": "...", "value": "..."}, merged with image Env, config wins). Sample: "command": ["./my-app"], "args": ["-i", "20"].
+  - "mounts" at config.mounts: [{"container_path": "...", "host_path": "..."}], "applied as process manager symbolic links".
+    BASE/u_qtarget_03_create_qcontainer.html: "If your application uses networking, you must mount /dev/socket into your container."
+  - config.qnx.security_context: "run_as_user" (int; must be within qcmgr -U range if given), "run_as_group" (int; only with run_as_user), "secpol_type" (string, security policy type).
+    NO "capabilities", "privileged", read-only rootfs or procmgr-ability field is documented. BASE/appendix_caveats.html: "QNX Containers doesn't prevent privileged applications from affecting the host."
+  - limits: config.qnx.resources.rlimits: [{"type": "RLIMIT_*", "soft": "<string>", "hard": "<string>"}], per process, inherited by children. No "priority", "scheduler", "iopriority" or "memory" field documented (strings with those names exist in the qcmgr binaries; see below).
+(b) pod config, BASE/appendix_pod_config.html, BASE/appendix_networking.html:
+  - config.qnx.network_namespace (int, default 0): 0 = POD (own virtual stack, veth to host; needs qcmgr -b bridge), 2 = HOST ("shares the same network stack as the host", "NODE mode", pod IP = host IP), 4 = NONE (own stack, no interface to host).
+  - So a host-stack mode (plan §5.5 fallback 1) EXISTS: network_namespace 2 (documented; not tested, see N4).
+  - Pod IPs: "By default, pod IP addresses are allocated from the 172.17.0.0/16 address range." Host processes reach a container by "the local pod IP address and container port".
+  - config.port_mappings (needs qcmgr -i and pfctl -e); not used here. Established-connection behaviour on container/pod stop: NOT documented.
+(c) qcmctl: "-O, --outformat" table|json|json-auto for pod/container status (help output above). Table fields documented: pod status: Name, Pod ID, State, IP Address, Hostname, Created, Containers; container status: Id, Name, State, Created, Started, PID, Stop Signal. Exit code: NOT documented; JSON field names: NOT documented (measured below).
+(d) BASE/appendix_caveats.html: "QNX Containers doesn't support a separate container process namespace. When you run pidin or query process information from within a container, all processes on the host are visible (if running as root)." Host-side pid/uid/parent: NOT documented (measured below).
+Runmask semantics, https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.prog/topic/multicore_processor_affinity.html:
+  "setting the runmask affects the processor affinity for only the calling thread, not further threads that it may create"; "When a thread starts up, its inherit mask is set to the inherit mask of the creator thread"; a new thread's runmask is the creator's inherit mask; ThreadCtl _NTO_TCTL_RUNMASK on the calling thread "If this runmask matches a cluster, the call succeeds; otherwise, it fails with EINVAL".
+qcmgr options, BASE/s_qcontainer_manager.html: -U/-G "Allowable UID/GID ranges"; no default stated. -b "Must be specified to use the 'Pod' network namespace mode"; -p Pod CIDR default 172.17.0.0/16.
+  Target (above): qcmgr runs "-b qcmgrbr0 -l ..." (no -U, -G, -i); qcmgrbr0 172.17.0.1/16; pf "Status: Disabled".
+Binary strings (hints only, not a source of truth): qcmgr/libqcmgr contain cpu_affinity, cpu_cluster, scheduler, priority, iopriority, capabilities, rlimits, args, command, envs, working_dir, handle_host_network, handle_no_network, handle_pod_network.
+STOP check: arguments and environment CAN be passed (command/args/envs) -> no STOP.
+Header size=0x000000f0, Total Size=0x000009d0, Version=2.0, #Cpu=4, Type=4352
+Section:cluster offset:0x000009d0 size:0x00000000 elsize:0x00000010
+Dec 02 14:21:48.587                   qrunc.307220              default*     0  qrunc daemon is now running. Supported OCI version is 1.2.0
+Dec 02 14:24:15.000                   qrunc.307220              default      0  posix_spawnp() failed: 'Invalid argument'
+Dec 02 14:24:15.001                   qrunc.307220              default      0  [a663037ba7cfc710d7e9745ccbe657b588a06e84d4c01a762b62ae165744dd75] Failed to launch container process: 'Invalid argument'
+Dec 02 14:24:15.001                   qrunc.307220              default      0  [a663037ba7cfc710d7e9745ccbe657b588a06e84d4c01a762b62ae165744dd75] Failed to run container: 'Invalid argument'
+Dec 02 14:24:17.665                   qrunc.307220              default      0  posix_spawnp() failed: 'No such file or directory'
+Dec 02 14:24:17.665                   qrunc.307220              default      0  [7b62f42a8ea9cd2de55df282c5c34cdc6d799f94642907734e65bc57c64aef1a] Failed to launch container process: 'No such file or directory'
+Dec 02 14:24:17.665                   qrunc.307220              default      0  [7b62f42a8ea9cd2de55df282c5c34cdc6d799f94642907734e65bc57c64aef1a] Failed to run container: 'No such file or directory'
+Dec 02 14:24:20.859                   qrunc.307220              default      0  posix_spawnp() failed: 'No such file or directory'
+Dec 02 14:24:20.860                   qrunc.307220              default      0  [3af1cc025a5b8a616a67306cae72540a108a100028006fc90436ae4161e20c25] Failed to launch container process: 'No such file or directory'
+Dec 02 14:24:20.860                   qrunc.307220              default      0  [3af1cc025a5b8a616a67306cae72540a108a100028006fc90436ae4161e20c25] Failed to run container: 'No such file or directory'
+===
+Dec 02 14:21:49.612                   qcmgr.327701              default*     0  Running without external network configuration
+Dec 02 14:24:15.001                   qcmgr.327701              default      0  Failed to start container: [Invalid argument]
+Dec 02 14:24:15.001                   qcmgr.327701              default      0  qrunc failed to start container 'a663037ba7cfc710d7e9745ccbe657b588a06e84d4c01a762b62ae165744dd75' [Invalid argument]
+Dec 02 14:24:17.665                   qcmgr.327701              default      0  Failed to start container: [No such file or directory]
+Dec 02 14:24:17.665                   qcmgr.327701              default      0  qrunc failed to start container '7b62f42a8ea9cd2de55df282c5c34cdc6d799f94642907734e65bc57c64aef1a' [No such file or directory]
+Dec 02 14:24:20.860                   qcmgr.327701              default      0  Failed to start container: [No such file or directory]
+Dec 02 14:24:20.860                   qcmgr.327701              default      0  qrunc failed to start container '3af1cc025a5b8a616a67306cae72540a108a100028006fc90436ae4161e20c25' [No such file or directory]
+
+## A7 STOP evidence 2026-12-02T19:54:56+05:30, boot a971978383839555ffb99129ce82daf8
+qrunc slog (above): netprobe without mounts -> posix_spawnp() 'No such file or directory'; with the 5 minimal mounts -> the same; cpu_affinity "3" -> posix_spawnp() 'Invalid argument'
+## read-only comparison: target /proc/boot libs vs SDP target libs (informs option B)
+DIFFERENT ldqnx-64.so.2 target=e3c9c0318c55b8d6 sdp=2000134515a6e162 (usr/lib)
+DIFFERENT libc.so.6 target=62ee1527cf3fcaaf sdp=4546206582855237 (lib)
+DIFFERENT libsocket.so.4 target=aae59ffbdbfec061 sdp=906b06576c370e42 (lib)
+DIFFERENT libgcc_s.so.1 target=99688a4b0fbfb4b4 sdp=1714e97493c6327b (lib)

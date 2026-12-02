@@ -1,0 +1,41 @@
+# A7 R3 pre-commit target state 2026-12-02T20:25:16+05:30 boot a971978383839555ffb99129ce82daf8
+## probe dir before removal
+total 7258
+-rwxr-xr-x  1 root root 1322736 2026-11-27 18:47 ham_probe
+-rwxr-xr-x  1 root root 1178872 2026-11-27 18:47 inspect_probe
+-rwxr-xr-x  1 root root   18640 2026-11-27 18:47 netprobe_cli
+-rwxr-xr-x  1 root root   18904 2026-11-27 18:47 netprobe_srv
+-rwxr-xr-x  1 root root 1177704 2026-11-27 18:47 sched_ctr
+ls: /data/var/ballast_probe: No such file or directory
+total 16
+drwx------   2 root root 4096 2026-12-02 14:51 .
+drwxr-xr-x  12 root root 4096 2026-12-02 14:55 ..
+cores
+## pods / containers / probe processes
+NAME   POD ID   STATE   CREATED   
+NAME   CONTAINER ID   STATE   CREATED   
+no probe processes
+Num Entities       : 0
+## images
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive: ok; target: match
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+== netprobe: local/netprobe:v1 (archive netprobe-v1.tar, image_id sha256:669428ba6fa0900f0cdbbc4c10945cbb25edcb10b191e3bdc0d64cbdfebb2bb2)
+   local archive: ok; target: match
+== netprobe-noint: local/netprobe-noint:v1 (archive netprobe-noint-v1.tar, image_id sha256:5722eac1ab5e30d2f7e59c2ba7bbd43a8862f3182eac87f68768167ab122a416)
+   local archive: ok; target: match
+== netprobe-sdp: local/netprobe-sdp:v1 (archive netprobe-sdp-v1.tar, image_id sha256:59b4d388e9353d49e40b4dcb8fca38643ef2240e340f640ca772d6a0565223d3)
+   local archive: ok; target: match
+== sched-ctr: local/sched-ctr:v1 (archive sched-ctr-v1.tar, image_id sha256:0da6dc2834712f37665a6f1bdfcdb95f161db920634e785364fc8586e0a58c55)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+verify exit=0
+total 16
+drwxrwx---+ 2 qnxuser qnxuser 4096 2026-11-27 12:20 .
+drwx--x---+ 4 qnxuser qnxuser 4096 2026-11-27 18:48 ..
+total 16
+drwx------   2 30   30   4096 2026-11-27 12:20 .
+drwxr-xr-x  12 root root 4096 2026-12-02 14:55 ..
+     pid Arguments
+  159756 dumper -U 30:30 -d /data/var/dumper -M 1000 -D cores 

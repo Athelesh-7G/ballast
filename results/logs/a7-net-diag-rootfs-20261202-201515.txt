@@ -1,0 +1,78 @@
+# a7-net.sh 2026-12-02T20:15:15+05:30 args=diag-rootfs netprobe-sdp
+# a7-net diag-rootfs boot a971978383839555ffb99129ce82daf8 2026-12-02T20:15:15+05:30
+   config ballast-a7-diag-pod: {"config":{"metadata":{"name":"ballast-a7-diag-pod"},"qnx":{"network_namespace":0},"hostname":"ballast-a7-diag-pod"}}
+   pod create ballast-a7-diag-pod exit=0 -> 166ad85de5210fa1cf7ebead50bb7d7d3d98203947b3723367019cc5a1748d86
+   config ballast-a7-diag-rootfs: {"pod_sandbox_id":"166ad85de5210fa1cf7ebead50bb7d7d3d98203947b3723367019cc5a1748d86","config":{"metadata":{"name":"ballast-a7-diag-rootfs"},"image":{"image":"local/netprobe-sdp:v1"},"args":["--port","18080"],"envs":[{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-diag-rootfs exit=0 -> 02384481b57f73cac05076adc4a6a636d4e01143d31b3244390a7a2ceeee8a9e
+## files on the target whose path contains the container id 02384481b57f or pod id 166ad85de521
+/data/var/lib/containers/pods/166ad85de5210fa1cf7ebead50bb7d7d3d98203947b3723367019cc5a1748d86/02384481b57f73cac05076adc4a6a636d4e01143d31b3244390a7a2ceeee8a9e
+/data/var/lib/containers/logs/02384481b57f73cac05076adc4a6a636d4e01143d31b3244390a7a2ceeee8a9e
+/data/var/lib/containers/02384481b57f73cac05076adc4a6a636d4e01143d31b3244390a7a2ceeee8a9e
+/var/run/containers/runtime/02384481b57f73cac05076adc4a6a636d4e01143d31b3244390a7a2ceeee8a9e
+/data/var/run/containers/runtime/02384481b57f73cac05076adc4a6a636d4e01143d31b3244390a7a2ceeee8a9e
+/data/var/lib/containers/pods/166ad85de5210fa1cf7ebead50bb7d7d3d98203947b3723367019cc5a1748d86
+/var/run/containers/network/166ad85de5210fa1cf7ebead50bb7d7d3d98203947b3723367019cc5a1748d86
+/data/var/run/containers/network/166ad85de5210fa1cf7ebead50bb7d7d3d98203947b3723367019cc5a1748d86
+## ls -lR /data/var/lib/containers/02384481b57f73cac05076adc4a6a636d4e01143d31b3244390a7a2ceeee8a9e
+/data/var/lib/containers/02384481b57f73cac05076adc4a6a636d4e01143d31b3244390a7a2ceeee8a9e:
+total 10
+drwxr-x--x  3 root root 4096 2026-12-02 14:45 bundle
+-rw-r-----  1 root root  592 2026-12-02 14:45 request.json
+
+/data/var/lib/containers/02384481b57f73cac05076adc4a6a636d4e01143d31b3244390a7a2ceeee8a9e/bundle:
+total 10
+-rw-r-----  1 root root  849 2026-12-02 14:45 config.json
+drwxr-xr-x  5 root root 4096 2026-12-02 14:45 rootfs
+
+/data/var/lib/containers/02384481b57f73cac05076adc4a6a636d4e01143d31b3244390a7a2ceeee8a9e/bundle/rootfs:
+total 60
+dr-xr-xr-x  2 root root     0 2026-12-02 14:45 dev
+drwxr-xr-x  2 root root  4096 2026-12-02 14:45 etc
+-rwxr-xr-x  1 root root 18904 1970-01-01 00:00 netprobe_srv
+drwxr-xr-x  3 root root  4096 1970-01-01 00:00 proc
+drwxr-xr-x  3 root root  4096 1970-01-01 00:00 usr
+
+/data/var/lib/containers/02384481b57f73cac05076adc4a6a636d4e01143d31b3244390a7a2ceeee8a9e/bundle/rootfs/dev:
+total 0
+lrwxrwxrwx  1 root root 11 2026-12-02 14:45 socket -> /dev/socket
+
+/data/var/lib/containers/02384481b57f73cac05076adc4a6a636d4e01143d31b3244390a7a2ceeee8a9e/bundle/rootfs/etc:
+total 0
+-rw-r--r--  1 root root  19 2026-12-02 14:45 hostname
+-rw-r--r--  1 root root 168 2026-12-02 14:45 hosts
+-rw-r--r--  1 root root 177 2026-12-02 14:45 resolv.conf
+
+/data/var/lib/containers/02384481b57f73cac05076adc4a6a636d4e01143d31b3244390a7a2ceeee8a9e/bundle/rootfs/proc:
+total 8
+drwxr-xr-x  2 root root 4096 1970-01-01 00:00 boot
+
+/data/var/lib/containers/02384481b57f73cac05076adc4a6a636d4e01143d31b3244390a7a2ceeee8a9e/bundle/rootfs/proc/boot:
+total 4396
+-rwxr-xr-x  1 root root  306824 1970-01-01 00:00 ldqnx-64.so.2
+-rwxr-xr-x  1 root root 1040240 1970-01-01 00:00 libc.so.6
+-rwxr-xr-x  1 root root  564856 1970-01-01 00:00 libgcc_s.so.1
+-rwxr-xr-x  1 root root  337488 1970-01-01 00:00 libsocket.so.4
+
+/data/var/lib/containers/02384481b57f73cac05076adc4a6a636d4e01143d31b3244390a7a2ceeee8a9e/bundle/rootfs/usr:
+total 8
+drwxr-xr-x  2 root root 4096 1970-01-01 00:00 lib
+
+/data/var/lib/containers/02384481b57f73cac05076adc4a6a636d4e01143d31b3244390a7a2ceeee8a9e/bundle/rootfs/usr/lib:
+total 0
+lrwxrwxrwx  1 root root 24 1970-01-01 00:00 ldqnx-64.so.2 -> /proc/boot/ldqnx-64.so.2
+## ls -lR /var/run/containers/runtime/02384481b57f73cac05076adc4a6a636d4e01143d31b3244390a7a2ceeee8a9e
+/var/run/containers/runtime/02384481b57f73cac05076adc4a6a636d4e01143d31b3244390a7a2ceeee8a9e:
+total 2
+-rw-rw----  1 root root 523 2026-12-02 14:45 state.json
+## ls -lR /data/var/run/containers/runtime/02384481b57f73cac05076adc4a6a636d4e01143d31b3244390a7a2ceeee8a9e
+/data/var/run/containers/runtime/02384481b57f73cac05076adc4a6a636d4e01143d31b3244390a7a2ceeee8a9e:
+total 2
+-rw-rw----  1 root root 523 2026-12-02 14:45 state.json
+-- a7 cleanup: containers=(ballast-a7-diag-rootfs) pods=(ballast-a7-diag-pod) staged=2
+   stop ballast-a7-diag-rootfs skipped (state Created)
+   container remove ballast-a7-diag-rootfs exit=0
+   pod remove ballast-a7-diag-pod exit=0
+-- a7 leftovers (prefix ballast-a7-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+a7-net diag-rootfs exit=0 (log results/logs/a7-net-diag-rootfs-20261202-201515.txt)

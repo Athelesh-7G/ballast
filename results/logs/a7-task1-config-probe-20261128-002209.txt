@@ -1,0 +1,194 @@
+# a7-config-probe.sh 2026-11-28T00:22:09+05:30 args=
+# A7 Task 1 config probe, boot 8aa2eddfe41f2b074f9a90eec6ff305f
+   config ballast-a7-cfg-pod: {"config":{"metadata":{"name":"ballast-a7-cfg-pod"},"qnx":{"network_namespace":0},"hostname":"ballast-a7-cfg-pod"}}
+   pod create ballast-a7-cfg-pod exit=0 -> 58c733700df84d2d38ec4b00a1a81507610534b3634cd6460388a88651472ad8
+## (c) pod status (table and -O json)
+FIELD        VALUE        
+Name         ballast-a7-cfg-pod
+Pod ID       58c733700df84d2d38ec4b00a1a81507610534b3634cd6460388a88651472ad8
+State        Ready
+IP Address   172.17.0.3
+Hostname     ballast-a7-cfg-pod
+Created      2026-11-27 18:52:08
+Containers   0
+
+{"status":{"id":"58c733700df84d2d38ec4b00a1a81507610534b3634cd6460388a88651472ad8","metadata":{"name":"ballast-a7-cfg-pod","attempt":0},"state":0,"created_at":1795805528,"network":{"ip":"172.17.0.3"},"hostname":"ballast-a7-cfg-pod"},"timestamp":1795805528}
+
+{
+  "status":{
+    "id":"58c733700df84d2d38ec4b00a1a81507610534b3634cd6460388a88651472ad8",
+    "metadata":{
+      "name":"ballast-a7-cfg-pod",
+      "attempt":0
+    },
+    "state":0,
+    "created_at":1795805528,
+    "network":{
+      "ip":"172.17.0.3"
+    },
+    "hostname":"ballast-a7-cfg-pod"
+  },
+  "timestamp":1795805528
+}
+
+## (c),(d) benign-work, no placement, run_as_user 10
+   config ballast-a7-cfg-work: {"pod_sandbox_id":"58c733700df84d2d38ec4b00a1a81507610534b3634cd6460388a88651472ad8","config":{"metadata":{"name":"ballast-a7-cfg-work"},"image":{"image":"local/benign-work:v1"},"qnx":{"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-cfg-work exit=0 -> f44be0fb987155cc0dcb9e73c42d577b64954555b04a19dd857edcc9ea9b923b
+{
+  "status":{
+    "id":"f44be0fb987155cc0dcb9e73c42d577b64954555b04a19dd857edcc9ea9b923b",
+    "metadata":{
+      "name":"ballast-a7-cfg-work",
+      "attempt":0
+    },
+    "state":0,
+    "created_at":1795805529,
+    "started_at":0,
+    "finished_at":0,
+    "exit_code":0,
+    "image":{
+      "image":"local/benign-work:v1"
+    },
+    "annotations":{
+      "com.qnx.containers.container.status.pid":"0",
+      "com.qnx.containers.container.status.signaled":"0"
+    },
+    "log_path":"/data/var/lib/containers/logs/f44be0fb987155cc0dcb9e73c42d577b64954555b04a19dd857edcc9ea9b923b",
+    "resources":{
+      "qnx":{
+      }
+    },
+    "user":{
+      "qnx":{
+        "uid":0,
+        "gid":0
+      }
+    },
+    "stop_signal":23
+  }
+}
+
+   (before start)
+   start exit=0
+FIELD         VALUE         
+Name          ballast-a7-cfg-work
+Id            f44be0fb987155cc0dcb9e73c42d577b64954555b04a19dd857edcc9ea9b923b
+State         Running
+Created       2026-11-27 18:52:09
+Started       2026-11-27 18:52:09
+PID           6692890
+Stop Signal   SIGTERM
+
+{
+  "status":{
+    "id":"f44be0fb987155cc0dcb9e73c42d577b64954555b04a19dd857edcc9ea9b923b",
+    "metadata":{
+      "name":"ballast-a7-cfg-work",
+      "attempt":0
+    },
+    "state":1,
+    "created_at":1795805529,
+    "started_at":1795805529,
+    "finished_at":0,
+    "exit_code":0,
+    "image":{
+      "image":"local/benign-work:v1"
+    },
+    "annotations":{
+      "com.qnx.containers.container.status.pid":"6692890",
+      "com.qnx.containers.container.status.signaled":"0"
+    },
+    "log_path":"/data/var/lib/containers/logs/f44be0fb987155cc0dcb9e73c42d577b64954555b04a19dd857edcc9ea9b923b",
+    "resources":{
+      "qnx":{
+      }
+    },
+    "user":{
+      "qnx":{
+        "uid":0,
+        "gid":0
+      }
+    },
+    "stop_signal":23
+  }
+}
+
+   pid from JSON: ''
+## (c) exit code: stop the container, then status (table and JSON)
+   stop exit=0
+FIELD         VALUE         
+Name          ballast-a7-cfg-work
+Id            f44be0fb987155cc0dcb9e73c42d577b64954555b04a19dd857edcc9ea9b923b
+State         Exited
+Created       2026-11-27 18:52:09
+Started       2026-11-27 18:52:09
+Finished      2026-11-27 18:52:11
+Exit Code     15
+Signaled      1
+Stop Signal   SIGTERM
+
+{
+  "status":{
+    "id":"f44be0fb987155cc0dcb9e73c42d577b64954555b04a19dd857edcc9ea9b923b",
+    "metadata":{
+      "name":"ballast-a7-cfg-work",
+      "attempt":0
+    },
+    "state":2,
+    "created_at":1795805529,
+    "started_at":1795805529,
+    "finished_at":1795805531,
+    "exit_code":15,
+    "image":{
+      "image":"local/benign-work:v1"
+    },
+    "annotations":{
+      "com.qnx.containers.container.status.pid":"6692890",
+      "com.qnx.containers.container.status.signaled":"1"
+    },
+    "log_path":"/data/var/lib/containers/logs/f44be0fb987155cc0dcb9e73c42d577b64954555b04a19dd857edcc9ea9b923b",
+    "resources":{
+      "qnx":{
+      }
+    },
+    "user":{
+      "qnx":{
+        "uid":0,
+        "gid":0
+      }
+    },
+    "stop_signal":23
+  }
+}
+
+   stop ballast-a7-cfg-work skipped (state Exited)
+   container remove ballast-a7-cfg-work exit=0
+## (a) cpu_affinity string formats (benign-work, run_as_user 10)
+--- cpu_affinity="0x8"
+   config ballast-a7-cfg-aff-0x8: {"pod_sandbox_id":"58c733700df84d2d38ec4b00a1a81507610534b3634cd6460388a88651472ad8","config":{"metadata":{"name":"ballast-a7-cfg-aff-0x8"},"image":{"image":"local/benign-work:v1"},"qnx":{"resources":{"cpu_affinity":"0x8"},"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-cfg-aff-0x8 exit=0 -> f37792ce0f1d8d132a312a84230d309da95cfa68ef9b71d58ae8552311f6c474
+   start exit=0
+   state=Running
+work tick=0
+   stop ballast-a7-cfg-aff-0x8 exit=0
+   container remove ballast-a7-cfg-aff-0x8 exit=0
+--- cpu_affinity="8"
+   config ballast-a7-cfg-aff-8: {"pod_sandbox_id":"58c733700df84d2d38ec4b00a1a81507610534b3634cd6460388a88651472ad8","config":{"metadata":{"name":"ballast-a7-cfg-aff-8"},"image":{"image":"local/benign-work:v1"},"qnx":{"resources":{"cpu_affinity":"8"},"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-cfg-aff-8 exit=0 -> c27b17db66f9e43cb3771debae832c9034b1b1fe8bf16af2062e2d93ff6beaf2
+   start exit=0
+   state=Running
+work tick=0
+   stop ballast-a7-cfg-aff-8 exit=0
+   container remove ballast-a7-cfg-aff-8 exit=0
+--- cpu_affinity="3"
+   config ballast-a7-cfg-aff-3: {"pod_sandbox_id":"58c733700df84d2d38ec4b00a1a81507610534b3634cd6460388a88651472ad8","config":{"metadata":{"name":"ballast-a7-cfg-aff-3"},"image":{"image":"local/benign-work:v1"},"qnx":{"resources":{"cpu_affinity":"3"},"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-cfg-aff-3 exit=0 -> de5cb49bed5f4fedbddd59e7858c5a4722c86f101f8c67385c849004bae11e9d
+Request failed '[Error returned from the low-level runtime]'
+-- a7 cleanup: containers=(ballast-a7-cfg-aff-3) pods=(ballast-a7-cfg-pod) staged=5
+   stop ballast-a7-cfg-aff-3 skipped (state Created)
+   container remove ballast-a7-cfg-aff-3 exit=0
+   pod remove ballast-a7-cfg-pod exit=0
+-- a7 leftovers (prefix ballast-a7-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+config-probe exit=1 (log results/logs/a7-task1-config-probe-20261128-002209.txt)

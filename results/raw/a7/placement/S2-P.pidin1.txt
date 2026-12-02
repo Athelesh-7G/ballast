@@ -1,0 +1,14 @@
+     pid tid name                         
+25473050   1 sched_ctr                    
+	Runmask     : 0x00000008
+	Inherit Mask: 0x00000008
+25473050   2 sched_ctr                    
+	Runmask     : 0x00000008
+	Inherit Mask: 0x00000008
+25473050   3 sched_ctr                    
+	Runmask     : 0x00000008
+	Inherit Mask: 0x00000008
+25473050   4 sched_ctr                    
+	Runmask     : 0x00000008
+	Inherit Mask: 0x00000008
+

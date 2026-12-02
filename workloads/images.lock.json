@@ -37,6 +37,152 @@
       "source": "workloads/hello/hello.c",
       "source_commit": "14c68ce8ad56aa4112a338dad3a9ae7ec9de89f1",
       "source_sha256": "e24c7d4659776893103e0276145a049a52269c29f27638b9771677060d2707df"
+    },
+    "netprobe": {
+      "archive": "netprobe-v1.tar",
+      "archive_sha256": "51bc6d6ee2e97cd370dc02ad8f8135c1c6e6bca9457768272bf5e69060b2786c",
+      "binary": "netprobe_srv",
+      "binary_sha256": "aa7c2357d4260a7992e2f8f561d6469eeb3114740071b09520856eb6c645b4fb",
+      "built_at": "2026-11-28T00:19:07+05:30",
+      "compiler": "ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0",
+      "docker_tag": "local/netprobe:v1",
+      "entrypoint": "/netprobe_srv",
+      "image_created": "2026-11-28T00:19:07.466811022+05:30",
+      "image_id": "sha256:669428ba6fa0900f0cdbbc4c10945cbb25edcb10b191e3bdc0d64cbdfebb2bb2",
+      "image_ref": "local/netprobe:v1",
+      "interpreter": "/usr/lib/ldqnx-64.so.2",
+      "layer_diff_id": "sha256:44b5db46919dd064c2d165ca80e2986a66ed7e02d872ae011c52cb77e0817e85",
+      "link": "dynamic",
+      "link_libs": "-lsocket",
+      "manifest_digest": "sha256:a46a7bc19cee0169d610075a801dc53948a136b9a31c54e2edd52b35e014e77b",
+      "needed": [
+        "libsocket.so.4",
+        "libc.so.6",
+        "libgcc_s.so.1"
+      ],
+      "rootfs_tar_sha256": "44b5db46919dd064c2d165ca80e2986a66ed7e02d872ae011c52cb77e0817e85",
+      "source": "workloads/probes/netprobe_srv.c",
+      "source_commit": "a20d67515d38179570c5bba10f0493ea3a782a68",
+      "source_sha256": "e6c0c397b7a02dab35a893bd9156a84e2af4ecfaab58762ee5a125754a39936f"
+    },
+    "netprobe-noint": {
+      "archive": "netprobe-noint-v1.tar",
+      "archive_sha256": "c54d5441814e333a5cfa43bf1f3c8902f377c29f0b37b7f70c2b700ed1c88f68",
+      "binary": "netprobe_srv",
+      "binary_sha256": "aa7c2357d4260a7992e2f8f561d6469eeb3114740071b09520856eb6c645b4fb",
+      "built_at": "2026-12-02T20:12:58+05:30",
+      "compiler": "ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0",
+      "docker_tag": "local/netprobe-noint:v1",
+      "entrypoint": "/netprobe_srv",
+      "image_created": "2026-12-02T20:12:58.063621684+05:30",
+      "image_id": "sha256:5722eac1ab5e30d2f7e59c2ba7bbd43a8862f3182eac87f68768167ab122a416",
+      "image_ref": "local/netprobe-noint:v1",
+      "interp_symlink": false,
+      "interpreter": "/usr/lib/ldqnx-64.so.2",
+      "layer_diff_id": "sha256:f7d3c565c7d8995626afd7acac2dfffbe8c21e87ed00fcba6756bb95c8d70392",
+      "link": "dynamic-sdp-nointerp",
+      "link_libs": "-lsocket",
+      "manifest_digest": "sha256:e4cfe9c53d0ac20681e2ea45a446374c5f51362afab7158ca8b8c7479af46bdc",
+      "needed": [
+        "libsocket.so.4",
+        "libc.so.6",
+        "libgcc_s.so.1"
+      ],
+      "rootfs_tar_sha256": "f7d3c565c7d8995626afd7acac2dfffbe8c21e87ed00fcba6756bb95c8d70392",
+      "sdp_libs": [
+        {
+          "name": "ldqnx-64.so.2",
+          "sha256": "2000134515a6e1629392084dd8df82bf8cd6104ab78d673e8098e21d3ce883a2",
+          "source": "x86_64/usr/lib/ldqnx-64.so.2"
+        },
+        {
+          "name": "libsocket.so.4",
+          "sha256": "906b06576c370e42f75e598d4313dea3ae818ca644eaa8f86876d0bb1c909117",
+          "source": "x86_64/lib/libsocket.so.4"
+        },
+        {
+          "name": "libc.so.6",
+          "sha256": "45462065828552373a22cbbe31bb2909c8b79358c19c82386224ba6e35ff97b0",
+          "source": "x86_64/lib/libc.so.6"
+        },
+        {
+          "name": "libgcc_s.so.1",
+          "sha256": "1714e97493c6327b2ca2d4435e238a5b58ed31b1769211b79daf0a029a55f65a",
+          "source": "x86_64/lib/libgcc_s.so.1"
+        }
+      ],
+      "source": "workloads/probes/netprobe_srv.c",
+      "source_commit": "a20d67515d38179570c5bba10f0493ea3a782a68",
+      "source_sha256": "e6c0c397b7a02dab35a893bd9156a84e2af4ecfaab58762ee5a125754a39936f"
+    },
+    "netprobe-sdp": {
+      "archive": "netprobe-sdp-v1.tar",
+      "archive_sha256": "c255b6bc72d60d88af562338f9b5466fcf90714867ee7b0e1d9303641acc2554",
+      "binary": "netprobe_srv",
+      "binary_sha256": "aa7c2357d4260a7992e2f8f561d6469eeb3114740071b09520856eb6c645b4fb",
+      "built_at": "2026-12-02T20:12:57+05:30",
+      "compiler": "ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0",
+      "docker_tag": "local/netprobe-sdp:v1",
+      "entrypoint": "/netprobe_srv",
+      "image_created": "2026-12-02T20:12:57.600045372+05:30",
+      "image_id": "sha256:59b4d388e9353d49e40b4dcb8fca38643ef2240e340f640ca772d6a0565223d3",
+      "image_ref": "local/netprobe-sdp:v1",
+      "interp_symlink": true,
+      "interpreter": "/usr/lib/ldqnx-64.so.2",
+      "layer_diff_id": "sha256:d3e91a59b5ff0080eb5c3feac311d78386964ed1cf3bfd80225efadbef338013",
+      "link": "dynamic-sdp",
+      "link_libs": "-lsocket",
+      "manifest_digest": "sha256:aae646a4ea2e5f7f5e5ccd776f4588ab6560abec11f1e1631a2869182a2c865a",
+      "needed": [
+        "libsocket.so.4",
+        "libc.so.6",
+        "libgcc_s.so.1"
+      ],
+      "rootfs_tar_sha256": "d3e91a59b5ff0080eb5c3feac311d78386964ed1cf3bfd80225efadbef338013",
+      "sdp_libs": [
+        {
+          "name": "ldqnx-64.so.2",
+          "sha256": "2000134515a6e1629392084dd8df82bf8cd6104ab78d673e8098e21d3ce883a2",
+          "source": "x86_64/usr/lib/ldqnx-64.so.2"
+        },
+        {
+          "name": "libsocket.so.4",
+          "sha256": "906b06576c370e42f75e598d4313dea3ae818ca644eaa8f86876d0bb1c909117",
+          "source": "x86_64/lib/libsocket.so.4"
+        },
+        {
+          "name": "libc.so.6",
+          "sha256": "45462065828552373a22cbbe31bb2909c8b79358c19c82386224ba6e35ff97b0",
+          "source": "x86_64/lib/libc.so.6"
+        },
+        {
+          "name": "libgcc_s.so.1",
+          "sha256": "1714e97493c6327b2ca2d4435e238a5b58ed31b1769211b79daf0a029a55f65a",
+          "source": "x86_64/lib/libgcc_s.so.1"
+        }
+      ],
+      "source": "workloads/probes/netprobe_srv.c",
+      "source_commit": "a20d67515d38179570c5bba10f0493ea3a782a68",
+      "source_sha256": "e6c0c397b7a02dab35a893bd9156a84e2af4ecfaab58762ee5a125754a39936f"
+    },
+    "sched-ctr": {
+      "archive": "sched-ctr-v1.tar",
+      "archive_sha256": "55fb09930f720dd7b330144a8530e5c8d9fbd8c75611748327d0aeb0f1f8e705",
+      "binary": "sched_ctr",
+      "binary_sha256": "d535f11a82c54ccf8411c501f389af6da5aff8328de1ee4c4da64bfa8915b901",
+      "built_at": "2026-11-28T00:19:02+05:30",
+      "compiler": "ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0",
+      "docker_tag": "local/sched-ctr:v1",
+      "entrypoint": "/sched_ctr",
+      "image_created": "2026-11-28T00:19:02.191067927+05:30",
+      "image_id": "sha256:0da6dc2834712f37665a6f1bdfcdb95f161db920634e785364fc8586e0a58c55",
+      "image_ref": "local/sched-ctr:v1",
+      "layer_diff_id": "sha256:e6710a0d99464fb9c9d9f9643f195dca6ae3754d2f7777b5fbccca82672ae3a5",
+      "manifest_digest": "sha256:e025d32b687eb29f4460731a383d3caa216a1647eb89fc7e6e493f659172ae7e",
+      "rootfs_tar_sha256": "e6710a0d99464fb9c9d9f9643f195dca6ae3754d2f7777b5fbccca82672ae3a5",
+      "source": "workloads/probes/sched_ctr.c",
+      "source_commit": "a20d67515d38179570c5bba10f0493ea3a782a68",
+      "source_sha256": "f49a1d2a868738ace1ba5d5955fa5b3e2c6f2039ff9c8706ee8d3af13bf9ad41"
     }
   },
   "schema": 1

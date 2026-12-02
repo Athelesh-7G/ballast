@@ -1,0 +1,17 @@
+# container-smoke.sh 2026-11-28T00:20:29+05:30 args=hello
+# container-smoke hello (local/hello:v1) 2026-11-28T00:20:29+05:30
+precondition: local/hello:v1 present with the locked image ID
+pod ballast-smoke-hello-pod created: 015567e38c1c957f8e31e3406be79efe571994b10a407656de986658bfef29b7
+container ballast-smoke-hello created: 6340e7d95327d7af1a64ba396187d0e72b0db082769cfebc78033552645d6c7a (run_as_user 10)
+container started; waiting up to 20s for 'tick' in the logs
+logs:
+   Hello from a QNX container! tick=0
+-- cleanup (created: pod=1 container=1 staged=1)
+   container state: Running
+   stop exit=0
+   container remove exit=0
+   pod remove exit=0
+-- leftovers: containers/pods named ballast-smoke-hello/ballast-smoke-hello-pod: ''; staged json: ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+SMOKE hello: PASS (tick seen: 1; log results/logs/container-smoke-hello-20261128-002029.txt)

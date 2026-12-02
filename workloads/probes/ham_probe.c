@@ -22,6 +22,7 @@
  * CLOCK_MONOTONIC on the same guest. Informal E-Q sample only; this is not R4.
  */
 #define _POSIX_C_SOURCE 200809L
+#define _QNX_SOURCE
 
 #include <errno.h>
 #include <fcntl.h>
@@ -31,6 +32,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/neutrino.h>
+#include <sys/syspage.h>
 #include <sys/types.h>
 #include <time.h>
 #include <unistd.h>
@@ -76,8 +79,24 @@ static int do_victim(const char *log, const char *bootid)
 {
     char id[33];
     read_bootid(bootid, id);
-    char line[128];
-    int len = snprintf(line, sizeof line, "%d %s %lld\n", (int)getpid(), id, (long long)now_us());
+    /* A7 S4: the victim's own runmask and inherit mask, read twice with the get-only form
+     * (ThreadCtl _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT, both masks 0 = "left unaltered").
+     * Appended after the three fields that last_rec() parses, so the run loop is unaffected. */
+    unsigned m1[1 + 2 * 4], m2[1 + 2 * 4];
+    int rs = RMSK_SIZE(_syspage_ptr->num_cpu);
+    int rc1 = -1, rc2 = -1, e1 = E2BIG, e2 = E2BIG;
+    memset(m1, 0, sizeof m1);
+    memset(m2, 0, sizeof m2);
+    if (rs <= 4) {
+        m1[0] = m2[0] = (unsigned)rs;
+        rc1 = ThreadCtl(_NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT, m1);
+        e1 = rc1 == -1 ? errno : 0;
+        rc2 = ThreadCtl(_NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT, m2);
+        e2 = rc2 == -1 ? errno : 0;
+    }
+    char line[256];
+    int len = snprintf(line, sizeof line, "%d %s %lld rc1=%d:%d runmask1=0x%x inherit1=0x%x rc2=%d:%d runmask2=0x%x inherit2=0x%x ppid=%d\n",
+                       (int)getpid(), id, (long long)now_us(), rc1, e1, m1[1], m1[1 + rs], rc2, e2, m2[1], m2[1 + rs], (int)getppid());
     int fd = open(log, O_WRONLY | O_CREAT | O_APPEND, 0644);
     if (fd < 0 || write(fd, line, (size_t)len) != len) {
         fprintf(stderr, "ham_probe victim: cannot append to %s: %s\n", log, strerror(errno));

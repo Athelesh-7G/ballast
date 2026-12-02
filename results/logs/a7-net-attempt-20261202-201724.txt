@@ -1,0 +1,52 @@
+# a7-net.sh 2026-12-02T20:17:24+05:30 args=attempt netprobe-sdp att3 --argv=command
+# a7-net attempt boot a971978383839555ffb99129ce82daf8 2026-12-02T20:17:24+05:30
+## attempt att3: image local/netprobe-sdp:v1 (link=dynamic-sdp interp_symlink=True image_id=sha256:59b4d388e9353d49e40b4dcb8fca38643ef2240e340f640ca772d6a0565223d3) dl_debug=0 argv=command
+   config ballast-a7-net-pod: {"config":{"metadata":{"name":"ballast-a7-net-pod"},"qnx":{"network_namespace":0},"hostname":"ballast-a7-net-pod"}}
+   pod create ballast-a7-net-pod exit=0 -> 5601c5bf6508bc356fdc1003852201530179d55a48ab1e66ca9a39f02e65fba9
+   config ballast-a7-net-att3: {"pod_sandbox_id":"5601c5bf6508bc356fdc1003852201530179d55a48ab1e66ca9a39f02e65fba9","config":{"metadata":{"name":"ballast-a7-net-att3"},"image":{"image":"local/netprobe-sdp:v1"},"command":["/netprobe_srv"],"args":["--port","18080"],"envs":[{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-net-att3 exit=0 -> 42db513ad54bbb3ab3e6c883be4f130c67cc086bc63676b9a2260df265b9e172
+   start ballast-a7-net-att3 exit=0
+   state ballast-a7-net-att3: Running
+## status
+FIELD         VALUE         
+Name          ballast-a7-net-att3
+Id            42db513ad54bbb3ab3e6c883be4f130c67cc086bc63676b9a2260df265b9e172
+State         Running
+Created       2026-12-02 14:47:25
+Started       2026-12-02 14:47:25
+PID           12824602
+Stop Signal   SIGTERM
+## container logs (loader output appears here with DL_DEBUG=libs)
+netprobe ev=listen t_ns=1538635464552 pid=12824602 port=18080 mode=reply version=v1 uid=10
+## qrunc/qcmgr slog lines for container 42db513ad54bbb3ab3e6c883be4f130c67cc086bc63676b9a2260df265b9e172
+Dec 02 14:44:24.368                   qrunc.307220              default      0  [8e3a77e13c40f2f13eeb35c1ace44e995ce59e45980b78226bf28f7f533c6bdd] Failed to launch container process: 'No such file or directory'
+Dec 02 14:44:24.368                   qrunc.307220              default      0  [8e3a77e13c40f2f13eeb35c1ace44e995ce59e45980b78226bf28f7f533c6bdd] Failed to run container: 'No such file or directory'
+Dec 02 14:46:47.060                   qrunc.307220              default      0  posix_spawnp() failed: 'Can't access shared library'
+Dec 02 14:46:47.060                   qrunc.307220              default      0  [216d3235dec15cb473d61ba4d0d5c3f8cc496a126a7e8619b4735fd334b8b39b] Failed to launch container process: 'Can't access shared library'
+Dec 02 14:46:47.060                   qrunc.307220              default      0  [216d3235dec15cb473d61ba4d0d5c3f8cc496a126a7e8619b4735fd334b8b39b] Failed to run container: 'Can't access shared library'
+Dec 02 14:44:24.368                   qcmgr.327701              default      0  Failed to start container: [No such file or directory]
+Dec 02 14:44:24.368                   qcmgr.327701              default      0  qrunc failed to start container '8e3a77e13c40f2f13eeb35c1ace44e995ce59e45980b78226bf28f7f533c6bdd' [No such file or directory]
+Dec 02 14:46:47.060                   qcmgr.327701              default      0  Failed to start container: [Can't access shared library]
+Dec 02 14:46:47.060                   qcmgr.327701              default      0  qrunc failed to start container '216d3235dec15cb473d61ba4d0d5c3f8cc496a126a7e8619b4735fd334b8b39b' [Can't access shared library]
+pod IP 172.17.0.9
+listen line seen
+## one native root connect
+RESULT mode=once ip=172.17.0.9 port=18080 uid=0 connect=ok errno=0(EOK) connect_us=252 reply="netprobe v1 12824602" read=eof total_us=457
+## /dev/socket write test inside the container (never writes data), as the container user 10
+WTEST path=/dev/socket kind=dir op=mkdir rc=-1 errno=90(Too many levels of symbolic links or prefixes) uid=10 verdict=refused
+WTEST path=/dev/socket kind=dir op=create rc=-1 errno=2(No such file or directory) uid=10 verdict=refused
+WTEST-SUMMARY writable=0 paths=1
+exec-exit=0
+## container logs after
+netprobe ev=listen t_ns=1538635464552 pid=12824602 port=18080 mode=reply version=v1 uid=10
+netprobe ev=accept t_ns=1542131116030 pid=12824602 peer=172.17.0.1:48767
+netprobe ev=reply t_ns=1542131150447 pid=12824602 bytes=21
+ATTEMPT-RESULT att3: RUNNING
+-- a7 cleanup: containers=(ballast-a7-net-att3) pods=(ballast-a7-net-pod) staged=2
+   stop ballast-a7-net-att3 exit=0
+   container remove ballast-a7-net-att3 exit=0
+   pod remove ballast-a7-net-pod exit=0
+-- a7 leftovers (prefix ballast-a7-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+a7-net attempt exit=0 (log results/logs/a7-net-attempt-20261202-201724.txt)

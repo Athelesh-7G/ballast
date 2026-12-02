@@ -15,6 +15,15 @@
  *       --no-procfs N: skip /proc/<pid>/as; call SchedGet and ThreadCtlExt for tids 1..N directly.
  * Every case is a separate, freshly started process. Read-only: nothing is changed in <pid>
  * (a runmask of 0 means "get only", threadctl.html).
+ *
+ *   inspect_probe readback <pid>                (A7 S3/S4; run as root)
+ *       enumerates every thread of <pid> as above and, per thread, prints one machine-readable line
+ *       "RB pid= tid= policy= priority= real_priority= rm1= rc1= rm2= rc2= inh1= irc1= inh2= irc2=":
+ *       rm1/rm2 = two successive ThreadCtlExt(pid, tid, _NTO_TCTL_RUNMASK_GET_AND_SET, &0) reads
+ *       (values 2 and 3 of the A7 mask-unchanged proof; the caller takes pidin rmasks before and
+ *       after for values 1 and 4); inh1/inh2 = two ThreadCtlExt(pid, tid,
+ *       _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT) reads with both masks 0 (documented as "left
+ *       unaltered"; threadctl.html says it does not work on another process, so its rc is recorded).
  */
 #define _POSIX_C_SOURCE 200809L
 #define _QNX_SOURCE
@@ -31,6 +40,7 @@
 #include <sys/neutrino.h>
 #include <sys/procfs.h>
 #include <sys/procmgr.h>
+#include <sys/syspage.h>
 #include <unistd.h>
 
 static const char *pol(int p) { return p == SCHED_FIFO ? "FIFO" : p == SCHED_RR ? "RR" : p == SCHED_OTHER ? "OTHER" : p == SCHED_SPORADIC ? "SPORADIC" : "?"; }
@@ -155,9 +165,60 @@ static int inspect(pid_t pid, int keep_uid, char *keep, int no_procfs)
     return nthreads > 0 ? 0 : 1;
 }
 
+/* one inherit-mask read of another process's thread; both masks 0 = get only */
+static int read_inherit(pid_t pid, int tid, unsigned *run, unsigned *inh, int *err)
+{
+    unsigned buf[1 + 2 * 4];
+    int rsize = RMSK_SIZE(_syspage_ptr->num_cpu);
+    if (rsize > 4) { *err = E2BIG; return -1; }
+    memset(buf, 0, sizeof buf);
+    buf[0] = (unsigned)rsize;
+    int rc = ThreadCtlExt(pid, tid, _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT, buf);
+    *err = rc == -1 ? errno : 0;
+    *run = buf[1];
+    *inh = buf[1 + rsize];
+    return rc;
+}
+
+static int readback(pid_t pid)
+{
+    char path[64];
+    snprintf(path, sizeof path, "/proc/%d/as", (int)pid);
+    int fd = open(path, O_RDONLY);
+    if (fd < 0) {
+        printf("RB-ERROR pid=%d open=%s\n", (int)pid, strerror(errno));
+        return 1;
+    }
+    int n = 0;
+    procfs_status st;
+    for (int tid = 1;; tid = st.tid + 1) {
+        memset(&st, 0, sizeof st);
+        st.tid = tid;
+        if (devctl(fd, DCMD_PROC_TIDSTATUS, &st, sizeof st, NULL) != EOK) break;
+        n++;
+        unsigned rm1 = 0, rm2 = 0, ir1 = 0, ii1 = 0, ir2 = 0, ii2 = 0;
+        int rc1 = ThreadCtlExt(pid, (int)st.tid, _NTO_TCTL_RUNMASK_GET_AND_SET, &rm1);
+        int e1 = errno;
+        int rc2 = ThreadCtlExt(pid, (int)st.tid, _NTO_TCTL_RUNMASK_GET_AND_SET, &rm2);
+        int e2 = errno;
+        int ie1 = 0, ie2 = 0;
+        int irc1 = read_inherit(pid, (int)st.tid, &ir1, &ii1, &ie1);
+        int irc2 = read_inherit(pid, (int)st.tid, &ir2, &ii2, &ie2);
+        printf("RB pid=%d tid=%d policy=%s priority=%u real_priority=%u state=%u rm1=0x%x rc1=%d%s%s rm2=0x%x rc2=%d%s%s "
+               "inh1=0x%x inhrun1=0x%x irc1=%d%s%s inh2=0x%x inhrun2=0x%x irc2=%d%s%s\n",
+               (int)pid, (int)st.tid, pol(st.policy), st.priority, st.real_priority, st.state, rm1, rc1, rc1 ? ":" : "", rc1 ? strerror(e1) : "",
+               rm2, rc2, rc2 ? ":" : "", rc2 ? strerror(e2) : "", ii1, ir1, irc1, irc1 ? ":" : "", irc1 ? strerror(ie1) : "", ii2, ir2, irc2,
+               irc2 ? ":" : "", irc2 ? strerror(ie2) : "");
+    }
+    close(fd);
+    printf("RB-END pid=%d threads=%d\n", (int)pid, n);
+    return n > 0 ? 0 : 1;
+}
+
 int main(int argc, char **argv)
 {
     if (argc == 2 && strcmp(argv[1], "helper") == 0) return helper();
+    if (argc == 3 && strcmp(argv[1], "readback") == 0) return readback((pid_t)atoi(argv[2]));
     if (argc >= 3 && strcmp(argv[1], "inspect") == 0) {
         int uid = -1, no_procfs = 0;
         char *keep = NULL;
@@ -173,6 +234,6 @@ int main(int argc, char **argv)
         return inspect((pid_t)atoi(argv[2]), uid, keep, no_procfs);
     }
 usage:
-    fprintf(stderr, "usage: inspect_probe helper | inspect <pid> [--keep-schedule-setuid UID | --keep a,b --setuid UID] [--no-procfs NTIDS]\n");
+    fprintf(stderr, "usage: inspect_probe helper | readback <pid> | inspect <pid> [--keep-schedule-setuid UID | --keep a,b --setuid UID] [--no-procfs NTIDS]\n");
     return 2;
 }

@@ -1,0 +1,168 @@
+# A7 Task 2 native probe test 2026-11-28T00:17:25+05:30 boot 8aa2eddfe41f2b074f9a90eec6ff305f
+ls: /data/var/ballast_probe: No such file or directory
+put netprobe_srv sha256=aa7c2357d4260a79
+put netprobe_cli sha256=ceca105aa5af6a43
+put sched_ctr sha256=d535f11a82c54ccf
+put inspect_probe sha256=9c58cfee7952c2cf
+put ham_probe sha256=c6351eac3c0a8b11
+total 7258
+-rwxr-xr-x  1 root root 1322736 2026-11-27 18:47 ham_probe
+-rwxr-xr-x  1 root root 1178872 2026-11-27 18:47 inspect_probe
+-rwxr-xr-x  1 root root   18640 2026-11-27 18:47 netprobe_cli
+-rwxr-xr-x  1 root root   18904 2026-11-27 18:47 netprobe_srv
+-rwxr-xr-x  1 root root 1177704 2026-11-27 18:47 sched_ctr
+## N-native: netprobe_srv reply mode as root on 127.0.0.1:18080, then cli once (root, qnxuser)
+RESULT mode=once ip=127.0.0.1 port=18080 uid=0 connect=ok errno=0(EOK) connect_us=229 reply="netprobe v1 3756058" read=eof total_us=486
+cli-exit=0
+RESULT mode=once ip=127.0.0.1 port=18080 uid=1000 connect=ok errno=0(EOK) connect_us=130 reply="netprobe v1 3756058" read=eof total_us=327
+cli-exit=0
+## env-configured hold mode on 18081, cli hold with cmd = kill of the server
+srvpids=3756058 3837979
+hold_srv_pid=3837979
+RESULT mode=hold connect=ok cmd=spawn_failed errno=2(No such file or directory)
+cli-exit=3
+## connect to a closed port, and bad usage
+RESULT mode=once ip=127.0.0.1 port=18099 uid=0 connect=refused errno=261(Connection refused) connect_us=89 reply="-" read=- total_us=207
+srv-noargs-exit=2
+netprobe_srv: no valid port (--port or NETPROBE_PORT)
+## server logs
+netprobe ev=listen t_ns=8626684335786 pid=3756058 port=18080 mode=reply version=v1 uid=0
+netprobe ev=accept t_ns=8627687499198 pid=3756058 peer=127.0.0.1:45307
+netprobe ev=reply t_ns=8627687553973 pid=3756058 bytes=20
+netprobe ev=accept t_ns=8627847783599 pid=3756058 peer=127.0.0.1:13769
+netprobe ev=reply t_ns=8627847825487 pid=3756058 bytes=20
+netprobe ev=listen t_ns=8628007228753 pid=3837979 port=18081 mode=hold version=v1 uid=0
+netprobe ev=accept t_ns=8629027814796 pid=3837979 peer=127.0.0.1:37480
+netprobe ev=hold_open t_ns=8629027838057 pid=3837979 peer=127.0.0.1:37480
+netprobe ev=hold_close t_ns=8629028165961 pid=3837979 read=0 errno=0 bytes_echoed=5
+## stop reply server
+0
+## hold retest with an executable command (slay)
+/system/bin/slay
+/system/bin/qcmctl
+hold_srv_pid=4145178
+RESULT mode=hold ip=127.0.0.1 port=18081 uid=0 connect=ok connect_us=105 cmd="slay" cmd_exit=1 cmd_us=48521 event=eof event_errno=0(EOK) event_us=48423 bytes_echoed=0 watch_ms=3000
+cli-exit=0
+netprobe ev=listen t_ns=8639390344333 pid=4145178 port=18081 mode=hold version=v1 uid=0
+netprobe ev=accept t_ns=8640397411225 pid=4145178 peer=127.0.0.1:49987
+netprobe ev=hold_open t_ns=8640397434993 pid=4145178 peer=127.0.0.1:49987
+left=0
+## hold with a no-op command (sleep 1): expect event=timeout after 3000 ms
+RESULT mode=hold ip=127.0.0.1 port=18082 uid=0 connect=ok connect_us=127 cmd="sleep" cmd_exit=0 cmd_us=1007818 event=timeout event_errno=0(EOK) event_us=-1 bytes_echoed=140 watch_ms=3000
+cli-exit=0
+left=0
+## sched_ctr native as root, --no-set-runmask
+sched_ctr step=identity pid=4366362 ppid=4366361 uid=0 euid=0 gid=0 egid=0 num_cpu=4 mode=no-set-runmask cpu=-1
+sched_ctr step=schedget who=main_initial tid=1 rc=0 policy=RR priority=10
+sched_ctr step=runmask_read who=main_initial tid=1 rc=0 rb1_runmask=0xf rb1_inherit=0xf rb2_runmask=0xf rb2_inherit=0xf
+sched_ctr step=schedset who=main fifo=63 rc=0 errno=0(EOK)
+sched_ctr step=schedget who=main_after_schedset tid=1 rc=0 policy=FIFO priority=63
+sched_ctr step=schedset who=main fifo=70 rc=0 errno=0(EOK)
+sched_ctr step=schedget who=main_after_schedset tid=1 rc=0 policy=FIFO priority=70
+sched_ctr step=set_runmask who=main skipped (no-set-runmask: no mask-changing call made)
+sched_ctr step=runmask_read who=main_after_runmask_step tid=1 rc=0 rb1_runmask=0xf rb1_inherit=0xf rb2_runmask=0xf rb2_inherit=0xf
+sched_ctr step=pthread_create fifo=50 rc=0(EOK) tid=2
+sched_ctr step=thread_start tid=2 requested_fifo=50
+sched_ctr step=schedget who=thread tid=2 rc=0 policy=FIFO priority=50
+sched_ctr step=runmask_read who=thread tid=2 rc=0 rb1_runmask=0xf rb1_inherit=0xf rb2_runmask=0xf rb2_inherit=0xf
+sched_ctr step=pthread_create fifo=55 rc=0(EOK) tid=3
+sched_ctr step=thread_start tid=3 requested_fifo=55
+sched_ctr step=schedget who=thread tid=3 rc=0 policy=FIFO priority=55
+sched_ctr step=runmask_read who=thread tid=3 rc=0 rb1_runmask=0xf rb1_inherit=0xf rb2_runmask=0xf rb2_inherit=0xf
+sched_ctr step=thread_start tid=4 requested_fifo=60
+sched_ctr step=schedget who=thread tid=4 rc=0 policy=FIFO priority=60
+sched_ctr step=pthread_create fifo=60 rc=0(EOK) tid=4
+sched_ctr step=runmask_read who=thread tid=4 rc=0 rb1_runmask=0xf rb1_inherit=0xf rb2_runmask=0xf rb2_inherit=0xf
+sched_ctr step=ready sleeping
+pid=4366362
+     pid tid name                         
+ 4366362   1 ./sched_ctr                  
+	Runmask     : 0x0000000f
+	Inherit Mask: 0x0000000f
+ 4366362   2 ./sched_ctr                  
+	Runmask     : 0x0000000f
+	Inherit Mask: 0x0000000f
+ 4366362   3 ./sched_ctr                  
+	Runmask     : 0x0000000f
+	Inherit Mask: 0x0000000f
+ 4366362   4 ./sched_ctr                  
+	Runmask     : 0x0000000f
+	Inherit Mask: 0x0000000f
+
+RB pid=4366362 tid=1 policy=FIFO priority=70 real_priority=70 state=11 rm1=0xf rc1=0 rm2=0xf rc2=0 inh1=0xf inhrun1=0xf irc1=0 inh2=0xf inhrun2=0xf irc2=0
+RB pid=4366362 tid=2 policy=FIFO priority=50 real_priority=50 state=11 rm1=0xf rc1=0 rm2=0xf rc2=0 inh1=0xf inhrun1=0xf irc1=0 inh2=0xf inhrun2=0xf irc2=0
+RB pid=4366362 tid=3 policy=FIFO priority=55 real_priority=55 state=11 rm1=0xf rc1=0 rm2=0xf rc2=0 inh1=0xf inhrun1=0xf irc1=0 inh2=0xf inhrun2=0xf irc2=0
+RB pid=4366362 tid=4 policy=FIFO priority=60 real_priority=60 state=11 rm1=0xf rc1=0 rm2=0xf rc2=0 inh1=0xf inhrun1=0xf irc1=0 inh2=0xf inhrun2=0xf irc2=0
+RB-END pid=4366362 threads=4
+4
+left=0
+## sched_ctr native as qnxuser, --set-runmask 3 (args via env)
+sched_ctr step=identity pid=4501530 ppid=4501529 uid=1000 euid=1000 gid=1000 egid=1000 num_cpu=4 mode=set-runmask cpu=3
+sched_ctr step=schedget who=main_initial tid=1 rc=0 policy=RR priority=10
+sched_ctr step=runmask_read who=main_initial tid=1 rc=0 rb1_runmask=0xf rb1_inherit=0xf rb2_runmask=0xf rb2_inherit=0xf
+sched_ctr step=schedset who=main fifo=63 rc=0 errno=0(EOK)
+sched_ctr step=schedget who=main_after_schedset tid=1 rc=0 policy=FIFO priority=63
+sched_ctr step=schedset who=main fifo=70 rc=-1 errno=1(Operation not permitted)
+sched_ctr step=schedget who=main_after_schedset tid=1 rc=0 policy=FIFO priority=63
+sched_ctr step=set_runmask who=main requested=0x8 rc=0 errno=0(EOK) previous_runmask=0xf
+sched_ctr step=runmask_read who=main_after_runmask_step tid=1 rc=0 rb1_runmask=0x8 rb1_inherit=0xf rb2_runmask=0x8 rb2_inherit=0xf
+sched_ctr step=pthread_create fifo=50 rc=0(EOK) tid=2
+sched_ctr step=thread_start tid=2 requested_fifo=50
+sched_ctr step=schedget who=thread tid=2 rc=0 policy=FIFO priority=50
+sched_ctr step=runmask_read who=thread tid=2 rc=0 rb1_runmask=0xf rb1_inherit=0xf rb2_runmask=0xf rb2_inherit=0xf
+sched_ctr step=pthread_create fifo=55 rc=0(EOK) tid=3
+sched_ctr step=thread_start tid=3 requested_fifo=55
+sched_ctr step=schedget who=thread tid=3 rc=0 policy=FIFO priority=55
+sched_ctr step=runmask_read who=thread tid=3 rc=0 rb1_runmask=0xf rb1_inherit=0xf rb2_runmask=0xf rb2_inherit=0xf
+sched_ctr step=pthread_create fifo=60 rc=0(EOK) tid=4
+sched_ctr step=thread_start tid=4 requested_fifo=60
+sched_ctr step=schedget who=thread tid=4 rc=0 policy=FIFO priority=60
+sched_ctr step=runmask_read who=thread tid=4 rc=0 rb1_runmask=0xf rb1_inherit=0xf rb2_runmask=0xf rb2_inherit=0xf
+sched_ctr step=ready sleeping
+pid=4501530
+     pid tid name                         
+ 4501530   1 /var/ballast_probe/sched_ctr 
+	Runmask     : 0x00000008
+	Inherit Mask: 0x0000000f
+ 4501530   2 /var/ballast_probe/sched_ctr 
+	Runmask     : 0x0000000f
+	Inherit Mask: 0x0000000f
+ 4501530   3 /var/ballast_probe/sched_ctr 
+	Runmask     : 0x0000000f
+	Inherit Mask: 0x0000000f
+ 4501530   4 /var/ballast_probe/sched_ctr 
+	Runmask     : 0x0000000f
+	Inherit Mask: 0x0000000f
+
+RB pid=4501530 tid=1 policy=FIFO priority=63 real_priority=63 state=11 rm1=0x8 rc1=0 rm2=0x8 rc2=0 inh1=0xf inhrun1=0x8 irc1=0 inh2=0xf inhrun2=0x8 irc2=0
+RB pid=4501530 tid=2 policy=FIFO priority=50 real_priority=50 state=11 rm1=0xf rc1=0 rm2=0xf rc2=0 inh1=0xf inhrun1=0xf irc1=0 inh2=0xf inhrun2=0xf irc2=0
+RB pid=4501530 tid=3 policy=FIFO priority=55 real_priority=55 state=11 rm1=0xf rc1=0 rm2=0xf rc2=0 inh1=0xf inhrun1=0xf irc1=0 inh2=0xf inhrun2=0xf irc2=0
+RB pid=4501530 tid=4 policy=FIFO priority=60 real_priority=60 state=11 rm1=0xf rc1=0 rm2=0xf rc2=0 inh1=0xf inhrun1=0xf irc1=0 inh2=0xf inhrun2=0xf irc2=0
+RB-END pid=4501530 threads=4
+left=0
+## bad usage
+exit=2
+usage: sched_ctr (--set-runmask CPU | --no-set-runmask) --prio-tests P1,P2 --threads T1,T2,T3
+       (or env SCHED_CTR_RUNMASK=none|<cpu>, SCHED_CTR_PRIO_TESTS, SCHED_CTR_THREADS)
+## ham_probe victim native (root, under on -C 2) logs its own masks
+4694041 8aa2eddfe41f2b074f9a90eec6ff305f 8666005343 rc1=0:0 runmask1=0x4 inherit1=0x4 rc2=0:0 runmask2=0x4 inherit2=0x4 ppid=4689946
+     pid tid name                         
+ 4694041   1 ./ham_probe                  
+	Runmask     : 0x00000004
+	Inherit Mask: 0x00000004
+
+left=1
+## cleanup of native-test files
+ham_probe
+inspect_probe
+netprobe_cli
+netprobe_srv
+sched_ctr
+## re-check: victim 4694041 gone? (the earlier left=1 matched the ssh shell's own command line, which contains the text 'ham_probe victim')
+     pid tid name                         prio STATE          Blocked                     
+ 4694041   1 ./ham_probe                   10r SIGWAITINFO                                
+---
+ 4694041 ./ham_probe victim --log /data/var/ballast_probe/victim.log 
+## kill -9 4694041 (victim catches SIGTERM; ham_probe run uses SIGKILL)
+./ham_probe victim --log /data/var/ballast_probe/victim.log 
+no probe processes

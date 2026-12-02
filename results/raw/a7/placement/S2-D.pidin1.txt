@@ -1,0 +1,14 @@
+     pid tid name                         
+26046490   1 sched_ctr                    
+	Runmask     : 0x0000000f
+	Inherit Mask: 0x0000000f
+26046490   2 sched_ctr                    
+	Runmask     : 0x0000000f
+	Inherit Mask: 0x0000000f
+26046490   3 sched_ctr                    
+	Runmask     : 0x0000000f
+	Inherit Mask: 0x0000000f
+26046490   4 sched_ctr                    
+	Runmask     : 0x0000000f
+	Inherit Mask: 0x0000000f
+

@@ -1,0 +1,125 @@
+# A7 R1a diagnosis 2026-12-02T20:10:11+05:30 (read-only; evidence class noted per item)
+## (1) image rootfs of local/netprobe:v1 (E-H, from the pinned archive build/images/netprobe-v1.tar)
+51bc6d6ee2e97cd370dc02ad8f8135c1c6e6bca9457768272bf5e69060b2786c
+layers: ['blobs/sha256/61c4490a1b90ce01ef2c336651b1d8de588c86bd1e6769d5ad1efaf3d96ac19e']
+config: blobs/sha256/669428ba6fa0900f0cdbbc4c10945cbb25edcb10b191e3bdc0d64cbdfebb2bb2
+layer listing (tar -tvv, numeric owners):
+drwxr-xr-x 0/0               0 1970-01-01 05:30 ./
+-rwxr-xr-x 0/0           18904 1970-01-01 05:30 ./netprobe_srv
+config.Entrypoint: ['/netprobe_srv'] Cmd: None User: None Env: None WorkingDir: None
+/rootfs/netprobe_srv: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=656c2b5497fa96cd42b50ac8e6d6634f, with debug_info, not stripped
+## (2) ELF interpreter and NEEDED (E-H, SDP readelf)
+      [Requesting program interpreter: /usr/lib/ldqnx-64.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libsocket.so.4]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+## (4) the earlier attempts' exact configs (from results/logs/a7-task1-config-probe-20261202-195353.txt)
+config ballast-a7-cfg-net-nomount | args: ['--port', '18080'] | envs: None | mounts: [] | security: {'run_as_user': 10, 'run_as_group': 10}
+config ballast-a7-cfg-net | args: ['--port', '18080'] | envs: None | mounts: [('/usr/lib/ldqnx-64.so.2', '/proc/boot/ldqnx-64.so.2'), ('/proc/boot/libc.so.6', '/proc/boot/libc.so.6'), ('/proc/boot/libsocket.so.4', '/proc/boot/libsocket.so.4'), ('/proc/boot/libgcc_s.so.1', '/proc/boot/libgcc_s.so.1'), ('/dev/socket', '/dev/socket')] | security: {'run_as_user': 10, 'run_as_group': 10}
+## (2) native cross-check on the target (E-Q): DL_DEBUG=libs /data/var/ballast_probe/netprobe_srv (no args -> usage exit 2 after loading)
+libs: load_object: attempt load of libsocket.so.4
+libs: find_file:2522: name=libsocket.so.4 libpath=NULL rpath=NULL runpath=NULL
+libs: searchpath:2503: name=libsocket.so.4 path=/proc/boot:/system/lib:/system/lib/dll
+libs: searchpath:2475: trying /proc/boot/libsocket.so.4
+libs: ldd:sopen_elf_and_verify:2437:/proc/boot/libsocket.so.4: file opened
+libs: searchpath:2481:/proc/boot/libsocket.so.4: success
+libs: libsocket.so.4: found; real path:/proc/boot/libsocket.so.4
+libs: load_elf: Shared library base: 0x388258e000
+libs: load_elf: libsocket.so.4 relro segment is now lazy mapping; 38825d4000-38825d6000
+libs: load_elf: loaded lib at addr 388258e000(text) 38825d4068(data)
+libs: object libsocket.so.4 loaded; real soname: libsocket.so.4 loaded from: /proc/boot/libsocket.so.4
+libs: load_object: attempt load of libc.so.6
+libs: find_file:2522: name=libc.so.6 libpath=NULL rpath=NULL runpath=NULL
+libs: searchpath:2503: name=libc.so.6 path=/proc/boot:/system/lib:/system/lib/dll
+libs: searchpath:2475: trying /proc/boot/libc.so.6
+libs: ldd:sopen_elf_and_verify:2437:/proc/boot/libc.so.6: file opened
+libs: searchpath:2481:/proc/boot/libc.so.6: success
+libs: libc.so.6: found; real path:/proc/boot/libc.so.6
+libs: load_elf: Shared library base: 0x38825dd000
+libs: load_elf: libc.so.6 relro segment is now lazy mapping; 3882684000-3882688000
+libs: load_elf: loaded lib at addr 38825dd000(text) 38826843d0(data)
+libs: object libc.so.6 loaded; real soname: libc.so.6 loaded from: /proc/boot/libc.so.6
+libs: load_object: attempt load of libgcc_s.so.1
+libs: find_file:2522: name=libgcc_s.so.1 libpath=NULL rpath=NULL runpath=NULL
+libs: searchpath:2503: name=libgcc_s.so.1 path=/proc/boot:/system/lib:/system/lib/dll
+libs: searchpath:2475: trying /proc/boot/libgcc_s.so.1
+libs: ldd:sopen_elf_and_verify:2437:/proc/boot/libgcc_s.so.1: file opened
+libs: searchpath:2481:/proc/boot/libgcc_s.so.1: success
+libs: libgcc_s.so.1: found; real path:/proc/boot/libgcc_s.so.1
+libs: load_elf: Shared library base: 0x3882690000
+libs: load_elf: libgcc_s.so.1 relro segment is now lazy mapping; 38826ac000-38826ad000
+libs: load_elf: loaded lib at addr 3882690000(text) 38826acc70(data)
+libs: object libgcc_s.so.1 loaded; real soname: libgcc_s.so.1 loaded from: /proc/boot/libgcc_s.so.1
+
+libs: init: libgcc_s.so.1 obj->refcount: 1
+libs: init: libc.so.6 obj->refcount: 1
+libs: init: ldqnx-64.so.2 obj->refcount: 0
+libs: init: libsocket.so.4 obj->refcount: 1
+netprobe_srv: no valid port (--port or NETPROBE_PORT)
+libs: fini: libsocket.so.4 obj->refcount: 1
+libs: fini: ldqnx-64.so.2 obj->refcount: 0
+libs: fini: libc.so.6 obj->refcount: 1
+libs: fini: libgcc_s.so.1 obj->refcount: 1
+exit=2
+
+-r-xr-xr-x  1 root root 241664 2026-11-26 20:00 /proc/boot/ldqnx-64.so.2
+-r-xr-xr-x  1 root root 704512 2026-11-26 20:00 /proc/boot/libc.so.6
+-r-xr-xr-x  1 root root 122880 2026-11-26 20:00 /proc/boot/libgcc_s.so.1
+-r-xr-xr-x  1 root root 299008 2026-11-26 20:01 /proc/boot/libsocket.so.4
+lrwxrwxrwx  1 root root     24 2026-12-02 14:40 /usr/lib/ldqnx-64.so.2 -> /proc/boot/ldqnx-64.so.2
+## (5) qrunc/qcmgr lines of the failed starts on this boot (E-Q)
+Dec 02 14:24:15.000                   qrunc.307220              default      0  posix_spawnp() failed: 'Invalid argument'
+Dec 02 14:24:15.001                   qrunc.307220              default      0  [a663037ba7cfc710d7e9745ccbe657b588a06e84d4c01a762b62ae165744dd75] Failed to launch container process: 'Invalid argument'
+Dec 02 14:24:15.001                   qrunc.307220              default      0  [a663037ba7cfc710d7e9745ccbe657b588a06e84d4c01a762b62ae165744dd75] Failed to run container: 'Invalid argument'
+Dec 02 14:24:17.665                   qrunc.307220              default      0  posix_spawnp() failed: 'No such file or directory'
+Dec 02 14:24:17.665                   qrunc.307220              default      0  [7b62f42a8ea9cd2de55df282c5c34cdc6d799f94642907734e65bc57c64aef1a] Failed to launch container process: 'No such file or directory'
+Dec 02 14:24:17.665                   qrunc.307220              default      0  [7b62f42a8ea9cd2de55df282c5c34cdc6d799f94642907734e65bc57c64aef1a] Failed to run container: 'No such file or directory'
+Dec 02 14:24:20.859                   qrunc.307220              default      0  posix_spawnp() failed: 'No such file or directory'
+Dec 02 14:24:20.860                   qrunc.307220              default      0  [3af1cc025a5b8a616a67306cae72540a108a100028006fc90436ae4161e20c25] Failed to launch container process: 'No such file or directory'
+Dec 02 14:24:20.860                   qrunc.307220              default      0  [3af1cc025a5b8a616a67306cae72540a108a100028006fc90436ae4161e20c25] Failed to run container: 'No such file or directory'
+Dec 02 14:24:15.001                   qcmgr.327701              default      0  Failed to start container: [Invalid argument]
+Dec 02 14:24:15.001                   qcmgr.327701              default      0  qrunc failed to start container 'a663037ba7cfc710d7e9745ccbe657b588a06e84d4c01a762b62ae165744dd75' [Invalid argument]
+Dec 02 14:24:17.665                   qcmgr.327701              default      0  Failed to start container: [No such file or directory]
+Dec 02 14:24:17.665                   qcmgr.327701              default      0  qrunc failed to start container '7b62f42a8ea9cd2de55df282c5c34cdc6d799f94642907734e65bc57c64aef1a' [No such file or directory]
+Dec 02 14:24:20.860                   qcmgr.327701              default      0  Failed to start container: [No such file or directory]
+Dec 02 14:24:20.860                   qcmgr.327701              default      0  qrunc failed to start container '3af1cc025a5b8a616a67306cae72540a108a100028006fc90436ae4161e20c25' [No such file or directory]
+## (1)/(3) A1 access table, existing image local/netprobe:v1, configured run_as_user 10 / run_as_group 10 (E-H, from the archive)
+# rootfs-access archive=netprobe-v1.tar uid=10 gid=10 entries=2
+== /netprobe_srv : ACCESSIBLE
+   /                                  dir 0:0 rwxr-xr-x                        traverse=yes
+   /netprobe_srv                      file 0:0 rwxr-xr-x                       read=yes exec=yes
+== /usr/lib/ldqnx-64.so.2 : NOT ACCESSIBLE
+   /                                  dir 0:0 rwxr-xr-x                        traverse=yes
+   /usr                               ABSENT from the image rootfs             no
+== /proc/boot/libsocket.so.4 : NOT ACCESSIBLE
+   /                                  dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc                              ABSENT from the image rootfs             no
+== /proc/boot/libc.so.6 : NOT ACCESSIBLE
+   /                                  dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc                              ABSENT from the image rootfs             no
+== /proc/boot/libgcc_s.so.1 : NOT ACCESSIBLE
+   /                                  dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc                              ABSENT from the image rootfs             no
+RESULT SOME PATH NOT ACCESSIBLE
+exit=1
+## control: static image local/sched-ctr:v1 (starts fine with run_as_user 10 in A7 Task 2/benign-work runs)
+# rootfs-access archive=sched-ctr-v1.tar uid=10 gid=10 entries=2
+== /sched_ctr : ACCESSIBLE
+   /                                  dir 0:0 rwxr-xr-x                        traverse=yes
+   /sched_ctr                         file 0:0 rwxr-xr-x                       read=yes exec=yes
+RESULT all accessible
+exit=0
+(correction to the control label above: sched-ctr has not yet run in a container; the static image with the same layout that started with run_as_user 10 is benign-work, a7-task1-config-probe-*.txt)
+
+## R1a ranking of root-cause candidates for qrunc "posix_spawnp() failed: 'No such file or directory'" (both earlier attempts)
+1. MOST LIKELY: ELF interpreter not resolvable at spawn time. PT_INTERP=/usr/lib/ldqnx-64.so.2; the image rootfs has no /usr at all (table above).
+   Attempt 1 (no mounts): interpreter absent -> ENOENT expected. Attempt 2: the interpreter was supplied only as a config mount, which QNX applies as a
+   process-manager symbolic link; the error was IDENTICAL, so that link was not usable by the spawn-time interpreter lookup [mechanism UNVERIFIED].
+   A static binary with the same rootfs layout, owner and mode (benign-work, run_as_user 10) starts, so path/ownership of the executable is not the cause.
+2. Libraries absent from the rootfs (/proc/boot/* absent): would fail AFTER the interpreter loads (a loader error, not a posix_spawnp ENOENT); not the
+   first failure, but would be the next one. NEEDED = libsocket.so.4, libc.so.6, libgcc_s.so.1 (readelf), confirmed natively with DL_DEBUG=libs
+   (searchpath /proc/boot:/system/lib:/system/lib/dll; libjail NOT loaded).
+3. Ownership/permission mismatch: ruled out for the executable (/ and /netprobe_srv 0:0 0755, traverse+read+exec for 10:10).
+4. Executable path: ruled out (/netprobe_srv present; Entrypoint ["/netprobe_srv"]).
+5. /dev/socket: WAS mounted in attempt 2 (config above); irrelevant to a spawn ENOENT (sockets are opened only after main() starts).
+Hypothesis to test in R1b: dangling/absent interpreter (layout fix: libs in /proc/boot + /usr/lib/ldqnx-64.so.2 -> /proc/boot/ldqnx-64.so.2 inside the image).

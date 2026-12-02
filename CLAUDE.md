@@ -50,6 +50,14 @@ A failed result is a valid deliverable. A fabricated success is not.
 - Guest IP changes every boot: always `mkqnximage --getip`. Access: `ssh`/`scp` as `qnxuser`. Approved target access (A3): `scripts/target.sh ssh|put|get <root|qnxuser> …` (key-only, resolves the IP on every call; root password login is refused); `scripts/run-qemu.sh` (the user starts QEMU with it); `scripts/pin-qemu.sh` after every QEMU start, and `scripts/pin-qemu.sh --verify` before any timing run (a NOT-READY verdict blocks timing); `scripts/build-image.sh` for every image build (never hand-edit `qnx-vm/local/snippets/`; `image/snippets/` is the source; every rebuild wipes `/data`).
 - Image pipeline (no buildx, no base image): static `qcc -V gcc_ntox86_64 -static` → `tar --numeric-owner` → `docker import --platform linux/amd64` → `docker save` → `scp` → `qcmctl image import`.
 - Container images (A5): `scripts/build-container-image.sh <name> [--rebuild]` builds once and pins `workloads/images.lock.json` (never rebuild to restore); `scripts/import-images.sh --all` after every QNX image rebuild (`--verify-only` must then exit 0); `scripts/container-smoke.sh <name>` runs a locked image and must leave nothing behind.
+- A7 `scripts/fsync-stats.py [DIR]`: recompute fsync/write statistics (nearest-rank) from `fsync_probe` CSVs; evidence stays E-Q.
+- A7 `scripts/lib/render-config.py pod|container …`: render pod/container JSON from `workloads/templates/` (never hand-written JSON); pass `--command` whenever `--arg` is used (R-A7-5).
+- A7 `scripts/lib/a7ctr.sh`: sourced pod/container lifecycle helpers; every object prefixed `ballast-a7-`, removed on every exit path, leftovers proven empty.
+- A7 `scripts/rootfs-access.py ARCHIVE UID GID PATH…`: per-component owner/mode/access table of an image archive for the configured user.
+- A7 `scripts/a7-config-probe.sh`: container-config facts on the target (status JSON, host view, `cpu_affinity` formats).
+- A7 `scripts/a7-net.sh attempt|diag-rootfs|diag-static|n1|n2|n3`: networked-container attempts and the pod-IP measurements.
+- A7 `scripts/a7-placement.sh` + `scripts/a7-placement-report.py`: P/D/A/O placement matrix and the four-value mask-unchanged proofs.
+- A7 `scripts/a7-ham-inherit.sh`: runmask inheritance of HAM-started processes (S4).
 - The container runtime is added via `qnx-vm/local/snippets/system_files.custom` and `post_start.custom` (gate G1). Treat those snippets as working, versioned configuration.
 
 ## 7. Token and context efficiency

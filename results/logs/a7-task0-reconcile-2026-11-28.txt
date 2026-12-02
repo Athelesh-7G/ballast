@@ -1,0 +1,37 @@
+# A7 Task 0b fsync reconciliation 2026-11-28T00:00:16+05:30; input results/raw/a6/*.csv only; evidence E-Q (measured in the QNX guest, statistics computed on the host)
+714c9e63b7508849f433eeaea8357cda06af20b58dc1d47428407ab124040de4  results/raw/a6/c-dirty-t1.csv
+39947d073f7182d9d84135ff586e0a964dfd55a73c02ff0a3ed1d698a5171702  results/raw/a6/c-dirty-t2.csv
+53e6f5b447253ee1f5f381c4adfe44a6155585f9bf05a488c702b24925012db5  results/raw/a6/c-dirty-t3.csv
+8191b727b2ed40dd47ae851e3ebcbaa58e75f8757460ce8899298f5fc6f492c6  results/raw/a6/c-idle-t1.csv
+2f9edcfd6f321469521b1ee963fe5c2908ef7ab7460305e297566e4fa03048dc  results/raw/a6/c-idle-t2.csv
+01695fa046f646edbc69494d4f484fde153610aeb779533d1cd5b32cad83b5dc  results/raw/a6/c-idle-t3.csv
+
+# fsync-stats dir=results/raw/a6 percentile=nearest-rank ceil(p*n/100) units=µs evidence=E-Q (measured in the QNX guest)
+dirty t1 fsync_us n=599 p50=6952 p95=7886 p99=9161 max=53849 gt10ms=3 overruns=0 | matches probe summary
+dirty t1 write_us n=599 p50=39 p95=68 p99=92 max=169 gt10ms=0
+dirty t2 fsync_us n=598 p50=19426 p95=22284 p99=23711 max=108678 gt10ms=479 overruns=1 | matches probe summary
+dirty t2 write_us n=598 p50=41 p95=68 p99=93 max=144 gt10ms=0
+dirty t3 fsync_us n=599 p50=6984 p95=8420 p99=18070 max=23150 gt10ms=19 overruns=0 | matches probe summary
+dirty t3 write_us n=599 p50=42 p95=73 p99=87 max=160 gt10ms=0
+dirty POOLED fsync_us n=1796 p50=7108 p95=21193 p99=22879 max=108678 gt10ms=501 overruns=1 (trials=3)
+dirty POOLED write_us n=1796 p50=41 p95=69 p99=91 max=169 gt10ms=0
+idle t1 fsync_us n=599 p50=6672 p95=7369 p99=8104 max=11097 gt10ms=1 overruns=0 | matches probe summary
+idle t1 write_us n=599 p50=63 p95=90 p99=167 max=191 gt10ms=0
+idle t2 fsync_us n=599 p50=6784 p95=7660 p99=9226 max=16125 gt10ms=1 overruns=0 | matches probe summary
+idle t2 write_us n=599 p50=62 p95=72 p99=88 max=107 gt10ms=0
+idle t3 fsync_us n=599 p50=6793 p95=7535 p99=8074 max=9183 gt10ms=0 overruns=0 | matches probe summary
+idle t3 write_us n=599 p50=62 p95=72 p99=88 max=233 gt10ms=0
+idle POOLED fsync_us n=1797 p50=6744 p95=7533 p99=8468 max=16125 gt10ms=2 overruns=0 (trials=3)
+idle POOLED write_us n=1797 p50=62 p95=78 p99=106 max=233 gt10ms=0
+fsync-stats exit=0
+
+## comparison with docs (A6 PLATFORM_FACTS fsync row, A6 completion report)
+idle pooled: doc p50 6744 p95 7533 p99 8468 max 16125 >10ms 2  | recomputed identical
+dirty pooled: doc p50 7108 p95 21193 p99 22879 max 108678 >10ms 501 | recomputed identical
+per trial (6 trials): identical to the doc row and to each probe summary line
+other p50 quotes: grep over docs/*.md, results/logs/a6-*, CLAUDE.md and the session transcript found no other fsync p50 (no "about 0.10 ms" quote).
+  The only sub-millisecond quantity in the raw data is write_us (the write() before each fsync): pooled p50 62 us idle, 41 us dirty; never quoted in A6 docs.
+label: the repo docs label these figures E-Q (PLATFORM_FACTS row, STEP_A_INVENTORY A6 line, this and the A6 log header).
+  The A6 completion report (chat only, not in the repo) said "fsync statistics: host"; that was wrong: they are E-Q.
+  The A6 log heading "recomputed on the host" describes where statistics were computed, not the evidence class; clarified in the PLATFORM_FACTS row.
+discrepancies: none in numbers; one wrong evidence label in the A6 chat report.

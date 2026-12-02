@@ -1,0 +1,58 @@
+# a7-ham-inherit.sh 2026-12-02T20:22:28+05:30 args=
+# a7-ham-inherit boot a971978383839555ffb99129ce82daf8
+## ham before
+Ham Pid            : 290835
+Guardian Pid       : 311319
+Num Entities       : 0
+     pid tid name                         
+  290835   1 system/bin/ham               
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+  290835   2 system/bin/ham               
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+  290835   3 system/bin/ham               
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+  290835   4 system/bin/ham               
+	Runmask     : 0x00000001
+## ham_probe run --n 3
+trial,old_pid,new_pid,restart_latency_us,boot_id,boot_id_same
+1,28176414,28180510,594,a971978383839555ffb99129ce82daf8,yes
+2,28180510,28184606,533,a971978383839555ffb99129ce82daf8,yes
+3,28184606,28188702,457,a971978383839555ffb99129ce82daf8,yes
+# trials_completed=3 of 3; result=OK
+ham_probe-exit=0
+## victim log (pid boot_id ts rc runmask inherit, read twice, ppid)
+28176414 a971978383839555ffb99129ce82daf8 1842918654 rc1=0:0 runmask1=0x1 inherit1=0x1 rc2=0:0 runmask2=0x1 inherit2=0x1 ppid=290835
+28180510 a971978383839555ffb99129ce82daf8 1842920529 rc1=0:0 runmask1=0x1 inherit1=0x1 rc2=0:0 runmask2=0x1 inherit2=0x1 ppid=290835
+28184606 a971978383839555ffb99129ce82daf8 1842922477 rc1=0:0 runmask1=0x1 inherit1=0x1 rc2=0:0 runmask2=0x1 inherit2=0x1 ppid=290835
+28188702 a971978383839555ffb99129ce82daf8 1842924484 rc1=0:0 runmask1=0x1 inherit1=0x1 rc2=0:0 runmask2=0x1 inherit2=0x1 ppid=290835
+## separate-session pidin of victims (caught alive or not)
+== victim 28176414
+     pid tid name                         
+     pid name                             sid    pgrp    ppid   child
+== victim 28180510
+     pid tid name                         
+     pid name                             sid    pgrp    ppid   child
+== victim 28184606
+     pid tid name                         
+     pid name                             sid    pgrp    ppid   child
+== victim 28188702
+     pid tid name                         
+28188702   1 /var/ballast_probe/ham_probe 
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+     pid name                             sid    pgrp    ppid   child
+28188702 /var/ballast_probe/ham_probe       1  290835  290835        
+-- cleanup
+cleanup: no entity 'ballast_a7_ham'
+cleanup: last logged victim pid 28188702 not running now
+Num Entities       : 0
+no victim running
+ham_probe
+inspect_probe
+netprobe_cli
+netprobe_srv
+sched_ctr
+a7-ham-inherit exit=0 (log results/logs/a7-ham-inherit-20261202-202228.txt)

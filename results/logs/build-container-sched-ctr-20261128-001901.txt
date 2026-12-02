@@ -1,0 +1,42 @@
+# build-container-image.sh 2026-11-28T00:19:01+05:30 args=sched-ctr
+# build-container-image sched-ctr 20261128-001901 rebuild=0
+def: name=sched-ctr source=workloads/probes/sched_ctr.c binary=sched_ctr entrypoint=/sched_ctr tag=v1 image_ref=local/sched-ctr:v1 link=static link_libs=-
++ qcc -V gcc_ntox86_64 -static -Wall -Wextra -Werror -o build/images/stage/sched-ctr/sched_ctr workloads/probes/sched_ctr.c
+rootfs tar:
+  drwxr-xr-x 0/0               0 1970-01-01 05:30 ./
+  -rwxr-xr-x 0/0         1177704 1970-01-01 05:30 ./sched_ctr
++ docker import --platform linux/amd64 --change 'ENTRYPOINT ["/sched_ctr"]' rootfs.tar local/sched-ctr:v1
+sha256:e025d32b687eb29f4460731a383d3caa216a1647eb89fc7e6e493f659172ae7e
++ docker save local/sched-ctr:v1 -o build/images/sched-ctr-v1.tar
+archive checks: config blob name == its sha256; one layer; diffID == rootfs tar sha256; RepoTags has local/sched-ctr:v1: OK
+lock diff (workloads/images.lock.json):
+  --- /home/athelesh-b/ballast/build/images/stage/sched-ctr/lock.before.json	2026-11-28 00:19:02.383123636 +0530
+  +++ /home/athelesh-b/ballast/workloads/images.lock.json	2026-11-28 00:19:02.398108498 +0530
+  @@ -37,6 +37,25 @@
+         "source": "workloads/hello/hello.c",
+         "source_commit": "14c68ce8ad56aa4112a338dad3a9ae7ec9de89f1",
+         "source_sha256": "e24c7d4659776893103e0276145a049a52269c29f27638b9771677060d2707df"
+  +    },
+  +    "sched-ctr": {
+  +      "archive": "sched-ctr-v1.tar",
+  +      "archive_sha256": "55fb09930f720dd7b330144a8530e5c8d9fbd8c75611748327d0aeb0f1f8e705",
+  +      "binary": "sched_ctr",
+  +      "binary_sha256": "d535f11a82c54ccf8411c501f389af6da5aff8328de1ee4c4da64bfa8915b901",
+  +      "built_at": "2026-11-28T00:19:02+05:30",
+  +      "compiler": "ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0",
+  +      "docker_tag": "local/sched-ctr:v1",
+  +      "entrypoint": "/sched_ctr",
+  +      "image_created": "2026-11-28T00:19:02.191067927+05:30",
+  +      "image_id": "sha256:0da6dc2834712f37665a6f1bdfcdb95f161db920634e785364fc8586e0a58c55",
+  +      "image_ref": "local/sched-ctr:v1",
+  +      "layer_diff_id": "sha256:e6710a0d99464fb9c9d9f9643f195dca6ae3754d2f7777b5fbccca82672ae3a5",
+  +      "manifest_digest": "sha256:e025d32b687eb29f4460731a383d3caa216a1647eb89fc7e6e493f659172ae7e",
+  +      "rootfs_tar_sha256": "e6710a0d99464fb9c9d9f9643f195dca6ae3754d2f7777b5fbccca82672ae3a5",
+  +      "source": "workloads/probes/sched_ctr.c",
+  +      "source_commit": "a20d67515d38179570c5bba10f0493ea3a782a68",
+  +      "source_sha256": "f49a1d2a868738ace1ba5d5955fa5b3e2c6f2039ff9c8706ee8d3af13bf9ad41"
+       }
+     },
+     "schema": 1
+docker tag created/updated on the host: local/sched-ctr:v1 (sha256:e025d32b687eb29f4460731a383d3caa216a1647eb89fc7e6e493f659172ae7e)
+BUILT sched-ctr: build/images/sched-ctr-v1.tar sha256 55fb09930f720dd7b330144a8530e5c8d9fbd8c75611748327d0aeb0f1f8e705; image_id sha256:0da6dc2834712f37665a6f1bdfcdb95f161db920634e785364fc8586e0a58c55; log results/logs/build-container-sched-ctr-20261128-001901.txt

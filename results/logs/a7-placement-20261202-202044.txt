@@ -1,0 +1,138 @@
+# a7-placement.sh 2026-12-02T20:20:44+05:30 args=
+# a7-placement boot a971978383839555ffb99129ce82daf8 image local/sched-ctr:v1 out results/raw/a7/placement
+   config ballast-a7-place-pod: {"config":{"metadata":{"name":"ballast-a7-place-pod"},"qnx":{"network_namespace":0},"hostname":"ballast-a7-place-pod"}}
+   pod create ballast-a7-place-pod exit=0 -> 9d4155f8f0bc94c8424c743a85ad6de69774208fce914bf24defa4578f715bac
+=== S1-P: run_as_user 10, cpu_affinity '0x8', SCHED_CTR_RUNMASK=none
+   config ballast-a7-place-s1-p: {"pod_sandbox_id":"9d4155f8f0bc94c8424c743a85ad6de69774208fce914bf24defa4578f715bac","config":{"metadata":{"name":"ballast-a7-place-s1-p"},"image":{"image":"local/sched-ctr:v1"},"envs":[{"key":"SCHED_CTR_RUNMASK","value":"none"},{"key":"SCHED_CTR_PRIO_TESTS","value":"63,70"},{"key":"SCHED_CTR_THREADS","value":"50,55,60"}],"qnx":{"resources":{"cpu_affinity":"0x8"},"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-place-s1-p exit=0 -> a3f8962f662cb7b7cb6a05b56c336b8465b9552e84c1e42119c1c8dc37d34312
+   start exit=0
+   ready=1 state=Running pid=23179290
+   sched_ctr step=identity pid=23179290 ppid=307220 uid=10 euid=10 gid=10 egid=10 num_cpu=4 mode=no-set-runmask cpu=-1
+   sched_ctr step=schedset who=main fifo=63 rc=0 errno=0(EOK)
+   sched_ctr step=schedget who=main_after_schedset tid=1 rc=0 policy=FIFO priority=63
+   sched_ctr step=schedset who=main fifo=70 rc=-1 errno=1(Operation not permitted)
+   sched_ctr step=schedget who=main_after_schedset tid=1 rc=0 policy=FIFO priority=63
+   sched_ctr step=set_runmask who=main skipped (no-set-runmask: no mask-changing call made)
+   sched_ctr step=pthread_create fifo=50 rc=0(EOK) tid=2
+   sched_ctr step=pthread_create fifo=55 rc=0(EOK) tid=3
+   sched_ctr step=pthread_create fifo=60 rc=0(EOK) tid=4
+   stop ballast-a7-place-s1-p exit=0
+   container remove ballast-a7-place-s1-p exit=0
+=== S1-D: run_as_user 10, cpu_affinity 'none', SCHED_CTR_RUNMASK=none
+   config ballast-a7-place-s1-d: {"pod_sandbox_id":"9d4155f8f0bc94c8424c743a85ad6de69774208fce914bf24defa4578f715bac","config":{"metadata":{"name":"ballast-a7-place-s1-d"},"image":{"image":"local/sched-ctr:v1"},"envs":[{"key":"SCHED_CTR_RUNMASK","value":"none"},{"key":"SCHED_CTR_PRIO_TESTS","value":"63,70"},{"key":"SCHED_CTR_THREADS","value":"50,55,60"}],"qnx":{"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-place-s1-d exit=0 -> 1806c455d36b9ab64d263dd6fe665425ba30de815cf696b0fd14beb28cff55a1
+   start exit=0
+   ready=1 state=Running pid=23752730
+   sched_ctr step=identity pid=23752730 ppid=307220 uid=10 euid=10 gid=10 egid=10 num_cpu=4 mode=no-set-runmask cpu=-1
+   sched_ctr step=schedset who=main fifo=63 rc=0 errno=0(EOK)
+   sched_ctr step=schedget who=main_after_schedset tid=1 rc=0 policy=FIFO priority=63
+   sched_ctr step=schedset who=main fifo=70 rc=-1 errno=1(Operation not permitted)
+   sched_ctr step=schedget who=main_after_schedset tid=1 rc=0 policy=FIFO priority=63
+   sched_ctr step=set_runmask who=main skipped (no-set-runmask: no mask-changing call made)
+   sched_ctr step=pthread_create fifo=50 rc=0(EOK) tid=2
+   sched_ctr step=pthread_create fifo=55 rc=0(EOK) tid=3
+   sched_ctr step=pthread_create fifo=60 rc=0(EOK) tid=4
+   stop ballast-a7-place-s1-d exit=0
+   container remove ballast-a7-place-s1-d exit=0
+=== S1-A: run_as_user 10, cpu_affinity 'none', SCHED_CTR_RUNMASK=3
+   config ballast-a7-place-s1-a: {"pod_sandbox_id":"9d4155f8f0bc94c8424c743a85ad6de69774208fce914bf24defa4578f715bac","config":{"metadata":{"name":"ballast-a7-place-s1-a"},"image":{"image":"local/sched-ctr:v1"},"envs":[{"key":"SCHED_CTR_RUNMASK","value":"3"},{"key":"SCHED_CTR_PRIO_TESTS","value":"63,70"},{"key":"SCHED_CTR_THREADS","value":"50,55,60"}],"qnx":{"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-place-s1-a exit=0 -> 466d3b21b23aa42ef0944cb793479dfabce08294306eaa158682436f96af3f37
+   start exit=0
+   ready=1 state=Running pid=24326170
+   sched_ctr step=identity pid=24326170 ppid=307220 uid=10 euid=10 gid=10 egid=10 num_cpu=4 mode=set-runmask cpu=3
+   sched_ctr step=schedset who=main fifo=63 rc=0 errno=0(EOK)
+   sched_ctr step=schedget who=main_after_schedset tid=1 rc=0 policy=FIFO priority=63
+   sched_ctr step=schedset who=main fifo=70 rc=-1 errno=1(Operation not permitted)
+   sched_ctr step=schedget who=main_after_schedset tid=1 rc=0 policy=FIFO priority=63
+   sched_ctr step=set_runmask who=main requested=0x8 rc=0 errno=0(EOK) previous_runmask=0xf
+   sched_ctr step=pthread_create fifo=50 rc=0(EOK) tid=2
+   sched_ctr step=pthread_create fifo=55 rc=0(EOK) tid=3
+   sched_ctr step=pthread_create fifo=60 rc=0(EOK) tid=4
+   stop ballast-a7-place-s1-a exit=0
+   container remove ballast-a7-place-s1-a exit=0
+=== S1-O: run_as_user 10, cpu_affinity '0x2', SCHED_CTR_RUNMASK=3
+   config ballast-a7-place-s1-o: {"pod_sandbox_id":"9d4155f8f0bc94c8424c743a85ad6de69774208fce914bf24defa4578f715bac","config":{"metadata":{"name":"ballast-a7-place-s1-o"},"image":{"image":"local/sched-ctr:v1"},"envs":[{"key":"SCHED_CTR_RUNMASK","value":"3"},{"key":"SCHED_CTR_PRIO_TESTS","value":"63,70"},{"key":"SCHED_CTR_THREADS","value":"50,55,60"}],"qnx":{"resources":{"cpu_affinity":"0x2"},"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a7-place-s1-o exit=0 -> aaaf2c2902aa1f9b56803652b307412f3feede013d2fc3dd28be2fb564f90e04
+   start exit=0
+   ready=1 state=Running pid=24899610
+   sched_ctr step=identity pid=24899610 ppid=307220 uid=10 euid=10 gid=10 egid=10 num_cpu=4 mode=set-runmask cpu=3
+   sched_ctr step=schedset who=main fifo=63 rc=0 errno=0(EOK)
+   sched_ctr step=schedget who=main_after_schedset tid=1 rc=0 policy=FIFO priority=63
+   sched_ctr step=schedset who=main fifo=70 rc=-1 errno=1(Operation not permitted)
+   sched_ctr step=schedget who=main_after_schedset tid=1 rc=0 policy=FIFO priority=63
+   sched_ctr step=set_runmask who=main requested=0x8 rc=0 errno=0(EOK) previous_runmask=0x2
+   sched_ctr step=pthread_create fifo=50 rc=0(EOK) tid=2
+   sched_ctr step=pthread_create fifo=55 rc=0(EOK) tid=3
+   sched_ctr step=pthread_create fifo=60 rc=0(EOK) tid=4
+   stop ballast-a7-place-s1-o exit=0
+   container remove ballast-a7-place-s1-o exit=0
+=== S2-P: run_as_user 0, cpu_affinity '0x8', SCHED_CTR_RUNMASK=none
+   config ballast-a7-place-s2-p: {"pod_sandbox_id":"9d4155f8f0bc94c8424c743a85ad6de69774208fce914bf24defa4578f715bac","config":{"metadata":{"name":"ballast-a7-place-s2-p"},"image":{"image":"local/sched-ctr:v1"},"envs":[{"key":"SCHED_CTR_RUNMASK","value":"none"},{"key":"SCHED_CTR_PRIO_TESTS","value":"63,70"},{"key":"SCHED_CTR_THREADS","value":"50,55,60"}],"qnx":{"resources":{"cpu_affinity":"0x8"},"security_context":{"run_as_user":0,"run_as_group":0}}}}
+   container create ballast-a7-place-s2-p exit=0 -> 117840e0a9b1e5200013679c10d6e46857071959c44365e338cafd01e77c328c
+   start exit=0
+   ready=1 state=Running pid=25473050
+   sched_ctr step=identity pid=25473050 ppid=307220 uid=0 euid=0 gid=0 egid=0 num_cpu=4 mode=no-set-runmask cpu=-1
+   sched_ctr step=schedset who=main fifo=63 rc=0 errno=0(EOK)
+   sched_ctr step=schedget who=main_after_schedset tid=1 rc=0 policy=FIFO priority=63
+   sched_ctr step=schedset who=main fifo=70 rc=0 errno=0(EOK)
+   sched_ctr step=schedget who=main_after_schedset tid=1 rc=0 policy=FIFO priority=70
+   sched_ctr step=set_runmask who=main skipped (no-set-runmask: no mask-changing call made)
+   sched_ctr step=pthread_create fifo=50 rc=0(EOK) tid=2
+   sched_ctr step=pthread_create fifo=55 rc=0(EOK) tid=3
+   sched_ctr step=pthread_create fifo=60 rc=0(EOK) tid=4
+   stop ballast-a7-place-s2-p exit=0
+   container remove ballast-a7-place-s2-p exit=0
+=== S2-D: run_as_user 0, cpu_affinity 'none', SCHED_CTR_RUNMASK=none
+   config ballast-a7-place-s2-d: {"pod_sandbox_id":"9d4155f8f0bc94c8424c743a85ad6de69774208fce914bf24defa4578f715bac","config":{"metadata":{"name":"ballast-a7-place-s2-d"},"image":{"image":"local/sched-ctr:v1"},"envs":[{"key":"SCHED_CTR_RUNMASK","value":"none"},{"key":"SCHED_CTR_PRIO_TESTS","value":"63,70"},{"key":"SCHED_CTR_THREADS","value":"50,55,60"}],"qnx":{"security_context":{"run_as_user":0,"run_as_group":0}}}}
+   container create ballast-a7-place-s2-d exit=0 -> 4cf9ca287d6f2405a6bcff8f7c54efcdbf21f0036aecf8b980a33a675e52dfbb
+   start exit=0
+   ready=1 state=Running pid=26046490
+   sched_ctr step=identity pid=26046490 ppid=307220 uid=0 euid=0 gid=0 egid=0 num_cpu=4 mode=no-set-runmask cpu=-1
+   sched_ctr step=schedset who=main fifo=63 rc=0 errno=0(EOK)
+   sched_ctr step=schedget who=main_after_schedset tid=1 rc=0 policy=FIFO priority=63
+   sched_ctr step=schedset who=main fifo=70 rc=0 errno=0(EOK)
+   sched_ctr step=schedget who=main_after_schedset tid=1 rc=0 policy=FIFO priority=70
+   sched_ctr step=set_runmask who=main skipped (no-set-runmask: no mask-changing call made)
+   sched_ctr step=pthread_create fifo=50 rc=0(EOK) tid=2
+   sched_ctr step=pthread_create fifo=55 rc=0(EOK) tid=3
+   sched_ctr step=pthread_create fifo=60 rc=0(EOK) tid=4
+   stop ballast-a7-place-s2-d exit=0
+   container remove ballast-a7-place-s2-d exit=0
+=== S2-A: run_as_user 0, cpu_affinity 'none', SCHED_CTR_RUNMASK=3
+   config ballast-a7-place-s2-a: {"pod_sandbox_id":"9d4155f8f0bc94c8424c743a85ad6de69774208fce914bf24defa4578f715bac","config":{"metadata":{"name":"ballast-a7-place-s2-a"},"image":{"image":"local/sched-ctr:v1"},"envs":[{"key":"SCHED_CTR_RUNMASK","value":"3"},{"key":"SCHED_CTR_PRIO_TESTS","value":"63,70"},{"key":"SCHED_CTR_THREADS","value":"50,55,60"}],"qnx":{"security_context":{"run_as_user":0,"run_as_group":0}}}}
+   container create ballast-a7-place-s2-a exit=0 -> e6d4c6f5ff110758fb8c4ec53132bdabbdf219171d3ae9cc81ee250bebb287eb
+   start exit=0
+   ready=1 state=Running pid=26619930
+   sched_ctr step=identity pid=26619930 ppid=307220 uid=0 euid=0 gid=0 egid=0 num_cpu=4 mode=set-runmask cpu=3
+   sched_ctr step=schedset who=main fifo=63 rc=0 errno=0(EOK)
+   sched_ctr step=schedget who=main_after_schedset tid=1 rc=0 policy=FIFO priority=63
+   sched_ctr step=schedset who=main fifo=70 rc=0 errno=0(EOK)
+   sched_ctr step=schedget who=main_after_schedset tid=1 rc=0 policy=FIFO priority=70
+   sched_ctr step=set_runmask who=main requested=0x8 rc=0 errno=0(EOK) previous_runmask=0xf
+   sched_ctr step=pthread_create fifo=50 rc=0(EOK) tid=2
+   sched_ctr step=pthread_create fifo=55 rc=0(EOK) tid=3
+   sched_ctr step=pthread_create fifo=60 rc=0(EOK) tid=4
+   stop ballast-a7-place-s2-a exit=0
+   container remove ballast-a7-place-s2-a exit=0
+=== S2-O: run_as_user 0, cpu_affinity '0x2', SCHED_CTR_RUNMASK=3
+   config ballast-a7-place-s2-o: {"pod_sandbox_id":"9d4155f8f0bc94c8424c743a85ad6de69774208fce914bf24defa4578f715bac","config":{"metadata":{"name":"ballast-a7-place-s2-o"},"image":{"image":"local/sched-ctr:v1"},"envs":[{"key":"SCHED_CTR_RUNMASK","value":"3"},{"key":"SCHED_CTR_PRIO_TESTS","value":"63,70"},{"key":"SCHED_CTR_THREADS","value":"50,55,60"}],"qnx":{"resources":{"cpu_affinity":"0x2"},"security_context":{"run_as_user":0,"run_as_group":0}}}}
+   container create ballast-a7-place-s2-o exit=0 -> cea4dd12d507418e29e7e9b38cf9da548b2957781c6eda242ef9e987cdf423f7
+   start exit=0
+   ready=1 state=Running pid=27193370
+   sched_ctr step=identity pid=27193370 ppid=307220 uid=0 euid=0 gid=0 egid=0 num_cpu=4 mode=set-runmask cpu=3
+   sched_ctr step=schedset who=main fifo=63 rc=0 errno=0(EOK)
+   sched_ctr step=schedget who=main_after_schedset tid=1 rc=0 policy=FIFO priority=63
+   sched_ctr step=schedset who=main fifo=70 rc=0 errno=0(EOK)
+   sched_ctr step=schedget who=main_after_schedset tid=1 rc=0 policy=FIFO priority=70
+   sched_ctr step=set_runmask who=main requested=0x8 rc=0 errno=0(EOK) previous_runmask=0x2
+   sched_ctr step=pthread_create fifo=50 rc=0(EOK) tid=2
+   sched_ctr step=pthread_create fifo=55 rc=0(EOK) tid=3
+   sched_ctr step=pthread_create fifo=60 rc=0(EOK) tid=4
+   stop ballast-a7-place-s2-o exit=0
+   container remove ballast-a7-place-s2-o exit=0
+-- a7 cleanup: containers=() pods=(ballast-a7-place-pod) staged=9
+   pod remove ballast-a7-place-pod exit=0
+-- a7 leftovers (prefix ballast-a7-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+a7-placement exit=0 (log results/logs/a7-placement-20261202-202044.txt)

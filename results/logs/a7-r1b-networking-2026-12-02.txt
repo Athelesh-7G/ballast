@@ -1,0 +1,124 @@
+# A7 R1b controlled experiment 2026-12-02T20:13:09+05:30, boot a971978383839555ffb99129ce82daf8
+lock entry benign-work identical
+lock entry hello identical
+lock entry netprobe identical
+lock entry sched-ctr identical
+new lock entries: ['netprobe-noint', 'netprobe-sdp']
+netprobe-noint interp_symlink= False libs= [('ldqnx-64.so.2', 'x86_64/usr/lib/ldqnx-64.so.2', '2000134515a6e162'), ('libsocket.so.4', 'x86_64/lib/libsocket.so.4', '906b06576c370e42'), ('libc.so.6', 'x86_64/lib/libc.so.6', '4546206582855237'), ('libgcc_s.so.1', 'x86_64/lib/libgcc_s.so.1', '1714e97493c6327b')] source_commit= a20d675
+netprobe-sdp interp_symlink= True libs= [('ldqnx-64.so.2', 'x86_64/usr/lib/ldqnx-64.so.2', '2000134515a6e162'), ('libsocket.so.4', 'x86_64/lib/libsocket.so.4', '906b06576c370e42'), ('libc.so.6', 'x86_64/lib/libc.so.6', '4546206582855237'), ('libgcc_s.so.1', 'x86_64/lib/libgcc_s.so.1', '1714e97493c6327b')] source_commit= a20d675
+## A1 access table: netprobe-sdp v1 as configured run_as_user 10 / run_as_group 10 (E-H, from the archive)
+# rootfs-access archive=netprobe-sdp-v1.tar uid=10 gid=10 entries=11
+== /netprobe_srv : ACCESSIBLE
+   /                                  dir 0:0 rwxr-xr-x                        traverse=yes
+   /netprobe_srv                      file 0:0 rwxr-xr-x                       read=yes exec=yes
+== /usr/lib/ldqnx-64.so.2 : ACCESSIBLE
+   /                                  dir 0:0 rwxr-xr-x                        traverse=yes
+   /usr                               dir 0:0 rwxr-xr-x                        traverse=yes
+   /usr/lib                           dir 0:0 rwxr-xr-x                        traverse=yes
+   /usr/lib/ldqnx-64.so.2             symlink 0:0 rwxrwxrwx -> /proc/boot/ldqnx-64.so.2 follows to /proc/boot/ldqnx-64.so.2 (present)
+     /                                dir 0:0 rwxr-xr-x                        traverse=yes
+     /proc                            dir 0:0 rwxr-xr-x                        traverse=yes
+     /proc/boot                       dir 0:0 rwxr-xr-x                        traverse=yes
+     /proc/boot/ldqnx-64.so.2         file 0:0 rwxr-xr-x                       read=yes exec=yes
+== /proc/boot/libsocket.so.4 : ACCESSIBLE
+   /                                  dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc                              dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc/boot                         dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc/boot/libsocket.so.4          file 0:0 rwxr-xr-x                       read=yes exec=yes
+== /proc/boot/libc.so.6 : ACCESSIBLE
+   /                                  dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc                              dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc/boot                         dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc/boot/libc.so.6               file 0:0 rwxr-xr-x                       read=yes exec=yes
+== /proc/boot/libgcc_s.so.1 : ACCESSIBLE
+   /                                  dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc                              dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc/boot                         dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc/boot/libgcc_s.so.1           file 0:0 rwxr-xr-x                       read=yes exec=yes
+RESULT all accessible
+exit=0
+## A1 access table: netprobe-noint v1 (negative control), 10/10
+# rootfs-access archive=netprobe-noint-v1.tar uid=10 gid=10 entries=8
+== /netprobe_srv : ACCESSIBLE
+   /                                  dir 0:0 rwxr-xr-x                        traverse=yes
+   /netprobe_srv                      file 0:0 rwxr-xr-x                       read=yes exec=yes
+== /usr/lib/ldqnx-64.so.2 : NOT ACCESSIBLE
+   /                                  dir 0:0 rwxr-xr-x                        traverse=yes
+   /usr                               ABSENT from the image rootfs             no
+== /proc/boot/ldqnx-64.so.2 : ACCESSIBLE
+   /                                  dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc                              dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc/boot                         dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc/boot/ldqnx-64.so.2           file 0:0 rwxr-xr-x                       read=yes exec=yes
+== /proc/boot/libsocket.so.4 : ACCESSIBLE
+   /                                  dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc                              dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc/boot                         dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc/boot/libsocket.so.4          file 0:0 rwxr-xr-x                       read=yes exec=yes
+== /proc/boot/libc.so.6 : ACCESSIBLE
+   /                                  dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc                              dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc/boot                         dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc/boot/libc.so.6               file 0:0 rwxr-xr-x                       read=yes exec=yes
+== /proc/boot/libgcc_s.so.1 : ACCESSIBLE
+   /                                  dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc                              dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc/boot                         dir 0:0 rwxr-xr-x                        traverse=yes
+   /proc/boot/libgcc_s.so.1           file 0:0 rwxr-xr-x                       read=yes exec=yes
+RESULT SOME PATH NOT ACCESSIBLE
+exit=1
+## SDP source modes before the build normalised them to 0755 (documented change)
+  x86_64/usr/lib/ldqnx-64.so.2 755 athelesh-b:athelesh-b
+  x86_64/lib/libsocket.so.4 755 athelesh-b:athelesh-b
+  x86_64/lib/libc.so.6 755 athelesh-b:athelesh-b
+  x86_64/lib/libgcc_s.so.1 744 athelesh-b:athelesh-b
+
+## diagnostic D1 (read-only): where qcmgr keeps imported image content on the target
+images
+logs
+pods
+/data/var/lib/containers/images:
+configurations
+layers
+manifests
+repositories.bak
+repositories.json
+repositories.tmp
+
+/data/var/lib/containers/logs:
+
+/data/var/lib/containers/pods:
+total 6334
+-rw-r-----  1 root root 474564 2026-11-27 12:21 sha256:1406f0c72b72c1bc903837d1c85cf2055c21483146221eb9a2485c7693bbadb2
+-rw-r-----  1 root root 477570 2026-11-27 12:21 sha256:3ea3aab6adbf79a4247413338fab10a22ac578d7ec895423b6896aa27fa055ed
+-rw-r-----  1 root root   6361 2026-11-27 18:49 sha256:61c4490a1b90ce01ef2c336651b1d8de588c86bd1e6769d5ad1efaf3d96ac19e
+-rw-r-----  1 root root 491526 2026-11-27 18:49 sha256:8788ddb46389623926555834a12b5d392adf468e59c1e25141cc26c3221557cf
+-rw-r-----  1 root root 897056 2026-12-02 14:43 sha256:8c8c1e1683c2092cdb11288632824e29b52b733386fce28755f8261bb6d345eb
+-rw-r-----  1 root root 896950 2026-12-02 14:43 sha256:ad058e51a51de5f1e6b08fea0b7f3c1690792756e7b3a2ee49e7e978b34fe305
+
+== layers/sha256:1406f0c72b72c1bc903837d1c85cf2055c21483146221eb9a2485c7693bbadb2
+-rw-r-----  1 root root 474564 2026-11-27 12:21 layers/sha256:1406f0c72b72c1bc903837d1c85cf2055c21483146221eb9a2485c7693bbadb2
+== layers/sha256:3ea3aab6adbf79a4247413338fab10a22ac578d7ec895423b6896aa27fa055ed
+-rw-r-----  1 root root 477570 2026-11-27 12:21 layers/sha256:3ea3aab6adbf79a4247413338fab10a22ac578d7ec895423b6896aa27fa055ed
+== layers/sha256:61c4490a1b90ce01ef2c336651b1d8de588c86bd1e6769d5ad1efaf3d96ac19e
+-rw-r-----  1 root root 6361 2026-11-27 18:49 layers/sha256:61c4490a1b90ce01ef2c336651b1d8de588c86bd1e6769d5ad1efaf3d96ac19e
+== layers/sha256:8788ddb46389623926555834a12b5d392adf468e59c1e25141cc26c3221557cf
+-rw-r-----  1 root root 491526 2026-11-27 18:49 layers/sha256:8788ddb46389623926555834a12b5d392adf468e59c1e25141cc26c3221557cf
+== layers/sha256:8c8c1e1683c2092cdb11288632824e29b52b733386fce28755f8261bb6d345eb
+-rw-r-----  1 root root 897056 2026-12-02 14:43 layers/sha256:8c8c1e1683c2092cdb11288632824e29b52b733386fce28755f8261bb6d345eb
+== layers/sha256:ad058e51a51de5f1e6b08fea0b7f3c1690792756e7b3a2ee49e7e978b34fe305
+-rw-r-----  1 root root 896950 2026-12-02 14:43 layers/sha256:ad058e51a51de5f1e6b08fea0b7f3c1690792756e7b3a2ee49e7e978b34fe305
+
+## attempt 1 (att1): local/netprobe-sdp:v1, config args ["--port","18080"], envs PATH/LD_LIBRARY_PATH, mount /dev/socket only
+   result: start refused; qrunc "posix_spawnp() failed: 'No such file or directory'" (results/logs/a7-net-attempt-20261202-201423.txt)
+## diagnostic D2 (static benign-work, same envs + /dev/socket mount, no args): Running (results/logs/a7-net-diag-static-20261202-201506.txt)
+   -> the /dev/socket mount and the envs do not break process creation.
+## diagnostic D1 (container created, not started; bundle prepared by qcmgr on the target):
+   rootfs keeps the image layout: usr/lib/ldqnx-64.so.2 -> /proc/boot/ldqnx-64.so.2, proc/boot/{ldqnx-64.so.2,libc.so.6,libgcc_s.so.1,libsocket.so.4} 0755;
+   the /dev/socket mount is realised as rootfs/dev/socket -> /dev/socket, OCI mount type "pathmanager-symlink"; root.readonly=true.
+   OCI bundle/config.json: "process":{"args":["--port","18080"], ... "user":{"uid":10,"gid":10}}  <-- NO "/netprobe_srv" entrypoint
+   (results/logs/a7-net-diag-rootfs-20261202-201515.txt; bundle config in a7-net-diag-rootfs-20261202-201547.txt)
+ROOT CAUSE (measured): qcmgr builds the OCI process.args from config.args ALONE, dropping the image ENTRYPOINT, so qrunc spawned argv[0]="--port"
+   -> posix_spawnp ENOENT. This applies to every earlier netprobe attempt (all passed config.args); the static images that started passed no args.
+   The QNX doc wording "args overrides the image Cmd" does not describe this behaviour (config.command would be needed alongside args).
+   The dangling-interpreter hypothesis was therefore never isolated by the earlier runs; it is tested below with argv fixed.

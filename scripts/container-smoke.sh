@@ -70,7 +70,7 @@ echo "precondition: ${REF} present with the locked image ID"
 pre="$(names_left)"
 [ -z "${pre}" ] || { echo "FAIL: leftover from an earlier run present: ${pre} (not touched)"; exit 1; }
 
-sed -e "s/@POD_NAME@/${POD}/" -e "s/@HOSTNAME@/ballast-smoke/" "${TPL}/pod.json.tmpl" > "${LOCAL}/pod.json"
+sed -e "s/@POD_NAME@/${POD}/" -e "s/@HOSTNAME@/ballast-smoke/" -e "s/@NETWORK_NAMESPACE@/0/" "${TPL}/pod.json.tmpl" > "${LOCAL}/pod.json"
 python3 -m json.tool "${LOCAL}/pod.json" > /dev/null
 "${T}" ssh root "mkdir -p ${STAGE} && chmod 700 ${STAGE}"
 "${T}" put root "${LOCAL}/pod.json" "${PODJ}"; staged=1
@@ -79,7 +79,8 @@ POD_ID="$("${T}" ssh root "qcmctl pod create -I ${PODJ}")"; created_pod=1
 echo "pod ${POD} created: ${POD_ID}"
 
 sed -e "s/@POD_ID@/${POD_ID}/" -e "s/@CTR_NAME@/${CTR}/" -e "s#@IMAGE_REF@#${REF}#" \
-    -e "s/@RUN_AS_USER@/${RUN_AS}/" -e "s/@RUN_AS_GROUP@/${RUN_AS}/" "${TPL}/container.json.tmpl" > "${LOCAL}/ctr.json"
+    -e "s/@RUN_AS_USER@/${RUN_AS}/" -e "s/@RUN_AS_GROUP@/${RUN_AS}/" \
+    -e "s/@COMMAND_MEMBER@//" -e "s/@ARGS_MEMBER@//" -e "s/@ENVS_MEMBER@//" -e "s/@MOUNTS_MEMBER@//" -e "s/@RESOURCES_MEMBER@//" "${TPL}/container.json.tmpl" > "${LOCAL}/ctr.json"
 python3 -m json.tool "${LOCAL}/ctr.json" > /dev/null
 "${T}" put root "${LOCAL}/ctr.json" "${CTRJ}"
 CID="$("${T}" ssh root "qcmctl container create -I ${CTRJ}")"; created_ctr=1

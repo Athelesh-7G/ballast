@@ -1,0 +1,22 @@
+sched_ctr step=identity pid=23752730 ppid=307220 uid=10 euid=10 gid=10 egid=10 num_cpu=4 mode=no-set-runmask cpu=-1
+sched_ctr step=schedget who=main_initial tid=1 rc=0 policy=RR priority=10
+sched_ctr step=runmask_read who=main_initial tid=1 rc=0 rb1_runmask=0xf rb1_inherit=0xf rb2_runmask=0xf rb2_inherit=0xf
+sched_ctr step=schedset who=main fifo=63 rc=0 errno=0(EOK)
+sched_ctr step=schedget who=main_after_schedset tid=1 rc=0 policy=FIFO priority=63
+sched_ctr step=schedset who=main fifo=70 rc=-1 errno=1(Operation not permitted)
+sched_ctr step=schedget who=main_after_schedset tid=1 rc=0 policy=FIFO priority=63
+sched_ctr step=set_runmask who=main skipped (no-set-runmask: no mask-changing call made)
+sched_ctr step=runmask_read who=main_after_runmask_step tid=1 rc=0 rb1_runmask=0xf rb1_inherit=0xf rb2_runmask=0xf rb2_inherit=0xf
+sched_ctr step=pthread_create fifo=50 rc=0(EOK) tid=2
+sched_ctr step=thread_start tid=2 requested_fifo=50
+sched_ctr step=schedget who=thread tid=2 rc=0 policy=FIFO priority=50
+sched_ctr step=runmask_read who=thread tid=2 rc=0 rb1_runmask=0xf rb1_inherit=0xf rb2_runmask=0xf rb2_inherit=0xf
+sched_ctr step=pthread_create fifo=55 rc=0(EOK) tid=3
+sched_ctr step=thread_start tid=3 requested_fifo=55
+sched_ctr step=schedget who=thread tid=3 rc=0 policy=FIFO priority=55
+sched_ctr step=runmask_read who=thread tid=3 rc=0 rb1_runmask=0xf rb1_inherit=0xf rb2_runmask=0xf rb2_inherit=0xf
+sched_ctr step=pthread_create fifo=60 rc=0(EOK) tid=4
+sched_ctr step=thread_start tid=4 requested_fifo=60
+sched_ctr step=schedget who=thread tid=4 rc=0 policy=FIFO priority=60
+sched_ctr step=runmask_read who=thread tid=4 rc=0 rb1_runmask=0xf rb1_inherit=0xf rb2_runmask=0xf rb2_inherit=0xf
+sched_ctr step=ready sleeping
