@@ -60,6 +60,7 @@ A failed result is a valid deliverable. A fabricated success is not.
 - A7 `scripts/a7-ham-inherit.sh`: runmask inheritance of HAM-started processes (S4).
 - A7b `scripts/a7-wlat.sh [opts] COND… | --cleanup`: runs `wlat_probe` trials (pin verify per condition; host pidin snapshots outside the measurement window); full series stays in ignored `results/raw/a7/full/`.
 - A7b `scripts/wlat-classify.py [FULL] [OUT]`: validity (topology, controller timestamps), overlap classification, per-trial and pooled tables, histograms and the manifest.
+- A7c `scripts/wlat-outliers.py [FULL] [MANIFEST] [OUT]`: verifies the full series against the manifest (mismatch = STOP), then lists every write > 1 ms and attributes it (fsync overlap, first write, no-fsync stall); outputs in `results/raw/a7/outliers/`.
 - The container runtime is added via `qnx-vm/local/snippets/system_files.custom` and `post_start.custom` (gate G1). Treat those snippets as working, versioned configuration.
 
 ## 7. Token and context efficiency
