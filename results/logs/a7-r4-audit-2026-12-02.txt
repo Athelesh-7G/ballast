@@ -1,0 +1,55 @@
+# A7 R4 (Part 2) audit 2026-12-02T20:44:30+05:30
+## 1 status
+?? qnx-vm/local/options
+?? qnx-vm/local/valgrind.files
+?? results/logs/a7-r4-audit-2026-12-02.txt
+unstaged-modified count: 0
+## 2 secret patterns on git diff --cached
+secret-hit lines: 0
+## 3 size/type/location per staged file
+staged files: 44, problems: 0
+## 4 name-status
+M	CLAUDE.md
+M	docs/PLAN_CHANGE_PROPOSALS.md
+M	docs/PLATFORM_FACTS.md
+M	docs/STEP_A_INVENTORY.md
+M	results/logs/a7-progress.txt
+A	results/logs/a7-wlat-20261202-202911.txt
+A	results/logs/a7-wlat-20261202-202930.txt
+A	results/logs/a7-wlat-classify-2026-12-02.txt
+A	results/logs/a7-wlat-idle-slow-writes-2026-12-02.txt
+A	results/logs/pin-20261202-202912-verify-30649.txt
+A	results/logs/pin-20261202-202931-verify-31395.txt
+A	results/logs/pin-20261202-203242-verify-33020.txt
+A	results/logs/pin-20261202-203554-verify-34610.txt
+A	results/logs/pin-20261202-203905-verify-36054.txt
+A	results/raw/a7/wlat/W-fsync-dirty-t1.fsync.csv
+A	results/raw/a7/wlat/W-fsync-dirty-t1.overlap_gt1ms.csv
+A	results/raw/a7/wlat/W-fsync-dirty-t2.fsync.csv
+A	results/raw/a7/wlat/W-fsync-dirty-t2.overlap_gt1ms.csv
+A	results/raw/a7/wlat/W-fsync-dirty-t3.fsync.csv
+A	results/raw/a7/wlat/W-fsync-dirty-t3.overlap_gt1ms.csv
+A	results/raw/a7/wlat/W-fsync-t1.fsync.csv
+A	results/raw/a7/wlat/W-fsync-t1.overlap_gt1ms.csv
+A	results/raw/a7/wlat/W-fsync-t2.fsync.csv
+A	results/raw/a7/wlat/W-fsync-t2.overlap_gt1ms.csv
+A	results/raw/a7/wlat/W-fsync-t3.fsync.csv
+A	results/raw/a7/wlat/W-fsync-t3.overlap_gt1ms.csv
+A	results/raw/a7/wlat/W-idle-t1.fsync.csv
+A	results/raw/a7/wlat/W-idle-t1.overlap_gt1ms.csv
+A	results/raw/a7/wlat/W-idle-t2.fsync.csv
+A	results/raw/a7/wlat/W-idle-t2.overlap_gt1ms.csv
+A	results/raw/a7/wlat/W-idle-t3.fsync.csv
+A	results/raw/a7/wlat/W-idle-t3.overlap_gt1ms.csv
+A	results/raw/a7/wlat/W-shm-t1.fsync.csv
+A	results/raw/a7/wlat/W-shm-t1.overlap_gt1ms.csv
+A	results/raw/a7/wlat/W-shm-t2.fsync.csv
+A	results/raw/a7/wlat/W-shm-t2.overlap_gt1ms.csv
+A	results/raw/a7/wlat/W-shm-t3.fsync.csv
+A	results/raw/a7/wlat/W-shm-t3.overlap_gt1ms.csv
+A	results/raw/a7/wlat/hist.csv
+A	results/raw/a7/wlat/manifest.csv
+A	results/raw/a7/wlat/summary.md
+A	scripts/a7-wlat.sh
+A	scripts/wlat-classify.py
+A	workloads/probes/wlat_probe.c

@@ -1,0 +1,9 @@
+# A7 Part 2: timing of B writes > 1 ms in W-idle and of the worst writes in W-fsync (E-Q; from results/raw/a7/full)
+W-idle-t1.b.csv writes>1ms: 12 | >10ms at t (s) since T0 [duration ms]: 3.95[45.7], 13.95[43.8], 23.95[45.9], 37.48[50.9], 40.95[44.0], 43.95[45.3], 57.54[52.8]
+   gaps between >10ms writes (s): [10.0, 10.0, 13.53, 3.47, 3.0, 13.59]
+W-idle-t2.b.csv writes>1ms: 8 | >10ms at t (s) since T0 [duration ms]: 7.11[39.8], 33.78[50.4], 43.83[52.3], 53.89[51.9]
+   gaps between >10ms writes (s): [26.67, 10.05, 10.05]
+W-idle-t3.b.csv writes>1ms: 7 | >10ms at t (s) since T0 [duration ms]: 10.14[53.3], 20.20[50.8], 30.25[51.6], 40.31[50.1], 50.36[50.6]
+   gaps between >10ms writes (s): [10.06, 10.05, 10.05, 10.05]
+W-fsync-t2.b.csv writes>1ms: 600 | >10ms at t (s) since T0 [duration ms]: 0.00[53.9], 13.60[10.6]
+   gaps between >10ms writes (s): [13.6]

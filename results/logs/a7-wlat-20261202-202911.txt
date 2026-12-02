@@ -1,0 +1,8 @@
+# a7-wlat.sh 2026-12-02T20:29:11+05:30 args=--dur-s 5 --trials 1 W-fsync-dirty
+# a7-wlat boot a971978383839555ffb99129ce82daf8 dur=5s trials=1 b_period=2000us a_period=100ms conds=W-fsync-dirty
+probe sha256 local=4dc2688b5b07ffc5347951aa2fc9a793819d3f40880f39a6a3fa2139aa66da46 target=4dc2688b5b07ffc5347951aa2fc9a793819d3f40880f39a6a3fa2139aa66da46
+== condition W-fsync-dirty: pin VERDICT: TIMING-READY
+-- trial W-fsync-dirty-t1 start 2026-12-02T20:29:12+05:30
+   wlat_probe done cond=W-fsync-dirty b_writes=2500 a_fsyncs=50 spurious_wakes=0 go_rc=0 release_rc=0 exit=0 
+no wlat_probe process
+a7-wlat exit=0 (log results/logs/a7-wlat-20261202-202911.txt)

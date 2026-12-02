@@ -58,6 +58,8 @@ A failed result is a valid deliverable. A fabricated success is not.
 - A7 `scripts/a7-net.sh attempt|diag-rootfs|diag-static|n1|n2|n3`: networked-container attempts and the pod-IP measurements.
 - A7 `scripts/a7-placement.sh` + `scripts/a7-placement-report.py`: P/D/A/O placement matrix and the four-value mask-unchanged proofs.
 - A7 `scripts/a7-ham-inherit.sh`: runmask inheritance of HAM-started processes (S4).
+- A7b `scripts/a7-wlat.sh [opts] COND… | --cleanup`: runs `wlat_probe` trials (pin verify per condition; host pidin snapshots outside the measurement window); full series stays in ignored `results/raw/a7/full/`.
+- A7b `scripts/wlat-classify.py [FULL] [OUT]`: validity (topology, controller timestamps), overlap classification, per-trial and pooled tables, histograms and the manifest.
 - The container runtime is added via `qnx-vm/local/snippets/system_files.custom` and `post_start.custom` (gate G1). Treat those snippets as working, versioned configuration.
 
 ## 7. Token and context efficiency
