@@ -1,0 +1,119 @@
+# A8c Task 6 validity review, 2026-12-03T15:32:49+05:30
+## V1 runs: every raw run dir is in summary.json, and valid or reported
+raw run dirs 14 summary runs 14 same set True valid 14
+a8c-WA1n-20261203T145250 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback - variant_restored -
+a8c-WA1n-20261203T145656 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback - variant_restored -
+a8c-WA1n-20261203T150102 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback - variant_restored -
+a8c-WA1s-20261203T145453 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback - variant_restored -
+a8c-WA1s-20261203T145859 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback - variant_restored -
+a8c-WA1s-20261203T150305 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback - variant_restored -
+a8c-WA2-20261203T150508 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback - variant_restored -
+a8c-WA3-20261203T150712 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback - variant_restored -
+a8c-WB-20261203T150916 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback - variant_restored -
+a8c-WB-20261203T151120 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback - variant_restored -
+a8c-WB-20261203T151325 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback - variant_restored -
+a8c-WC-20261203T151529 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback OK variant_restored TIMING-READY
+a8c-WC-20261203T151734 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback OK variant_restored TIMING-READY
+a8c-WC-20261203T151938 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback OK variant_restored TIMING-READY
+## V2 outputs complete (rows exclude '#' header lines and the column header)
+a8c-WA1n-20261203T145250 ballast_diag_a8c-WA1n-20261203T145250_wake_cpu1.csv wake_rows=1 host=
+a8c-WA1n-20261203T145656 ballast_diag_a8c-WA1n-20261203T145656_wake_cpu1.csv wake_rows=1 host=
+a8c-WA1n-20261203T150102 ballast_diag_a8c-WA1n-20261203T150102_wake_cpu1.csv wake_rows=1 host=
+a8c-WA1s-20261203T145453 ballast_diag_a8c-WA1s-20261203T145453_wake_cpu1.csv wake_rows=1 host=events.csv host.csv meta.txt 
+a8c-WA1s-20261203T145859 ballast_diag_a8c-WA1s-20261203T145859_wake_cpu1.csv wake_rows=1 host=events.csv host.csv meta.txt 
+a8c-WA1s-20261203T150305 ballast_diag_a8c-WA1s-20261203T150305_wake_cpu1.csv wake_rows=1 host=events.csv host.csv meta.txt 
+a8c-WA2-20261203T150508 ballast_diag_a8c-WA2-20261203T150508_wake_cpu2.csv wake_rows=1 host=events.csv host.csv meta.txt 
+a8c-WA3-20261203T150712 ballast_diag_a8c-WA3-20261203T150712_wake_cpu3.csv wake_rows=1 host=events.csv host.csv meta.txt 
+a8c-WB-20261203T150916 ballast_diag_a8c-WB-20261203T150916_wake_cpu1.csv wake_rows=1 host=events.csv host.csv meta.txt 
+a8c-WB-20261203T151120 ballast_diag_a8c-WB-20261203T151120_wake_cpu1.csv wake_rows=1 host=events.csv host.csv meta.txt 
+a8c-WB-20261203T151325 ballast_diag_a8c-WB-20261203T151325_wake_cpu1.csv wake_rows=1 host=events.csv host.csv meta.txt 
+a8c-WC-20261203T151529 ballast_diag_a8c-WC-20261203T151529_wake_cpu1.csv wake_rows=1 host=events.csv host.csv meta.txt 
+a8c-WC-20261203T151734 ballast_diag_a8c-WC-20261203T151734_wake_cpu1.csv wake_rows=1 host=events.csv host.csv meta.txt 
+a8c-WC-20261203T151938 ballast_diag_a8c-WC-20261203T151938_wake_cpu1.csv wake_rows=1 host=events.csv host.csv meta.txt 
+13190 raw-manifest.sha256
+87460 summary.json
+10739 summary.md
+4858 vcpu-map.json
+## V3 summary.json recomputed into a scratch dir and compared byte for byte
+wrote <SCRATCH>/recompute/summary.json and summary.md (14 runs)
+summary.json IDENTICAL
+summary.md IDENTICAL
+## V4 numbers recomputed independently with awk/sort on the raw CSVs (rows starting 'c'; column 4 = lateness_us)
+A1s pooled wakes > 1000 us: 0  (summary: 8)
+C run 151734 wakes > 2000 us: 0  (summary: 11)
+B run 150916 max lateness us: lateness_us  (summary: 686)
+A1s pooled p99.9 nearest rank (rank ceil(0.999*36000)=35964):   (summary: 847)
+## V5 every A8c doc number traced to summary.json / vcpu-map.json / config / task3 log
+VEHICLE_HARNESS §13.2-13.5 == renderer output (from summary.json, vcpu-map.json): True
+PLATFORM_FACTS A8c rows present verbatim: True
+PLAN_CHANGE_PROPOSALS P-A8-7 A8c block present verbatim: True | P-A8-8 note present verbatim: True
+numeric tokens in generated doc text: 950 distinct: 350
+tokens not found in summary.json / vcpu-map.json / wake.json / task3 log: []
+## V6 standard pinning restored
+VERDICT: TIMING-READY
+## end
+
+NOTE 2026-12-03T15:33:13+05:30: the run above had a bug in the CHECK script, not in the data: V2/V4 selected data rows with $1=="c", but 'c' is the column-header name (data rows start with the integer wake index), so V2 counted 1 row and V4 printed 0/empty. Fixed the filter to $1 ~ /^[0-9]+$/ and re-ran every check below. V1, V3, V5, V6 above are unaffected.
+
+# A8c Task 6 validity review, 2026-12-03T15:33:13+05:30
+## V1 runs: every raw run dir is in summary.json, and valid or reported
+raw run dirs 14 summary runs 14 same set True valid 14
+a8c-WA1n-20261203T145250 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback - variant_restored -
+a8c-WA1n-20261203T145656 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback - variant_restored -
+a8c-WA1n-20261203T150102 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback - variant_restored -
+a8c-WA1s-20261203T145453 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback - variant_restored -
+a8c-WA1s-20261203T145859 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback - variant_restored -
+a8c-WA1s-20261203T150305 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback - variant_restored -
+a8c-WA2-20261203T150508 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback - variant_restored -
+a8c-WA3-20261203T150712 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback - variant_restored -
+a8c-WB-20261203T150916 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback - variant_restored -
+a8c-WB-20261203T151120 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback - variant_restored -
+a8c-WB-20261203T151325 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback - variant_restored -
+a8c-WC-20261203T151529 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback OK variant_restored TIMING-READY
+a8c-WC-20261203T151734 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback OK variant_restored TIMING-READY
+a8c-WC-20261203T151938 valid | timing_before TIMING-READY timing_after TIMING-READY run_exit 0 target_clean yes variant_readback OK variant_restored TIMING-READY
+## V2 outputs complete (rows whose column 1 is the integer wake index)
+a8c-WA1n-20261203T145250 ballast_diag_a8c-WA1n-20261203T145250_wake_cpu1.csv wake_rows=12000 host=
+a8c-WA1n-20261203T145656 ballast_diag_a8c-WA1n-20261203T145656_wake_cpu1.csv wake_rows=12000 host=
+a8c-WA1n-20261203T150102 ballast_diag_a8c-WA1n-20261203T150102_wake_cpu1.csv wake_rows=12000 host=
+a8c-WA1s-20261203T145453 ballast_diag_a8c-WA1s-20261203T145453_wake_cpu1.csv wake_rows=12000 host=events.csv host.csv meta.txt 
+a8c-WA1s-20261203T145859 ballast_diag_a8c-WA1s-20261203T145859_wake_cpu1.csv wake_rows=12000 host=events.csv host.csv meta.txt 
+a8c-WA1s-20261203T150305 ballast_diag_a8c-WA1s-20261203T150305_wake_cpu1.csv wake_rows=12000 host=events.csv host.csv meta.txt 
+a8c-WA2-20261203T150508 ballast_diag_a8c-WA2-20261203T150508_wake_cpu2.csv wake_rows=12000 host=events.csv host.csv meta.txt 
+a8c-WA3-20261203T150712 ballast_diag_a8c-WA3-20261203T150712_wake_cpu3.csv wake_rows=12000 host=events.csv host.csv meta.txt 
+a8c-WB-20261203T150916 ballast_diag_a8c-WB-20261203T150916_wake_cpu1.csv wake_rows=12000 host=events.csv host.csv meta.txt 
+a8c-WB-20261203T151120 ballast_diag_a8c-WB-20261203T151120_wake_cpu1.csv wake_rows=12000 host=events.csv host.csv meta.txt 
+a8c-WB-20261203T151325 ballast_diag_a8c-WB-20261203T151325_wake_cpu1.csv wake_rows=12000 host=events.csv host.csv meta.txt 
+a8c-WC-20261203T151529 ballast_diag_a8c-WC-20261203T151529_wake_cpu1.csv wake_rows=12000 host=events.csv host.csv meta.txt 
+a8c-WC-20261203T151734 ballast_diag_a8c-WC-20261203T151734_wake_cpu1.csv wake_rows=12000 host=events.csv host.csv meta.txt 
+a8c-WC-20261203T151938 ballast_diag_a8c-WC-20261203T151938_wake_cpu1.csv wake_rows=12000 host=events.csv host.csv meta.txt 
+13190 raw-manifest.sha256
+87460 summary.json
+10739 summary.md
+4858 vcpu-map.json
+## V3 summary.json recomputed into a scratch dir and compared byte for byte
+wrote <SCRATCH>/recompute/summary.json and summary.md (14 runs)
+summary.json IDENTICAL
+summary.md IDENTICAL
+## V4 numbers recomputed independently with awk/sort on the raw CSVs (rows whose column 1 is the integer wake index; column 4 = lateness_us)
+A1s pooled wakes > 1000 us: 8  (summary: 8)
+C run 151734 wakes > 2000 us: 11  (summary: 11)
+B run 150916 max lateness us: 686  (summary: 686)
+A1s pooled p99.9 nearest rank (rank ceil(0.999*36000)=35964): 847  (summary: 847)
+## V5 every A8c doc number traced to summary.json / vcpu-map.json / config / task3 log
+VEHICLE_HARNESS §13.2-13.5 == renderer output (from summary.json, vcpu-map.json): True
+PLATFORM_FACTS A8c rows present verbatim: True
+PLAN_CHANGE_PROPOSALS P-A8-7 A8c block present verbatim: True | P-A8-8 note present verbatim: True
+numeric tokens in generated doc text: 950 distinct: 350
+tokens not found in summary.json / vcpu-map.json / wake.json / task3 log: []
+## V6 standard pinning restored
+VERDICT: TIMING-READY
+## end
+
+NOTE 2026-12-03T15:33:38+05:30: the doc renderers and checks moved from the session scratch directory into scripts/lib/a8c-docs/ (content unchanged except headers and the script-relative path); V5 re-run from there:
+VEHICLE_HARNESS §13.2-13.5 == renderer output (from summary.json, vcpu-map.json): True
+PLATFORM_FACTS A8c rows present verbatim: True
+PLAN_CHANGE_PROPOSALS P-A8-7 A8c block present verbatim: True | P-A8-8 note present verbatim: True
+numeric tokens in generated doc text: 950 distinct: 350
+tokens not found in summary.json / vcpu-map.json / wake.json / task3 log: []
+NOTE 2026-12-03T15:34:08+05:30: the session scratch directory path in this file was replaced by <SCRATCH> (privacy; no result changed).

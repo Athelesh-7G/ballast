@@ -1,0 +1,219 @@
+{
+ "comm_by_tid": {
+  "38415": "qemu-system-x86",
+  "6131": "qemu-system-x86",
+  "6132": "qemu-system-x86",
+  "6137": "qemu-system-x86",
+  "6139": "qemu-system-x86",
+  "6140": "qemu-system-x86",
+  "6141": "qemu-system-x86",
+  "6143": "kvm-nx-lpage-re"
+ },
+ "fraction": 0.8,
+ "generated_by": "scripts/vcpu-map.py",
+ "mapping_guest_cpu_to_tid": {
+  "0": 6137,
+  "1": 6139,
+  "2": 6140,
+  "3": 6141
+ },
+ "note": "OBSERVED for this QEMU process only (pid and start time above); it can change after a QEMU restart.",
+ "per_trial_identification": {
+  "0": [
+   [
+    6137,
+    "ok"
+   ],
+   [
+    6137,
+    "ok"
+   ]
+  ],
+  "1": [
+   [
+    6139,
+    "ok"
+   ],
+   [
+    6139,
+    "ok"
+   ]
+  ],
+  "2": [
+   [
+    6140,
+    "ok"
+   ],
+   [
+    6140,
+    "ok"
+   ]
+  ],
+  "3": [
+   [
+    6141,
+    "ok"
+   ],
+   [
+    6141,
+    "ok"
+   ]
+  ]
+ },
+ "qemu_comm": "qemu-system-x86",
+ "qemu_pid": 6131,
+ "qemu_start_time_ticks": "17344",
+ "raw_dir": "results/raw/a8c/vcpumap-20261203T144711",
+ "readback_failed_trials": [],
+ "repeats": 2,
+ "spin_s": 10,
+ "spinner_prio": 5,
+ "status": "ok",
+ "timing_after": "TIMING-READY",
+ "timing_before": "TIMING-READY",
+ "trials": [
+  {
+   "guest_exit": "0",
+   "host_window_ns": 10156500297,
+   "k": 0,
+   "placement": "# placement=uid=0 cpu=0 prio=5 runmask_set=0(EOK) run=0x1 inherit=0x1 setsched=0(EOK) policy=FIFO prio=5 -> OK",
+   "rep": 1,
+   "run_id": "a8c-map-20261203T144711-k0-r1",
+   "run_time_delta_ns_by_tid": {
+    "6131": 1879385,
+    "6132": 0,
+    "6137": 10018556200,
+    "6139": 43004154,
+    "6140": 31291391,
+    "6141": 14043682,
+    "6143": 0
+   }
+  },
+  {
+   "guest_exit": "0",
+   "host_window_ns": 10158531589,
+   "k": 1,
+   "placement": "# placement=uid=0 cpu=1 prio=5 runmask_set=0(EOK) run=0x2 inherit=0x2 setsched=0(EOK) policy=FIFO prio=5 -> OK",
+   "rep": 1,
+   "run_id": "a8c-map-20261203T144711-k1-r1",
+   "run_time_delta_ns_by_tid": {
+    "38415": 227786,
+    "6131": 1799194,
+    "6132": 0,
+    "6137": 44730251,
+    "6139": 10011503620,
+    "6140": 26257410,
+    "6141": 9555504,
+    "6143": 0
+   }
+  },
+  {
+   "guest_exit": "0",
+   "host_window_ns": 10160054821,
+   "k": 2,
+   "placement": "# placement=uid=0 cpu=2 prio=5 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=5 -> OK",
+   "rep": 1,
+   "run_id": "a8c-map-20261203T144711-k2-r1",
+   "run_time_delta_ns_by_tid": {
+    "38415": 227256,
+    "6131": 1956576,
+    "6132": 0,
+    "6137": 53516975,
+    "6139": 41539964,
+    "6140": 10007890625,
+    "6141": 9398860,
+    "6143": 0
+   }
+  },
+  {
+   "guest_exit": "0",
+   "host_window_ns": 10155429167,
+   "k": 3,
+   "placement": "# placement=uid=0 cpu=3 prio=5 runmask_set=0(EOK) run=0x8 inherit=0x8 setsched=0(EOK) policy=FIFO prio=5 -> OK",
+   "rep": 1,
+   "run_id": "a8c-map-20261203T144711-k3-r1",
+   "run_time_delta_ns_by_tid": {
+    "38415": 273714,
+    "6131": 1722264,
+    "6132": 0,
+    "6137": 47047011,
+    "6139": 51892696,
+    "6140": 17765959,
+    "6141": 10001280696,
+    "6143": 0
+   }
+  },
+  {
+   "guest_exit": "0",
+   "host_window_ns": 10157976866,
+   "k": 0,
+   "placement": "# placement=uid=0 cpu=0 prio=5 runmask_set=0(EOK) run=0x1 inherit=0x1 setsched=0(EOK) policy=FIFO prio=5 -> OK",
+   "rep": 2,
+   "run_id": "a8c-map-20261203T144711-k0-r2",
+   "run_time_delta_ns_by_tid": {
+    "38415": 231361,
+    "6131": 1855780,
+    "6132": 0,
+    "6137": 10017632263,
+    "6139": 48591064,
+    "6140": 29401359,
+    "6141": 14256268,
+    "6143": 0
+   }
+  },
+  {
+   "guest_exit": "0",
+   "host_window_ns": 10159773232,
+   "k": 1,
+   "placement": "# placement=uid=0 cpu=1 prio=5 runmask_set=0(EOK) run=0x2 inherit=0x2 setsched=0(EOK) policy=FIFO prio=5 -> OK",
+   "rep": 2,
+   "run_id": "a8c-map-20261203T144711-k1-r2",
+   "run_time_delta_ns_by_tid": {
+    "38415": 217000,
+    "6131": 1619732,
+    "6132": 0,
+    "6137": 49090145,
+    "6139": 10010574389,
+    "6140": 46248564,
+    "6141": 12596869,
+    "6143": 0
+   }
+  },
+  {
+   "guest_exit": "0",
+   "host_window_ns": 10157913477,
+   "k": 2,
+   "placement": "# placement=uid=0 cpu=2 prio=5 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=5 -> OK",
+   "rep": 2,
+   "run_id": "a8c-map-20261203T144711-k2-r2",
+   "run_time_delta_ns_by_tid": {
+    "38415": 208749,
+    "6131": 1768244,
+    "6132": 0,
+    "6137": 54566429,
+    "6139": 43295771,
+    "6140": 10008487512,
+    "6141": 11959825,
+    "6143": 0
+   }
+  },
+  {
+   "guest_exit": "0",
+   "host_window_ns": 10160964934,
+   "k": 3,
+   "placement": "# placement=uid=0 cpu=3 prio=5 runmask_set=0(EOK) run=0x8 inherit=0x8 setsched=0(EOK) policy=FIFO prio=5 -> OK",
+   "rep": 2,
+   "run_id": "a8c-map-20261203T144711-k3-r2",
+   "run_time_delta_ns_by_tid": {
+    "38415": 217498,
+    "6131": 1972486,
+    "6132": 0,
+    "6137": 50126365,
+    "6139": 46226889,
+    "6140": 16659127,
+    "6141": 10001412402,
+    "6143": 0
+   }
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+# A8c wake run a8c-WA3-20261203T150712: condition A3; host 2026-12-03T15:07:12+05:30
+--- target check before
+check: processes:
+  none
+check: /dev/shmem diag files:
+  none
+target copies verified (sha256): wakeprobe spinhot
+host sampler started (pid 44828)
+--- target
+probe run a8c-WA3-20261203T150712 cpu 3 prio 60 dur 120s period 10000us; boot_id dfcaefeb06093e6fbd4805558676ad33
+wakeprobe exit=0
+--- leftovers
+no diag processes
+--- outputs
+SHA2-256(/dev/shmem/ballast_diag_a8c-WA3-20261203T150712_wake_cpu3.csv)= b0e7978f2135dbcf73684357a55da59476346c55a02d8a8e16205aa2e727e00d
+fetched ballast_diag_a8c-WA3-20261203T150712_wake_cpu3.csv sha256 b0e7978f2135dbcf73684357a55da59476346c55a02d8a8e16205aa2e727e00d (verified; target copy removed)
+--- target check after
+check: processes:
+  none
+check: /dev/shmem diag files:
+  none
+timing before TIMING-READY (results/logs/pin-20261203-150712-verify-44486.txt); after TIMING-READY (results/logs/pin-20261203-150915-verify-45012.txt)

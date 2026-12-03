@@ -418,3 +418,152 @@ The [GATE] reference is a C0 pinned maximum of about 1.45–2.0 ms; every e2e ma
 | host irq affinity away from 0, 2, 4, 6 | sudo | medium (system-wide) |
 | `isolcpus` / `nohz_full` for 0, 2, 4, 6 | sudo, kernel command line, reboot | medium; affects the whole host |
 | fixed frequency / limited C-states (cpupower, `min_freq`, `intel_idle.max_cstate`) | sudo; the last needs a reboot | medium; thermal and power |
+
+## 13. Idle-wake attribution (A8c)
+
+### 13.1 Pre-registered grouping and decision boundaries (copied verbatim from Prompt 12 Amendment 1 items 4 and 5; written before any A8c wake run; not to be changed afterwards)
+
+EXPERIMENT GROUPING (Task 5) - fixed here, copy verbatim into docs/VEHICLE_HARNESS.md BEFORE any run
+ Datasets (each run is 120 s, 12000 wakes):
+ - W-A1s (PRIMARY): wakeprobe on guest CPU 1, standard pinning, host sampler ON: 3 runs.
+ - W-A1n: wakeprobe on guest CPU 1, standard pinning, host sampler OFF: 3 runs (alternate n,s,n,s,n,s as in Task 5.2).
+ - W-A2 and W-A3 (EXPLORATORY): guest CPU 2 and CPU 3, sampler ON, 1 run each. Never pooled with anything.
+ - W-B (keep-hot, sampler ON): 3 runs. W-C (variant V-A, sampler ON): 3 runs.
+ Comparisons (the only ones allowed):
+ - W-B vs W-A1s; W-C vs W-A1s; W-A1s vs W-A1n (the sampler effect). Nothing else is pooled or compared; CPU 2 and CPU 3 are reported alone.
+ - Report every individual run and the pooled result only within its own dataset.
+ Metrics: PRIMARY threshold = wake lateness > 1000 us; SECONDARY threshold = > 500 us (reported beside it, same treatment). For each dataset: wake count, events above 500, 1000, 1500, 2000 us, p50, p99, p99.9, max, the rate per 100000 wakes with an exact Poisson 95% interval.
+ Rate ratios: for two datasets with event counts k1, k2 and exposures n1, n2 (wakes), give the rate ratio r1/r2 with an exact 95% interval from the conditional binomial: p = k1/(k1+k2) with a Clopper-Pearson interval, ratio = (p/(1-p)) * (n2/n1). If k1+k2 = 0 or k2 = 0, state "not estimable" and give the bound that the data allow. Implement with the standard library and test against known values.
+
+DECISION BOUNDARIES (replaces R1 to R5; write verbatim into docs/VEHICLE_HARNESS.md before any run; they must not be changed afterwards)
+ For every comparison report the actual rates, the rate ratio and the intervals. Then classify each comparison by these numerical boundaries only (no "met / not met" wording):
+ - Idle-wake hypothesis, comparison A1s against the harness (A8 R-A, A8b H-3n, A8b H-3s, each separately, same threshold and metric definition, state any difference in the definition): SUPPORTED if the A1s rate interval overlaps or lies above the harness rate interval (the probe, which does no work, shows at least as much tail as the harness); CONTRADICTED if the upper bound of the A1s interval is below the lower bound of the harness interval; otherwise INCONCLUSIVE.
+ - W-B vs W-A1s: "keep-hot REDUCES the tail" only if the W-B interval lies entirely below the W-A1s interval; "keep-hot does NOT reduce it" only if the W-B interval overlaps or lies above; if either group is underpowered, INCONCLUSIVE.
+ - W-C vs W-A1s: same rule for 1:1 pinning.
+ - W-A1s vs W-A1n: same rule for the sampler effect.
+ UNDERPOWERED rule: APPLIED SEPARATELY to each dataset and threshold. A dataset with fewer than 10 events above the threshold is UNDERPOWERED for that threshold; any comparison that involves it is INCONCLUSIVE. NEVER combine sampler-on and sampler-off runs, or different guest CPUs, to reach 10 events. If the primary dataset W-A1s is underpowered at 1000 us, report it honestly and recommend (do not run) how many additional runs the observed rate would need.
+ The evidence statement for the hypothesis is limited to: supports, contradicts, or inconclusive, with the numbers. Causes stay [UNVERIFIED].
+
+**Recorded before the runs** (`results/logs/a8c-progress.txt`, "RULES WRITTEN" line, with this file's sha256 at that moment).
+
+### 13.2 Instruments and runs (A8c)
+
+- **vCPU mapping** (`scripts/vcpu-map.py`, logic `scripts/lib/vcpumap.py`): QEMU uses KVM (`--enable-kvm`; the process holds `kvm-vcpu:0..3` descriptors), `-smp 4`. Every QEMU thread is named `qemu-system-x86`, so the names do not carry the vCPU index. A FIFO 5 spinner pinned in turn to each guest CPU for 10 s, twice. Observed mapping, guest CPU → QEMU tid: 0 → 6137, 1 → 6139, 2 → 6140, 3 → 6141, the same in both repeats (`results/qnx/a8c/vcpu-map.json`). It is valid only for QEMU pid 6131 with start time 17344; it can change after a restart.
+- **wakeprobe** (`vehicle/diag/wakeprobe.c`, logic `vehicle/diag/wp_logic.c`): FIFO 60 on one guest CPU (read back). It sleeps on an absolute 10 ms schedule via `bvq_sleep_until_us`, which is `clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME)`, and does no work. It records lateness = `bvq_now_us()` − target. This is lka_steer's definition (`vehicle/lka_steer/lka_steer.c:119-121`; `scripts/analyze-harness.py:206`, `ts_us − release_us`).
+- **spinhot** (`vehicle/diag/spinhot.c`): spins at FIFO 1 on the same CPU so that vCPU never halts. It stops on a signal and has a safety bound of duration + 60 s (`config/wake.json`). Diagnostic only.
+- **Runs** (`scripts/run-wake.sh`, `config/wake.json`): 120 s and 12000 wakes each. Every run has TIMING-READY before and after, the target checked clean, and the output checked by sha256.
+- **W-C (variant V-A):** `taskset -pc` per vCPU tid, mapping guest CPU k to host CPU 0, 2, 4, 6 respectively; this needs no sudo. Every TID's `Cpus_allowed_list` is read back and stored in `results/raw/a8c/<run>/variant-readback.txt`. The standard pinning is restored by `scripts/pin-qemu.sh` after each run (also from a trap) and verified TIMING-READY.
+- **Order:** n, s, n, s, n, s, then A2, A3, B ×3, C ×3 (`results/logs/a8c-runs-sequence.txt`). All 14 of 14 runs are valid (`results/qnx/a8c/summary.json` → `runs[].validity`).
+
+### 13.3 Results (numbers from `results/qnx/a8c/summary.json`, generated by `scripts/analyze-wake.py`)
+
+| dataset | runs | wakes | >500 | >1000 | >1500 | >2000 | p50 | p99 | p99.9 | max | rate >1000 per 100k [95 %] |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| A1n | 3 | 36000 | 36000 | 37 | 18 | 3 | 729 | 810 | 1041 | 3410 | 102.78 [72.37, 141.67] |
+| A1s | 3 | 36000 | 36000 | 8 | 2 | 2 | 737 | 816 | 847 | 5834 | 22.22 [9.59, 43.79] |
+| A2 | 1 | 12000 | 12000 | 3 | 3 | 0 | 786 | 850 | 893 | 1964 | 25.00 [5.16, 73.06] |
+| A3 | 1 | 12000 | 12000 | 2 | 0 | 0 | 800 | 866 | 902 | 1112 | 16.67 [2.02, 60.21] |
+| B | 3 | 36000 | 36000 | 3 | 0 | 0 | 653 | 675 | 679 | 1204 | 8.33 [1.72, 24.35] |
+| C | 3 | 36000 | 36000 | 53 | 36 | 26 | 878 | 943 | 1465 | 3647 | 147.22 [110.28, 192.57] |
+| A8 R-A | 3 | 18000 | 26 | 8 | 5 | 4 | 272 | 409 | 514 | 2912 | 44.44 [19.19, 87.57] |
+| A8b H-3n | 3 | 18000 | 6 | 2 | 2 | 1 | 238 | 361 | 446 | 2207 | 11.11 [1.35, 40.14] |
+| A8b H-3s | 3 | 18000 | 7 | 5 | 0 | 0 | 248 | 353 | 426 | 1347 | 27.78 [9.02, 64.82] |
+
+Per run (µs):
+
+| run | condition | guest CPU | wakes | >500 | >1000 | >1500 | >2000 | p50 | p99 | p99.9 | max |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| a8c-WA1n-20261203T145250 | A1n | 1 | 12000 | 12000 | 30 | 14 | 3 | 690 | 789 | 1551 | 3410 |
+| a8c-WA1n-20261203T145656 | A1n | 1 | 12000 | 12000 | 4 | 3 | 0 | 733 | 788 | 836 | 1783 |
+| a8c-WA1n-20261203T150102 | A1n | 1 | 12000 | 12000 | 3 | 1 | 0 | 766 | 821 | 865 | 1627 |
+| a8c-WA1s-20261203T145453 | A1s | 1 | 12000 | 12000 | 6 | 1 | 1 | 701 | 771 | 850 | 5834 |
+| a8c-WA1s-20261203T145859 | A1s | 1 | 12000 | 12000 | 0 | 0 | 0 | 740 | 799 | 825 | 877 |
+| a8c-WA1s-20261203T150305 | A1s | 1 | 12000 | 12000 | 2 | 1 | 1 | 771 | 831 | 850 | 2035 |
+| a8c-WA2-20261203T150508 | A2 | 2 | 12000 | 12000 | 3 | 3 | 0 | 786 | 850 | 893 | 1964 |
+| a8c-WA3-20261203T150712 | A3 | 3 | 12000 | 12000 | 2 | 0 | 0 | 800 | 866 | 902 | 1112 |
+| a8c-WB-20261203T150916 | B | 1 | 12000 | 12000 | 0 | 0 | 0 | 637 | 649 | 667 | 686 |
+| a8c-WB-20261203T151120 | B | 1 | 12000 | 12000 | 0 | 0 | 0 | 653 | 663 | 681 | 745 |
+| a8c-WB-20261203T151325 | B | 1 | 12000 | 12000 | 3 | 0 | 0 | 668 | 675 | 680 | 1204 |
+| a8c-WC-20261203T151529 | C | 1 | 12000 | 12000 | 10 | 7 | 5 | 861 | 926 | 964 | 3539 |
+| a8c-WC-20261203T151734 | C | 1 | 12000 | 12000 | 23 | 16 | 11 | 876 | 942 | 1885 | 3647 |
+| a8c-WC-20261203T151938 | C | 1 | 12000 | 12000 | 20 | 13 | 10 | 894 | 954 | 1703 | 3103 |
+
+Host, per QEMU vCPU thread (E-H; min–max over the dataset's runs; reported only, not used in any classification):
+
+| dataset | guest CPU (tid) | run_delay ms/s | max run_delay ms per 100 ms | migrations | non-voluntary cs/s |
+|---|---|---|---|---|---|
+| A1n | no host sampler in this condition | | | | |
+| A1s | 0 (6137) | 0.029–0.038 | 0.115–0.28 | 32–92 | 0.01–0.07 |
+| A1s | 1 (6139) | 0.142–0.23 | 0.275–5.254 | 64–177 | 0.01–0.07 |
+| A1s | 2 (6140) | 0.006–0.029 | 0.086–2.831 | 21–60 | 0.01–0.02 |
+| A1s | 3 (6141) | 0.006–0.01 | 0.134–0.271 | 37–48 | 0.0–0.02 |
+| A2 | 0 (6137) | 0.042–0.042 | 0.147–0.147 | 43–43 | 0.01–0.01 |
+| A2 | 1 (6139) | 0.018–0.018 | 0.241–0.241 | 39–39 | 0.0–0.0 |
+| A2 | 2 (6140) | 0.094–0.094 | 0.198–0.198 | 92–92 | 0.02–0.02 |
+| A2 | 3 (6141) | 0.007–0.007 | 0.341–0.341 | 40–40 | 0.01–0.01 |
+| A3 | 0 (6137) | 0.05–0.05 | 0.152–0.152 | 28–28 | 0.01–0.01 |
+| A3 | 1 (6139) | 0.016–0.016 | 0.125–0.125 | 43–43 | 0.0–0.0 |
+| A3 | 2 (6140) | 0.004–0.004 | 0.164–0.164 | 28–28 | 0.03–0.03 |
+| A3 | 3 (6141) | 0.099–0.099 | 0.229–0.229 | 101–101 | 0.0–0.0 |
+| B | 0 (6137) | 0.027–0.049 | 0.114–1.324 | 21–91 | 0.02–0.25 |
+| B | 1 (6139) | 0.084–0.1 | 0.114–1.805 | 5–11 | 9.84–10.18 |
+| B | 2 (6140) | 0.02–0.042 | 0.623–2.832 | 35–95 | 0.1–0.18 |
+| B | 3 (6141) | 0.009–0.031 | 0.227–2.057 | 40–69 | 0.05–0.17 |
+| C | 0 (6137) | 0.053–0.181 | 2.849–2.884 | 0–0 | 0.01–0.05 |
+| C | 1 (6139) | 0.347–0.464 | 2.828–3.096 | 0–0 | 0.0–0.01 |
+| C | 2 (6140) | 0.018–0.028 | 0.627–1.057 | 0–1 | 0.0–0.01 |
+| C | 3 (6141) | 0.004–0.009 | 0.085–0.243 | 0–1 | 0.01–0.04 |
+
+Host CPU frequency range seen by the sampler (kHz): A1s 396132–4400113; A2 395221–4400000; A3 399167–4400000; B 394708–4400264; C 396193–4400732.
+
+**Classification by the pre-registered boundaries (§13.1)** (rates per 100000 wakes; exact Poisson 95 %; rate ratio from the conditional binomial):
+
+| threshold | comparison | rate A | rate B | ratio A/B | classification |
+|---|---|---|---|---|---|
+| > 1000 µs (primary) | A1s vs A8 R-A | 22.22 [9.59, 43.79] | 44.44 [19.19, 87.57] | 0.500 [0.164, 1.528] | INCONCLUSIVE (underpowered) |
+| > 1000 µs (primary) | A1s vs A8b H-3n | 22.22 [9.59, 43.79] | 11.11 [1.35, 40.14] | 2.000 [0.399, 19.333] | INCONCLUSIVE (underpowered) |
+| > 1000 µs (primary) | A1s vs A8b H-3s | 22.22 [9.59, 43.79] | 27.78 [9.02, 64.82] | 0.800 [0.231, 3.108] | INCONCLUSIVE (underpowered) |
+| > 1000 µs (primary) | A1s vs A1n | 22.22 [9.59, 43.79] | 102.78 [72.37, 141.67] | 0.216 [0.087, 0.472] | INCONCLUSIVE (underpowered) |
+| > 1000 µs (primary) | B vs A1s | 8.33 [1.72, 24.35] | 22.22 [9.59, 43.79] | 0.375 [0.064, 1.562] | INCONCLUSIVE (underpowered) |
+| > 1000 µs (primary) | C vs A1s | 147.22 [110.28, 192.57] | 22.22 [9.59, 43.79] | 6.625 [3.130, 16.135] | INCONCLUSIVE (underpowered) |
+| > 500 µs (secondary) | A1s vs A8 R-A | 100000.00 [98969.64, 101038.41] | 144.44 [94.36, 211.64] | 692.308 [472.411, 1059.964] | SUPPORTED |
+| > 500 µs (secondary) | A1s vs A8b H-3n | 100000.00 [98969.64, 101038.41] | 33.33 [12.23, 72.55] | 3000.000 [1378.175, 8175.324] | INCONCLUSIVE (underpowered) |
+| > 500 µs (secondary) | A1s vs A8b H-3s | 100000.00 [98969.64, 101038.41] | 38.89 [15.64, 80.13] | 2571.429 [1247.906, 6396.224] | INCONCLUSIVE (underpowered) |
+| > 500 µs (secondary) | A1s vs A1n | 100000.00 [98969.64, 101038.41] | 100000.00 [98969.64, 101038.41] | 1.000 [0.985, 1.015] | sampler does NOT reduce it |
+| > 500 µs (secondary) | B vs A1s | 100000.00 [98969.64, 101038.41] | 100000.00 [98969.64, 101038.41] | 1.000 [0.985, 1.015] | keep-hot does NOT reduce it |
+| > 500 µs (secondary) | C vs A1s | 100000.00 [98969.64, 101038.41] | 100000.00 [98969.64, 101038.41] | 1.000 [0.985, 1.015] | 1:1 pinning does NOT reduce it |
+
+- **Primary threshold:** W-A1s is UNDERPOWERED, with 8 events in 36000 wakes. Every primary comparison is therefore INCONCLUSIVE. At the observed rate about 1 more W-A1s run would be needed (recommended, not run). The A8 R-A and A8b H-3n/H-3s harness sets are also underpowered at 1000 µs.
+- **Secondary threshold:** every wakeprobe wake exceeded 500 µs. See §13.4: this is the drifting floor, not tail events, so the secondary classifications measure *when* a run happened.
+
+### 13.4 Unplanned finding: the wake-lateness floor drifts with time (EXPLORATORY, post hoc; not pre-registered; no classification drawn from it)
+
+- **OBSERVED (E-Q):** each run's minimum wake lateness (its floor) lies on one straight line in guest time across all 20 runs of this guest boot. That covers the A8c wakeprobe runs of every condition and the A8b H-3 harness runs.
+  - Fit: floor = 9.609 + 0.122856 × t µs, with t in guest seconds; max |residual| 3.291 µs.
+  - The slope is 0.122856 ppm, which is 1000 µs of drift every 8139.6 s.
+  - The A8b H-3 harness runs had floors 98–184 µs; the A8c runs 512–711 µs.
+  - Lateness above each run's own floor ("excess", per dataset; `exploratory.excess_by_dataset`):
+
+| dataset | floors µs | excess p50 | p99 | p99.9 | max | excess >250 | >500 | >1000 |
+|---|---|---|---|---|---|---|---|---|
+| A1n | 512, 543, 571 | 185 | 254 | 529 | 2898 | 434 | 37 | 17 |
+| A1s | 525, 556, 587 | 180 | 244 | 272 | 5309 | 242 | 7 | 2 |
+| A2 | 602 | 184 | 248 | 291 | 1362 | 96 | 3 | 3 |
+| A3 | 619 | 181 | 247 | 283 | 493 | 89 | 0 | 0 |
+| A8 R-A | 221, 208, 192 | 64 | 201 | 304 | 2691 | 77 | 11 | 6 |
+| A8b H-3n | 98, 137, 184 | 107 | 216 | 282 | 2023 | 51 | 4 | 2 |
+| A8b H-3s | 106, 128, 146 | 111 | 231 | 296 | 1201 | 50 | 5 | 5 |
+| B | 629, 645, 660 | 8 | 19 | 34 | 544 | 4 | 1 | 0 |
+| C | 680, 694, 711 | 182 | 246 | 785 | 2953 | 267 | 44 | 32 |
+
+- **SUPPORTED INFERENCE (floor):** an absolute expiry is serviced on the 1 ms tick (§12.2). The floor is therefore the phase between the tick and the 10 ms release grid on `CLOCK_MONOTONIC`, and that phase moves steadily. Lateness at a given threshold depends on when a run happens. The same disturbance crosses 1000 µs more easily on a high floor (A8c, C last) than on a low one (A8b). For that reason the pre-registered threshold comparisons between runs taken at different times (harness vs probe; C, which ran last, vs A1s) are confounded by time of run. The cause of the drift (the tick source against the clock behind `CLOCK_MONOTONIC`) is `[UNVERIFIED]`.
+- **SUPPORTED INFERENCE (keep-hot):** with spinhot keeping the vCPU from halting (B), the excess p50 drops from 180–185 µs (A1s, A1n, A2, A3, C) to 8 µs. That is the typical cost of waking a halted vCPU, measured above the floor. Which part of the idle path (halt exit in KVM, host C-state, frequency) is responsible stays `[UNVERIFIED]`.
+- **SUPPORTED INFERENCE (1:1 pinning):** with V-A (C), the vCPU threads stop migrating (0–1 migrations per thread per run). The guest CPU 1 thread's host run_delay rises to 0.347–0.464 ms/s (A1s 0.142–0.23), and C has more large excursions above its floor than A1s (excess > 500 µs: 44 vs 7). Pinning one vCPU to one core removes the host's freedom to run it elsewhere when that core is busy. This is exploratory only.
+- **Harness vs probe:** the lka_steer excess p50 (A8 R-A 64, H-3n 107, H-3s 111 µs) is below the probe's (180–185 µs without keep-hot), even though both measure the same thing above their floors. `[UNVERIFIED]` why. One candidate is that the lka vCPU spends 1 ms of every 10 ms busy, so it halts less deeply.
+
+### 13.5 Confounders
+
+1. **The drifting floor (§13.4):** run time is a confounder of every threshold metric. The pre-registered rules did not foresee it.
+2. **The host sampler** shares package power, heat and frequency with CPUs 0, 2, 4, 6.
+3. **Spinners and the probe are not the harness:** the probe does no work, the harness runs gw and the plant on CPU 2, and harness runs are 6000 wakes against the probe's 12000.
+4. **Order effects:** A1n and A1s alternate, but B and C ran after A2 and A3, i.e. on higher floors. A8 R-A comes from a different guest boot.

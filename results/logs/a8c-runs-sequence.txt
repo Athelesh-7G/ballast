@@ -1,0 +1,21 @@
+# A8c wake run sequence; start 2026-12-03T14:52:16+05:30
+2026-12-03T14:52:16+05:30 A1n exit=126 :: /bin/bash: line 1: scripts/run-wake.sh: Permission denied
+SEQUENCE STOPPED at A1n (exit 126)
+/bin/bash: line 1: scripts/run-wake.sh: Permission denied
+# end 2026-12-03T14:52:16+05:30
+# restart 2026-12-03T14:52:49+05:30 after chmod +x scripts/run-wake.sh (no run had started)
+2026-12-03T14:54:52+05:30 A1n exit=0 :: run a8c-WA1n-20261203T145250 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8c-run-a8c-WA1n-20261203T145250.txt; raw results/raw/a8c/a8c-WA1n-20261203T145250
+2026-12-03T14:56:56+05:30 A1s exit=0 :: run a8c-WA1s-20261203T145453 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8c-run-a8c-WA1s-20261203T145453.txt; raw results/raw/a8c/a8c-WA1s-20261203T145453
+2026-12-03T14:58:59+05:30 A1n exit=0 :: run a8c-WA1n-20261203T145656 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8c-run-a8c-WA1n-20261203T145656.txt; raw results/raw/a8c/a8c-WA1n-20261203T145656
+2026-12-03T15:01:02+05:30 A1s exit=0 :: run a8c-WA1s-20261203T145859 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8c-run-a8c-WA1s-20261203T145859.txt; raw results/raw/a8c/a8c-WA1s-20261203T145859
+2026-12-03T15:03:05+05:30 A1n exit=0 :: run a8c-WA1n-20261203T150102 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8c-run-a8c-WA1n-20261203T150102.txt; raw results/raw/a8c/a8c-WA1n-20261203T150102
+2026-12-03T15:05:08+05:30 A1s exit=0 :: run a8c-WA1s-20261203T150305 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8c-run-a8c-WA1s-20261203T150305.txt; raw results/raw/a8c/a8c-WA1s-20261203T150305
+2026-12-03T15:07:12+05:30 A2 exit=0 :: run a8c-WA2-20261203T150508 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8c-run-a8c-WA2-20261203T150508.txt; raw results/raw/a8c/a8c-WA2-20261203T150508
+2026-12-03T15:09:15+05:30 A3 exit=0 :: run a8c-WA3-20261203T150712 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8c-run-a8c-WA3-20261203T150712.txt; raw results/raw/a8c/a8c-WA3-20261203T150712
+2026-12-03T15:11:20+05:30 B exit=0 :: run a8c-WB-20261203T150916 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8c-run-a8c-WB-20261203T150916.txt; raw results/raw/a8c/a8c-WB-20261203T150916
+2026-12-03T15:13:24+05:30 B exit=0 :: run a8c-WB-20261203T151120 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8c-run-a8c-WB-20261203T151120.txt; raw results/raw/a8c/a8c-WB-20261203T151120
+2026-12-03T15:15:29+05:30 B exit=0 :: run a8c-WB-20261203T151325 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8c-run-a8c-WB-20261203T151325.txt; raw results/raw/a8c/a8c-WB-20261203T151325
+2026-12-03T15:17:33+05:30 C exit=0 :: run a8c-WC-20261203T151529 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8c-run-a8c-WC-20261203T151529.txt; raw results/raw/a8c/a8c-WC-20261203T151529
+2026-12-03T15:19:37+05:30 C exit=0 :: run a8c-WC-20261203T151734 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8c-run-a8c-WC-20261203T151734.txt; raw results/raw/a8c/a8c-WC-20261203T151734
+2026-12-03T15:21:42+05:30 C exit=0 :: run a8c-WC-20261203T151938 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8c-run-a8c-WC-20261203T151938.txt; raw results/raw/a8c/a8c-WC-20261203T151938
+# end 2026-12-03T15:21:42+05:30

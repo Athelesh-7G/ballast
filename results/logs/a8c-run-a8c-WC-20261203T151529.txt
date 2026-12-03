@@ -1,0 +1,31 @@
+# A8c wake run a8c-WC-20261203T151529: condition C; host 2026-12-03T15:15:29+05:30
+--- target check before
+check: processes:
+  none
+check: /dev/shmem diag files:
+  none
+target copies verified (sha256): wakeprobe spinhot
+variant V-A applied; readback OK:
+6131 qemu-system-x86 0,2,4,6 want 0,2,4,6
+6132 qemu-system-x86 0,2,4,6 want 0,2,4,6
+6137 qemu-system-x86 0 want 0
+6139 qemu-system-x86 2 want 2
+6140 qemu-system-x86 4 want 4
+6141 qemu-system-x86 6 want 6
+6143 kvm-nx-lpage-re 0,2,4,6 want 0,2,4,6
+host sampler started (pid 47584)
+--- target
+probe run a8c-WC-20261203T151529 cpu 1 prio 60 dur 120s period 10000us; boot_id dfcaefeb06093e6fbd4805558676ad33
+wakeprobe exit=0
+--- leftovers
+no diag processes
+--- outputs
+SHA2-256(/dev/shmem/ballast_diag_a8c-WC-20261203T151529_wake_cpu1.csv)= 1e1a71c641aadeab03d76f2f24550fce7eded242daf629464e09dffe786e937d
+fetched ballast_diag_a8c-WC-20261203T151529_wake_cpu1.csv sha256 1e1a71c641aadeab03d76f2f24550fce7eded242daf629464e09dffe786e937d (verified; target copy removed)
+variant V-A restored: standard pinning re-applied; verify TIMING-READY (results/logs/pin-20261203-151733-verify-47826.txt)
+--- target check after
+check: processes:
+  none
+check: /dev/shmem diag files:
+  none
+timing before TIMING-READY (results/logs/pin-20261203-151529-verify-47110.txt); after TIMING-READY (results/logs/pin-20261203-151733-verify-47953.txt)

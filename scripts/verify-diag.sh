@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # scripts/verify-diag.sh: build and run every A8b host test (hiccup logic, manifest script, calprobe verbatim copy,
-# host sampler, noise analysis), then the A8 host tests (make verify-host). Exit non-zero on any failure.
+# host sampler, noise analysis), every A8c host test (wake-probe logic, vCPU mapping, exact intervals, wake analysis),
+# then the A8 host tests (make verify-host). Exit non-zero on any failure.
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${REPO}"
@@ -11,5 +12,10 @@ echo "== tests/scripts/test-make-raw-manifest.sh"; tests/scripts/test-make-raw-m
 echo "== tests/scripts/test-calprobe-verbatim.sh"; tests/scripts/test-calprobe-verbatim.sh
 echo "== tests/scripts/test_host_sampler.py"; python3 tests/scripts/test_host_sampler.py 2> /dev/null
 echo "== tests/scripts/test_analyze_noise.py"; python3 tests/scripts/test_analyze_noise.py
+cc -std=c11 -O2 -Wall -Wextra -Werror -o build/host/test_wakeprobe tests/vehicle/test_wakeprobe.c vehicle/diag/wp_logic.c
+echo "== build/host/test_wakeprobe"; build/host/test_wakeprobe
+echo "== tests/scripts/test_vcpumap.py"; python3 tests/scripts/test_vcpumap.py
+echo "== tests/scripts/test_exactci.py"; python3 tests/scripts/test_exactci.py
+echo "== tests/scripts/test_analyze_wake.py"; python3 tests/scripts/test_analyze_wake.py
 echo "== make verify-host"; make -s verify-host
-echo "verify-diag: all A8b and A8 host tests passed"
+echo "verify-diag: all A8b, A8c and A8 host tests passed"

@@ -1,0 +1,19 @@
+{
+  "_note": "A8c idle-wake attribution (Prompt 12 + Amendment 1). Single source of the A8c wake-run parameters, read by scripts/run-wake.sh and scripts/analyze-wake.py. Values marked in _assumptions are working choices.",
+  "_assumptions": ["wakeprobe.lead_us", "wakeprobe.capacity", "spinhot.max_extra_s", "runs.unresponsive_margin_s", "runs.duration_tolerance_s", "variant_va.host_cpus_by_guest_cpu"],
+  "wakeprobe": { "priority": 60, "period_us": 10000, "lead_us": 100000, "capacity": 13000 },
+  "spinhot": { "priority": 1, "max_extra_s": 60 },
+  "runs": { "duration_s": 120, "expected_wakes": 12000, "duration_tolerance_s": 1.0, "unresponsive_margin_s": 30 },
+  "sampler": { "interval_ms": 100, "missed_ms": 150, "min_coverage": 0.95, "watch_cpus": [0, 2, 4, 6] },
+  "conditions": {
+    "A1s": { "cpu": 1, "sampler": true,  "hot": false, "variant": null },
+    "A1n": { "cpu": 1, "sampler": false, "hot": false, "variant": null },
+    "A2":  { "cpu": 2, "sampler": true,  "hot": false, "variant": null },
+    "A3":  { "cpu": 3, "sampler": true,  "hot": false, "variant": null },
+    "B":   { "cpu": 1, "sampler": true,  "hot": true,  "variant": null },
+    "C":   { "cpu": 1, "sampler": true,  "hot": false, "variant": "V-A" }
+  },
+  "variant_va": { "host_cpus_by_guest_cpu": { "0": 0, "1": 2, "2": 4, "3": 6 }, "vcpu_map": "results/qnx/a8c/vcpu-map.json" },
+  "analysis": { "thresholds_us": [500, 1000, 1500, 2000], "primary_us": 1000, "secondary_us": 500, "underpowered_below": 10, "confidence": 0.95,
+                "harness_sets": { "A8 R-A": ["a8-RA-20261203T024202", "a8-RA-20261203T024315", "a8-RA-20261203T024428"] } }
+}
