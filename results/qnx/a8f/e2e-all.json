@@ -1,0 +1,769 @@
+{
+ "deadline_us": 5000,
+ "definition": "scripts/lib/e2e_stats.py: e2e statistics of actuator_gw rows (A9r Task 2.2; no I/O).\n\ne2e_us = visible_us - release_us (P-A8-1, ACCEPTED). The PRIMARY statistics are over ALL cycles that have an e2e value\n(late cycles whose command arrived after the deadline included); fresh-only is a secondary, labelled line; a cycle\nwhose command was never received (e2e_us -1 or empty in actuator_gw.csv) is counted as \"no e2e\". Every summary carries\nthe cycle, late and warning counts (denominators). Percentiles: nearest rank.",
+ "differences": [
+  {
+   "all_cycles": 2205,
+   "fresh_only": 2198,
+   "group": "A8e V0a",
+   "run": "a8e-V0a-20261203T192622",
+   "stat": "p99.9"
+  },
+  {
+   "all_cycles": 5090,
+   "fresh_only": 4170,
+   "group": "A8e V0a",
+   "run": "a8e-V0a-20261203T192622",
+   "stat": "max"
+  },
+  {
+   "all_cycles": 2794,
+   "fresh_only": 2622,
+   "group": "A8e V0a",
+   "run": "(pooled)",
+   "stat": "p99.9"
+  },
+  {
+   "all_cycles": 5090,
+   "fresh_only": 4563,
+   "group": "A8e V0a",
+   "run": "(pooled)",
+   "stat": "max"
+  }
+ ],
+ "generated_by": "scripts/analyze-e2e.py",
+ "groups": {
+  "A8 RA": {
+   "all_max_over_deadline": false,
+   "pooled": {
+    "all": {
+     "max": 3997,
+     "n": 18000,
+     "p50": 1302,
+     "p99": 1615,
+     "p99.9": 1800
+    },
+    "cycles": 18000,
+    "fresh_only": {
+     "max": 3997,
+     "n": 18000,
+     "p50": 1302,
+     "p99": 1615,
+     "p99.9": 1800
+    },
+    "late": 0,
+    "no_e2e": 0,
+    "warn": 5
+   },
+   "runs": {
+    "a8-RA-20261203T024202": {
+     "all": {
+      "max": 3943,
+      "n": 6000,
+      "p50": 1298,
+      "p99": 1465,
+      "p99.9": 1800
+     },
+     "cycles": 6000,
+     "fresh_only": {
+      "max": 3943,
+      "n": 6000,
+      "p50": 1298,
+      "p99": 1465,
+      "p99.9": 1800
+     },
+     "late": 0,
+     "no_e2e": 0,
+     "warn": 2
+    },
+    "a8-RA-20261203T024315": {
+     "all": {
+      "max": 3256,
+      "n": 6000,
+      "p50": 1475,
+      "p99": 1641,
+      "p99.9": 1900
+     },
+     "cycles": 6000,
+     "fresh_only": {
+      "max": 3256,
+      "n": 6000,
+      "p50": 1475,
+      "p99": 1641,
+      "p99.9": 1900
+     },
+     "late": 0,
+     "no_e2e": 0,
+     "warn": 1
+    },
+    "a8-RA-20261203T024428": {
+     "all": {
+      "max": 3997,
+      "n": 6000,
+      "p50": 1258,
+      "p99": 1418,
+      "p99.9": 1696
+     },
+     "cycles": 6000,
+     "fresh_only": {
+      "max": 3997,
+      "n": 6000,
+      "p50": 1258,
+      "p99": 1418,
+      "p99.9": 1696
+     },
+     "late": 0,
+     "no_e2e": 0,
+     "warn": 2
+    }
+   }
+  },
+  "A8 RB": {
+   "all_max_over_deadline": false,
+   "pooled": {
+    "all": {
+     "max": 1561,
+     "n": 947,
+     "p50": 1237,
+     "p99": 1414,
+     "p99.9": 1561
+    },
+    "cycles": 3000,
+    "fresh_only": {
+     "max": 1561,
+     "n": 947,
+     "p50": 1237,
+     "p99": 1414,
+     "p99.9": 1561
+    },
+    "late": 2053,
+    "no_e2e": 2053,
+    "warn": 0
+   },
+   "runs": {
+    "a8-RB-20261203T024541": {
+     "all": {
+      "max": 1561,
+      "n": 947,
+      "p50": 1237,
+      "p99": 1414,
+      "p99.9": 1561
+     },
+     "cycles": 3000,
+     "fresh_only": {
+      "max": 1561,
+      "n": 947,
+      "p50": 1237,
+      "p99": 1414,
+      "p99.9": 1561
+     },
+     "late": 2053,
+     "no_e2e": 2053,
+     "warn": 0
+    }
+   }
+  },
+  "A8 RC": {
+   "all_max_over_deadline": false,
+   "pooled": {
+    "all": {
+     "max": 2555,
+     "n": 2000,
+     "p50": 1373,
+     "p99": 1533,
+     "p99.9": 2452
+    },
+    "cycles": 2000,
+    "fresh_only": {
+     "max": 2555,
+     "n": 2000,
+     "p50": 1373,
+     "p99": 1533,
+     "p99.9": 2452
+    },
+    "late": 0,
+    "no_e2e": 0,
+    "warn": 0
+   },
+   "runs": {
+    "a8-RC-20261203T024623": {
+     "all": {
+      "max": 2555,
+      "n": 2000,
+      "p50": 1373,
+      "p99": 1533,
+      "p99.9": 2452
+     },
+     "cycles": 2000,
+     "fresh_only": {
+      "max": 2555,
+      "n": 2000,
+      "p50": 1373,
+      "p99": 1533,
+      "p99.9": 2452
+     },
+     "late": 0,
+     "no_e2e": 0,
+     "warn": 0
+    }
+   }
+  },
+  "A8 RD": {
+   "all_max_over_deadline": false,
+   "pooled": {
+    "all": {
+     "max": 2328,
+     "n": 1999,
+     "p50": 878,
+     "p99": 1424,
+     "p99.9": 1612
+    },
+    "cycles": 2000,
+    "fresh_only": {
+     "max": 2328,
+     "n": 1999,
+     "p50": 878,
+     "p99": 1424,
+     "p99.9": 1612
+    },
+    "late": 1,
+    "no_e2e": 1,
+    "warn": 0
+   },
+   "runs": {
+    "a8-RD-20261203T024656": {
+     "all": {
+      "max": 2328,
+      "n": 1999,
+      "p50": 878,
+      "p99": 1424,
+      "p99.9": 1612
+     },
+     "cycles": 2000,
+     "fresh_only": {
+      "max": 2328,
+      "n": 1999,
+      "p50": 878,
+      "p99": 1424,
+      "p99.9": 1612
+     },
+     "late": 1,
+     "no_e2e": 1,
+     "warn": 0
+    }
+   }
+  },
+  "A8b H-3n": {
+   "all_max_over_deadline": false,
+   "pooled": {
+    "all": {
+     "max": 3257,
+     "n": 18000,
+     "p50": 1244,
+     "p99": 1449,
+     "p99.9": 1670
+    },
+    "cycles": 18000,
+    "fresh_only": {
+     "max": 3257,
+     "n": 18000,
+     "p50": 1244,
+     "p99": 1449,
+     "p99.9": 1670
+    },
+    "late": 0,
+    "no_e2e": 0,
+    "warn": 2
+   },
+   "runs": {
+    "a8b-H3n-20261203T135702": {
+     "all": {
+      "max": 3185,
+      "n": 6000,
+      "p50": 1338,
+      "p99": 1477,
+      "p99.9": 1779
+     },
+     "cycles": 6000,
+     "fresh_only": {
+      "max": 3185,
+      "n": 6000,
+      "p50": 1338,
+      "p99": 1477,
+      "p99.9": 1779
+     },
+     "late": 0,
+     "no_e2e": 0,
+     "warn": 1
+    },
+    "a8b-H3n-20261203T140200": {
+     "all": {
+      "max": 2044,
+      "n": 6000,
+      "p50": 1237,
+      "p99": 1372,
+      "p99.9": 1456
+     },
+     "cycles": 6000,
+     "fresh_only": {
+      "max": 2044,
+      "n": 6000,
+      "p50": 1237,
+      "p99": 1372,
+      "p99.9": 1456
+     },
+     "late": 0,
+     "no_e2e": 0,
+     "warn": 0
+    },
+    "a8b-H3n-20261203T140815": {
+     "all": {
+      "max": 3257,
+      "n": 6000,
+      "p50": 1229,
+      "p99": 1396,
+      "p99.9": 1662
+     },
+     "cycles": 6000,
+     "fresh_only": {
+      "max": 3257,
+      "n": 6000,
+      "p50": 1229,
+      "p99": 1396,
+      "p99.9": 1662
+     },
+     "late": 0,
+     "no_e2e": 0,
+     "warn": 1
+    }
+   }
+  },
+  "A8b H-3s": {
+   "all_max_over_deadline": false,
+   "pooled": {
+    "all": {
+     "max": 2853,
+     "n": 18000,
+     "p50": 1252,
+     "p99": 1487,
+     "p99.9": 1613
+    },
+    "cycles": 18000,
+    "fresh_only": {
+     "max": 2853,
+     "n": 18000,
+     "p50": 1252,
+     "p99": 1487,
+     "p99.9": 1613
+    },
+    "late": 0,
+    "no_e2e": 0,
+    "warn": 0
+   },
+   "runs": {
+    "a8b-H3s-20261203T135817": {
+     "all": {
+      "max": 2118,
+      "n": 6000,
+      "p50": 1224,
+      "p99": 1342,
+      "p99.9": 1376
+     },
+     "cycles": 6000,
+     "fresh_only": {
+      "max": 2118,
+      "n": 6000,
+      "p50": 1224,
+      "p99": 1342,
+      "p99.9": 1376
+     },
+     "late": 0,
+     "no_e2e": 0,
+     "warn": 0
+    },
+    "a8b-H3s-20261203T140044": {
+     "all": {
+      "max": 2531,
+      "n": 6000,
+      "p50": 1371,
+      "p99": 1519,
+      "p99.9": 1768
+     },
+     "cycles": 6000,
+     "fresh_only": {
+      "max": 2531,
+      "n": 6000,
+      "p50": 1371,
+      "p99": 1519,
+      "p99.9": 1768
+     },
+     "late": 0,
+     "no_e2e": 0,
+     "warn": 0
+    },
+    "a8b-H3s-20261203T140314": {
+     "all": {
+      "max": 2853,
+      "n": 6000,
+      "p50": 1252,
+      "p99": 1365,
+      "p99.9": 1557
+     },
+     "cycles": 6000,
+     "fresh_only": {
+      "max": 2853,
+      "n": 6000,
+      "p50": 1252,
+      "p99": 1365,
+      "p99.9": 1557
+     },
+     "late": 0,
+     "no_e2e": 0,
+     "warn": 0
+    }
+   }
+  },
+  "A8e V0a": {
+   "all_max_over_deadline": true,
+   "pooled": {
+    "all": {
+     "max": 5090,
+     "n": 12000,
+     "p50": 1675,
+     "p99": 1852,
+     "p99.9": 2794
+    },
+    "cycles": 12000,
+    "fresh_only": {
+     "max": 4563,
+     "n": 11999,
+     "p50": 1675,
+     "p99": 1852,
+     "p99.9": 2622
+    },
+    "late": 1,
+    "no_e2e": 0,
+    "warn": 7
+   },
+   "runs": {
+    "a8e-V0a-20261203T192505": {
+     "all": {
+      "max": 4563,
+      "n": 6000,
+      "p50": 1641,
+      "p99": 1861,
+      "p99.9": 2854
+     },
+     "cycles": 6000,
+     "fresh_only": {
+      "max": 4563,
+      "n": 6000,
+      "p50": 1641,
+      "p99": 1861,
+      "p99.9": 2854
+     },
+     "late": 0,
+     "no_e2e": 0,
+     "warn": 5
+    },
+    "a8e-V0a-20261203T192622": {
+     "all": {
+      "max": 5090,
+      "n": 6000,
+      "p50": 1705,
+      "p99": 1847,
+      "p99.9": 2205
+     },
+     "cycles": 6000,
+     "fresh_only": {
+      "max": 4170,
+      "n": 5999,
+      "p50": 1705,
+      "p99": 1847,
+      "p99.9": 2198
+     },
+     "late": 1,
+     "no_e2e": 0,
+     "warn": 2
+    }
+   }
+  },
+  "A8e V0b": {
+   "all_max_over_deadline": false,
+   "pooled": {
+    "all": {
+     "max": 4687,
+     "n": 12000,
+     "p50": 1401,
+     "p99": 1560,
+     "p99.9": 1850
+    },
+    "cycles": 12000,
+    "fresh_only": {
+     "max": 4687,
+     "n": 12000,
+     "p50": 1401,
+     "p99": 1560,
+     "p99.9": 1850
+    },
+    "late": 0,
+    "no_e2e": 0,
+    "warn": 3
+   },
+   "runs": {
+    "a8e-V0b-20261203T194347": {
+     "all": {
+      "max": 4687,
+      "n": 6000,
+      "p50": 1413,
+      "p99": 1574,
+      "p99.9": 2660
+     },
+     "cycles": 6000,
+     "fresh_only": {
+      "max": 4687,
+      "n": 6000,
+      "p50": 1413,
+      "p99": 1574,
+      "p99.9": 2660
+     },
+     "late": 0,
+     "no_e2e": 0,
+     "warn": 3
+    },
+    "a8e-V0b-20261203T194504": {
+     "all": {
+      "max": 2228,
+      "n": 6000,
+      "p50": 1394,
+      "p99": 1535,
+      "p99.9": 1659
+     },
+     "cycles": 6000,
+     "fresh_only": {
+      "max": 2228,
+      "n": 6000,
+      "p50": 1394,
+      "p99": 1535,
+      "p99.9": 1659
+     },
+     "late": 0,
+     "no_e2e": 0,
+     "warn": 0
+    }
+   }
+  },
+  "A8e V1": {
+   "all_max_over_deadline": false,
+   "pooled": {
+    "all": {
+     "max": 2226,
+     "n": 48000,
+     "p50": 1503,
+     "p99": 1731,
+     "p99.9": 1987
+    },
+    "cycles": 48000,
+    "fresh_only": {
+     "max": 2226,
+     "n": 48000,
+     "p50": 1503,
+     "p99": 1731,
+     "p99.9": 1987
+    },
+    "late": 0,
+    "no_e2e": 0,
+    "warn": 0
+   },
+   "runs": {
+    "a8e-V1-20261203T192739": {
+     "all": {
+      "max": 2076,
+      "n": 6000,
+      "p50": 1556,
+      "p99": 1648,
+      "p99.9": 2003
+     },
+     "cycles": 6000,
+     "fresh_only": {
+      "max": 2076,
+      "n": 6000,
+      "p50": 1556,
+      "p99": 1648,
+      "p99.9": 2003
+     },
+     "late": 0,
+     "no_e2e": 0,
+     "warn": 0
+    },
+    "a8e-V1-20261203T192858": {
+     "all": {
+      "max": 2119,
+      "n": 6000,
+      "p50": 1647,
+      "p99": 1752,
+      "p99.9": 2040
+     },
+     "cycles": 6000,
+     "fresh_only": {
+      "max": 2119,
+      "n": 6000,
+      "p50": 1647,
+      "p99": 1752,
+      "p99.9": 2040
+     },
+     "late": 0,
+     "no_e2e": 0,
+     "warn": 0
+    },
+    "a8e-V1-20261203T193018": {
+     "all": {
+      "max": 2226,
+      "n": 6000,
+      "p50": 1516,
+      "p99": 1708,
+      "p99.9": 2092
+     },
+     "cycles": 6000,
+     "fresh_only": {
+      "max": 2226,
+      "n": 6000,
+      "p50": 1516,
+      "p99": 1708,
+      "p99.9": 2092
+     },
+     "late": 0,
+     "no_e2e": 0,
+     "warn": 0
+    },
+    "a8e-V1-20261203T193138": {
+     "all": {
+      "max": 2054,
+      "n": 6000,
+      "p50": 1579,
+      "p99": 1671,
+      "p99.9": 2002
+     },
+     "cycles": 6000,
+     "fresh_only": {
+      "max": 2054,
+      "n": 6000,
+      "p50": 1579,
+      "p99": 1671,
+      "p99.9": 2002
+     },
+     "late": 0,
+     "no_e2e": 0,
+     "warn": 0
+    },
+    "a8e-V1-20261203T193258": {
+     "all": {
+      "max": 2010,
+      "n": 6000,
+      "p50": 1488,
+      "p99": 1576,
+      "p99.9": 1849
+     },
+     "cycles": 6000,
+     "fresh_only": {
+      "max": 2010,
+      "n": 6000,
+      "p50": 1488,
+      "p99": 1576,
+      "p99.9": 1849
+     },
+     "late": 0,
+     "no_e2e": 0,
+     "warn": 0
+    },
+    "a8e-V1-20261203T193418": {
+     "all": {
+      "max": 2129,
+      "n": 6000,
+      "p50": 1528,
+      "p99": 1636,
+      "p99.9": 2017
+     },
+     "cycles": 6000,
+     "fresh_only": {
+      "max": 2129,
+      "n": 6000,
+      "p50": 1528,
+      "p99": 1636,
+      "p99.9": 2017
+     },
+     "late": 0,
+     "no_e2e": 0,
+     "warn": 0
+    },
+    "a8e-V1-20261203T193538": {
+     "all": {
+      "max": 2055,
+      "n": 6000,
+      "p50": 1471,
+      "p99": 1587,
+      "p99.9": 1984
+     },
+     "cycles": 6000,
+     "fresh_only": {
+      "max": 2055,
+      "n": 6000,
+      "p50": 1471,
+      "p99": 1587,
+      "p99.9": 1984
+     },
+     "late": 0,
+     "no_e2e": 0,
+     "warn": 0
+    },
+    "a8e-V1-20261203T193657": {
+     "all": {
+      "max": 1983,
+      "n": 6000,
+      "p50": 1439,
+      "p99": 1531,
+      "p99.9": 1814
+     },
+     "cycles": 6000,
+     "fresh_only": {
+      "max": 1983,
+      "n": 6000,
+      "p50": 1439,
+      "p99": 1531,
+      "p99.9": 1814
+     },
+     "late": 0,
+     "no_e2e": 0,
+     "warn": 0
+    }
+   }
+  }
+ },
+ "inputs_sha256": {
+  "results/raw/a8/a8-RA-20261203T024202/actuator_gw.csv": "c57510251f4753fd303007cb658ea2849ecc00efcd6a5de47507c4a25bd0b906",
+  "results/raw/a8/a8-RA-20261203T024315/actuator_gw.csv": "17a38a558ea8d2e10bed1cf1f7ec159c9c0ed5d4800d3b7f4ee8bf597a770b5e",
+  "results/raw/a8/a8-RA-20261203T024428/actuator_gw.csv": "a93acfbfe6ba872e46ddd33a25646702043271773217495eed09a1383bef95e3",
+  "results/raw/a8/a8-RB-20261203T024541/actuator_gw.csv": "a14f552e361530fe29536478db79a43d8407a0da4239a1dc92b0ff8d568729af",
+  "results/raw/a8/a8-RC-20261203T024623/actuator_gw.csv": "d074f432a77608edbadabc8b0a0b063dde5e90da2fce5db33ec6d33047481516",
+  "results/raw/a8/a8-RD-20261203T024656/actuator_gw.csv": "846f9b9a01ad4f35c6045131471a986093e89790afc92e2542413832a514ce05",
+  "results/raw/a8b/a8b-H3n-20261203T135702/harness/actuator_gw.csv": "2497ca07e0808b7c733105a2150513cf3d957cf6006a06de7fc6a0a1117fcb00",
+  "results/raw/a8b/a8b-H3n-20261203T140200/harness/actuator_gw.csv": "1b5fe545df6c8b3d1673ef656901230b4cad4766264ed5050918a19c18165795",
+  "results/raw/a8b/a8b-H3n-20261203T140815/harness/actuator_gw.csv": "f5e93509267f0a703feedd6b66ddd1dfe0efd5ae0941ac5014f78779ae92831d",
+  "results/raw/a8b/a8b-H3s-20261203T135817/harness/actuator_gw.csv": "eb1c08136cce3dbce8305dbb2d86c6515f48b10e9474bf9fd3222e3c2a5ddaa8",
+  "results/raw/a8b/a8b-H3s-20261203T140044/harness/actuator_gw.csv": "86d01b257f1ef265a0b4ecf8901d4204bf4638765024223989dc8c93710dfc01",
+  "results/raw/a8b/a8b-H3s-20261203T140314/harness/actuator_gw.csv": "e6d8d18139dacd6ba47da22a1a6b72d441412ee5e74ba56e2be1a47081fc0d76",
+  "results/raw/a8e/a8e-V0a-20261203T192505/harness/actuator_gw.csv": "de668d064ad079e3c90514b1dfe98d92c952f4d1e8d675a91227cfcde169b824",
+  "results/raw/a8e/a8e-V0a-20261203T192622/harness/actuator_gw.csv": "074e8a4b408c010e86bc6f6e6535cefa32c4eee23a0aabb11e5ebf6fbeea2387",
+  "results/raw/a8e/a8e-V0b-20261203T194347/harness/actuator_gw.csv": "fb9c800b986e7eb4f0811ecf542f7c59fa2fb672883a71d0682c06a603f48ca4",
+  "results/raw/a8e/a8e-V0b-20261203T194504/harness/actuator_gw.csv": "74ef5ef8e3c7760ec48b21cfe8bc99e5aff0a70a4893b5cbfc4dbdda69b0e2fe",
+  "results/raw/a8e/a8e-V1-20261203T192739/harness/actuator_gw.csv": "6b9238fecf8a837c85c0b25e7b41b6fdbe0c33461bb575b222b2d34d6fd93f95",
+  "results/raw/a8e/a8e-V1-20261203T192858/harness/actuator_gw.csv": "27a031856464a7851597a928bd057b0e9012528c5e9b5958ea50898b7527ff86",
+  "results/raw/a8e/a8e-V1-20261203T193018/harness/actuator_gw.csv": "f993f5658b8dbe015a39976122fbe25924294aba080fc7d401e348e87acb70a8",
+  "results/raw/a8e/a8e-V1-20261203T193138/harness/actuator_gw.csv": "01d15c7759ecb0ae6bdc770f82e204dd8cdd2b64202864c2d1bf6cf2068f860f",
+  "results/raw/a8e/a8e-V1-20261203T193258/harness/actuator_gw.csv": "f8788f29e19ed788a40b324f827dbb23e092c75cfe1f5d003de679809fc638df",
+  "results/raw/a8e/a8e-V1-20261203T193418/harness/actuator_gw.csv": "e511393e2c2d1c9073f52363dc00c64cd81c02f0ca42fb81d80f742ca1b7bb69",
+  "results/raw/a8e/a8e-V1-20261203T193538/harness/actuator_gw.csv": "01e5d497ec499d9224e5ad4ae195f2e694a50e6adc1d765abfa134e66fed47e4",
+  "results/raw/a8e/a8e-V1-20261203T193657/harness/actuator_gw.csv": "f668a0d13535fdc95565bb18ed99e96c91627e9bf1f8c27bec38447572f6c9bc"
+ },
+ "warn_us": 3000
+}

@@ -17,6 +17,7 @@ import sys
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 RAW = os.path.join(REPO, "results", "raw", "a8")
+E2E_MODE = "all"
 
 
 def nr(vals, p):
@@ -105,6 +106,8 @@ def analyse(run_id):
         "fresh": len(fresh), "late": len(late), "warn": sum(r["warn"] == "1" for r in gr),
         "gw_late_handling": sum(r["gw_late_handling"] == "1" for r in gr),
         "e2e_us_fresh": stats([int(r["e2e_us"]) for r in fresh]),
+        **({"e2e_us_all": stats([int(r["e2e_us"]) for r in gr if r["e2e_us"] not in ("", None) and int(r["e2e_us"]) >= 0]),
+            "no_e2e": sum(1 for r in gr if r["e2e_us"] in ("", None) or int(r["e2e_us"]) < 0)} if E2E_MODE == "all" else {}),
         "rx_delay_us_fresh": stats([int(r["rx_delay_us"]) for r in fresh]),
         "handler_us_per_handling": stats([round(v * 1e6 / cps, 3) for v in handl.values()]),
         "ring_depth_max": max(int(r["ring_depth"]) for r in gr),
@@ -188,7 +191,12 @@ def main():
     ap.add_argument("runs", nargs="+")
     ap.add_argument("--exclude", nargs="*", default=[])
     ap.add_argument("--out", default=os.path.join(REPO, "results", "qnx", "a8"))
+    ap.add_argument("--e2e-mode", choices=("all", "fresh"), default="all",
+                    help="all (A9r correction, default): primary e2e over ALL cycles with an e2e value, fresh-only secondary, "
+                         "'no e2e' counted; fresh: the earlier fresh-only output (reproduces summaries written before A9r)")
     a = ap.parse_args()
+    global E2E_MODE
+    E2E_MODE = a.e2e_mode
     res = [analyse(r) for r in a.runs]
     ra = [r for r in res if r["scenario"] == "RA"]
     pooled = {}
@@ -205,6 +213,8 @@ def main():
             "lka_compute_us": pool("lka_steer", lambda rr, r: [int(x["compute_us"]) for x in rr]),
             "lka_wake_lateness_us": pool("lka_steer", lambda rr, r: [int(x["ts_us"]) - int(x["release_us"]) for x in rr]),
             "gw_e2e_us_fresh": pool("actuator_gw", lambda rr, r: [int(x["e2e_us"]) for x in rr if x["fresh"] == "1"]),
+            **({"gw_e2e_us_all": pool("actuator_gw", lambda rr, r: [int(x["e2e_us"]) for x in rr if x["e2e_us"] not in ("", None) and int(x["e2e_us"]) >= 0])}
+               if E2E_MODE == "all" else {}),
             "gw_rx_delay_us_fresh": pool("actuator_gw", lambda rr, r: [int(x["rx_delay_us"]) for x in rr if x["fresh"] == "1"]),
             "visible_to_post_publish_us": pool("lka_steer", lambda rr, r: [int(x["post_publish_us"]) - int(x["visible_us"]) for x in rr]),
             "late_total": sum(r["gw"]["late"] for r in ra), "warn_total": sum(r["gw"]["warn"] for r in ra),
@@ -226,7 +236,9 @@ def main():
     if pooled:
         L += ["## R-A baseline, pooled over " + ", ".join(f"`{x}`" for x in pooled["runs"]), "",
               f"- cycles {pooled['cycles_total']}; LATE {pooled['late_total']}; warnings (e2e > 3000 µs) {pooled['warn_total']}",
-              f"- e2e_us (FRESH; visible_us − release_us): {fmt(pooled['gw_e2e_us_fresh'])}",
+              *([f"- e2e_us (ALL cycles with an e2e value, late included; visible_us − release_us): {fmt(pooled['gw_e2e_us_all'])}",
+                 f"- e2e_us (fresh-only, secondary): {fmt(pooled['gw_e2e_us_fresh'])}"] if E2E_MODE == "all" else
+                [f"- e2e_us (FRESH; visible_us − release_us): {fmt(pooled['gw_e2e_us_fresh'])}"]),
               f"- lka compute_us (finished − release): {fmt(pooled['lka_compute_us'])}",
               f"- lka wake lateness (woke − release): {fmt(pooled['lka_wake_lateness_us'])}",
               f"- gw rx_delay_us (handled − visible_us): {fmt(pooled['gw_rx_delay_us_fresh'])}",
@@ -243,7 +255,8 @@ def main():
               f"ring depth max {g['ring_depth_max']}; wakes {g['wakes']}; final state {g['final_state']}",
               f"- 1 s windows: {g['windows_1s']['count']}, max LATE per window {g['windows_1s']['max_late']}, max warnings per window {g['windows_1s']['max_warn']}, "
               f"windows with any {g['windows_1s']['windows_with_late_or_warn']}",
-              f"- e2e_us (FRESH): {fmt(g['e2e_us_fresh'])}",
+              *([f"- e2e_us (ALL cycles with an e2e value): {fmt(g['e2e_us_all'])}; cycles without e2e (never received): {g['no_e2e']}",
+                 f"- e2e_us (fresh-only, secondary): {fmt(g['e2e_us_fresh'])}"] if E2E_MODE == "all" else [f"- e2e_us (FRESH): {fmt(g['e2e_us_fresh'])}"]),
               f"- gw handler time per handling (µs): {fmt(g['handler_us_per_handling'])}",
               f"- state transitions: " + ("; ".join(f"cycle {t['cycle']} ({t['release_ms_after_t0']} ms) {t['from']}→{t['to']}" for t in g["transitions"]) or "none"),
               f"- plant: max |e_y| {p['max_abs_e_y_m']:.6f} m; departure {p['departure_ms_after_t0']} ms after t0; min TLC {p['min_tlc_ms']} ms; "

@@ -1012,6 +1012,17 @@ The A8c ratio A1s/A1n at > 1000 µs (0.216 [0.087, 0.472], `results/qnx/a8c/summ
 - OBSERVED (E-Q, A8c raw, recorded in the A8e decision record): the paired A1s/A1n run floors differed by only 13–16 µs (A1s 525, 556, 587, A1n 512, 543, 571 µs); events > 1000 µs per run A1s 6, 0, 2, A1n 30, 4, 3: one A1n run held 30 of the 37 A1n events.
 - SUPPORTED INFERENCE: the difference comes from between-run clustering (overdispersion), not from the sampler; pooled exact Poisson intervals, which assume independent events, may therefore be optimistic. Run-level intervals: `results/qnx/a8f/runlevel.md` (A8f Task 4).
 
+### 15.10 Correction (A9r, user decision 2026-12-03, Prompt 16): e2e maxima were fresh-only
+
+The e2e statistics in §15.2–15.8 (and in the A8/A8b summaries) were computed over FRESH cycles only, so a LATE cycle whose command arrived after the deadline was left out of the maximum. From A9r on, e2e is reported over ALL cycles that have an e2e value (late included), with fresh-only as a secondary line and "no e2e" counted (P-A8-1 A9 review decision; `scripts/lib/e2e_stats.py`). Recomputed from raw (`scripts/analyze-e2e.py` → `results/qnx/a8f/e2e-all.md`):
+
+- OBSERVED: A8e V0a `a8e-V0a-20261203T192622` p99.9: fresh-only 2198 µs, all cycles 2205 µs.
+- OBSERVED: A8e V0a `a8e-V0a-20261203T192622` max: fresh-only 4170 µs, all cycles 5090 µs.
+- OBSERVED: A8e V0a `(pooled)` p99.9: fresh-only 2622 µs, all cycles 2794 µs.
+- OBSERVED: A8e V0a `(pooled)` max: fresh-only 4563 µs, all cycles 5090 µs.
+- Every other group (A8 RA, A8 RB, A8 RC, A8 RD, A8b H-3n, A8b H-3s, A8e V0b, A8e V1) is unchanged: no late cycle there has an e2e value.
+- Statements that change (`results/qnx/a8f/e2e-changed-statements.jsonl`, 5): VEHICLE_HARNESS §15.2-15.8; VEHICLE_HARNESS §15.2-15.8; PLATFORM_FACTS A8e rows; PLAN_CHANGE_PROPOSALS A8e evidence; PLAN_CHANGE_PROPOSALS A8e evidence. The texts above are kept as written (history); this note supersedes their e2e maxima. No earlier classification is changed here.
+
 ## 16. Thermal throttle rule (A8f; P-A8-9 A8f decision)
 
 - From A8f on, every host idle snapshot (`scripts/host-idle-snapshot.py`, taken at the start and the end of each run by `scripts/run-a8e.sh` and `scripts/run-wake.sh --study a8d|a8e`) also records, per snapshot CPU, the read-only counters `/sys/devices/system/cpu/cpuN/thermal_throttle/core_throttle_count` and `package_throttle_count`, and the package temperature (`package_temp_mC`, thermal zone type `x86_pkg_temp`).

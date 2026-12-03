@@ -29,5 +29,6 @@ echo "== tests/scripts/test_runlevel.py"; python3 tests/scripts/test_runlevel.py
 echo "== scripts/test-candidates.sh (A9 candidate pure logic, host gcc)"; scripts/test-candidates.sh | tail -1
 echo "== tests/scripts/test_candidate_configs.py"; python3 tests/scripts/test_candidate_configs.py | tail -1
 echo "== tests/scripts/test_a9_parse.py"; python3 tests/scripts/test_a9_parse.py | tail -1
+echo "== tests/scripts/test_e2e_stats.py"; python3 tests/scripts/test_e2e_stats.py | tail -1
 echo "== make verify-host"; make -s verify-host
 echo "verify-diag: all A8b, A8c, A8d, A8e, A8f, A9 and A8 host tests passed"

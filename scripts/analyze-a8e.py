@@ -19,6 +19,7 @@ aw = importlib.util.module_from_spec(spec); spec.loader.exec_module(aw)
 spec = importlib.util.spec_from_file_location("his", os.path.join(HERE, "host-idle-snapshot.py"))
 his = importlib.util.module_from_spec(spec); spec.loader.exec_module(his)
 RAW = "results/raw/a8e"
+E2E_MODE = "all"
 INPUTS = []
 
 
@@ -91,6 +92,8 @@ def harness_run(d, cfg):
             "keephot": m.get("keephot"), "validity": v, "guest_t0_s": t0 / 1e6, "cycles": ncyc,
             "late": sum(r["late"] == "1" for r in gr), "warn": sum(r["warn"] == "1" for r in gr), "max_warn_per_window": max(win) if win else 0,
             "e2e_us_fresh": pstats(int(r["e2e_us"]) for r in fresh), "rx_delay_us_fresh": pstats(int(r["rx_delay_us"]) for r in fresh),
+            **({"e2e_us_all": pstats(int(r["e2e_us"]) for r in gr if r["e2e_us"] not in ("", None) and int(r["e2e_us"]) >= 0),
+                "no_e2e": sum(1 for r in gr if r["e2e_us"] in ("", None) or int(r["e2e_us"]) < 0)} if E2E_MODE == "all" else {}),
             "lka_wake_lateness_us": pstats(lat), "wraps": len(w["wraps"]), "wrap_blocks": w["wraps"], "excluded_wakes": w["n_excluded"],
             "segments": seg_pts, "excess": es, "work_iters": int(pm["lka_steer"].get("work_iters", 0)),
             "calib_round_medians_us": pm["lka_steer"].get("calib_round_medians_us"),
@@ -165,7 +168,9 @@ def pool(runs, cfg):
             "late": sum(r["late"] for r in runs), "warn": sum(r["warn"] for r in runs),
             "max_warn_per_window": max(r["max_warn_per_window"] for r in runs),
             "excess_p50_max_per_run": [[r["excess"]["p50"], r["excess"]["p99.9"], r["excess"]["max"]] for r in runs],
-            "e2e_max_per_run": [r["e2e_us_fresh"]["max"] for r in runs], "e2e_p99_9_per_run": [r["e2e_us_fresh"]["p99.9"] for r in runs]}
+            "e2e_max_per_run": [r["e2e_us_fresh"]["max"] for r in runs], "e2e_p99_9_per_run": [r["e2e_us_fresh"]["p99.9"] for r in runs],
+            **({"e2e_all_max_per_run": [r["e2e_us_all"]["max"] for r in runs], "e2e_all_p99_9_per_run": [r["e2e_us_all"]["p99.9"] for r in runs],
+                "no_e2e": sum(r["no_e2e"] for r in runs)} if E2E_MODE == "all" else {})}
 
 
 def sha(p):
@@ -176,9 +181,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="results/qnx/a8e")
     ap.add_argument("--raw", default="results/raw/a8e", help="raw directory (tests only; default results/raw/a8e)")
+    ap.add_argument("--e2e-mode", choices=("all", "fresh"), default="all",
+                    help="all (A9r correction, default): e2e over ALL cycles with an e2e value as the primary columns, fresh-only "
+                         "secondary; fresh: the A8e output as committed (reproduces results/qnx/a8e/summary.*)")
     args = ap.parse_args(argv)
     global RAW
     RAW = args.raw
+    global E2E_MODE
+    E2E_MODE = args.e2e_mode
     cfg = json.load(open("config/a8e.json")); wcfg = json.load(open(cfg["wake_exploratory"]["config"]))
     a = cfg["analysis"]; alpha = 1 - a["confidence"]
     hr = [harness_run(d, cfg) for d in sorted(glob.glob(os.path.join(RAW, "a8e-V*-*")))]
@@ -263,6 +273,14 @@ def render(o, cfg):
         q = d["rate_per_100k"]; k = d["excess_above"]
         L_.append(f"| {c} | {len(d['runs'])} | {d['cycles']} | {d['n_included']} | {d['wraps']} | {d['excluded_wakes']} | {k['250']} | {k['500']} | {k['1000']} | {fr(q['500'])} | {fr(q['250'])} | {fr(q['1000'])} | "
                   f"{d['late']} | {d['warn']} | {d['max_warn_per_window']} | {', '.join(map(str, d['e2e_max_per_run']))} | {', '.join(map(str, d['e2e_p99_9_per_run']))} |")
+    if E2E_MODE == "all":
+        L_ += ["", "## e2e over ALL cycles (A9r correction; primary from A9r on: the e2e columns above are fresh-only)", "",
+               "| run | condition | cycles | LATE | warnings | no e2e | e2e ALL p50/p99/p99.9/max µs | e2e fresh-only p50/p99/p99.9/max µs |", "|---|---|---|---|---|---|---|---|"]
+        for r in o["harness_runs"]:
+            if r.get("missing_outputs"):
+                continue
+            ga, gf = r["e2e_us_all"], r["e2e_us_fresh"]
+            L_.append(f"| `{r['run_id']}` | {r['condition']} | {r['cycles']} | {r['late']} | {r['warn']} | {r['no_e2e']} | {ga['p50']}/{ga['p99']}/{ga['p99.9']}/{ga['max']} | {gf['p50']}/{gf['p99']}/{gf['p99.9']}/{gf['max']} |")
     st = o["stability"]
     L_ += ["", "## Session stability (V0a vs V0b, primary)", "",
            (f"V0a {fr(st['V0a'])}, V0b {fr(st['V0b'])} per 100k; intervals {'overlap: STABLE' if st['stable'] else 'do not overlap: UNSTABLE (the comparison is INCONCLUSIVE)'}." if "V0a" in st else st.get("note", "")),

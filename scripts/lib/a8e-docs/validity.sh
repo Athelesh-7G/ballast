@@ -26,7 +26,7 @@ for d in results/raw/a8e/a8e-CHOT*; do echo "$(basename "$d") reps=$(grep -c '^[
 ls -l results/qnx/a8e/ | awk 'NR>1{print $5, $NF}'
 scripts/make-raw-manifest.sh --verify results/qnx/a8e/raw-manifest.sha256 </dev/null 2>&1 | tail -1
 echo "## V3 summary.json recomputed into a scratch dir and compared byte for byte"
-python3 scripts/analyze-a8e.py --out "$SP/recompute" </dev/null | tail -1
+python3 scripts/analyze-a8e.py --e2e-mode fresh --out "$SP/recompute" </dev/null | tail -1   # legacy mode: the committed A8e summary predates the A9r e2e correction
 cmp results/qnx/a8e/summary.json "$SP/recompute/summary.json" && echo "summary.json IDENTICAL"
 cmp results/qnx/a8e/summary.md "$SP/recompute/summary.md" && echo "summary.md IDENTICAL"
 echo "## V4 numbers recomputed independently with awk/sort on the raw CSVs"

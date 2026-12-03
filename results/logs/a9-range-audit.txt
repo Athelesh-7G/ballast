@@ -1,0 +1,43 @@
+# A8f+A9 range audit, 2026-12-03T20:27:45+05:30; origin/main 15cef73, HEAD 14ce403
+$ commits in origin/main..HEAD:
+14ce403 140423587+Athelesh-7G@users.noreply.github.com | feat(A9): telematics-agent candidates 1.4.0/1.5.0/rc2/rc3 with declared interferer worker; functional validation
+2c52f98 140423587+Athelesh-7G@users.noreply.github.com | feat(A9): telematics-agent source (one codebase, four variants) and host tests
+12986a4 140423587+Athelesh-7G@users.noreply.github.com | docs(A8f): final decisions P-A8-7/8/9; run-level analysis; thermal counters
+03f4d27 140423587+Athelesh-7G@users.noreply.github.com | feat(A8e): validate the keep-hot platform configuration with the harness, calibration under keep-hot, decision record
+$ files in range: 178 (A 161, M 17, other 0)
+$ files per commit:
+  03f4d27: 118 files
+  12986a4: 30 files
+  2c52f98: 13 files
+  14ce403: 31 files
+$ raw/build/qnx-vm/tar/image paths in range:
+none
+$ binary files in range (numstat '-'):
+none
+$ files over 1 MB at HEAD: 0; largest: 111301 docs/PLATFORM_FACTS.md
+$ secret scan of added lines (PRIVATE KEY|BEGIN OPENSSH|BEGIN RSA|AKIA[0-9A-Z]{16}|aws_secret|ghp_|github_pat_|password=|passwd=|token=), per commit:
+  03f4d27: 2 hit(s)
+  12986a4: 3 hit(s)
+  2c52f98: 0 hit(s)
+  14ce403: 0 hit(s)
++$ secret scan of git diff origin/main..HEAD (added lines; patterns PRIVATE KEY|BEGIN OPENSSH|BEGIN RSA|AKIA[0-9A-Z]{16}|aws_secret|ghp_|git
+++$ secret scan of git diff origin/main..HEAD (patterns PRIVATE KEY|BEGIN OPENSSH|BEGIN RSA|AKIA[0-9A-Z]{16}|aws_secret|ghp_|github_pat_|pas
++$ secret scan of git diff origin/main..HEAD (added lines; patterns PRIVATE KEY|BEGIN OPENSSH|BEGIN RSA|AKIA[0-9A-Z]{16}|aws_secret|ghp_|git
+++$ secret scan of git diff origin/main..HEAD (added lines; patterns PRIVATE KEY|BEGIN OPENSSH|BEGIN RSA|AKIA[0-9A-Z]{16}|aws_secret|ghp_|gi
++++$ secret scan of git diff origin/main..HEAD (patterns PRIVATE KEY|BEGIN OPENSSH|BEGIN RSA|AKIA[0-9A-Z]{16}|aws_secret|ghp_|github_pat_|pa
+  judgement: every hit is a line of an audit log (a8d-task8-audit.txt, a8e-task6-audit.txt) printing the scan's own pattern list; no credential
+$ personal-path count by commit (added lines with '/home/<user>', the user name or the private mail domain):
+  03f4d27: 0
+  12986a4: 0
+  2c52f98: 0
+  14ce403: 0
+$ the pin log with the personal path in the range: 0
+$ trailers per commit:
+  03f4d27: 1 co-author, 1 session
+  12986a4: 1 co-author, 1 session
+  2c52f98: 1 co-author, 1 session
+  14ce403: 1 co-author, 1 session
+$ author/committer emails: 140423587+Athelesh-7G@users.noreply.github.com 140423587+Athelesh-7G@users.noreply.github.com 
+$ PROJECT_PLAN.md sha256 at HEAD: 798d17dc960436023e765e4b78540bbbbc8ddc8956ef0b75ce93f6b9b8a437e1; plan/gate changed in range: 0
+$ traces (untracked) sha256: c0ab6603 e2d6fef4 78ac0e9f e9fe12ef
+$ branch and push state: main; ## main...origin/main [ahead 4]
