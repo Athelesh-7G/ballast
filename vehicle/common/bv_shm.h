@@ -125,4 +125,36 @@ int bv_region_validate(const void *mem, size_t size, uint32_t ring_capacity);
 int bv_region_wait_ready(const void *mem, size_t size, uint32_t ring_capacity, int64_t timeout_us, bv_clock_fn clk,
                          void (*pause)(void *), void *ctx);
 
+/* ---- A8c: bounded attach (pure logic; the effects are injected) ----
+ * Waits, bounded by timeout_us, until the named region exists, has size sizeof(bv_region), has READY (acquire),
+ * passes the identity checks (magic, version, size, ring) and its plant section is alive with a generation that
+ * advances during the wait (a stale region of an earlier run is never accepted). Identity mismatches fail at once. */
+typedef struct {
+    int (*open)(void *ctx);               /* >= 0: handle; < 0: -errno */
+    int64_t (*size)(void *ctx, int h);    /* object size in bytes; < 0 on error */
+    void *(*map)(void *ctx, int h);       /* NULL on failure */
+    void (*close)(void *ctx, int h);
+    void (*unmap)(void *ctx, void *mem);
+    int64_t (*clk)(void *ctx);            /* monotonic µs */
+    void (*pause)(void *ctx);             /* short sleep between polls */
+} bv_attach_ops;
+typedef struct {
+    int saw_enoent, saw_bad_size, saw_not_ready, saw_not_live;
+    int64_t last_size;
+    int last_errno;
+} bv_attach_diag;
+enum {
+    BV_ATTACH_OK = 0,
+    BV_ATTACH_TIMEOUT_NO_NAME = 10,
+    BV_ATTACH_TIMEOUT_SIZE = 11,
+    BV_ATTACH_TIMEOUT_NOT_READY = 12,
+    BV_ATTACH_TIMEOUT_NOT_LIVE = 13,
+    BV_ATTACH_OPEN_ERROR = 14,
+    BV_ATTACH_MAP_ERROR = 15,
+};
+/* Returns BV_ATTACH_OK (*out set), a BV_ATTACH_* code, or a BV_REGION_BAD_* identity code. */
+int bv_region_attach_wait(const bv_attach_ops *ops, void *ctx, uint32_t ring_capacity, int64_t timeout_us, bv_region **out,
+                          bv_attach_diag *diag);
+const char *bv_attach_err(int code);
+
 #endif

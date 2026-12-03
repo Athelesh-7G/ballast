@@ -30,6 +30,7 @@ typedef struct {
     int64_t lka_cpu, lka_prio, gw_cpu, gw_prio, plant_cpu, plant_prio, timer_pulse_prio;
     /* run */
     int64_t max_duration_s, attach_timeout_us, end_grace_us;
+    int64_t region_attach_timeout_us; /* A8c: bounded wait of the region attach (bv_region_attach_wait) */
     int64_t lka_rec_cap, gw_rec_cap, plant_rec_cap;
 } bv_params;
 

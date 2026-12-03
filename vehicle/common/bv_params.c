@@ -22,7 +22,7 @@ static const key_t_ KEYS[] = {
     I(recover_window), I(unavail_recover_window), I(ramp_us), I(wake_us), I(substep_us), I(max_substeps), F(v_mps),
     F(wheelbase_m), F(bend_start_m), F(bend_kappa), F(delta_max), F(departure_m), {"initial_mode", K_MODE, offsetof(bv_params, initial_mode)},
     I(lka_cpu), I(lka_prio), I(gw_cpu), I(gw_prio), I(plant_cpu), I(plant_prio), I(timer_pulse_prio), I(max_duration_s),
-    I(attach_timeout_us), I(end_grace_us), I(lka_rec_cap), I(gw_rec_cap), I(plant_rec_cap),
+    I(attach_timeout_us), I(end_grace_us), I(lka_rec_cap), I(gw_rec_cap), I(plant_rec_cap), I(region_attach_timeout_us),
 };
 #undef I
 #undef F
@@ -111,7 +111,7 @@ int bv_params_validate(const bv_params *p, char *err, size_t errn) {
     REQ(p->lka_prio >= 1 && p->lka_prio <= 255 && p->gw_prio >= 1 && p->gw_prio <= 255 && p->plant_prio >= 1 && p->plant_prio <= 255 &&
             p->timer_pulse_prio >= 1 && p->timer_pulse_prio <= 255,
         "priority in [1, 255]");
-    REQ(p->max_duration_s >= 1 && p->attach_timeout_us > 0 && p->end_grace_us >= 0, "run values");
+    REQ(p->max_duration_s >= 1 && p->attach_timeout_us > 0 && p->end_grace_us >= 0 && p->region_attach_timeout_us > 0, "run values");
     REQ(p->lka_rec_cap >= 1 && p->gw_rec_cap >= 1 && p->plant_rec_cap >= 1, "record capacities >= 1");
     return 0;
 }

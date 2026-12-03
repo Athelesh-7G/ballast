@@ -89,7 +89,7 @@ int main(int argc, char **argv) {
     int64_t best = calib_med[2];
 
     bv_region *R;
-    if (bvq_region_attach(&R, (uint32_t)P.ring_capacity, P.attach_timeout_us, err, sizeof err)) { fprintf(stderr, "lka_steer: %s\n", err); return 4; }
+    if (bvq_region_attach(&R, (uint32_t)P.ring_capacity, P.region_attach_timeout_us, err, sizeof err)) { fprintf(stderr, "lka_steer: %s\n", err); return 4; }
     bvq_install_stop_handler(&stop);
     /* startup barrier: plant state present and gw alive with its channel (bounded) */
     bv_act_state as;

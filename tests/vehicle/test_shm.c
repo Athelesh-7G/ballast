@@ -1,3 +1,4 @@
+#include <errno.h>
 #include <pthread.h>
 #include <stdatomic.h>
 #include <string.h>
@@ -57,6 +58,155 @@ TEST(attach_wait_bounded) {
     f.t = 0;
     f.calls = 0;
     CHECK(bv_region_wait_ready(&R, sizeof R, 16, 5000, fclk, fpause, &f) == BV_REGION_BAD_MAGIC && f.t == 0);
+}
+
+/* ---- A8c: bounded attach (bv_region_attach_wait) with a scripted fake shm object ---- */
+typedef struct {
+    int64_t t;                    /* fake monotonic µs; pause() advances 1000 */
+    int64_t t_name, t_size, t_ready, t_live; /* when each step of the creator happens (-1: never) */
+    int64_t stuck_size;           /* size reported after t_name and before t_size */
+    int open_errno;               /* != 0: open fails with this errno (not ENOENT) */
+    int map_fail;
+    int stale_frozen;             /* region READY, plant alive, generation frozen */
+    int stale_dead;               /* region READY, plant alive 0 (orderly exit), generation > 0 */
+    uint32_t ring;                /* ring capacity the creator uses */
+    int opens, closes, maps, unmaps, inited;
+} fakeshm;
+static bv_region RA; /* the fake object's memory */
+static void fs_creator(fakeshm *f) {
+    if (f->stale_frozen || f->stale_dead) return;
+    if (f->t_ready >= 0 && f->t >= f->t_ready && !f->inited) { bv_region_init(&RA, sizeof RA, f->ring, 0); f->inited = 1; }
+    if (f->inited && f->t_live >= 0 && f->t >= f->t_live) {
+        uint64_t w[BV_SEC_WORDS] = {0};
+        bv_sec_set_alive(&RA.plant, 1);
+        bv_sec_write(&RA.plant, w, sizeof w); /* one plant write per 1 ms pause */
+    }
+}
+static int fs_open(void *c) {
+    fakeshm *f = c;
+    if (f->open_errno) return -f->open_errno;
+    if (f->t_name < 0 || f->t < f->t_name) return -ENOENT;
+    f->opens++;
+    return 3;
+}
+static int64_t fs_size(void *c, int h) {
+    fakeshm *f = c; (void)h;
+    return (f->t_size >= 0 && f->t >= f->t_size) ? (int64_t)sizeof(bv_region) : f->stuck_size;
+}
+static void *fs_map(void *c, int h) { fakeshm *f = c; (void)h; if (f->map_fail) return NULL; f->maps++; return &RA; }
+static void fs_close(void *c, int h) { fakeshm *f = c; (void)h; f->closes++; }
+static void fs_unmap(void *c, void *m) { fakeshm *f = c; (void)m; f->unmaps++; }
+static int64_t fs_clk(void *c) { return ((fakeshm *)c)->t; }
+static void fs_pause(void *c) { fakeshm *f = c; f->t += 1000; fs_creator(f); }
+static const bv_attach_ops FS = {fs_open, fs_size, fs_map, fs_close, fs_unmap, fs_clk, fs_pause};
+static fakeshm fs_new(int64_t name, int64_t size, int64_t ready, int64_t live) {
+    fakeshm f;
+    memset(&f, 0, sizeof f);
+    memset(&RA, 0, sizeof RA);
+    f.t_name = name; f.t_size = size; f.t_ready = ready; f.t_live = live; f.ring = 16;
+    return f;
+}
+static int fs_attach(fakeshm *f, int64_t timeout, bv_region **out, bv_attach_diag *d) {
+    fs_creator(f);
+    return bv_region_attach_wait(&FS, f, 16, timeout, out, d);
+}
+
+TEST(attach_waits_through_every_creator_step) {
+    /* attach before create (ENOENT), after create before ftruncate (size 0), after ftruncate before READY, then live */
+    fakeshm f = fs_new(5000, 9000, 14000, 20000);
+    bv_region *r = NULL;
+    bv_attach_diag d;
+    CHECK(fs_attach(&f, 2000000, &r, &d) == BV_ATTACH_OK);
+    CHECK(r == &RA && f.t >= 21000 && f.t < 30000); /* accepted only after the plant's generation advanced */
+    CHECK(d.saw_enoent && d.saw_bad_size && d.saw_not_ready && d.saw_not_live && d.last_size == (int64_t)sizeof(bv_region));
+    CHECK(f.opens == f.closes && f.maps == 1 && f.unmaps == 0); /* every handle closed; one mapping kept */
+}
+
+TEST(attach_after_ftruncate_before_ready) {
+    fakeshm f = fs_new(0, 0, 8000, 8000);
+    bv_region *r = NULL;
+    bv_attach_diag d;
+    CHECK(fs_attach(&f, 2000000, &r, &d) == BV_ATTACH_OK && !d.saw_enoent && !d.saw_bad_size && d.saw_not_ready);
+}
+
+TEST(attach_ready_and_live_at_once) {
+    fakeshm f = fs_new(0, 0, 0, 0);
+    bv_region *r = NULL;
+    bv_attach_diag d;
+    CHECK(fs_attach(&f, 2000000, &r, &d) == BV_ATTACH_OK && r == &RA && f.t <= 2000);
+}
+
+TEST(attach_timeouts_are_bounded_and_distinct) {
+    bv_region *r = NULL;
+    bv_attach_diag d;
+    fakeshm f = fs_new(-1, -1, -1, -1); /* never created */
+    CHECK(fs_attach(&f, 2000000, &r, &d) == BV_ATTACH_TIMEOUT_NO_NAME && f.t >= 2000000 && f.t <= 2001000 && r == NULL);
+    f = fs_new(0, -1, -1, -1); /* created, never sized */
+    CHECK(fs_attach(&f, 2000000, &r, &d) == BV_ATTACH_TIMEOUT_SIZE && d.last_size == 0 && f.opens == f.closes && r == NULL);
+    f = fs_new(0, 0, -1, -1); /* sized, READY never stored */
+    CHECK(fs_attach(&f, 2000000, &r, &d) == BV_ATTACH_TIMEOUT_NOT_READY && f.unmaps == f.maps && r == NULL);
+    f = fs_new(0, 0, 0, -1); /* READY, plant never publishes */
+    CHECK(fs_attach(&f, 2000000, &r, &d) == BV_ATTACH_TIMEOUT_NOT_LIVE && f.unmaps == f.maps && r == NULL);
+    f = fs_new(0, 4096, -1, -1); /* wrong non-zero size stays: never mapped */
+    f.t_size = -1; f.stuck_size = 4096;
+    CHECK(fs_attach(&f, 50000, &r, &d) == BV_ATTACH_TIMEOUT_SIZE && d.last_size == 4096 && f.maps == 0);
+    CHECK(strcmp(bv_attach_err(BV_ATTACH_TIMEOUT_NO_NAME), bv_attach_err(BV_ATTACH_TIMEOUT_NOT_LIVE)) != 0);
+}
+
+TEST(attach_rejects_stale_region) {
+    bv_region *r = NULL;
+    bv_attach_diag d;
+    uint64_t w[BV_SEC_WORDS] = {0};
+    /* crashed earlier run: READY, valid header, plant alive 1, generation frozen */
+    fakeshm f = fs_new(0, 0, -1, -1);
+    f.stale_frozen = 1;
+    bv_region_init(&RA, sizeof RA, 16, 0);
+    bv_sec_set_alive(&RA.plant, 1);
+    bv_sec_write(&RA.plant, w, sizeof w);
+    CHECK(fs_attach(&f, 2000000, &r, &d) == BV_ATTACH_TIMEOUT_NOT_LIVE && r == NULL);
+    /* orderly exit of an earlier run: alive 0, generation > 0 */
+    f = fs_new(0, 0, -1, -1);
+    f.stale_dead = 1;
+    bv_region_init(&RA, sizeof RA, 16, 0);
+    bv_sec_write(&RA.plant, w, sizeof w);
+    bv_sec_set_alive(&RA.plant, 0);
+    CHECK(fs_attach(&f, 2000000, &r, &d) == BV_ATTACH_TIMEOUT_NOT_LIVE && r == NULL);
+}
+
+TEST(attach_identity_mismatch_fails_at_once) {
+    bv_region *r = NULL;
+    bv_attach_diag d;
+    fakeshm f = fs_new(0, 0, 0, 0);
+    f.ring = 8; /* creator's ring capacity differs */
+    CHECK(fs_attach(&f, 2000000, &r, &d) == BV_REGION_BAD_RING && f.t == 0 && r == NULL && f.unmaps == f.maps);
+    f = fs_new(0, 0, 0, 0);
+    fs_creator(&f);
+    RA.magic = 0;
+    CHECK(bv_region_attach_wait(&FS, &f, 16, 2000000, &r, &d) == BV_REGION_BAD_MAGIC && f.t == 0 && r == NULL);
+    f = fs_new(0, 0, 0, 0);
+    fs_creator(&f);
+    RA.layout_version++;
+    CHECK(bv_region_attach_wait(&FS, &f, 16, 2000000, &r, &d) == BV_REGION_BAD_VERSION && r == NULL);
+}
+
+TEST(attach_partially_initialised_never_accepted) {
+    /* header written but READY not yet stored (creator between memset/header and the release store) */
+    bv_region *r = NULL;
+    bv_attach_diag d;
+    fakeshm f = fs_new(0, 0, -1, -1);
+    RA.magic = BV_MAGIC; RA.layout_version = BV_LAYOUT_VERSION; RA.size = sizeof RA; RA.ring_capacity = 16; RA.ring.capacity = 16;
+    CHECK(fs_attach(&f, 100000, &r, &d) == BV_ATTACH_TIMEOUT_NOT_READY && r == NULL);
+}
+
+TEST(attach_open_and_map_errors) {
+    bv_region *r = NULL;
+    bv_attach_diag d;
+    fakeshm f = fs_new(0, 0, 0, 0);
+    f.open_errno = EACCES;
+    CHECK(fs_attach(&f, 2000000, &r, &d) == BV_ATTACH_OPEN_ERROR && d.last_errno == EACCES && f.t == 0 && r == NULL);
+    f = fs_new(0, 0, 0, 0);
+    f.map_fail = 1;
+    CHECK(fs_attach(&f, 2000000, &r, &d) == BV_ATTACH_MAP_ERROR && f.opens == f.closes && r == NULL);
 }
 
 TEST(seqlock_states) {
@@ -197,6 +347,14 @@ int main(int argc, char **argv) {
     RUN(region_init_and_validate);
     RUN(region_rejections);
     RUN(attach_wait_bounded);
+    RUN(attach_waits_through_every_creator_step);
+    RUN(attach_after_ftruncate_before_ready);
+    RUN(attach_ready_and_live_at_once);
+    RUN(attach_timeouts_are_bounded_and_distinct);
+    RUN(attach_rejects_stale_region);
+    RUN(attach_identity_mismatch_fails_at_once);
+    RUN(attach_partially_initialised_never_accepted);
+    RUN(attach_open_and_map_errors);
     RUN(seqlock_states);
     RUN(seqlock_no_torn_reads_under_concurrency);
     RUN(ring_visible_is_last_step_before_head_store);

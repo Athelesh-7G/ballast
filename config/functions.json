@@ -57,6 +57,7 @@
   "run": {
     "max_duration_s": 60,
     "attach_timeout_ms": 5000,
+    "region_attach_timeout_ms": 2000,
     "end_grace_ms": 2000,
     "record_margin": 1.2,
     "lka_csv_row_max_bytes": 192,

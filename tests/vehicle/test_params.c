@@ -38,7 +38,8 @@ TEST(config_values_match_plan) {
     CHECK(P.degraded_max_us == 300000 && P.recover_window == 50 && P.unavail_recover_window == 200 && P.ramp_us == 200000);
     CHECK(P.substep_us == 1000 && P.max_substeps == 20);
     CHECK(P.lka_cpu == 1 && P.lka_prio == 60 && P.gw_cpu == 2 && P.gw_prio == 64 && P.plant_cpu == 2 && P.plant_prio == 20);
-    CHECK(bv_params_key_count() == 40);
+    CHECK(bv_params_key_count() == 41); /* 40 in A8; +region_attach_timeout_us (A8c) */
+    CHECK(P.attach_timeout_us == 5000000 && P.region_attach_timeout_us == 2000000); /* A8c: separate bounded attach wait */
 }
 
 TEST(rejects_missing_duplicate_unknown_bad) {
@@ -61,6 +62,8 @@ TEST(rejects_inconsistent_values) {
     CHECK(parse_mod("ramp_us", "ramp_us=205000\n", err) == -1); /* not a multiple of the period */
     CHECK(parse_mod("unavail_recover_window", "unavail_recover_window=257\n", err) == -1);
     CHECK(parse_mod("degrade_late", "degrade_late=11\n", err) == -1);
+    CHECK(parse_mod("region_attach_timeout_us", "region_attach_timeout_us=0\n", err) == -1 && strstr(err, "run values"));
+    CHECK(parse_mod("region_attach_timeout_us", NULL, err) == -1 && strstr(err, "missing key: region_attach_timeout_us"));
 }
 
 int main(int argc, char **argv) {

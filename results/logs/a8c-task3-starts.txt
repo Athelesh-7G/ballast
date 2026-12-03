@@ -1,0 +1,35 @@
+# A8c Task 3: 8 consecutive R-A starts of 15 s with the attach fix (binaries: build/a8/SHA256SUMS below); 2026-12-03T14:41:01+05:30
+157d7b85103664331b4403c42a494f568f7b0533d3a2bc02e83557a0d0bbab2f  lka_steer
+49da3f14ead0fd6b910ec25271e6f5b0a4c2650ff7489276c5d3a7731551942d  lka_steer_test
+370d1050cc63638e41c7dc6e794aa972cb12e63dc280b0482f67392d13bf954d  actuator_gw
+7db8231b1cacbc5dc28552c92ac56d5e5fcf1523e740739e785841184044a989  vehicle_plant
+8c58868bfb439503baeea4357d286558561138e49fd2a40cb4df94699698e957  vmode
+3ae2707301b7e0f0b0c321a3e0ea92db50e5662a9b2572e9b591c990149daba0  a8.params
+start 1: run-harness exit=0 log=results/logs/a8-run-a8-RA-20261203T144101.txt; lka_steer exit=0 actuator_gw exit=0 vehicle_plant exit=0 
+start 2: run-harness exit=0 log=results/logs/a8-run-a8-RA-20261203T144131.txt; lka_steer exit=0 actuator_gw exit=0 vehicle_plant exit=0 
+start 3: run-harness exit=0 log=results/logs/a8-run-a8-RA-20261203T144200.txt; lka_steer exit=0 actuator_gw exit=0 vehicle_plant exit=0 
+start 4: run-harness exit=0 log=results/logs/a8-run-a8-RA-20261203T144229.txt; lka_steer exit=0 actuator_gw exit=0 vehicle_plant exit=0 
+start 5: run-harness exit=0 log=results/logs/a8-run-a8-RA-20261203T144258.txt; lka_steer exit=0 actuator_gw exit=0 vehicle_plant exit=0 
+start 6: run-harness exit=0 log=results/logs/a8-run-a8-RA-20261203T144327.txt; lka_steer exit=0 actuator_gw exit=0 vehicle_plant exit=0 
+start 7: run-harness exit=0 log=results/logs/a8-run-a8-RA-20261203T144357.txt; lka_steer exit=0 actuator_gw exit=0 vehicle_plant exit=0 
+start 8: run-harness exit=0 log=results/logs/a8-run-a8-RA-20261203T144425.txt; lka_steer exit=0 actuator_gw exit=0 vehicle_plant exit=0 
+a8-RA-20261203T144101 lka_rows=1500 gw_rows=1500 3
+a8-RA-20261203T144131 lka_rows=1500 gw_rows=1500 3
+a8-RA-20261203T144200 lka_rows=1500 gw_rows=1500 3
+a8-RA-20261203T144229 lka_rows=1500 gw_rows=1500 3
+a8-RA-20261203T144258 lka_rows=1500 gw_rows=1500 3
+a8-RA-20261203T144327 lka_rows=1500 gw_rows=1500 3
+a8-RA-20261203T144357 lka_rows=1500 gw_rows=1500 3
+a8-RA-20261203T144425 lka_rows=1500 gw_rows=1500 3
+no region
+a8-run.sh
+a8.params
+actuator_gw
+lka_steer
+lka_steer_test
+vehicle_plant
+vmode
+actuator_gw: region /ballast_a8_vehicle: attach timeout: region name never appeared (code 10, timeout 2000000 us, last size 0, expected 17216, last errno No such file or directory)
+exit=4 elapsed_s=2
+no outputs
+no harness processes

@@ -71,6 +71,7 @@ def render(c, sha):
         ("max_duration_s", int(r["max_duration_s"])), ("attach_timeout_us", ms(r["attach_timeout_ms"])),
         ("end_grace_us", ms(r["end_grace_ms"])),
         ("lka_rec_cap", lka_cap), ("gw_rec_cap", gw_cap), ("plant_rec_cap", plant_cap),
+        ("region_attach_timeout_us", ms(r["region_attach_timeout_ms"])),
     ]
     out = ["# rendered by scripts/lib/a8-params.py from config/functions.json", f"# config_sha256={sha}"]
     out += [f"{k}={v}" for k, v in kv]

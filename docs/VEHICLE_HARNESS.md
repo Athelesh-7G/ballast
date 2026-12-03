@@ -29,6 +29,7 @@ The only source of every runtime value is `config/functions.json`. `scripts/lib/
 | `lka_cpu/prio`, `gw_cpu/prio`, `plant_cpu/prio` | `placement.*` | 1/60, 2/64, 2/20 (all SCHED_FIFO) | plan §5.2, §10.1 |
 | `timer_pulse_prio` | `placement.timer_pulse_priority` | 64 | `[ASSUMPTION]` (= gw priority) |
 | `max_duration_s`, `attach_timeout_us`, `end_grace_us` | `run.*` | 60 s, 5 s, 2 s | `[ASSUMPTION]` |
+| `region_attach_timeout_us` (A8c) | `run.region_attach_timeout_ms` | 2 s | `[ASSUMPTION]` (Prompt 12 Task 3) |
 | `lka_rec_cap`, `gw_rec_cap`, `plant_rec_cap` | derived by `a8-params.py` from `run.max_duration_s`, the periods and `run.record_margin` (1.2) | 7200, 7440, 80640 rows | derived (one place) |
 | (CSV row upper bounds) | `run.*_csv_row_max_bytes` | 192, 256, 224 B | `[ASSUMPTION]`; used only by the capacity check; measured maxima over the baseline set 156, 207, 208 B (`results/logs/a8-csv-rowlen.txt`) |
 
@@ -80,6 +81,41 @@ There is one region, `/ballast_a8_vehicle` (`bv_region`, `vehicle/common/bv_shm.
 - The plant creates the region with `shm_open(O_RDWR|O_CREAT|O_EXCL, 0660)`. On EEXIST it refuses to start, because a stale region is never reused. It then sizes and maps the region and memsets it, so every section is INVALID and the ring is empty. It writes the header and stores `init_state = READY` **last**, with a release store.
 - gw, lka and vmode wait, bounded by `attach_timeout`, for the name and then for READY (acquire). They then check magic, version, size and ring capacity. Any mismatch is refused. Tests: `region_rejections` and `attach_wait_bounded`.
 - Only the target run script removes the region: at the end of a run, or with `scripts/run-harness.sh --clean`.
+
+**A8c attach fix (design, written before the implementation; Prompt 12 Task 3 + Amendment 1 item 3).** Inspection of the A8 protocol:
+- (a) A READY flag exists: `init_state` (`vehicle/common/bv_shm.h:98`), value `BV_INIT_READY` (`vehicle/common/bv_limits.h:8`).
+- (b) It is published with a release store after the memset and the header (`vehicle/common/bv_shm.c:119`) and checked with an acquire load (`vehicle/common/bv_shm.c:126`).
+- (c) The attacher validates magic, layout version, size and ring capacity (`bv_shm.c:127-130`). `creator_uid` is stored (`bv_shm.c:117`) but not checked. The header has no generation, creator pid or run identity.
+- (d) A stale region left by an earlier run in the same boot has READY set and a valid header, so A8's attach **accepts it**. The new plant then refuses to start (next point), but gw, lka and vmode would run on the stale state.
+- (e) The creator uses `O_CREAT|O_EXCL` (`vehicle/common/bv_qnx.c:80`); on EEXIST it refuses and exits 4. Only the run script removes the region.
+- The A8b race: `bvq_region_attach` (`bv_qnx.c:100-112`) checks `st_size` once. An attach between the plant's `shm_open` and its `ftruncate` (`bv_qnx.c:80-87`) therefore fails with size 0 instead of waiting.
+
+Smallest compatible change: no layout change, no ABI change, no change to the creator.
+1. The attacher waits in one bounded loop, polling with a 1 ms sleep, until it can accept the region. Each blocking state is retried until the timeout:
+   - no name (ENOENT);
+   - a size other than `sizeof(bv_region)`, which includes 0 before `ftruncate`;
+   - READY not set (acquire load).
+2. Identity mismatches fail at once with their own code, as in A8: wrong magic, version, size or ring capacity after READY.
+3. **Stale-state rejection (a stricter attach check):** the region is accepted only when the plant section is alive and its generation **advances** during the wait. The plant writes that section on every 1 ms wake (`vehicle/vehicle_plant/vehicle_plant.c`). A region left by a crashed plant has a frozen generation, and one left by an orderly exit has alive 0. Neither is ever accepted.
+4. The wait is bounded by a new parameter, `region_attach_timeout_us`, from `run.region_attach_timeout_ms` = 2000 `[ASSUMPTION]`. `attach_timeout_us` keeps its A8 role for the startup barriers.
+5. A timeout returns a distinct code per blocking state:
+   - no name;
+   - size;
+   - not READY;
+   - not live / stale.
+   An open error other than ENOENT and a map error are also distinct. The process logs the code, the last size and errno, then exits 4 as before.
+6. The loop is pure logic with injected effects (`bv_region_attach_wait` in `vehicle/common/bv_shm.c`). It has host tests for:
+   - attach before create, after create before `ftruncate`, after `ftruncate` before READY, then READY and live;
+   - a timeout when never ready;
+   - a stale region, frozen or with alive 0;
+   - identity mismatches;
+   - open and map errors.
+
+**A8c attach fix, implemented:**
+- Code: `bv_region_attach_wait` in `vehicle/common/bv_shm.c`; the shm effects in `bvq_region_attach` (`vehicle/common/bv_qnx.c`); `region_attach_timeout_us` passed by `lka_steer`, `actuator_gw` and `vmode`.
+- Host tests: `tests/vehicle/test_shm.c` (`attach_*`) and `tests/vehicle/test_params.c`.
+- QNX: 8 consecutive R-A starts of 15 s each, plus one negative check (gw started with no plant: code 10 after 2 s, exit 4, nothing left behind). Results in `results/logs/a8c-task3-starts.txt`.
+- **Evidence scope:** the A8 and A8b R-A results come from the **pre-fix** binaries. The change touches startup only: the region attach and its timeout. The cycle logic, the timing path, the records and every other parameter are unchanged.
 
 **Startup order:** plant, then gw, then lka.
 
@@ -302,7 +338,7 @@ At UNAVAILABLE the car was still centred (e_y 4.2e-06 m, s 201.96 m, in the bend
 - **Variable synthetic-work cost across runs:** §6. Cause `[UNVERIFIED]`.
 - **Forward-action thread priority:** plan §5.2 says the supervisor forward-action thread's priority "value fixed in A8". Prompt 10 did not ask for it and lists the supervisor as out of scope, so it is **not decided here** and stays open.
 - **gw WCET:** the handler time above is an observation from 3 runs, not a bound. The plan's "WCET measured in step A" remains open.
-- **Harness startup race (A8b, observed once in 7 starts, not fixed):** `bvq_region_attach` (`vehicle/common/bv_qnx.c:100-112`) checks the region size once; the plant creates the object (`O_CREAT|O_EXCL`, line 80) before `ftruncate` (line 87), so an attach in between fails with exit 4 instead of waiting (`results/logs/a8-run-a8-RA-20261203T135933.txt`). Needs a fix (retry the size check until `attach_timeout`) in a later step; see §12.
+- **Harness startup race (A8b, observed once in 7 starts, not fixed):** `bvq_region_attach` (`vehicle/common/bv_qnx.c:100-112`) checks the region size once; the plant creates the object (`O_CREAT|O_EXCL`, line 80) before `ftruncate` (line 87), so an attach in between fails with exit 4 instead of waiting (`results/logs/a8-run-a8-RA-20261203T135933.txt`). Needs a fix (retry the size check until `attach_timeout`) in a later step; see §12. **Fixed in A8c** (§3, "A8c attach fix"); the A8 and A8b evidence comes from the pre-fix binaries.
 - **Timer pulse granularity:** pulses and absolute sleeps expire on the 1 ms tick (A8 (c), (d)), so a gw timer verdict lands up to about 1 ms after D_c. In R-B, the DEGRADED and UNAVAILABLE times above are D-based (cycle) times. The gw's handling times are in the gw CSV (`ts_us`).
 
 ## 12. Known baseline noise (A8b)

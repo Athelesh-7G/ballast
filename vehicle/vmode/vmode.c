@@ -21,7 +21,7 @@ int main(int argc, char **argv) {
     char sha[80], err[256];
     if (bvq_load_params(argv[2], &P, sha, err, sizeof err)) { fprintf(stderr, "vmode: params: %s\n", err); return 2; }
     bv_region *R;
-    if (bvq_region_attach(&R, (uint32_t)P.ring_capacity, P.attach_timeout_us, err, sizeof err)) { fprintf(stderr, "vmode: %s\n", err); return 4; }
+    if (bvq_region_attach(&R, (uint32_t)P.ring_capacity, P.region_attach_timeout_us, err, sizeof err)) { fprintf(stderr, "vmode: %s\n", err); return 4; }
     bv_plant_state ps;
     if (want < 0) {
         int rc = bv_sec_read(&R->plant, &ps, sizeof ps, BV_SEQ_RETRIES, NULL);

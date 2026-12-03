@@ -1,5 +1,7 @@
 #include "bv_shm.h"
 
+#include <errno.h>
+
 #include <string.h>
 
 _Static_assert(sizeof(bv_lka_status) % 8 == 0 && sizeof(bv_lka_status) <= 8 * BV_SEC_WORDS, "lka payload");
@@ -139,5 +141,77 @@ int bv_region_wait_ready(const void *mem, size_t size, uint32_t ring_capacity, i
         if (rc != BV_REGION_NOT_READY) return rc;
         if (clk(ctx) >= end) return BV_REGION_TIMEOUT;
         pause(ctx);
+    }
+}
+
+int bv_region_attach_wait(const bv_attach_ops *ops, void *ctx, uint32_t ring_capacity, int64_t timeout_us, bv_region **out,
+                          bv_attach_diag *diag) {
+    bv_attach_diag d0;
+    bv_attach_diag *d = diag ? diag : &d0;
+    memset(d, 0, sizeof *d);
+    *out = NULL;
+    int64_t end = ops->clk(ctx) + timeout_us;
+    bv_region *m = NULL;
+    int stage = BV_ATTACH_TIMEOUT_NO_NAME;
+    int have_gen = 0;
+    uint64_t gen0 = 0;
+    for (;;) {
+        if (!m) {
+            int h = ops->open(ctx);
+            if (h < 0) {
+                d->last_errno = -h;
+                if (-h != ENOENT) return BV_ATTACH_OPEN_ERROR;
+                d->saw_enoent = 1;
+                stage = BV_ATTACH_TIMEOUT_NO_NAME;
+            } else {
+                int64_t sz = ops->size(ctx, h);
+                d->last_size = sz;
+                if (sz != (int64_t)sizeof(bv_region)) {
+                    ops->close(ctx, h);
+                    d->saw_bad_size = 1;
+                    stage = BV_ATTACH_TIMEOUT_SIZE;
+                } else {
+                    m = ops->map(ctx, h);
+                    ops->close(ctx, h);
+                    if (!m) return BV_ATTACH_MAP_ERROR;
+                }
+            }
+        }
+        if (m) {
+            int rc = bv_region_validate(m, sizeof(bv_region), ring_capacity);
+            if (rc == BV_REGION_NOT_READY) {
+                d->saw_not_ready = 1;
+                stage = BV_ATTACH_TIMEOUT_NOT_READY;
+            } else if (rc != BV_REGION_OK) {
+                ops->unmap(ctx, m);
+                return rc; /* identity mismatch: refused at once */
+            } else {
+                uint64_t w[BV_SEC_WORDS], g = 0;
+                if (bv_sec_alive(&m->plant) && bv_sec_read(&m->plant, w, sizeof w, BV_SEQ_RETRIES, &g) == BV_READ_OK) {
+                    if (have_gen && g > gen0) { *out = m; return BV_ATTACH_OK; }
+                    if (!have_gen) { have_gen = 1; gen0 = g; }
+                }
+                d->saw_not_live = 1;
+                stage = BV_ATTACH_TIMEOUT_NOT_LIVE;
+            }
+        }
+        if (ops->clk(ctx) >= end) {
+            if (m) ops->unmap(ctx, m);
+            return stage;
+        }
+        ops->pause(ctx);
+    }
+}
+
+const char *bv_attach_err(int code) {
+    switch (code) {
+    case BV_ATTACH_OK: return "ok";
+    case BV_ATTACH_TIMEOUT_NO_NAME: return "attach timeout: region name never appeared";
+    case BV_ATTACH_TIMEOUT_SIZE: return "attach timeout: region never reached the expected size";
+    case BV_ATTACH_TIMEOUT_NOT_READY: return "attach timeout: READY never set";
+    case BV_ATTACH_TIMEOUT_NOT_LIVE: return "attach timeout: plant not live (stale region or plant not publishing)";
+    case BV_ATTACH_OPEN_ERROR: return "attach: shm_open failed";
+    case BV_ATTACH_MAP_ERROR: return "attach: mmap failed";
+    default: return bv_region_err(code);
     }
 }

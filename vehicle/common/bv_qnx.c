@@ -97,26 +97,27 @@ int bvq_region_create(bv_region **out, uint32_t ring_capacity, char *err, size_t
 static int64_t clk(void *c) { (void)c; return bvq_now_us(); }
 static void pause_1ms(void *c) { (void)c; struct timespec d = {.tv_sec = 0, .tv_nsec = 1000000}; nanosleep(&d, NULL); }
 
+/* A8c: shm effects for bv_region_attach_wait (vehicle/common/bv_shm.c); the wait logic itself is pure and host-tested. */
+static int q_open(void *c) { (void)c; int fd = shm_open(BV_SHM_NAME, O_RDWR, 0); return fd < 0 ? -errno : fd; }
+static int64_t q_size(void *c, int h) { (void)c; struct stat st; return fstat(h, &st) < 0 ? -1 : (int64_t)st.st_size; }
+static void *q_map(void *c, int h) {
+    (void)c;
+    void *m = mmap(NULL, sizeof(bv_region), PROT_READ | PROT_WRITE, MAP_SHARED, h, 0);
+    return m == MAP_FAILED ? NULL : m;
+}
+static void q_close(void *c, int h) { (void)c; close(h); }
+static void q_unmap(void *c, void *m) { (void)c; munmap(m, sizeof(bv_region)); }
+
 int bvq_region_attach(bv_region **out, uint32_t ring_capacity, int64_t timeout_us, char *err, size_t errn) {
-    int64_t end = bvq_now_us() + timeout_us;
-    int fd;
-    while ((fd = shm_open(BV_SHM_NAME, O_RDWR, 0)) < 0) {
-        if (errno != ENOENT || bvq_now_us() >= end) { snprintf(err, errn, "shm_open(%s): %s", BV_SHM_NAME, strerror(errno)); return -1; }
-        pause_1ms(NULL);
-    }
-    struct stat st;
-    if (fstat(fd, &st) < 0 || st.st_size != (off_t)sizeof(bv_region)) {
-        snprintf(err, errn, "region size %lld, expected %zu", (long long)st.st_size, sizeof(bv_region));
-        close(fd);
+    static const bv_attach_ops ops = {q_open, q_size, q_map, q_close, q_unmap, clk, pause_1ms};
+    bv_attach_diag d;
+    int rc = bv_region_attach_wait(&ops, NULL, ring_capacity, timeout_us, out, &d);
+    if (rc) {
+        snprintf(err, errn, "region %s: %s (code %d, timeout %lld us, last size %lld, expected %zu, last errno %s)", BV_SHM_NAME,
+                 bv_attach_err(rc), rc, (long long)timeout_us, (long long)d.last_size, sizeof(bv_region),
+                 d.last_errno ? strerror(d.last_errno) : "none");
         return -1;
     }
-    void *m = mmap(NULL, sizeof(bv_region), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
-    close(fd);
-    if (m == MAP_FAILED) { snprintf(err, errn, "mmap: %s", strerror(errno)); return -1; }
-    int64_t left = end - bvq_now_us();
-    int rc = bv_region_wait_ready(m, sizeof(bv_region), ring_capacity, left > 0 ? left : 0, clk, pause_1ms, NULL);
-    if (rc) { snprintf(err, errn, "region: %s", bv_region_err(rc)); munmap(m, sizeof(bv_region)); return -1; }
-    *out = m;
     return 0;
 }
 

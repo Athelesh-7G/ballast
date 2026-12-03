@@ -57,7 +57,7 @@ int main(int argc, char **argv) {
     bv_rec_init(&rec, rows, sizeof *rows, (size_t)P.gw_rec_cap);
 
     bv_region *R;
-    if (bvq_region_attach(&R, (uint32_t)P.ring_capacity, P.attach_timeout_us, err, sizeof err)) { fprintf(stderr, "actuator_gw: %s\n", err); return 4; }
+    if (bvq_region_attach(&R, (uint32_t)P.ring_capacity, P.region_attach_timeout_us, err, sizeof err)) { fprintf(stderr, "actuator_gw: %s\n", err); return 4; }
     int chid = ChannelCreate(_NTO_CHF_FIXED_PRIORITY);
     int self = chid < 0 ? -1 : ConnectAttach(0, 0, chid, _NTO_SIDE_CHANNEL, 0);
     struct sigevent ev;
