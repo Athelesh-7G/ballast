@@ -39,7 +39,7 @@ verify() { # prints "VERDICT LOGPATH"
   local out v l
   out="$(scripts/pin-qemu.sh --verify 2>&1 || true)"
   v="$(printf '%s\n' "${out}" | sed -n 's/^VERDICT: //p' | tail -1)"
-  l="$(ls -t results/logs/pin-*-verify-*.txt 2> /dev/null | head -1)"
+  l="$(ls -t results/logs/pin-*-verify-*.txt 2> /dev/null | sed -n 1p)"
   echo "${v:-NONE} ${l}"
 }
 read -r VB LB <<< "$(verify)"

@@ -1,0 +1,66 @@
+# A8e Task 6 validity review, 2026-12-03T19:50:06+05:30
+## V1 runs: every raw run dir is in summary.json, and valid or reported
+raw run dirs 15 summary runs 15 same set True
+harness_runs a8e-V0a-20261203T192505 valid | boot ae5cd1ce
+harness_runs a8e-V0a-20261203T192622 valid | boot ae5cd1ce
+harness_runs a8e-V0b-20261203T194347 valid | boot ae5cd1ce
+harness_runs a8e-V0b-20261203T194504 valid | boot ae5cd1ce
+harness_runs a8e-V1-20261203T192739 valid | boot ae5cd1ce
+harness_runs a8e-V1-20261203T192858 valid | boot ae5cd1ce
+harness_runs a8e-V1-20261203T193018 valid | boot ae5cd1ce
+harness_runs a8e-V1-20261203T193138 valid | boot ae5cd1ce
+harness_runs a8e-V1-20261203T193258 valid | boot ae5cd1ce
+harness_runs a8e-V1-20261203T193418 valid | boot ae5cd1ce
+harness_runs a8e-V1-20261203T193538 valid | boot ae5cd1ce
+harness_runs a8e-V1-20261203T193657 valid | boot ae5cd1ce
+wake_runs a8e-WK2-20261203T193817 valid | boot ae5cd1ce
+wake_runs a8e-WK3-20261203T194023 valid | boot ae5cd1ce
+calibration_runs a8e-CHOT-20261203T194229 valid | boot ae5cd1ce
+## V2 outputs complete
+a8e-V0a-20261203T192505 lka_rows=6000 gw_rows=6000 idle_lines=2
+a8e-V0a-20261203T192622 lka_rows=6000 gw_rows=6000 idle_lines=2
+a8e-V0b-20261203T194347 lka_rows=6000 gw_rows=6000 idle_lines=2
+a8e-V0b-20261203T194504 lka_rows=6000 gw_rows=6000 idle_lines=2
+a8e-V1-20261203T192739 lka_rows=6000 gw_rows=6000 idle_lines=2
+a8e-V1-20261203T192858 lka_rows=6000 gw_rows=6000 idle_lines=2
+a8e-V1-20261203T193018 lka_rows=6000 gw_rows=6000 idle_lines=2
+a8e-V1-20261203T193138 lka_rows=6000 gw_rows=6000 idle_lines=2
+a8e-V1-20261203T193258 lka_rows=6000 gw_rows=6000 idle_lines=2
+a8e-V1-20261203T193418 lka_rows=6000 gw_rows=6000 idle_lines=2
+a8e-V1-20261203T193538 lka_rows=6000 gw_rows=6000 idle_lines=2
+a8e-V1-20261203T193657 lka_rows=6000 gw_rows=6000 idle_lines=2
+a8e-WK2-20261203T193817 wake_rows=12000 idle_lines=2
+a8e-WK3-20261203T194023 wake_rows=12000 idle_lines=2
+a8e-CHOT-20261203T194229 reps=30 exec_rows=6000 idle_lines=2
+27173 raw-manifest.sha256
+69171 summary.json
+8796 summary.md
+verify: 200 files, 0 bad
+## V3 summary.json recomputed into a scratch dir and compared byte for byte
+wrote <SCRATCH>/recompute/summary.json and summary.md (12 harness, 2 wake, 1 calibration runs)
+summary.json IDENTICAL
+summary.md IDENTICAL
+## V4 numbers recomputed independently with awk/sort on the raw CSVs
+V1 pooled warnings (actuator_gw.csv column 'warn'): 0  (summary: 0)
+V1 pooled LATE (column 'late'): 0  (summary: 0)
+first V0a run a8e-V0a-20261203T192505: max lka wake lateness (ts_us - release_us) us: 3232  (summary: 3232)
+C-hot work_iters min/max: 2484016/2938708  (summary: 2484016/2938708)
+## V5 every A8e doc number traced to summary.json / config / a8.params / A8c-A8d summaries
+VEHICLE_HARNESS §15.2-15.8 == renderer output (file ends with it): True
+PLATFORM_FACTS A8e rows present verbatim: True
+PLAN_CHANGE_PROPOSALS A8e blocks present verbatim: {'P7': True, 'P9': True, 'P8': True}
+Task 1 decision-record blocks present verbatim: {'P7': True, 'P8': True, 'P9': True, 'P10': True, 'PF': True, 'INV_A8E': 'superseded by the Task 5 "A8e done" line: True', 'INV_A14': True, 'INV_R': True}
+numeric tokens in generated doc text: 1298 distinct: 488
+tokens not found in the sources: []
+## V6 pre-registration unchanged (results/logs/a8e-progress.txt PRE-REGISTERED line)
+logged: f76faa1a94465868883219308eaa3ea617c26cfc023b182a3d48cb607a53f5ac / dca613e6a703795998fc6fb93e03ef19faebc8d6ae50a8640dd0804cf58b408f / cf41f46fee28e6034c038515d3d3bbc4428daf625ad541d22c3df8df7506f1f9
+now:    f76faa1a94465868883219308eaa3ea617c26cfc023b182a3d48cb607a53f5ac / dca613e6a703795998fc6fb93e03ef19faebc8d6ae50a8640dd0804cf58b408f / cf41f46fee28e6034c038515d3d3bbc4428daf625ad541d22c3df8df7506f1f9
+## V7 current host and guest state (read-only)
+VERDICT: TIMING-READY
+min_perf_pct=10 no_turbo=0
+cpuidle states disabled (CPUs 0-11): 0
+pidin: no spinhot, harness or diag process
+region: none
+## V8 host test suites
+verify-diag: all A8b, A8c, A8d, A8e and A8 host tests passed
+## end

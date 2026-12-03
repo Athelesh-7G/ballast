@@ -1,0 +1,47 @@
+# A8e run sequence (V0a x2, V1 x8, W-K2, W-K3, C-hot, V0b x2), started 2026-12-03T19:25:05+05:30; stops at the first non-zero exit
+start V0a 2026-12-03T19:25:05+05:30
+run a8e-V0a-20261203T192505 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8e-run-a8e-V0a-20261203T192505.txt; raw results/raw/a8e/a8e-V0a-20261203T192505
+end scripts/run-a8e.sh V0a exit=0 2026-12-03T19:26:22+05:30
+start V0a 2026-12-03T19:26:22+05:30
+run a8e-V0a-20261203T192622 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8e-run-a8e-V0a-20261203T192622.txt; raw results/raw/a8e/a8e-V0a-20261203T192622
+end scripts/run-a8e.sh V0a exit=0 2026-12-03T19:27:38+05:30
+start V1 2026-12-03T19:27:38+05:30
+run a8e-V1-20261203T192739 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8e-run-a8e-V1-20261203T192739.txt; raw results/raw/a8e/a8e-V1-20261203T192739
+end scripts/run-a8e.sh V1 exit=0 2026-12-03T19:28:58+05:30
+start V1 2026-12-03T19:28:58+05:30
+run a8e-V1-20261203T192858 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8e-run-a8e-V1-20261203T192858.txt; raw results/raw/a8e/a8e-V1-20261203T192858
+end scripts/run-a8e.sh V1 exit=0 2026-12-03T19:30:18+05:30
+start V1 2026-12-03T19:30:18+05:30
+run a8e-V1-20261203T193018 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8e-run-a8e-V1-20261203T193018.txt; raw results/raw/a8e/a8e-V1-20261203T193018
+end scripts/run-a8e.sh V1 exit=0 2026-12-03T19:31:38+05:30
+start V1 2026-12-03T19:31:38+05:30
+run a8e-V1-20261203T193138 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8e-run-a8e-V1-20261203T193138.txt; raw results/raw/a8e/a8e-V1-20261203T193138
+end scripts/run-a8e.sh V1 exit=0 2026-12-03T19:32:58+05:30
+start V1 2026-12-03T19:32:58+05:30
+run a8e-V1-20261203T193258 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8e-run-a8e-V1-20261203T193258.txt; raw results/raw/a8e/a8e-V1-20261203T193258
+end scripts/run-a8e.sh V1 exit=0 2026-12-03T19:34:17+05:30
+start V1 2026-12-03T19:34:17+05:30
+run a8e-V1-20261203T193418 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8e-run-a8e-V1-20261203T193418.txt; raw results/raw/a8e/a8e-V1-20261203T193418
+end scripts/run-a8e.sh V1 exit=0 2026-12-03T19:35:37+05:30
+start V1 2026-12-03T19:35:37+05:30
+run a8e-V1-20261203T193538 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8e-run-a8e-V1-20261203T193538.txt; raw results/raw/a8e/a8e-V1-20261203T193538
+end scripts/run-a8e.sh V1 exit=0 2026-12-03T19:36:57+05:30
+start V1 2026-12-03T19:36:57+05:30
+run a8e-V1-20261203T193657 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8e-run-a8e-V1-20261203T193657.txt; raw results/raw/a8e/a8e-V1-20261203T193657
+end scripts/run-a8e.sh V1 exit=0 2026-12-03T19:38:17+05:30
+start W-K2 2026-12-03T19:38:17+05:30
+run a8e-WK2-20261203T193817 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8e-run-a8e-WK2-20261203T193817.txt; raw results/raw/a8e/a8e-WK2-20261203T193817
+end scripts/run-wake.sh --study a8e K2 exit=0 2026-12-03T19:40:23+05:30
+start W-K3 2026-12-03T19:40:23+05:30
+run a8e-WK3-20261203T194023 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8e-run-a8e-WK3-20261203T194023.txt; raw results/raw/a8e/a8e-WK3-20261203T194023
+end scripts/run-wake.sh --study a8e K3 exit=0 2026-12-03T19:42:28+05:30
+start CHOT 2026-12-03T19:42:28+05:30
+run a8e-CHOT-20261203T194229 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8e-run-a8e-CHOT-20261203T194229.txt; raw results/raw/a8e/a8e-CHOT-20261203T194229
+end scripts/run-a8e.sh CHOT exit=0 2026-12-03T19:43:47+05:30
+start V0b 2026-12-03T19:43:47+05:30
+run a8e-V0b-20261203T194347 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8e-run-a8e-V0b-20261203T194347.txt; raw results/raw/a8e/a8e-V0b-20261203T194347
+end scripts/run-a8e.sh V0b exit=0 2026-12-03T19:45:03+05:30
+start V0b 2026-12-03T19:45:03+05:30
+run a8e-V0b-20261203T194504 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8e-run-a8e-V0b-20261203T194504.txt; raw results/raw/a8e/a8e-V0b-20261203T194504
+end scripts/run-a8e.sh V0b exit=0 2026-12-03T19:46:20+05:30
+SEQUENCE FINISHED 2026-12-03T19:46:20+05:30

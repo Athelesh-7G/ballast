@@ -1,5 +1,5 @@
 #!/bin/sh
-# Target-side A8c/A8d wake diagnostics (copied to /tmp/ballast_a8c/ and run as root by scripts/run-wake.sh; QNX sh).
+# Target-side A8c/A8d/A8e wake diagnostics (copied to /tmp/ballast_a8c/ and run as root by scripts/run-wake.sh; QNX sh).
 #   a8c-wake.sh probe RUN CPU PRIO DUR PERIOD LEAD CAP [HOTCPU HOTPRIO HOTMAX]
 #        wakeprobe on CPU; with HOT*: spinhot on HOTCPU at FIFO HOTPRIO (self-stops after HOTMAX s) during it
 #   a8c-wake.sh check     diag/harness processes and /dev/shmem diag files
@@ -11,7 +11,7 @@ leftovers() { pidin -f an 2>/dev/null | grep -E "$NAMES" | grep -v grep; }
 case "${1:-}" in
   check)
     echo "check: processes:"; leftovers || echo "  none"
-    echo "check: /dev/shmem diag files:"; ls /dev/shmem | grep -E 'ballast_diag_a8[cd]' || echo "  none"
+    echo "check: /dev/shmem diag files:"; ls /dev/shmem | grep -E 'ballast_diag_a8[cde]' || echo "  none"
     exit 0 ;;
   clean)
     echo "clean: processes:"; leftovers || echo "  none"

@@ -1,0 +1,18 @@
+# A8e run a8e-V0a-20261203T192505: condition V0a; host 2026-12-03T19:25:05+05:30
+snapshot 'pre1': cpus 0-7, max temperature 71.0 C, errors 0
+snapshot 'pre2': cpus 0-7, max temperature 65.0 C, errors 0
+idle precheck: deep_usage_increase 8997 over 2.027 s between 'pre1' and 'pre2'; per cpu {'0': 1811, '1': 218, '2': 1325, '3': 506, '4': 2718, '5': 460, '6': 1543, '7': 416}
+--- target state before
+processes: none
+region: none
+diag/run files: none
+snapshot 'start': cpus 0-7, max temperature 71.0 C, errors 0
+--- scripts/run-harness.sh RA 60 (unchanged)
+run a8-RA-20261203T192508 done (target script exit 0); log results/logs/a8-run-a8-RA-20261203T192508.txt; raw results/raw/a8/a8-RA-20261203T192508
+snapshot 'end': cpus 0-7, max temperature 71.0 C, errors 0
+harness raw files copied to results/raw/a8e/a8e-V0a-20261203T192505/harness/ (sha256 verified; originals kept in results/raw/a8/a8-RA-20261203T192508/)
+--- target state after
+processes: none
+region: none
+diag/run files: none
+timing before TIMING-READY (results/logs/pin-20261203-192505-verify-16526.txt); after TIMING-READY (results/logs/pin-20261203-192621-verify-18104.txt)

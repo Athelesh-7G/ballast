@@ -21,5 +21,7 @@ cc -std=c11 -O2 -Wall -Wextra -Werror -o build/host/test_tickset tests/vehicle/t
 echo "== build/host/test_tickset"; build/host/test_tickset
 echo "== tests/scripts/test_host_idle_snapshot.py"; python3 tests/scripts/test_host_idle_snapshot.py
 echo "== tests/scripts/test_analyze_wake_a8d.py"; python3 tests/scripts/test_analyze_wake_a8d.py
+echo "== tests/scripts/test_a8e_logic.py"; python3 tests/scripts/test_a8e_logic.py
+echo "== tests/scripts/test-latest-log-sigpipe.sh"; bash tests/scripts/test-latest-log-sigpipe.sh
 echo "== make verify-host"; make -s verify-host
-echo "verify-diag: all A8b, A8c, A8d and A8 host tests passed"
+echo "verify-diag: all A8b, A8c, A8d, A8e and A8 host tests passed"

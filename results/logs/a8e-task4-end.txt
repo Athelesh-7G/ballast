@@ -1,0 +1,8 @@
+# A8e Task 4 end confirmation, 2026-12-03T19:46:32+05:30
+VERDICT: TIMING-READY
+min_perf_pct=10 no_turbo=0 max_perf_pct=100
+cpuidle states disabled (CPUs 0-11): 0
+pidin: no spinhot, harness or diag process
+region: none
+diag/run files: none
+ae5cd1ceb712950323c4367a2e060e74

@@ -824,3 +824,184 @@ S1 and K0 (no hypothesis): pre-registered INCONCLUSIVE (UNSTABLE session: N0a an
 5. **Probe ≠ harness:** the probe does no work; the harness rows in §14.7 are existing data from A8/A8b, not new runs under a variant.
 6. **Three runs per dataset;** rates rest on few events (K0 0, Q1 3 at the primary threshold).
 
+
+## 15. Keep-hot validation with the real harness (A8e)
+
+### 15.1 Pre-registration (copied verbatim from Prompt 14 Task 3; written before any A8e run; not to be changed afterwards)
+
+WRAP RULE (fixes the A8d weakness): for every run, split the sequence of wake latenesses into blocks of 100 consecutive wakes and take each block's minimum; a WRAP lies between two consecutive blocks whose minima differ by more than 500 us. The block in which the drop appears and the block before it are EXCLUDED from all event counts and from the exposure (report the number of excluded wakes per run); every segment between wraps uses its own floor = the minimum lateness within the segment; EXCESS = lateness - segment floor. Report the number of wraps found.
+Datasets (harness R-A profile, 60 s = 6000 cycles per run, host sampler OFF, standard pinning):
+- V0a: 2 runs, no keep-hot, FIRST. V0b: 2 runs, no keep-hot, LAST. V0 = V0a plus V0b, used only if their primary-metric Poisson intervals overlap; otherwise the session is UNSTABLE and the comparison is INCONCLUSIVE.
+- V1: keep-hot spinners on guest CPUs 1, 2 and 3 (FIFO 1), 8 runs.
+- W-K2 and W-K3 (EXPLORATORY, never pooled): wakeprobe (120 s) on guest CPU 2 and on guest CPU 3, each beside a keep-hot spinner on its own CPU, 1 run each.
+- C-hot: the calibration probe under keep-hot (Task 2), 30 repetitions.
+Run order: V0a, V1 (8), W-K2, W-K3, C-hot, V0b.
+PRIMARY metric: events with lka wake lateness EXCESS > 500 us per 100000 cycles, with the exact Poisson 95% interval; secondary: EXCESS > 250 and > 1000 us; also absolute: LATE count, warnings, e2e percentiles.
+Classification of V1 against V0 (numerical boundaries only): DECREASES if V1's rate interval lies entirely below V0's; INCREASES if entirely above; NO DETECTABLE DIFFERENCE if the intervals overlap and both datasets have 10 or more events; otherwise INCONCLUSIVE. Disjoint intervals are classified whatever the event count.
+VALIDATION CRITERION for the conditional decisions (P-A8-7 and P-A8-9) - report only "met" or "not met", with the numbers; I will record the final status after review: MET if (1) all 8 V1 runs have 0 LATE cycles and 0 warnings, AND (2) the V1-vs-V0 primary classification is DECREASES, AND (3) the harness processes kept their placements and priorities in every V1 run, AND (4) every V1 run is valid. Otherwise NOT MET. Always report the zero-event upper bounds and the implied window and 10-window false-rollback bounds.
+CALIBRATION CRITERION for P-A8-8 (thresholds are [ASSUMPTION]; report the numbers beside the verdict): the calibration is "stable under keep-hot" if the spread/median of the 30 calibrated counts is at most 0.10 AND at least 28 of the 30 per-repetition execution p50 values lie within 15% of 1000 us; otherwise "not stable". Print the earlier A8b C-idle and C-load spread/median (0.389 and 0.479) beside it.
+Allowed statements: supported, contradicted or inconclusive, with numbers; causes stay [UNVERIFIED].
+
+**Not part of the verbatim text; fixed before the first run (Claude Code):**
+- Conventions are in `config/a8e.json` (harness, C-hot, analysis) and `config/wake-a8e.json` (W-K2/W-K3); both sha256 are logged with this section. Tools: `scripts/run-a8e.sh`, `scripts/run-wake.sh --study a8e`, `scripts/target/keephot.sh` with `scripts/lib/keephot.sh`, analysis `scripts/analyze-a8e.py` with `scripts/lib/a8e_logic.py`.
+- Lateness = `ts_us − release_us` of every `lka_steer.csv` row in cycle order (`scripts/analyze-harness.py`); for W-K2/W-K3 `woke − target` of the wakeprobe rows. The WRAP RULE uses absolute block-minimum differences (a rise of more than 500 µs is a wrap too); a last block shorter than 100 wakes is a block. Exposure = included cycles; counts are strictly above the threshold; exact Poisson 95 % intervals compared strictly (touching = overlap); the rate ratio V1/V0 with the exact conditional-binomial interval, a 0 count reported as not estimable with its bound.
+- LATE = `late` of `actuator_gw.csv`; warnings = `warn` (e2e > `warn_us` 3000 µs); e2e and rx_delay over FRESH rows (as in A8). The zero-event bounds are one-sided exact (Clopper–Pearson) 95 % upper bounds on the per-cycle probability, computed for warnings and for LATE (V1, and V0 beside it): p = 1 − 0.05^(1/n) for 0 events; window of 100 cycles 1 − (1 − p)^100; 10 windows 1 − (1 − window)^10.
+- Run validity (harness): TIMING-READY before and after; run exit 0; target clean after (no harness, diag or spinhot process, no region); placement read back with `pidin` once per run about 25 s after the three harness processes appear (thread 1: `lka_steer` FIFO `lka_prio` runmask of `lka_cpu`, `actuator_gw` FIFO `gw_prio` on `gw_cpu`, `vehicle_plant` FIFO `plant_prio` on `plant_cpu`, all from `build/a8/a8.params`), the same in V0 and V1; each process's self-reported placement `-> OK`; all three complete, 6000 lka and gw rows, no drops; duration within 1 s; host idle snapshot pair present and below 95 °C; host `min_perf_pct` 10, no disabled cpuidle state, idle precheck rising; guest boot id `ae5cd1ceb712950323c4367a2e060e74`. V1 in addition: spinner readback (FIFO 1, runmask of its CPU) at start and during the run, and stop verified by `pidin`; V0 runs have no spinner. C-hot: the same host/target/timing rules, 30 repetitions with `calib_rc` 0 and 200 executions each, calprobe placement `-> OK`, spinner readbacks and stop. W-K2/W-K3: the A8d wake-run validity (`scripts/analyze-wake.py` `a8d_validity`) plus the boot id.
+- VALIDATION part (3) = the `pidin` readback OK and every self-reported placement OK in every V1 run; part (4) counts every V1 run performed, including an invalid run and its rerun. CALIBRATION: spread/median = (max − min) / nearest-rank median of the 30 counts (as in A8b); "within 15 % of 1000 µs" = |p50 − 1000| ≤ 150 µs (inclusive); per-repetition p50 = nearest rank of its 200 executions.
+- The floor line of this guest boot is EXPLORATORY: every segment floor of every valid A8e run (harness and W-K2/W-K3) at the guest time of its first included wake, unwrapped in time order (+1000 µs per drop > 500 µs), least-squares line. No classification is drawn from it.
+- Tool tests before this section (not datasets; `results/raw/a8e/functional/`, never read by the analysis): `a8e-FT-*` (keep-hot + 20 s harness) and `a8e-CFT-*` (keep-hot + 3 calprobe repetitions). The first FT attempt exposed a host-wrapper bug (`ls -t … | head -1` under `pipefail` exits 141 once the listing exceeds one buffer); fixed in the host scripts before this section, no harness binary, source or target-side logic changed.
+
+**Recorded before the runs** (`results/logs/a8e-progress.txt`, "PRE-REGISTERED" line, with this file's sha256 at that moment, the sha256 of the §15.1 text and those of `config/a8e.json` and `config/wake-a8e.json`).
+
+### 15.2 Runs (A8e)
+
+- **Order** (`results/logs/a8e-runs-sequence.txt`): V0a, V1, K2, K3, CHOT, V0b. Harness runs 12 (12 valid), wake runs 2 (2 valid), calibration runs 1 (1 valid); `results/qnx/a8e/summary.json` → `*_runs[].validity`.
+- **Harness:** `scripts/run-harness.sh RA 60` unchanged (build/a8 binaries identical to a rebuild from the committed sources), 6000 cycles per run; keep-hot: `spinhot` FIFO 1 on guest CPUs 1, 2, 3 (V1, C-hot), none in V0a/V0b.
+
+| run | condition | valid | guest t0 s | wraps | excluded wakes | segment floors µs | excess >250 | >500 | >1000 | excess p50/p99.9/max | LATE | warnings | e2e p50/p99/p99.9/max µs | rx_delay p50/p99/max µs | placement readback | keep-hot readback (start/mid/stop) | work_iters |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| a8e-V0a-20261203T192505 | V0a | valid | 1929.07 | 0 | 0 | 613 | 46 | 14 | 7 | 113/1165/2619 | 0 | 5 | 1641/1861/2854/4563 | 55/160/2405 | OK | -/-/- | 2711276 |
+| a8e-V0a-20261203T192622 | V0a | valid | 2005.59 | 0 | 0 | 601 | 11 | 2 | 2 | 54/278/2801 | 1 | 2 | 1705/1847/2198/4170 | 21/134/2202 | OK | -/-/- | 2782098 |
+| a8e-V0b-20261203T194347 | V0b | valid | 3051.09 | 0 | 0 | 392 | 20 | 7 | 7 | 62/1040/3252 | 0 | 3 | 1413/1574/2660/4687 | 22/144/2520 | OK | -/-/- | 2557447 |
+| a8e-V0b-20261203T194504 | V0b | valid | 3127.86 | 0 | 0 | 376 | 10 | 1 | 0 | 60/286/610 | 0 | 0 | 1394/1535/1659/2228 | 22/143/2809 | OK | -/-/- | 2541579 |
+| a8e-V1-20261203T192739 | V1 | valid | 2084.7 | 0 | 0 | 582 | 0 | 0 | 0 | 10/28/39 | 0 | 0 | 1556/1648/2003/2076 | 9/17/31 | OK | OK/OK/OK | 2522227 |
+| a8e-V1-20261203T192858 | V1 | valid | 2164.55 | 0 | 0 | 565 | 0 | 0 | 0 | 10/28/75 | 0 | 0 | 1647/1752/2040/2119 | 8/16/27 | OK | OK/OK/OK | 2862266 |
+| a8e-V1-20261203T193018 | V1 | valid | 2244.41 | 0 | 0 | 548 | 2 | 1 | 0 | 11/31/573 | 0 | 0 | 1516/1708/2092/2226 | 7/19/1751 | OK | OK/OK/OK | 2577735 |
+| a8e-V1-20261203T193138 | V1 | valid | 2324.23 | 0 | 0 | 534 | 0 | 0 | 0 | 9/29/33 | 0 | 0 | 1579/1671/2002/2054 | 8/16/36 | OK | OK/OK/OK | 2719364 |
+| a8e-V1-20261203T193258 | V1 | valid | 2404.16 | 0 | 0 | 518 | 0 | 0 | 0 | 9/26/32 | 0 | 0 | 1488/1576/1849/2010 | 8/17/64 | OK | OK/OK/OK | 2545823 |
+| a8e-V1-20261203T193418 | V1 | valid | 2483.99 | 0 | 0 | 503 | 0 | 0 | 0 | 8/24/34 | 0 | 0 | 1528/1636/2017/2129 | 8/16/97 | OK | OK/OK/OK | 2630086 |
+| a8e-V1-20261203T193538 | V1 | valid | 2563.82 | 0 | 0 | 487 | 0 | 0 | 0 | 8/28/29 | 0 | 0 | 1471/1587/1984/2055 | 8/17/49 | OK | OK/OK/OK | 2569347 |
+| a8e-V1-20261203T193657 | V1 | valid | 2643.69 | 0 | 0 | 471 | 0 | 0 | 0 | 9/27/37 | 0 | 0 | 1439/1531/1814/1983 | 9/19/35 | OK | OK/OK/OK | 2441375 |
+
+### 15.3 Results as pre-registered (numbers from `results/qnx/a8e/summary.json`, generated by `scripts/analyze-a8e.py`)
+
+| dataset | runs | cycles | included | wraps | excluded | excess >250 | >500 | >1000 | rate >500 per 100k [95 %] | rate >250 | rate >1000 | LATE | warnings | max warnings per 100 cycles |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| V0a | 2 | 12000 | 12000 | 0 | 0 | 57 | 16 | 9 | 133.33 [76.21, 216.52] | 475.00 [359.76, 615.42] | 75.00 [34.29, 142.37] | 1 | 7 | 1 |
+| V1 | 8 | 48000 | 48000 | 0 | 0 | 2 | 1 | 0 | 2.08 [0.05, 11.61] | 4.17 [0.50, 15.05] | 0.00 [0.00, 7.69] | 0 | 0 | 0 |
+| V0b | 2 | 12000 | 12000 | 0 | 0 | 30 | 8 | 7 | 66.67 [28.78, 131.36] | 250.00 [168.67, 356.89] | 58.33 [23.45, 120.19] | 0 | 3 | 1 |
+| V0 | 4 | 24000 | 24000 | 0 | 0 | 87 | 24 | 16 | 100.00 [64.07, 148.79] | 362.50 [290.35, 447.14] | 66.67 [38.11, 108.26] | 1 | 10 | 1 |
+
+**Session stability (V0a vs V0b, primary):** V0a 133.33 [76.21, 216.52], V0b 66.67 [28.78, 131.36] per 100k; intervals overlap: STABLE.
+
+**Classification V1 vs V0:**
+
+| threshold | V1 rate [95 %] | V0 rate [95 %] | rate ratio V1/V0 [95 %] | classification |
+|---|---|---|---|---|
+| excess > 1000 µs (secondary) | 0.00 [0.00, 7.69] | 66.67 [38.11, 108.26] | not estimable (k1 = 0); the data allow only the upper bound (upper 0.1296) | DECREASES |
+| excess > 250 µs (secondary) | 4.17 [0.50, 15.05] | 362.50 [290.35, 447.14] | 0.011 [0.001, 0.043] | DECREASES |
+| excess > 500 µs (PRIMARY) | 2.08 [0.05, 11.61] | 100.00 [64.07, 148.79] | 0.021 [0.001, 0.128] | DECREASES |
+
+**VALIDATION CRITERION (P-A8-7, P-A8-9): met.**
+
+- (1) all 8 V1 runs have 0 LATE cycles and 0 warnings: met (LATE per run 0, 0, 0, 0, 0, 0, 0, 0; warnings per run 0, 0, 0, 0, 0, 0, 0, 0)
+- (2) the V1-vs-V0 primary classification is DECREASES: met (DECREASES)
+- (3) the harness processes kept their placements and priorities in every V1 run: met (pidin readback OK, OK, OK, OK, OK, OK, OK, OK)
+- (4) every V1 run is valid: met (8 of 8 valid)
+
+**Upper bounds** (one-sided exact 95 %, per cycle; window = 100 cycles; 10 windows):
+
+| dataset, event | observed | cycles | upper bound per cycle | window bound | 10-window (false rollback) bound |
+|---|---|---|---|---|---|
+| V0, late | 1 | 24000 | 1.976e-04 | 0.0196 | 0.1794 |
+| V0, warn | 10 | 24000 | 7.067e-04 | 0.0682 | 0.5068 |
+| V1, late | 0 | 48000 | 6.241e-05 | 0.0062 | 0.0605 |
+| V1, warn | 0 | 48000 | 6.241e-05 | 0.0062 | 0.0605 |
+
+### 15.4 Calibration under keep-hot (C-hot)
+
+Run `a8e-CHOT-20261203T194229`: valid; placement `uid=0 cpu=1 prio=60 runmask_set=0(EOK) run=0x2 inherit=0x2 setsched=0(EOK) policy=FIFO prio=60 -> OK`.
+
+| rep | work_iters | round medians µs | exec p50 µs | exec max µs |
+|---|---|---|---|---|
+| 0 | 2562005 | 727, 1060, 1013 | 919 | 1306 |
+| 1 | 2560464 | 778, 1005, 999 | 976 | 1303 |
+| 2 | 2516081 | 787, 1007, 1003 | 1225 | 1292 |
+| 3 | 2560153 | 806, 987, 982 | 1258 | 1310 |
+| 4 | 2568829 | 796, 994, 984 | 1228 | 1317 |
+| 5 | 2516899 | 781, 969, 1050 | 927 | 1286 |
+| 6 | 2567866 | 630, 1240, 997 | 986 | 1322 |
+| 7 | 2561251 | 781, 1013, 987 | 1279 | 1324 |
+| 8 | 2563744 | 796, 982, 998 | 1094 | 1467 |
+| 9 | 2554356 | 791, 982, 1008 | 1188 | 1345 |
+| 10 | 2654656 | 664, 1177, 964 | 1051 | 1368 |
+| 11 | 2561538 | 711, 1116, 984 | 1229 | 1326 |
+| 12 | 2557181 | 794, 998, 987 | 1255 | 1313 |
+| 13 | 2520122 | 802, 973, 1017 | 1239 | 1294 |
+| 14 | 2546892 | 798, 996, 988 | 1251 | 1311 |
+| 15 | 2510231 | 796, 1009, 992 | 1252 | 1292 |
+| 16 | 2526971 | 769, 1016, 1013 | 1215 | 1310 |
+| 17 | 2507954 | 797, 980, 1021 | 1244 | 1294 |
+| 18 | 2554700 | 780, 1020, 984 | 1252 | 1525 |
+| 19 | 2938708 | 802, 996, 852 | 1411 | 1565 |
+| 20 | 2654167 | 796, 982, 964 | 1237 | 1506 |
+| 21 | 2550645 | 759, 1030, 1003 | 1054 | 1495 |
+| 22 | 2800602 | 787, 1015, 894 | 1244 | 1419 |
+| 23 | 2594682 | 739, 1060, 984 | 1041 | 1336 |
+| 24 | 2563076 | 778, 1007, 996 | 1238 | 1306 |
+| 25 | 2496908 | 783, 999, 1024 | 1184 | 1445 |
+| 26 | 2484016 | 780, 1012, 1020 | 983 | 1291 |
+| 27 | 2525470 | 782, 988, 1025 | 1238 | 1463 |
+| 28 | 2533665 | 805, 968, 1013 | 1262 | 1311 |
+| 29 | 2592984 | 781, 1015, 973 | 1287 | 1338 |
+
+**CALIBRATION CRITERION (P-A8-8; thresholds [ASSUMPTION]): not stable.** Spread/median of the 30 counts 0.1778 (limit 0.1; counts 2484016–2938708, median 2557181); execution p50 within 15 % of 1000 µs: 9 of 30 (need 28). A8b without keep-hot: C-idle 0.389, C-load 0.479.
+
+### 15.5 W-K2 and W-K3 (EXPLORATORY, never pooled)
+
+| run | guest CPU | valid | wakes | wraps | excluded | segment floors µs | excess >250 | >500 | >1000 | excess p50/p99.9/max | rate >500 per 100k [95 %] |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| a8e-WK2-20261203T193817 | 2 | valid | 12000 | 0 | 0 | 441 | 0 | 0 | 0 | 14/38/55 | 0.00 [0.00, 30.74] |
+| a8e-WK3-20261203T194023 | 3 | valid | 12000 | 0 | 0 | 416 | 1 | 0 | 0 | 14/43/256 | 0.00 [0.00, 30.74] |
+
+### 15.6 Wraps, floor line of the new guest boot, host view
+
+- **Wraps found:** 0 in 14 runs.
+- **Floor line (EXPLORATORY, boot `ae5cd1ceb712950323c4367a2e060e74`):** floor = 1004.691 + -0.202884 × t µs (14 segment floors, max \|residual\| 11.683 µs, -4928.9 s per 1000 µs).
+
+| run | condition | deep-state entries CPUs 0-7 | deep time fraction CPUs 0,2,4,6 | `scaling_cur_freq` CPUs 0,2,4,6 at snapshots kHz | max temp °C start/end |
+|---|---|---|---|---|---|
+| a8e-V0a-20261203T192505 | V0a | 367014 | 0.9025 | 400173–4312171 | 71/71 |
+| a8e-V0a-20261203T192622 | V0a | 619370 | 0.8324 | 507889–4100041 | 71/75 |
+| a8e-V0b-20261203T194347 | V0b | 573268 | 0.8404 | 400000–4363318 | 85/80 |
+| a8e-V0b-20261203T194504 | V0b | 639061 | 0.8427 | 400000–4171036 | 80/80 |
+| a8e-V1-20261203T192739 | V1 | 295127 | 0.2253 | 460576–4275273 | 74/90 |
+| a8e-V1-20261203T192858 | V1 | 313728 | 0.2118 | 400000–4220255 | 81/86 |
+| a8e-V1-20261203T193018 | V1 | 241657 | 0.2243 | 400000–4357344 | 89/90 |
+| a8e-V1-20261203T193138 | V1 | 306514 | 0.2278 | 448602–4304143 | 80/93 |
+| a8e-V1-20261203T193258 | V1 | 355165 | 0.2280 | 755868–4323114 | 89/94 |
+| a8e-V1-20261203T193418 | V1 | 412207 | 0.2174 | 848101–4152154 | 91/94 |
+| a8e-V1-20261203T193538 | V1 | 384011 | 0.2312 | 846935–4400044 | 92/91 |
+| a8e-V1-20261203T193657 | V1 | 376319 | 0.2239 | 396521–4100041 | 93/92 |
+| a8e-WK2-20261203T193817 | W-K2 | 603723 | 0.6549 | 985075–4400044 | 89/89 |
+| a8e-WK3-20261203T194023 | W-K3 | 676479 | 0.6524 | 400000–4350914 | 86/88 |
+| a8e-CHOT-20261203T194229 | C-hot | 275637 | 0.2343 | 737175–4100000 | 85/90 |
+
+Max zone temperature over all runs: 71–94 °C (stop limit 95 °C [ASSUMPTION]).
+
+### 15.7 Interpretation (three levels kept apart)
+
+**OBSERVED (E-Q unless marked):**
+- Session: V0a and V0b agree (STABLE); V1 vs V0 on the primary metric: 2.08 [0.05, 11.61] vs 100.00 [64.07, 148.79] per 100k, ratio 0.021 [0.001, 0.128], **DECREASES**; secondary > 250 µs DECREASES, > 1000 µs DECREASES.
+- VALIDATION CRITERION **met**: V1 48000 cycles with 0 LATE and 0 warnings (V0: 24000 cycles, 1 LATE, 10 warnings, at most 1 per 100 cycles); one-sided 95 % upper bound per cycle for V1 warnings 6.241e-05, i.e. at most 0.0062 for a 100-cycle window and 0.0605 for at least one of 10 windows.
+- lka wake lateness max per run: V1 508–1121 µs, V0 986–3644 µs; e2e max per run V1 1983–2226 µs, V0 2228–4687 µs (warn_us 3000); e2e p50 per run V1 1439–1647, V0 1394–1705 µs; run floors V1 471–582, V0 376–613 µs; wraps found in all runs: 0.
+- W-K2/W-K3 (exploratory): guest CPU 2: 0 events > 500 µs of 12000, excess max 55 µs; guest CPU 3: 0 events > 500 µs of 12000, excess max 256 µs.
+- C-hot: CALIBRATION CRITERION **not stable**: spread/median 0.1778 (A8b C-idle 0.389, C-load 0.479); per-repetition execution p50 919–1411 µs, 9 of 30 within 15 % of 1000 µs. The harness's own calibrated `work_iters` per run: V1 2441375–2862266, V0 2541579–2782098.
+- Host (E-H): deep time fraction of CPUs 0,2,4,6 per run V1 0.212–0.231, V0 0.832–0.903; max zone temperature V1 74–94 °C, V0 71–85 °C, C-hot 85–90 °C (limit 95 °C).
+- Floor line of this boot (exploratory): slope -0.202884 µs/s, max \|residual\| 11.683 µs.
+
+**SUPPORTED INFERENCE:**
+- With keep-hot spinners on guest CPUs 1, 2 and 3 the unchanged harness ran 8 runs without a deadline miss or a warning, and the above-floor tail of the `lka_steer` wake dropped by the ratio above; this matches the A8d probe result (K0) and the pre-registered validation is met. The harness kept its placements and priorities beside the FIFO 1 spinners.
+- Keep-hot does not make the synthetic work calibration stable by the pre-registered thresholds: the counts vary less than in A8b, but the execution of a calibrated count still mostly misses 1000 µs by more than 15 %.
+
+**[UNVERIFIED]:** why execution of a calibrated count runs above 1000 µs under keep-hot (host frequency or thermal limits at 74–94 °C are candidates, not measured); why the floor slope of this boot differs in sign and size from the earlier boot; whether keep-hot holds under candidate load (A12 C1–C3) and with the supervisor running.
+
+### 15.8 Confounders
+
+1. **Heat:** the spinners keep three host cores busy; the host reached 74–94 °C during V1 against 71–85 °C in V0. Frequency was read only at the start/end snapshots.
+2. **Order:** the 8 V1 runs ran back to back between V0a and V0b; the floor moved 471–582 µs during V1.
+3. **Small V0:** 2 + 2 runs in V0a + V0b; V0 holds 24 primary events.
+4. **Readback load:** one `pidin` readback over ssh per harness run (V0 and V1 alike) and, in V1, one spinner readback.
+5. **Work size:** the harness calibrates its own `work_iters` per run (see above), so e2e mixes the platform with the work size (P-A8-8).
+6. **One boot, one host state:** all runs on boot `ae5cd1ceb712950323c4367a2e060e74`; the first-boot A8c/A8d floor line does not apply.
+

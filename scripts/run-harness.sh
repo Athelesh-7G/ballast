@@ -26,7 +26,7 @@ max="$(sed -n 's/^max_duration_s=//p' "${B}/a8.params")"
 # 1. timing precondition
 verify="$(scripts/pin-qemu.sh --verify 2>&1 || true)"
 verdict="$(printf '%s\n' "${verify}" | sed -n 's/^VERDICT: //p' | tail -1)"
-pinlog="$(ls -t results/logs/pin-*-verify-*.txt 2> /dev/null | head -1)"
+pinlog="$(ls -t results/logs/pin-*-verify-*.txt 2> /dev/null | sed -n 1p)"
 if [ "${verdict}" != "TIMING-READY" ]; then echo "REFUSED: pin-qemu.sh --verify verdict '${verdict}' (log ${pinlog})" >&2; exit 3; fi
 
 # 2. binaries as built

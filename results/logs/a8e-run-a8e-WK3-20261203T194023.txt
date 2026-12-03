@@ -1,0 +1,32 @@
+# a8e wake run a8e-WK3-20261203T194023: condition K3; host 2026-12-03T19:40:23+05:30
+--- target check before
+check: processes:
+  none
+check: /dev/shmem diag files:
+  none
+target copies verified (sha256): wakeprobe spinhot
+snapshot 'pre1': cpus 0-7, max temperature 84.0 C, errors 0
+snapshot 'pre2': cpus 0-7, max temperature 85.0 C, errors 0
+idle precheck: deep_usage_increase 15039 over 2.027 s between 'pre1' and 'pre2'; per cpu {'0': 2720, '1': 1347, '2': 2281, '3': 1645, '4': 3216, '5': 666, '6': 2321, '7': 843}
+snapshot 'start': cpus 0-7, max temperature 86.0 C, errors 0
+--- target
+probe run a8e-WK3-20261203T194023 cpu 3 prio 60 dur 120s period 10000us; boot_id ae5cd1ceb712950323c4367a2e060e74
+spinhot pid 30834714:
+spinhot placement=uid=0 cpu=3 prio=1 runmask_set=0(EOK) run=0x8 inherit=0x8 setsched=0(EOK) policy=FIFO prio=1 -> OK
+spinhot running
+wakeprobe exit=0
+spinhot exit=0
+spinhot placement=uid=0 cpu=3 prio=1 runmask_set=0(EOK) run=0x8 inherit=0x8 setsched=0(EOK) policy=FIFO prio=1 -> OK
+spinhot stopped by signal
+--- leftovers
+no diag processes
+--- outputs
+SHA2-256(/dev/shmem/ballast_diag_a8e-WK3-20261203T194023_wake_cpu3.csv)= 67b6136c7e95b0a257f9fa94864472fad241446babb23dff1defc39eac7ebc07
+snapshot 'end': cpus 0-7, max temperature 88.0 C, errors 0
+fetched ballast_diag_a8e-WK3-20261203T194023_wake_cpu3.csv sha256 67b6136c7e95b0a257f9fa94864472fad241446babb23dff1defc39eac7ebc07 (verified; target copy removed)
+--- target check after
+check: processes:
+  none
+check: /dev/shmem diag files:
+  none
+timing before TIMING-READY (results/logs/pin-20261203-194023-verify-36544.txt); after TIMING-READY (results/logs/pin-20261203-194228-verify-37159.txt)

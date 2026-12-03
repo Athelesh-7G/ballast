@@ -17,6 +17,9 @@
 #     one idle snapshot right before and one right after the probe (idle.jsonl; no periodic sampling) with the
 #     thermal limit host.max_temp_c (at or above it: STOP, exit 7); guest first target (t0_us) stored in meta.
 #     Conditions marked "skipped" in the config are refused (exit 2).
+#   scripts/run-wake.sh --study a8e K2|K3   A8e (Prompt 14) exploratory W-K2/W-K3 from config/wake-a8e.json, binaries
+#     build/a8e: wakeprobe on guest CPU 2 / 3 beside a keep-hot spinhot on the SAME CPU (FIFO 1); the A8d host
+#     checks, snapshots and thermal limit apply unchanged; outputs results/raw/a8e/<run_id>/, results/logs/a8e-run-*.txt.
 # Refuses unless pin-qemu.sh --verify says TIMING-READY before the run (C: before the variant is applied); the
 # verdict after the run (C: after the restore) is stored too. Every target call is bounded by `timeout`; no answer
 # within duration + margin -> exit 5 (STOP: look at the QEMU console). Outputs: results/raw/a8c/<run_id>/ (ignored;
@@ -27,20 +30,23 @@ cd "${REPO}"
 T=scripts/target.sh
 STUDY=a8c
 if [ "${1:-}" = "--study" ]; then STUDY="${2:-}"; shift 2; fi
-case "${STUDY}" in a8c | a8d) ;; *) echo "error: --study must be a8c or a8d" >&2; exit 2 ;; esac
+case "${STUDY}" in a8c | a8d | a8e) ;; *) echo "error: --study must be a8c, a8d or a8e" >&2; exit 2 ;; esac
 B="build/${STUDY}"
 TD=/tmp/ballast_a8c
 CFG=config/wake.json
 [ "${STUDY}" = a8d ] && CFG=config/wake-a8d.json
+[ "${STUDY}" = a8e ] && CFG=config/wake-a8e.json
 cfg() { python3 -c "import json; v=json.load(open('${CFG}'))$1; print(' '.join(map(str, v)) if isinstance(v, list) else ('1' if v is True else '0' if v is False else v))"; }
 if [ "${1:-}" = "--clean" ]; then
   timeout 60 "${T}" ssh root "mkdir -p ${TD}"; timeout 60 "${T}" put root scripts/target/a8c-wake.sh "${TD}/a8c-wake.sh"
   exec timeout 60 "${T}" ssh root "sh ${TD}/a8c-wake.sh clean; sh ${TD}/a8c-wake.sh check"
 fi
-[ $# -eq 1 ] || { echo "usage: $0 A1s|A1n|A2|A3|B|C | --study a8d N0a|S1|K0|T1|Q1|P1|N0b | --clean" >&2; exit 2; }
+[ $# -eq 1 ] || { echo "usage: $0 A1s|A1n|A2|A3|B|C | --study a8d N0a|S1|K0|T1|Q1|P1|N0b | --study a8e K2|K3 | --clean" >&2; exit 2; }
 SC="$1"
 if [ "${STUDY}" = a8c ]; then
   case "${SC}" in A1s | A1n | A2 | A3 | B | C) ;; *) echo "error: condition must be A1s, A1n, A2, A3, B or C" >&2; exit 2 ;; esac
+elif [ "${STUDY}" = a8e ]; then
+  case "${SC}" in K2 | K3) ;; *) echo "error: a8e condition must be K2 or K3" >&2; exit 2 ;; esac
 else
   case "${SC}" in N0a | S1 | K0 | T1 | Q1 | P1 | N0b) ;; *) echo "error: a8d condition must be N0a, S1, K0, T1, Q1, P1 or N0b" >&2; exit 2 ;; esac
   SKIP="$(python3 -c "import json; print(json.load(open('${CFG}'))['conditions']['${SC}'].get('skipped') or '')")"
@@ -59,7 +65,7 @@ verify() { # prints "VERDICT LOGPATH"
   local out v l
   out="$(scripts/pin-qemu.sh --verify 2>&1 || true)"
   v="$(printf '%s\n' "${out}" | sed -n 's/^VERDICT: //p' | tail -1)"
-  l="$(ls -t results/logs/pin-*-verify-*.txt 2> /dev/null | head -1)"
+  l="$(ls -t results/logs/pin-*-verify-*.txt 2> /dev/null | sed -n 1p)"
   echo "${v%% *} ${l}"
 }
 read -r VB LB <<< "$(verify)"
@@ -90,7 +96,7 @@ restore_va() { # restore the standard pinning and verify (idempotent)
   scripts/pin-qemu.sh > "${RAW}/restore-apply.txt" 2>&1 || true
   local rv rl
   read -r rv rl <<< "$(verify)"
-  meta variant_restore_apply_log "$(ls -t results/logs/pin-*-apply-*.txt 2> /dev/null | head -1)"
+  meta variant_restore_apply_log "$(ls -t results/logs/pin-*-apply-*.txt 2> /dev/null | sed -n 1p)"
   meta variant_restored "${rv}"; meta variant_restored_log "${rl}"
   note "variant V-A restored: standard pinning re-applied; verify ${rv} (${rl})"
 }
@@ -126,7 +132,7 @@ note "target copies verified (sha256): wakeprobe spinhot"
 
 # A8d host checks: setting readback, idle precheck, start snapshot (temperature limit)
 IDLE_SNAP=scripts/host-idle-snapshot.py
-if [ "${STUDY}" = a8d ]; then
+if [ "${STUDY}" != a8c ]; then
   MPP_WANT="$(cfg "['conditions']['${SC}']['min_perf_pct']")"; DEEP_WANT="$(cfg "['conditions']['${SC}']['deep_idle']")"
   HCPUS="$(cfg "['host']['snapshot_cpus']")"; TLIM="$(cfg "['host']['max_temp_c']")"; PRE_S="$(cfg "['host']['precheck_s']")"
   PS=/sys/devices/system/cpu/intel_pstate
@@ -203,7 +209,7 @@ tssh "$((DUR + MARGIN + 15))" "sh ${TD}/a8c-wake.sh probe ${RUN} ${CPU} ${PRIO} 
 rc=$?
 set -e
 TEMP_END=0
-if [ "${STUDY}" = a8d ]; then
+if [ "${STUDY}" != a8c ]; then
   set +e
   python3 "${IDLE_SNAP}" --out "${RAW}/idle.jsonl" --label end --cpus "${HCPUS}" --max-temp-c "${TLIM}" >> "${LOG}" 2>&1
   trc=$?
@@ -228,7 +234,7 @@ for src in $(sed -n "s/^SHA2\{0,1\}-\{0,1\}256(\(\/dev\/shmem\/ballast_diag_${RU
   fi
 done
 meta guest_files "${n}"
-if [ "${STUDY}" = a8d ]; then
+if [ "${STUDY}" != a8c ]; then
   meta guest_t0_us "$(sed -n 's/^# t0_us=//p' "${RAW}"/guest/*_wake_cpu*.csv 2> /dev/null | head -1)"
   meta guest_clockperiod_nsec "$(sed -n 's/^# clockperiod_nsec=//p' "${RAW}"/guest/*_wake_cpu*.csv 2> /dev/null | head -1)"
 fi

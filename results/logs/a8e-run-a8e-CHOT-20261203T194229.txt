@@ -1,0 +1,45 @@
+# A8e run a8e-CHOT-20261203T194229: condition CHOT; host 2026-12-03T19:42:29+05:30
+snapshot 'pre1': cpus 0-7, max temperature 87.0 C, errors 0
+snapshot 'pre2': cpus 0-7, max temperature 77.0 C, errors 0
+idle precheck: deep_usage_increase 16585 over 2.033 s between 'pre1' and 'pre2'; per cpu {'0': 2866, '1': 1935, '2': 2559, '3': 2308, '4': 2604, '5': 1044, '6': 2830, '7': 439}
+--- target state before
+processes: none
+region: none
+diag/run files: none
+snapshot 'start': cpus 0-7, max temperature 85.0 C, errors 0
+keep-hot spinners started on CPUs 1 2 3 (FIFO 1, self-stop after 300 s); readback OK
+--- target: calprobe C-hot reps 30 exec_n 200 (bound 132 s)
+calprobe exit=0
+SHA2-256(/dev/shmem/ballast_diag_a8e-CHOT-20261203T194229_calprobe_C-hot.csv)= 638b2b542a6fc83168f559df13c89a9f5356c938addb56ee00eb660c17421236
+SHA2-256(/dev/shmem/ballast_diag_a8e-CHOT-20261203T194229_calprobe_C-hot_exec.csv)= ec9b02860bc37b7af22e2034502e9f4ba8cfcc4d6577e9cacce015ab9ccb2ff7
+keephot started: 31449114 1 31449115 2 31449117 3 
+spinhot cpu1 pid 31449114 self-report: spinhot placement=uid=0 cpu=1 prio=1 runmask_set=0(EOK) run=0x2 inherit=0x2 setsched=0(EOK) policy=FIFO prio=1 -> OK
+spinhot cpu2 pid 31449115 self-report: spinhot placement=uid=0 cpu=2 prio=1 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=1 -> OK
+spinhot cpu3 pid 31449117 self-report: spinhot placement=uid=0 cpu=3 prio=1 runmask_set=0(EOK) run=0x8 inherit=0x8 setsched=0(EOK) policy=FIFO prio=1 -> OK
+readback spinner cpu1 pid 31449114 tid 1 prio 1f runmask 0x00000002 (want 1f 0x00000002)
+readback spinner cpu2 pid 31449115 tid 1 prio 1f runmask 0x00000004 (want 1f 0x00000004)
+readback spinner cpu3 pid 31449117 tid 1 prio 1f runmask 0x00000008 (want 1f 0x00000008)
+keephot readback OK
+keephot ready
+spinhot cpu1 pid 31449114 exit=0
+spinhot placement=uid=0 cpu=1 prio=1 runmask_set=0(EOK) run=0x2 inherit=0x2 setsched=0(EOK) policy=FIFO prio=1 -> OK
+spinhot stopped by signal
+spinhot cpu2 pid 31449115 exit=0
+spinhot placement=uid=0 cpu=2 prio=1 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=1 -> OK
+spinhot stopped by signal
+spinhot cpu3 pid 31449117 exit=0
+spinhot placement=uid=0 cpu=3 prio=1 runmask_set=0(EOK) run=0x8 inherit=0x8 setsched=0(EOK) policy=FIFO prio=1 -> OK
+spinhot stopped by signal
+keephot hold done
+stop: SIGTERM spinhot cpu1 pid 31449114
+stop: SIGTERM spinhot cpu2 pid 31449115
+stop: SIGTERM spinhot cpu3 pid 31449117
+keephot stop: pidin shows no spinhot
+snapshot 'end': cpus 0-7, max temperature 90.0 C, errors 0
+fetched ballast_diag_a8e-CHOT-20261203T194229_calprobe_C-hot.csv sha256 638b2b542a6fc83168f559df13c89a9f5356c938addb56ee00eb660c17421236 (verified; target copy removed)
+fetched ballast_diag_a8e-CHOT-20261203T194229_calprobe_C-hot_exec.csv sha256 ec9b02860bc37b7af22e2034502e9f4ba8cfcc4d6577e9cacce015ab9ccb2ff7 (verified; target copy removed)
+--- target state after
+processes: none
+region: none
+diag/run files: none
+timing before TIMING-READY (results/logs/pin-20261203-194229-verify-37268.txt); after TIMING-READY (results/logs/pin-20261203-194346-verify-38239.txt)

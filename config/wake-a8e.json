@@ -1,0 +1,13 @@
+{
+  "_note": "A8e (Prompt 14) exploratory W-K2/W-K3 wake runs, read by scripts/run-wake.sh --study a8e. Same wakeprobe/spinhot parameters as A8d (config/wake-a8d.json); the probe CPU is kept hot by spinhot at FIFO 1 on the SAME CPU. Never pooled (docs/VEHICLE_HARNESS.md §15.1).",
+  "_assumptions": ["host.max_temp_c", "host.precheck_s", "wakeprobe.lead_us", "wakeprobe.capacity", "spinhot.max_extra_s", "runs.unresponsive_margin_s", "runs.duration_tolerance_s"],
+  "wakeprobe": { "priority": 60, "period_us": 10000, "lead_us": 100000, "capacity": 13000 },
+  "spinhot": { "priority": 1, "max_extra_s": 60 },
+  "runs": { "duration_s": 120, "expected_wakes": 12000, "duration_tolerance_s": 1.0, "unresponsive_margin_s": 30 },
+  "sampler": { "interval_ms": 100, "missed_ms": 150, "min_coverage": 0.95, "watch_cpus": [0, 2, 4, 6] },
+  "host": { "snapshot_cpus": "0-7", "max_temp_c": 95, "precheck_s": 2 },
+  "conditions": {
+    "K2": { "cpu": 2, "sampler": false, "hot": true, "min_perf_pct": 10, "deep_idle": "rises", "tick_ns": 1000000 },
+    "K3": { "cpu": 3, "sampler": false, "hot": true, "min_perf_pct": 10, "deep_idle": "rises", "tick_ns": 1000000 }
+  }
+}

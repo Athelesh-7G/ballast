@@ -1,0 +1,27 @@
+{
+  "_note": "A8e (Prompt 14): keep-hot validation with the real harness. Single source of the run parameters and the analysis conventions, read by scripts/run-a8e.sh and scripts/analyze-a8e.py. Fixed before the first A8e run (its sha256 is logged with the pre-registration, docs/VEHICLE_HARNESS.md §15.1). Values in _assumptions are working choices.",
+  "_assumptions": ["host.max_temp_c", "host.precheck_s", "harness.readback_after_start_s", "keephot.max_extra_s", "runs.unresponsive_margin_s", "runs.duration_tolerance_s", "calibration.max_spread_rel", "calibration.min_within", "calibration.tolerance_rel"],
+  "harness": { "scenario": "RA", "duration_s": 60, "expected_cycles": 6000, "params": "build/a8/a8.params", "readback_after_start_s": 25,
+               "_placement": "expected placement read from build/a8/a8.params (lka_cpu/lka_prio, gw_cpu/gw_prio, plant_cpu/plant_prio), policy FIFO; checked on thread 1 of each process by pidin during the run" },
+  "keephot": { "cpus": [1, 2, 3], "priority": 1, "max_extra_s": 240 },
+  "calprobe": { "reps": 30, "exec_n": 200, "set": "C-hot", "cpu": 1 },
+  "runs": { "duration_tolerance_s": 1.0, "unresponsive_margin_s": 30 },
+  "host": { "snapshot_cpus": "0-7", "max_temp_c": 95, "precheck_s": 2, "min_perf_pct": 10 },
+  "conditions": {
+    "V0a": { "hot": false, "runs": 2 },
+    "V1":  { "hot": true,  "runs": 8 },
+    "V0b": { "hot": false, "runs": 2 },
+    "CHOT": { "hot": true, "runs": 1, "_note": "dataset C-hot: calprobe 30 repetitions under keep-hot on guest CPUs 1, 2, 3" }
+  },
+  "wake_exploratory": { "config": "config/wake-a8e.json", "conditions": ["K2", "K3"], "runs": 1 },
+  "run_order": ["V0a", "V1", "K2", "K3", "CHOT", "V0b"],
+  "analysis": {
+    "wrap_block": 100, "wrap_jump_us": 500,
+    "primary_excess_us": 500, "secondary_excess_us": [250, 1000], "underpowered_below": 10, "confidence": 0.95,
+    "reference": "V0", "stability_pair": ["V0a", "V0b"], "comparison": "V1",
+    "warn_window_cycles": 100, "windows_for_rollback": 10,
+    "calibration": { "max_spread_rel": 0.10, "min_within": 28, "target_us": 1000, "tolerance_rel": 0.15, "a8b_reference": "results/qnx/a8b/summary.json runs[CAL].calprobe.{C-idle,C-load}.work_iters.spread_rel_to_median (read, never copied)" },
+    "boot_id": "ae5cd1ceb712950323c4367a2e060e74",
+    "_floor_fit": "exploratory: every segment floor of every valid A8e run (harness lka wakes and W-K2/W-K3 probe wakes) against the guest time of the segment's first included wake; time-ordered unwrapping (+1000 µs per drop > 500 µs); least-squares line"
+  }
+}

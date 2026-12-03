@@ -1,0 +1,42 @@
+# A8e run a8e-FT-20261203T191815: condition FT; host 2026-12-03T19:18:15+05:30
+snapshot 'pre1': cpus 0-7, max temperature 49.0 C, errors 0
+snapshot 'pre2': cpus 0-7, max temperature 53.0 C, errors 0
+idle precheck: deep_usage_increase 15029 over 2.043 s between 'pre1' and 'pre2'; per cpu {'0': 3109, '1': 1496, '2': 1584, '3': 783, '4': 3074, '5': 1399, '6': 2281, '7': 1303}
+--- target state before
+processes: none
+region: none
+diag/run files: none
+snapshot 'start': cpus 0-7, max temperature 51.0 C, errors 0
+keep-hot spinners started on CPUs 1 2 3 (FIFO 1, self-stop after 260 s); readback OK
+--- scripts/run-harness.sh RA 20 (unchanged)
+run a8-RA-20261203T191821 done (target script exit 0); log results/logs/a8-run-a8-RA-20261203T191821.txt; raw results/raw/a8/a8-RA-20261203T191821
+keephot started: 3063834 1 3063835 2 3063837 3 
+spinhot cpu1 pid 3063834 self-report: spinhot placement=uid=0 cpu=1 prio=1 runmask_set=0(EOK) run=0x2 inherit=0x2 setsched=0(EOK) policy=FIFO prio=1 -> OK
+spinhot cpu2 pid 3063835 self-report: spinhot placement=uid=0 cpu=2 prio=1 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=1 -> OK
+spinhot cpu3 pid 3063837 self-report: spinhot placement=uid=0 cpu=3 prio=1 runmask_set=0(EOK) run=0x8 inherit=0x8 setsched=0(EOK) policy=FIFO prio=1 -> OK
+readback spinner cpu1 pid 3063834 tid 1 prio 1f runmask 0x00000002 (want 1f 0x00000002)
+readback spinner cpu2 pid 3063835 tid 1 prio 1f runmask 0x00000004 (want 1f 0x00000004)
+readback spinner cpu3 pid 3063837 tid 1 prio 1f runmask 0x00000008 (want 1f 0x00000008)
+keephot readback OK
+keephot ready
+spinhot cpu1 pid 3063834 exit=0
+spinhot placement=uid=0 cpu=1 prio=1 runmask_set=0(EOK) run=0x2 inherit=0x2 setsched=0(EOK) policy=FIFO prio=1 -> OK
+spinhot stopped by signal
+spinhot cpu2 pid 3063835 exit=0
+spinhot placement=uid=0 cpu=2 prio=1 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=1 -> OK
+spinhot stopped by signal
+spinhot cpu3 pid 3063837 exit=0
+spinhot placement=uid=0 cpu=3 prio=1 runmask_set=0(EOK) run=0x8 inherit=0x8 setsched=0(EOK) policy=FIFO prio=1 -> OK
+spinhot stopped by signal
+keephot hold done
+stop: SIGTERM spinhot cpu1 pid 3063834
+stop: SIGTERM spinhot cpu2 pid 3063835
+stop: SIGTERM spinhot cpu3 pid 3063837
+keephot stop: pidin shows no spinhot
+snapshot 'end': cpus 0-7, max temperature 66.0 C, errors 0
+harness raw files copied to results/raw/a8e/functional/a8e-FT-20261203T191815/harness/ (sha256 verified; originals kept in results/raw/a8/a8-RA-20261203T191821/)
+--- target state after
+processes: none
+region: none
+diag/run files: none
+timing before TIMING-READY (results/logs/pin-20261203-191815-verify-12316.txt); after TIMING-READY (results/logs/pin-20261203-191856-verify-14106.txt)

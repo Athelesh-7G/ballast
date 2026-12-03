@@ -1,0 +1,36 @@
+# A8e run a8e-FT-20261203T191709: condition FT; host 2026-12-03T19:17:09+05:30
+snapshot 'pre1': cpus 0-7, max temperature 68.0 C, errors 0
+snapshot 'pre2': cpus 0-7, max temperature 71.0 C, errors 0
+idle precheck: deep_usage_increase 15869 over 2.026 s between 'pre1' and 'pre2'; per cpu {'0': 2340, '1': 2444, '2': 2981, '3': 449, '4': 3601, '5': 992, '6': 2560, '7': 502}
+--- target state before
+processes: none
+region: none
+diag/run files: none
+snapshot 'start': cpus 0-7, max temperature 69.0 C, errors 0
+keep-hot spinners started on CPUs 1 2 3 (FIFO 1, self-stop after 260 s); readback OK
+--- scripts/run-harness.sh RA 20 (unchanged)
+keephot started: 2269210 1 2269211 2 2269213 3 
+spinhot cpu1 pid 2269210 self-report: spinhot placement=uid=0 cpu=1 prio=1 runmask_set=0(EOK) run=0x2 inherit=0x2 setsched=0(EOK) policy=FIFO prio=1 -> OK
+spinhot cpu2 pid 2269211 self-report: spinhot placement=uid=0 cpu=2 prio=1 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=1 -> OK
+spinhot cpu3 pid 2269213 self-report: spinhot placement=uid=0 cpu=3 prio=1 runmask_set=0(EOK) run=0x8 inherit=0x8 setsched=0(EOK) policy=FIFO prio=1 -> OK
+readback spinner cpu1 pid 2269210 tid 1 prio 1f runmask 0x00000002 (want 1f 0x00000002)
+readback spinner cpu2 pid 2269211 tid 1 prio 1f runmask 0x00000004 (want 1f 0x00000004)
+readback spinner cpu3 pid 2269213 tid 1 prio 1f runmask 0x00000008 (want 1f 0x00000008)
+keephot readback OK
+keephot ready
+spinhot cpu1 pid 2269210 exit=0
+spinhot placement=uid=0 cpu=1 prio=1 runmask_set=0(EOK) run=0x2 inherit=0x2 setsched=0(EOK) policy=FIFO prio=1 -> OK
+spinhot stopped by signal
+spinhot cpu2 pid 2269211 exit=0
+spinhot placement=uid=0 cpu=2 prio=1 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=1 -> OK
+spinhot stopped by signal
+spinhot cpu3 pid 2269213 exit=0
+spinhot placement=uid=0 cpu=3 prio=1 runmask_set=0(EOK) run=0x8 inherit=0x8 setsched=0(EOK) policy=FIFO prio=1 -> OK
+spinhot stopped by signal
+keephot hold done
+stop: SIGTERM spinhot cpu1 pid 2269210
+stop: SIGTERM spinhot cpu2 pid 2269211
+stop: SIGTERM spinhot cpu3 pid 2269213
+keephot stop: pidin shows no spinhot
+snapshot 'end': cpus 0-7, max temperature 73.0 C, errors 0
+STOP: harness run id not found in run-harness.sh output

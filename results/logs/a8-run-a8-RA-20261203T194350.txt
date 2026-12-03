@@ -1,0 +1,44 @@
+# A8 run a8-RA-20261203T194350: scenario RA, 60 s; host 2026-12-03T19:43:50+05:30
+pin verify: TIMING-READY (results/logs/pin-20261203-194350-verify-38680.txt)
+build/a8/BUILDINFO:
+  qcc: Toolchain:  12.2.0	Version:  gcc_ntox86_64
+  repo HEAD: b521a3b; uncommitted or untracked paths under vehicle/ config/ a8-params.py: 10
+build/a8/SHA256SUMS:
+  157d7b85103664331b4403c42a494f568f7b0533d3a2bc02e83557a0d0bbab2f  lka_steer
+  49da3f14ead0fd6b910ec25271e6f5b0a4c2650ff7489276c5d3a7731551942d  lka_steer_test
+  370d1050cc63638e41c7dc6e794aa972cb12e63dc280b0482f67392d13bf954d  actuator_gw
+  7db8231b1cacbc5dc28552c92ac56d5e5fcf1523e740739e785841184044a989  vehicle_plant
+  8c58868bfb439503baeea4357d286558561138e49fd2a40cb4df94699698e957  vmode
+  3ae2707301b7e0f0b0c321a3e0ea92db50e5662a9b2572e9b591c990149daba0  a8.params
+target copies verified (sha256)
+--- target
+run a8-RA-20261203T194350 scenario RA duration 60s; boot_id ae5cd1ceb712950323c4367a2e060e74
+started plant=33026074 gw=33026075 lka=33026076 (/tmp/ballast_a8/lka_steer )
+lka_steer exit=0
+actuator_gw exit=0
+vehicle_plant exit=0
+--- plant output
+vehicle_plant: rows=67139 drops=0 lag_events=0 csv=ok meta=ok
+--- gw output
+actuator_gw: rows=6000 fresh=6000 late=0 state=ACTIVE csv=ok meta=ok
+--- lka output
+lka_steer: rows=6000 cmd_lost=0 stale=0 pulse_errors=0 csv=ok meta=ok
+region removed
+--- leftovers
+no harness processes
+no region
+--- outputs
+SHA2-256(/dev/shmem/ballast_run_a8-RA-20261203T194350_actuator_gw.csv)= fb9c800b986e7eb4f0811ecf542f7c59fa2fb672883a71d0682c06a603f48ca4
+SHA2-256(/dev/shmem/ballast_run_a8-RA-20261203T194350_actuator_gw.meta)= 10cd0e4bf2cdca5407772f7d1efaafc79eb3dc6af2c99021e4c3a2174683e42d
+SHA2-256(/dev/shmem/ballast_run_a8-RA-20261203T194350_lka_steer.csv)= 3301e952eb6a0b5b9a5bcce71f1b07be51f34ae482558cefed315466b7c7ec74
+SHA2-256(/dev/shmem/ballast_run_a8-RA-20261203T194350_lka_steer.meta)= f0df4f7f9f1e30377c4eae67d2bffec1431734f4dc18c5450c2c16c5439349bd
+SHA2-256(/dev/shmem/ballast_run_a8-RA-20261203T194350_vehicle_plant.csv)= 8589fd9094bad219f29c7068130a01f0d88f6f7c79c1cc7a78b7b99cca67734c
+SHA2-256(/dev/shmem/ballast_run_a8-RA-20261203T194350_vehicle_plant.meta)= a1a46447b31543b47a9e31695c984f5be3fb891232bff9766814b1a8550f3457
+--- target script exit 0
+fetched lka_steer.csv sha256 3301e952eb6a0b5b9a5bcce71f1b07be51f34ae482558cefed315466b7c7ec74 (verified; target copy removed)
+fetched lka_steer.meta sha256 f0df4f7f9f1e30377c4eae67d2bffec1431734f4dc18c5450c2c16c5439349bd (verified; target copy removed)
+fetched actuator_gw.csv sha256 fb9c800b986e7eb4f0811ecf542f7c59fa2fb672883a71d0682c06a603f48ca4 (verified; target copy removed)
+fetched actuator_gw.meta sha256 10cd0e4bf2cdca5407772f7d1efaafc79eb3dc6af2c99021e4c3a2174683e42d (verified; target copy removed)
+fetched vehicle_plant.csv sha256 8589fd9094bad219f29c7068130a01f0d88f6f7c79c1cc7a78b7b99cca67734c (verified; target copy removed)
+fetched vehicle_plant.meta sha256 a1a46447b31543b47a9e31695c984f5be3fb891232bff9766814b1a8550f3457 (verified; target copy removed)
+target /dev/shmem: no run files, no region
