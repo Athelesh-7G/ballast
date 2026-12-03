@@ -15,3 +15,10 @@ sched-ctr    workloads/probes/sched_ctr.c     sched_ctr     /sched_ctr     v1  s
 netprobe     workloads/probes/netprobe_srv.c  netprobe_srv  /netprobe_srv  v1  dynamic  -lsocket
 netprobe-sdp    workloads/probes/netprobe_srv.c  netprobe_srv  /netprobe_srv  v1  dynamic-sdp           -lsocket
 netprobe-noint  workloads/probes/netprobe_srv.c  netprobe_srv  /netprobe_srv  v1  dynamic-sdp-nointerp  -lsocket
+# A9 (Prompt 15): telematics-agent candidates, one codebase (workloads/telematics-agent/agent.c + ta_logic.c);
+# each variant file sets TA_VERSION, TA_HAS_WORKER and TA_BUSY_DEFAULT_US. Image names carry the version because
+# the lock is keyed by name (image_ref = local/<name>:<tag>).
+telematics-agent-140     workloads/telematics-agent/variants/v140.c     telematics_agent  /telematics_agent  1.4.0      dynamic-sdp  -lsocket
+telematics-agent-150     workloads/telematics-agent/variants/v150.c     telematics_agent  /telematics_agent  1.5.0      dynamic-sdp  -lsocket
+telematics-agent-150rc2  workloads/telematics-agent/variants/v150rc2.c  telematics_agent  /telematics_agent  1.5.0-rc2  dynamic-sdp  -lsocket
+telematics-agent-150rc3  workloads/telematics-agent/variants/v150rc3.c  telematics_agent  /telematics_agent  1.5.0-rc3  dynamic-sdp  -lsocket

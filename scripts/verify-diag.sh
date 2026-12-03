@@ -26,5 +26,6 @@ echo "== tests/scripts/test-latest-log-sigpipe.sh"; bash tests/scripts/test-late
 echo "== tests/scripts/test_late_cycles.py"; python3 tests/scripts/test_late_cycles.py
 echo "== tests/scripts/test_workdrift.py"; python3 tests/scripts/test_workdrift.py
 echo "== tests/scripts/test_runlevel.py"; python3 tests/scripts/test_runlevel.py
+echo "== scripts/test-candidates.sh (A9 candidate pure logic, host gcc)"; scripts/test-candidates.sh | tail -1
 echo "== make verify-host"; make -s verify-host
-echo "verify-diag: all A8b, A8c, A8d, A8e, A8f and A8 host tests passed"
+echo "verify-diag: all A8b, A8c, A8d, A8e, A8f, A9 and A8 host tests passed"
