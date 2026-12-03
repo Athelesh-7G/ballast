@@ -1,0 +1,18 @@
+# A8b run a8b-H0-20261203T134918: scenario H0; host 2026-12-03T13:49:18+05:30
+--- target check before
+check: processes:
+  none
+check: /dev/shmem diag files:
+  none
+check: region:
+  none
+host sampler started (pid 7005)
+--- H0: guest idle for 60 s
+--- target check after
+check: processes:
+  none
+check: /dev/shmem diag files:
+  none
+check: region:
+  none
+timing before TIMING-READY (results/logs/pin-20261203-134917-verify-6787.txt); after TIMING-READY (results/logs/pin-20261203-135020-verify-7079.txt)

@@ -1,0 +1,33 @@
+# A8b run a8b-H2-20261203T135342: scenario H2; host 2026-12-03T13:53:42+05:30
+--- target check before
+check: processes:
+  none
+check: /dev/shmem diag files:
+  none
+check: region:
+  none
+target copies verified (sha256): hiccup calprobe
+host sampler started (pid 9479)
+--- target
+hiccup run a8b-H2-20261203T135342 dur 60s thr 50us prio 60 cpus 1 2 3; boot_id dfcaefeb06093e6fbd4805558676ad33
+started 3162138:1 3162139:2 3162140:3
+hiccup cpu1 exit=0
+hiccup cpu2 exit=0
+hiccup cpu3 exit=0
+--- leftovers
+no diag processes
+--- outputs
+SHA2-256(/dev/shmem/ballast_diag_a8b-H2-20261203T135342_hiccup_cpu1.csv)= a782802f38d63fdbefb644149676f45a0bf11d657fdaa9b89e350e805597853f
+SHA2-256(/dev/shmem/ballast_diag_a8b-H2-20261203T135342_hiccup_cpu2.csv)= a73b7b981e5389ec84315495e75c1f8df311cc9c9ae0777dcc4e102674571116
+SHA2-256(/dev/shmem/ballast_diag_a8b-H2-20261203T135342_hiccup_cpu3.csv)= 573c954bda5019f9db65a65d2f4e469450dfa89ff8b6d184c19f79c135086941
+fetched ballast_diag_a8b-H2-20261203T135342_hiccup_cpu1.csv sha256 a782802f38d63fdbefb644149676f45a0bf11d657fdaa9b89e350e805597853f (verified; target copy removed)
+fetched ballast_diag_a8b-H2-20261203T135342_hiccup_cpu2.csv sha256 a73b7b981e5389ec84315495e75c1f8df311cc9c9ae0777dcc4e102674571116 (verified; target copy removed)
+fetched ballast_diag_a8b-H2-20261203T135342_hiccup_cpu3.csv sha256 573c954bda5019f9db65a65d2f4e469450dfa89ff8b6d184c19f79c135086941 (verified; target copy removed)
+--- target check after
+check: processes:
+  none
+check: /dev/shmem diag files:
+  none
+check: region:
+  none
+timing before TIMING-READY (results/logs/pin-20261203-135342-verify-9137.txt); after TIMING-READY (results/logs/pin-20261203-135446-verify-9795.txt)

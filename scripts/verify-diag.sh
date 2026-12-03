@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# scripts/verify-diag.sh: build and run every A8b host test (hiccup logic, manifest script, calprobe verbatim copy,
+# host sampler, noise analysis), then the A8 host tests (make verify-host). Exit non-zero on any failure.
+set -euo pipefail
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "${REPO}"
+mkdir -p build/host
+cc -std=c11 -O2 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L -o build/host/test_hiccup tests/vehicle/test_hiccup.c vehicle/diag/hc_logic.c -lm
+echo "== build/host/test_hiccup"; build/host/test_hiccup
+echo "== tests/scripts/test-make-raw-manifest.sh"; tests/scripts/test-make-raw-manifest.sh
+echo "== tests/scripts/test-calprobe-verbatim.sh"; tests/scripts/test-calprobe-verbatim.sh
+echo "== tests/scripts/test_host_sampler.py"; python3 tests/scripts/test_host_sampler.py 2> /dev/null
+echo "== tests/scripts/test_analyze_noise.py"; python3 tests/scripts/test_analyze_noise.py
+echo "== make verify-host"; make -s verify-host
+echo "verify-diag: all A8b and A8 host tests passed"

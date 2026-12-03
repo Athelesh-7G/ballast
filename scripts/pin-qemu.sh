@@ -64,7 +64,7 @@ TS="$(date +%Y%m%d-%H%M%S)"
 LOG="${REPO}/results/logs/pin-${TS}-$([ "${VERIFY}" -eq 1 ] && echo verify || echo apply)-$$.txt"
 exec > >(tee -a "${LOG}") 2>&1
 echo "# pin-qemu ${TS} mode=$([ "${VERIFY}" -eq 1 ] && echo VERIFY || echo APPLY)"
-echo "pid: ${pid} (${comm}); pidfile: ${PIDFILE}"
+echo "pid: ${pid} (${comm}); pidfile: ${PIDFILE#"${REPO}/"}"
 
 # 2. Apply (not in --verify).
 if [ "${VERIFY}" -eq 0 ]; then

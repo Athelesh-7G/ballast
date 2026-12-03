@@ -1,0 +1,18 @@
+# pin-qemu 20261203-140929 mode=VERIFY
+pid: 6131 (qemu-system-x86); pidfile: qnx-vm/output/qemu.pid
+threads (tid comm Cpus_allowed_list):
+  22112    qemu-system-x86    0,2,4,6    OK
+  6131     qemu-system-x86    0,2,4,6    OK
+  6132     qemu-system-x86    0,2,4,6    OK
+  6137     qemu-system-x86    0,2,4,6    OK
+  6139     qemu-system-x86    0,2,4,6    OK
+  6140     qemu-system-x86    0,2,4,6    OK
+  6141     qemu-system-x86    0,2,4,6    OK
+  6143     kvm-nx-lpage-re    0,2,4,6    OK
+threads checked: 8; mismatching: 0
+power profile: performance
+qemu cmdline: qemu-system-x86_64 -smp 4 --enable-kvm --cpu host -m 4G -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 -netdev bridge,br=br0,id=net0 -device virtio-net-pci,netdev=net0,mac=52:54:00:0b:c8:d5 -pidfile output/qemu.pid -nographic -kernel output/ifs.bin -serial mon:stdio -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0 -nographic 
+kernel: Linux 7.0.0-44-generic x86_64
+cpu model: 12th Gen Intel(R) Core(TM) i5-12450H
+repo HEAD: 3f7c994
+VERDICT: TIMING-READY

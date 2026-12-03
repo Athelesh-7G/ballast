@@ -1,0 +1,26 @@
+# A8b cited ranges, from results/qnx/a8b/summary.json (valid runs only); 2026-12-03T14:16:43+05:30
+$ python3 scripts/lib/a8b-facts.py
+detector files 14 by sc {'H1': 3, 'H2': 9, 'CAL': 2}
+H1 gaps (51, 113) >500 (0, 9) >1000 0 max (172.779, 655.262) p99 (172.779, 649.847)
+H2 gaps (2, 211) >500 (0, 64) >1000 0 max (289.326, 816.939) p99 (289.326, 653.26)
+CAL gaps (60, 85) >500 (14, 23) >1000 0 max (601.539, 607.62) p99 (601.539, 607.62)
+all max gap 816.939 gt1000 total 0
+iter min ns (9, 10) median (11, 12)
+timebase |rel err| max 5.516e-09 anchor e (185, 421)
+sampler own ms/s (11.551, 12.79) interval max ms (100.134099, 102.526457) coverage (1.0, 1.0) missed 0 read_errors 0
+freq kHz range all runs 389563 4415331
+H0 vcpu rd ms/s (0.016, 0.188) rd max per100ms (0.177, 3.029) nv/s (0.0, 0.4) mig (34, 180) nonQEMU per watched core (0.105, 0.137) irq (0.0, 0.0) softirq (0.0, 0.05) steal (0.0, 0.0)
+   H0 SMT siblings 1,3,5,7 busy s/s (0.0146, 0.1281)
+H1 vcpu rd ms/s (0.026, 0.312) rd max per100ms (0.142, 3.333) nv/s (0.1, 25.0) mig (9, 190) nonQEMU per watched core (0.002, 0.167) irq (0.0, 0.0) softirq (0.0, 0.21) steal (0.0, 0.0)
+   H1 SMT siblings 1,3,5,7 busy s/s (0.0021, 0.0244)
+H2 vcpu rd ms/s (0.007, 0.845) rd max per100ms (0.083, 6.459) nv/s (0.4, 9.8) mig (4, 42) nonQEMU per watched core (-0.0, 0.025) irq (0.0, 0.0) softirq (0.0, 0.08) steal (0.0, 0.0)
+   H2 SMT siblings 1,3,5,7 busy s/s (0.001, 0.0449)
+H3s vcpu rd ms/s (0.025, 4.141) rd max per100ms (0.118, 3.983) nv/s (0.1, 0.7) mig (87, 197) nonQEMU per watched core (-0.017, 0.004) irq (0.0, 0.0) softirq (0.0, 0.03) steal (0.0, 0.0)
+   6140 H3s rd ms/s 0.791 max/100ms 0.71
+   6140 H3s rd ms/s 3.611 max/100ms 3.677
+   6140 H3s rd ms/s 4.141 max/100ms 3.983
+   H3s SMT siblings 1,3,5,7 busy s/s (0.0008, 0.0038)
+   H3s other vcpu threads rd ms/s (0.025, 0.138)
+CAL vcpu rd ms/s (0.029, 0.119) rd max per100ms (0.138, 2.509) nv/s (0.1, 3.9) mig (28, 142) nonQEMU per watched core (0.002, 0.003) irq (0.0, 0.0) softirq (0.0, 0.14) steal (0.0, 0.0)
+   CAL SMT siblings 1,3,5,7 busy s/s (0.0007, 0.0012)
+non-appeared events 18 {'exited'}

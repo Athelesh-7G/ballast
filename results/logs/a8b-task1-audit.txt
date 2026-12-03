@@ -1,0 +1,211 @@
+# A8b Task 1: audit of commit 3f7c994 (audit only, no push); 2026-12-03T03:09:46+05:30
+$ git show --stat --name-status -M --format=fuller 3f7c994
+commit 3f7c9943481671a9bde965ea6d573ef16bd47876
+Author:     Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+AuthorDate: Thu Dec 3 02:57:16 2026 +0530
+Commit:     Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+CommitDate: Thu Dec 3 02:57:16 2026 +0530
+
+    feat(A8): vehicle harness core (lka_steer, actuator_gw, vehicle_plant, vmode), host tests, first QNX baseline
+    
+    Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+A	Makefile
+A	config/functions.json
+M	docs/CLAIMS.md
+M	docs/PLAN_CHANGE_PROPOSALS.md
+M	docs/PLATFORM_FACTS.md
+M	docs/STEP_A_INVENTORY.md
+M	docs/TRACE.md
+A	docs/VEHICLE_HARNESS.md
+A	results/host/a8/plant_error_table.csv
+A	results/host/a8/test_model_output.txt
+A	results/logs/a8-csv-rowlen.txt
+A	results/logs/a8-progress.txt
+A	results/logs/a8-run-a8-RA-20261203T023215.txt
+A	results/logs/a8-run-a8-RA-20261203T023344.txt
+A	results/logs/a8-run-a8-RA-20261203T023458.txt
+A	results/logs/a8-run-a8-RA-20261203T023611.txt
+A	results/logs/a8-run-a8-RA-20261203T024139.txt
+A	results/logs/a8-run-a8-RA-20261203T024202.txt
+A	results/logs/a8-run-a8-RA-20261203T024315.txt
+A	results/logs/a8-run-a8-RA-20261203T024428.txt
+A	results/logs/a8-run-a8-RB-20261203T023728.txt
+A	results/logs/a8-run-a8-RB-20261203T024541.txt
+A	results/logs/a8-run-a8-RC-20261203T023810.txt
+A	results/logs/a8-run-a8-RC-20261203T024623.txt
+A	results/logs/a8-run-a8-RD-20261203T023306.txt
+A	results/logs/a8-run-a8-RD-20261203T023842.txt
+A	results/logs/a8-run-a8-RD-20261203T024656.txt
+A	results/logs/a8-task1-a-shm.txt
+A	results/logs/a8-task1-b-pulse.txt
+A	results/logs/a8-task1-c-pulseorder.txt
+A	results/logs/a8-task1-d-jitter.txt
+A	results/logs/a8-task1-ef-clock-place.txt
+A	results/logs/a8-task1-g-capacity.txt
+A	results/logs/a8-task1-g-shmem.txt
+A	results/logs/a8-task1-h-mlock.txt
+A	results/logs/a8-task1-i-gap.txt
+A	results/logs/a8-verify-host.txt
+A	results/logs/a8-warn-cycles.txt
+A	results/logs/pin-20261203-014746-apply-8507.txt
+A	results/logs/pin-20261203-014757-verify-8598.txt
+A	results/logs/pin-20261203-015903-verify-9129.txt
+A	results/logs/pin-20261203-020343-verify-9766.txt
+A	results/logs/pin-20261203-021129-verify-13018.txt
+A	results/logs/pin-20261203-021248-verify-13703.txt
+A	results/logs/pin-20261203-023215-verify-16552.txt
+A	results/logs/pin-20261203-023306-verify-17744.txt
+A	results/logs/pin-20261203-023344-verify-18797.txt
+A	results/logs/pin-20261203-023458-verify-19846.txt
+A	results/logs/pin-20261203-023611-verify-20885.txt
+A	results/logs/pin-20261203-023728-verify-21936.txt
+A	results/logs/pin-20261203-023810-verify-22854.txt
+A	results/logs/pin-20261203-023842-verify-23880.txt
+A	results/logs/pin-20261203-024138-verify-25187.txt
+A	results/logs/pin-20261203-024201-verify-26207.txt
+A	results/logs/pin-20261203-024315-verify-27251.txt
+A	results/logs/pin-20261203-024428-verify-28287.txt
+A	results/logs/pin-20261203-024541-verify-29335.txt
+A	results/logs/pin-20261203-024623-verify-30253.txt
+A	results/logs/pin-20261203-024656-verify-31282.txt
+A	results/qnx/a8/summary.json
+A	results/qnx/a8/summary.md
+A	scripts/analyze-harness.py
+A	scripts/build-qnx.sh
+A	scripts/lib/a8-params.py
+A	scripts/run-harness.sh
+A	scripts/target/a8-run.sh
+A	tests/vehicle/bvparams_load.h
+A	tests/vehicle/bvtest.h
+A	tests/vehicle/test_gw.c
+A	tests/vehicle/test_lka_rec_mode.c
+A	tests/vehicle/test_model.c
+A	tests/vehicle/test_params.c
+A	tests/vehicle/test_shm.c
+A	vehicle/actuator_gw/actuator_gw.c
+A	vehicle/common/bv_gw.c
+A	vehicle/common/bv_gw.h
+A	vehicle/common/bv_limits.h
+A	vehicle/common/bv_lka.c
+A	vehicle/common/bv_lka.h
+A	vehicle/common/bv_mode.c
+A	vehicle/common/bv_mode.h
+A	vehicle/common/bv_model.c
+A	vehicle/common/bv_model.h
+A	vehicle/common/bv_params.c
+A	vehicle/common/bv_params.h
+A	vehicle/common/bv_qnx.c
+A	vehicle/common/bv_qnx.h
+A	vehicle/common/bv_rec.c
+A	vehicle/common/bv_rec.h
+A	vehicle/common/bv_shm.c
+A	vehicle/common/bv_shm.h
+A	vehicle/lka_steer/lka_steer.c
+A	vehicle/tools/plant_errtab.c
+A	vehicle/vehicle_plant/vehicle_plant.c
+A	vehicle/vmode/vmode.c
+
+$ sizes (git ls-tree -r -l 3f7c994, files added/modified by the commit)
+files in commit: 95; total bytes: 487128; max bytes: 83671; files > 1 MiB (1048576): 0
+10 largest:
+     83671  docs/PLATFORM_FACTS.md
+     40594  docs/STEP_A_INVENTORY.md
+     33989  docs/PLAN_CHANGE_PROPOSALS.md
+     25963  docs/VEHICLE_HARNESS.md
+     24763  results/qnx/a8/summary.json
+     15598  scripts/analyze-harness.py
+     12550  tests/vehicle/test_gw.c
+     12025  results/qnx/a8/summary.md
+     11394  vehicle/lka_steer/lka_steer.c
+     10029  vehicle/actuator_gw/actuator_gw.c
+blobs containing NUL bytes (binary heuristic): 0 []
+
+$ git ls-tree -r --name-only 3f7c994 | grep -cE "^(results/raw/|build/)"
+89
+$ commit paths under results/raw/ or build/ or qnx-vm/:
+0
+$ file(1) on every committed path (from the commit blob), grouped by type:
+     51 ASCII text
+      2 Bourne-Again shell script
+     29 C source
+      2 JSON text data
+      1 makefile script
+      1 POSIX shell script
+      2 Python script
+      7 Unicode text
+$ paths whose type is not text-like:
+  none
+
+$ secret scan: git show 3f7c994 (full diff), patterns PRIVATE KEY|BEGIN OPENSSH|BEGIN RSA|AKIA[0-9A-Z]{16}|aws_secret|ghp_|github_pat_|password=|passwd=|token= (case-sensitive as given)
+  0 hits
+$ same, case-insensitive (extra check):
+  0 hits
+
+$ tracked files (at 3f7c994) containing the absolute pidfile path (/home/<user>/ballast/qnx-vm/output/qemu.pid):
+count: 49
+  results/logs/a4-bootid-ham-tests-2026-11-27.txt
+  results/logs/a4-target-check-qemu-down-2026-11-27.txt
+  results/logs/a5-rebuild-restore-2026-11-27.txt
+  results/logs/pin-20261127-160927.txt
+  results/logs/pin-20261127-160937-verify-19844.txt
+  results/logs/pin-20261127-161324-verify-20594.txt
+  results/logs/pin-20261127-170237-apply-26336.txt
+  results/logs/pin-20261127-170237-verify-26425.txt
+  results/logs/pin-20261127-170454-verify-27249.txt
+  results/logs/pin-20261127-170519-verify-27623.txt
+  results/logs/pin-20261127-174351-verify-30245.txt
+  results/logs/pin-20261127-175154-apply-37483.txt
+  results/logs/pin-20261127-175154-verify-37580.txt
+  results/logs/pin-20261127-180232-verify-42792.txt
+  results/logs/pin-20261127-215554-apply-7499.txt
+  results/logs/pin-20261127-215555-verify-7589.txt
+  results/logs/pin-20261127-215750-verify-8425.txt
+  results/logs/pin-20261127-220107-verify-8766.txt
+  results/logs/pin-20261127-235916-verify-14804.txt
+  results/logs/pin-20261202-195327-apply-7108.txt
+  results/logs/pin-20261202-195327-verify-7197.txt
+  results/logs/pin-20261202-200952-verify-11932.txt
+  results/logs/pin-20261202-202044-verify-25098.txt
+  results/logs/pin-20261202-202912-verify-30649.txt
+  results/logs/pin-20261202-202931-verify-31395.txt
+  results/logs/pin-20261202-203242-verify-33020.txt
+  results/logs/pin-20261202-203554-verify-34610.txt
+  results/logs/pin-20261202-203905-verify-36054.txt
+  results/logs/pin-20261203-014746-apply-8507.txt
+  results/logs/pin-20261203-014757-verify-8598.txt
+  results/logs/pin-20261203-015903-verify-9129.txt
+  results/logs/pin-20261203-020343-verify-9766.txt
+  results/logs/pin-20261203-021129-verify-13018.txt
+  results/logs/pin-20261203-021248-verify-13703.txt
+  results/logs/pin-20261203-023215-verify-16552.txt
+  results/logs/pin-20261203-023306-verify-17744.txt
+  results/logs/pin-20261203-023344-verify-18797.txt
+  results/logs/pin-20261203-023458-verify-19846.txt
+  results/logs/pin-20261203-023611-verify-20885.txt
+  results/logs/pin-20261203-023728-verify-21936.txt
+  results/logs/pin-20261203-023810-verify-22854.txt
+  results/logs/pin-20261203-023842-verify-23880.txt
+  results/logs/pin-20261203-024138-verify-25187.txt
+  results/logs/pin-20261203-024201-verify-26207.txt
+  results/logs/pin-20261203-024315-verify-27251.txt
+  results/logs/pin-20261203-024428-verify-28287.txt
+  results/logs/pin-20261203-024541-verify-29335.txt
+  results/logs/pin-20261203-024623-verify-30253.txt
+  results/logs/pin-20261203-024656-verify-31282.txt
+
+$ git log -1 --format=%B 3f7c994
+feat(A8): vehicle harness core (lka_steer, actuator_gw, vehicle_plant, vmode), host tests, first QNX baseline
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+$ trailer check:
+  Co-Authored-By line: exact match
+  Claude-Session line: exact match
+$ git ls-remote origin refs/heads/main
+8e09bcfae460564dc3478c9287f4db52d6f30dd8	refs/heads/main
+
+NOTE: the 89 tree paths under results/raw/ at 3f7c994 are pre-existing (added by 2d9edf4: 9 a6, 58a7056: 48 a7/placement, de8548e: 27 a7/wlat, bf148f6: 5 a7/outliers); the A8 commit's own diff contains 0 paths under results/raw/, build/ or qnx-vm/.
+VERDICT: 95 files, all text (file(1) + no NUL), total 487128 B, max 83671 B (<= 1 MiB); 0 raw/build/binary in the commit; secret scan 0 hits; 49 tracked files carry the absolute pidfile path (cleanup list above, not edited); both trailer lines exact; origin/main still 8e09bcf (not pushed).

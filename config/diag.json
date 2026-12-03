@@ -1,0 +1,38 @@
+{
+  "_doc": "A8b baseline-noise diagnostics (Prompt 11 rev 2 + Amendment 1). Single source of every A8b run and analysis parameter; read by scripts/run-diag.sh and scripts/analyze-noise.py. Values marked in _assumptions are working choices, not measurements.",
+  "_assumptions": ["hiccup.capacity", "hiccup.hist_bins", "hiccup.timebase_tolerance", "runs.duration_tolerance_s", "analysis.null_seed"],
+  "hiccup": {
+    "threshold_us": 50,
+    "capacity": 300000,
+    "hist_bins": 65536,
+    "timebase_tolerance": 1e-4,
+    "priority": 60,
+    "h1_cpus": [1],
+    "h2_cpus": [1, 2, 3]
+  },
+  "calprobe": {
+    "params": "build/a8/a8.params",
+    "reps": 30,
+    "exec_n": 200,
+    "load_cpus": [2, 3],
+    "load_priority": 60,
+    "load_duration_s": 110
+  },
+  "sampler": {
+    "interval_ms": 100,
+    "missed_ms": 150,
+    "min_coverage": 0.95,
+    "watch_cpus": [0, 2, 4, 6]
+  },
+  "runs": {
+    "duration_s": 60,
+    "duration_tolerance_s": 1.0,
+    "unresponsive_margin_s": 30
+  },
+  "analysis": {
+    "gap_bins_us": [100, 500, 1000, 2000],
+    "null_trials": 1000,
+    "null_seed": 20261203,
+    "gate_c0_pinned_max_ms": "about 1.45 to 2.0 (plan section 10.3, [GATE])"
+  }
+}

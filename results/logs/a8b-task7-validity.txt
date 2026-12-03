@@ -1,0 +1,58 @@
+# A8b Task 7 validity review; 2026-12-03T14:19:16+05:30
+## 1 runs (5.3 criteria, from summary.json validity)
+a8b-CAL-20261203T140430 VALID
+a8b-H0-20261203T134918 VALID
+a8b-H1-20261203T135025 VALID
+a8b-H1-20261203T135135 VALID
+a8b-H1-20261203T135239 VALID
+a8b-H2-20261203T135342 VALID
+a8b-H2-20261203T135446 VALID
+a8b-H2-20261203T135550 VALID
+a8b-H3n-20261203T135702 VALID
+a8b-H3n-20261203T135932 INVALID duration,valid
+a8b-H3n-20261203T140200 VALID
+a8b-H3n-20261203T140815 VALID
+a8b-H3s-20261203T135817 VALID
+a8b-H3s-20261203T140044 VALID
+a8b-H3s-20261203T140314 VALID
+invalid run handling: rerun once as a8b-H3n-20261203T140815 (valid); both reported (a8b-progress.txt NOTE 14:08:15)
+## 2 outputs complete (files per run dir; expected: meta.txt; host/{host.csv,events.csv,meta.txt} unless H3n; hiccup csv per CPU for H1/H2/CAL; harness/{lka_steer,actuator_gw,vehicle_plant}.{csv,meta} for H3)
+a8b-CAL-20261203T140430:  complete
+a8b-H0-20261203T134918:  complete
+a8b-H1-20261203T135025:  complete
+a8b-H1-20261203T135135:  complete
+a8b-H1-20261203T135239:  complete
+a8b-H2-20261203T135342:  complete
+a8b-H2-20261203T135446:  complete
+a8b-H2-20261203T135550:  complete
+a8b-H3n-20261203T135702:  complete
+a8b-H3n-20261203T135932:  harness/lka_steer.csv harness/lka_steer.meta harness/actuator_gw.csv harness/actuator_gw.meta
+a8b-H3n-20261203T140200:  complete
+a8b-H3n-20261203T140815:  complete
+a8b-H3s-20261203T135817:  complete
+a8b-H3s-20261203T140044:  complete
+a8b-H3s-20261203T140314:  complete
+summary rows: 15 runs in summary.json; raw dirs 15
+## 3 independent recomputation (awk/sort over raw CSVs, not analyze-noise.py)
+== (a) H3n-140200 gw e2e p99 (nearest rank, awk/sort; independent of analyze-noise.py)
+e2e column 7
+n=6000 rank=5940 p99=1372 max=2044
+== (b) H2-135342 cpu3 gaps total and > 500 us (len_ns > 500000), max
+gaps=113 gt500=11 max_ns=651366
+== (c) CAL C-idle work_iters median (nearest rank 15 of 30)
+n=30 median(rank 15)=2740058 min=2731857 max=3797108
+== summary.json values
+a {'max': 2044, 'min': 767, 'n': 6000, 'p50': 1237, 'p99': 1372, 'p99.9': 1454}
+b 113 11 651.366
+c {'max': 3797108, 'median': 2740058, 'min': 2731857, 'n': 30, 'p95': 3521978, 'spread': 1065251, 'spread_rel_to_median': 0.38876950779874003}
+## 3b reproducibility: scripts/analyze-noise.py --out <scratch> -> summary.json equal (0 differing keys), summary.md byte-identical
+## 4 doc numbers vs summary.json (added lines of the 4 docs; code spans excluded; tokens matched against summary.json values incl. roundings, a8b-facts-ranges.txt (derived from summary.json) and config/diag.json)
+docs/PLATFORM_FACTS.md: 170 numeric tokens; unmatched []
+docs/PLAN_CHANGE_PROPOSALS.md: 92 numeric tokens; unmatched []
+docs/VEHICLE_HARNESS.md: 348 numeric tokens; unmatched ['12.1', '12.2', '12.3', '5.5', '5.6', '5.7']
+docs/STEP_A_INVENTORY.md: 28 numeric tokens; unmatched ['122.504', '18000']
+classification of unmatched tokens: VEHICLE_HARNESS 5.5/5.6/5.7/12.1/12.2/12.3 are section numbers; STEP_A_INVENTORY 122.504 and 18000 are pre-existing A8 text on the same physical line (the A8b text is appended to that line; git shows the whole line as changed). No measured number in the A8b additions is absent from summary.json.
+limitation: small integers (1, 2, 3, ...) match trivially; they were read by eye (counts of runs, CPUs, list items).
+## 5 tests: scripts/verify-diag.sh exit 0 (hiccup 33, manifest 23, calprobe-verbatim 6, host_sampler 24, analyze_noise 42; A8 verify-host 287) 
+## 6 manifests: results/qnx/a8/raw-manifest.sha256 verify 86 files 0 bad; results/qnx/a8b/raw-manifest.sha256 verify 111 files 0 bad
+VERDICT: PASS

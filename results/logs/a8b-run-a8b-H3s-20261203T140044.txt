@@ -1,0 +1,20 @@
+# A8b run a8b-H3s-20261203T140044: scenario H3s; host 2026-12-03T14:00:44+05:30
+--- target check before
+check: processes:
+  none
+check: /dev/shmem diag files:
+  none
+check: region:
+  none
+host sampler started (pid 16198)
+--- scripts/run-harness.sh RA 60 (unchanged)
+run a8-RA-20261203T140046 done (target script exit 0); log results/logs/a8-run-a8-RA-20261203T140046.txt; raw results/raw/a8/a8-RA-20261203T140046
+harness raw files copied to results/raw/a8b/a8b-H3s-20261203T140044/harness/ (sha256 verified; originals kept in results/raw/a8/a8-RA-20261203T140046/)
+--- target check after
+check: processes:
+  none
+check: /dev/shmem diag files:
+  none
+check: region:
+  none
+timing before TIMING-READY (results/logs/pin-20261203-140044-verify-15982.txt); after TIMING-READY (results/logs/pin-20261203-140159-verify-17291.txt)

@@ -1,0 +1,42 @@
+# A8b run a8b-CAL-20261203T140430: scenario CAL; host 2026-12-03T14:04:30+05:30
+--- target check before
+check: processes:
+  none
+check: /dev/shmem diag files:
+  none
+check: region:
+  none
+target copies verified (sha256): hiccup calprobe a8.params
+host sampler started (pid 20712)
+--- target (bound 299 s)
+cal run a8b-CAL-20261203T140430 reps 30 exec_n 200; load cpus 2 3 FIFO 60 110s; boot_id dfcaefeb06093e6fbd4805558676ad33
+C-idle start Thu Dec  3 08:34:33 UTC 2026
+calprobe C-idle exit=0
+load spinners started 14118938:2 14118939:3
+C-load start Thu Dec  3 08:35:44 UTC 2026
+calprobe C-load exit=0
+load hiccup cpu2 exit=0
+load hiccup cpu3 exit=0
+--- leftovers
+no diag processes
+--- outputs
+SHA2-256(/dev/shmem/ballast_diag_a8b-CAL-20261203T140430_calprobe_C-idle.csv)= ddd9e58754e613ba310812601142fce6786d5b8d496fbd202597b83a06bdc621
+SHA2-256(/dev/shmem/ballast_diag_a8b-CAL-20261203T140430_calprobe_C-idle_exec.csv)= c83ac48ea15cfa00044f9386011dc62c76741ba174c3c4970a170d52eeb5df93
+SHA2-256(/dev/shmem/ballast_diag_a8b-CAL-20261203T140430_calprobe_C-load.csv)= d4eb1a9951919e436b42825c8da2ba5092687dc7f6c81a33843afb0951f1b3bf
+SHA2-256(/dev/shmem/ballast_diag_a8b-CAL-20261203T140430_calprobe_C-load_exec.csv)= 5219ca2fcb9f7b4ae932e5a0cfbf1285f6ce410df18cf02439e8228b16a9689e
+SHA2-256(/dev/shmem/ballast_diag_a8b-CAL-20261203T140430_hiccup_cpu2.csv)= 4fd4b6b10f6bb35e88584a9b16cd2c797bc1c595c186e7016257249c81d29957
+SHA2-256(/dev/shmem/ballast_diag_a8b-CAL-20261203T140430_hiccup_cpu3.csv)= 88e0be1c3a363a278d5f187045104cb8c9081a5f2a73735819f57b56e54f3b69
+fetched ballast_diag_a8b-CAL-20261203T140430_calprobe_C-idle.csv sha256 ddd9e58754e613ba310812601142fce6786d5b8d496fbd202597b83a06bdc621 (verified; target copy removed)
+fetched ballast_diag_a8b-CAL-20261203T140430_calprobe_C-idle_exec.csv sha256 c83ac48ea15cfa00044f9386011dc62c76741ba174c3c4970a170d52eeb5df93 (verified; target copy removed)
+fetched ballast_diag_a8b-CAL-20261203T140430_calprobe_C-load.csv sha256 d4eb1a9951919e436b42825c8da2ba5092687dc7f6c81a33843afb0951f1b3bf (verified; target copy removed)
+fetched ballast_diag_a8b-CAL-20261203T140430_calprobe_C-load_exec.csv sha256 5219ca2fcb9f7b4ae932e5a0cfbf1285f6ce410df18cf02439e8228b16a9689e (verified; target copy removed)
+fetched ballast_diag_a8b-CAL-20261203T140430_hiccup_cpu2.csv sha256 4fd4b6b10f6bb35e88584a9b16cd2c797bc1c595c186e7016257249c81d29957 (verified; target copy removed)
+fetched ballast_diag_a8b-CAL-20261203T140430_hiccup_cpu3.csv sha256 88e0be1c3a363a278d5f187045104cb8c9081a5f2a73735819f57b56e54f3b69 (verified; target copy removed)
+--- target check after
+check: processes:
+  none
+check: /dev/shmem diag files:
+  none
+check: region:
+  none
+timing before TIMING-READY (results/logs/pin-20261203-140429-verify-20320.txt); after TIMING-READY (results/logs/pin-20261203-140735-verify-21253.txt)

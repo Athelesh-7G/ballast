@@ -1,0 +1,21 @@
+# A8b Task 3: raw manifest and archive of results/raw/a8; 2026-12-03T03:12:19+05:30
+$ tests/scripts/test-make-raw-manifest.sh
+tests/scripts/test-make-raw-manifest.sh: 23 checks, 0 failed
+$ scripts/make-raw-manifest.sh --archive "$HOME/ballast-archive" results/raw/a8
+manifest: results/qnx/a8/raw-manifest.sha256 (86 files, 128327430 bytes); archive: ~/ballast-archive/a8-raw-20261203.tar.gz sha256 753c77d328631e680288f6e05cb87694abcaf63e0f1f68f266e5fae551aa7806
+$ head -5 results/qnx/a8/raw-manifest.sha256
+# raw-data manifest of results/raw/a8 (ignored by git); generated 2026-12-03T03:12:22+05:30 by scripts/make-raw-manifest.sh
+# files 86; bytes 128327430
+# archive: ~/ballast-archive/a8-raw-20261203.tar.gz sha256 753c77d328631e680288f6e05cb87694abcaf63e0f1f68f266e5fae551aa7806
+# archive check: tar -tzf lists 86 files (= files above)
+# columns: sha256  size_bytes  repo-relative path; check: scripts/make-raw-manifest.sh --verify <this file>
+$ tar -tzf ~/ballast-archive/a8-raw-*.tar.gz | grep -vc /$
+86
+$ scripts/make-raw-manifest.sh --verify results/qnx/a8/raw-manifest.sha256
+verify: 86 files, 0 bad
+raw tree listing (path size mtime) hash before == after: yes
+$ git check-ignore results/raw/a8; git ls-files results/raw/a8 | wc -l
+results/raw/a8
+0
+$ absolute paths in manifest:
+0
