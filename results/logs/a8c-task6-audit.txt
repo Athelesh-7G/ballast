@@ -1,0 +1,74 @@
+# combined audit origin/main..HEAD (repeat after Task 6, read-only); 2026-12-03T15:34:59+05:30; HEAD e3e5760; origin/main 8e09bcf
+$ git log --oneline origin/main..HEAD
+e3e5760 feat(A8c): vCPU map, idle-wake attribution probe, 1:1 pinning variant (measurement)
+2553b98 fix(A8): bound the shared-region attach wait (startup race found in A8b)
+b521a3b feat(A8b): baseline noise investigation (hiccup detector, host scheduler sampler, calibration repeatability), raw-data manifest
+3f7c994 feat(A8): vehicle harness core (lka_steer, actuator_gw, vehicle_plant, vmode), host tests, first QNX baseline
+$ git diff --name-status -M origin/main..HEAD | summary
+    286 A
+      7 M
+$ git diff --stat -M origin/main..HEAD | tail -1
+ 293 files changed, 27023 insertions(+), 3 deletions(-)
+$ sizes and types of every file changed in origin/main..HEAD (as of HEAD)
+NON-TEXT config/diag.json application/json; charset=us-ascii
+NON-TEXT config/functions.json application/json; charset=us-ascii
+NON-TEXT config/wake.json application/json; charset=us-ascii
+NON-TEXT results/qnx/a8/summary.json application/json; charset=us-ascii
+NON-TEXT results/qnx/a8b/summary.json application/json; charset=us-ascii
+NON-TEXT results/qnx/a8c/summary.json application/json; charset=us-ascii
+NON-TEXT results/qnx/a8c/vcpu-map.json application/json; charset=us-ascii
+files 293; total 1394428 B
+10 largest:
+195485 results/qnx/a8b/summary.json
+97433 docs/PLATFORM_FACTS.md
+87460 results/qnx/a8c/summary.json
+57401 docs/VEHICLE_HARNESS.md
+43272 docs/STEP_A_INVENTORY.md
+43069 docs/PLAN_CHANGE_PROPOSALS.md
+31701 scripts/analyze-noise.py
+30827 results/qnx/a8b/summary.md
+24763 results/qnx/a8/summary.json
+23954 scripts/analyze-wake.py
+$ raw/build/qnx-vm paths in origin/main..HEAD:
+0
+$ binary numstat entries:
+0
+$ secret scan of git diff origin/main..HEAD (patterns PRIVATE KEY|BEGIN OPENSSH|BEGIN RSA|AKIA[0-9A-Z]{16}|aws_secret|ghp_|github_pat_|password=|passwd=|token=)
+3622: ... secret scan: git show 3f7c994 (full diff), patterns <pattern list quoted> ...
+4487: ... secret scan of git diff origin/main..HEAD (patterns <pattern list quoted> ...
+4488: ... secret scan: git show 3f7c994 (full diff), patterns <pattern list quoted> ...
+(hits: 3)
+$ tracked files at HEAD containing the personal pidfile path (/home/<user>/ballast/qnx-vm/output/qemu.pid):
+count 49
+of them changed in e3e5760: 0
+$ any file changed in origin/main..HEAD containing '/home/<user>' or the user name:
+21
+$ trailers
+-- e3e5760 feat(A8c): vCPU map, idle-wake attribution probe, 1:1 pinning variant (m
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+-- 2553b98 fix(A8): bound the shared-region attach wait (startup race found in A8b)
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+-- b521a3b feat(A8b): baseline noise investigation (hiccup detector, host scheduler
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+-- 3f7c994 feat(A8): vehicle harness core (lka_steer, actuator_gw, vehicle_plant, v
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+$ authors
+e3e5760 Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+2553b98 Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+b521a3b Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+3f7c994 Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+$ remote state (no push performed)
+## main...origin/main [ahead 4]
+origin	https://github.com/Athelesh-7G/ballast.git (fetch)
+origin	https://github.com/Athelesh-7G/ballast.git (push)
+$ breakdown of those files by the commit that last changed them in origin/main..HEAD:
+21 3f7c994
+in e3e5760: 0

@@ -1,0 +1,32 @@
+# A8d Task 3 host facts (read-only, no sudo), 2026-12-03T15:45:00+05:30
+cpu0 driver=intel_pstate governor=powersave epp=performance cpuinfo_min=400000 cpuinfo_max=4400000 scaling_min=400000 scaling_max=4400000 cur=535114
+cpu2 driver=intel_pstate governor=powersave epp=performance cpuinfo_min=400000 cpuinfo_max=4400000 scaling_min=400000 scaling_max=4400000 cur=4248113
+cpu4 driver=intel_pstate governor=powersave epp=performance cpuinfo_min=400000 cpuinfo_max=4400000 scaling_min=400000 scaling_max=4400000 cur=4265826
+cpu6 driver=intel_pstate governor=powersave epp=performance cpuinfo_min=400000 cpuinfo_max=4400000 scaling_min=400000 scaling_max=4400000 cur=400000
+intel_pstate/status=active
+intel_pstate/min_perf_pct=10
+intel_pstate/max_perf_pct=100
+intel_pstate/no_turbo=0
+intel_pstate/hwp_dynamic_boost=0
+cpuidle driver=intel_idle governor=menu
+cpu0 state0 name=POLL latency_us=0 residency_us=0 disable=0 usage=19948 time_us=349204
+cpu0 state1 name=C1E latency_us=2 residency_us=4 disable=0 usage=1055098 time_us=296896521
+cpu0 state2 name=C6 latency_us=170 residency_us=500 disable=0 usage=167042 time_us=109674133
+cpu0 state3 name=C8 latency_us=200 residency_us=600 disable=0 usage=283519 time_us=222427644
+cpu0 state4 name=C10 latency_us=230 residency_us=700 disable=0 usage=2201846 time_us=6056915637
+crw------- 1 root root 10, 260 Dec  3 13:42 /dev/cpu_dma_latency
+thermal_zone0 type=acpitz temp_mC=50000
+thermal_zone1 type=INT3400 Thermal temp_mC=20000
+thermal_zone2 type=SEN4 temp_mC=50
+thermal_zone3 type=TCPU temp_mC=53000
+thermal_zone4 type=TCPU_PCI temp_mC=56000
+thermal_zone5 type=iwlwifi_1 temp_mC=39000
+thermal_zone6 type=x86_pkg_temp temp_mC=53000
+12
+CPU(s):                                  12
+Model name:                              12th Gen Intel(R) Core(TM) i5-12450H
+Thread(s) per core:                      2
+Core(s) per socket:                      8
+CPU(s) scaling MHz:                      66%
+power profile: performance
+VERDICT: TIMING-READY

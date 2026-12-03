@@ -567,3 +567,260 @@ Host CPU frequency range seen by the sampler (kHz): A1s 396132–4400113; A2 395
 2. **The host sampler** shares package power, heat and frequency with CPUs 0, 2, 4, 6.
 3. **Spinners and the probe are not the harness:** the probe does no work, the harness runs gw and the plant on CPU 2, and harness runs are 6000 wakes against the probe's 12000.
 4. **Order effects:** A1n and A1s alternate, but B and C ran after A2 and A3, i.e. on higher floors. A8 R-A comes from a different guest boot.
+
+## 14. Platform-noise variants (A8d)
+
+### 14.1 Pre-registration (copied verbatim from Prompt 13 Task 5; written before any A8d run; not to be changed afterwards)
+
+Datasets (every run: wakeprobe on guest CPU 1 at FIFO 60, 10 ms absolute timer, 120 s = 12000 wakes, standard pinning unless stated, host sampler OFF unless stated; only the idle-state snapshot is taken):
+- N0a: baseline, 3 runs, FIRST. N0b: baseline, 3 runs, LAST. N0 = N0a plus N0b, used only if N0a and N0b agree (their primary-metric Poisson intervals overlap); otherwise the session is declared UNSTABLE and every comparison below is INCONCLUSIVE.
+- S1: host sampler ON (scripts/host-sampler.py as in A8c), 3 runs (replicates A1s on the floor-adjusted metric).
+- K0: keep-hot (spinhot at FIFO 1 on guest CPU 1 beside the probe), sampler OFF, 3 runs.
+- T1: guest tick set with tickset to 100 us, sampler OFF, 3 runs; restore the 1 ms tick afterwards and verify.
+- Q1: host C-state limit, sampler OFF, 3 runs (sudo step by me, below).
+- P1: host frequency floor, sampler OFF, 3 runs (sudo step by me, below).
+Run order: N0a, S1, K0, T1, Q1, P1, N0b.
+Comparisons (the only ones allowed): S1, K0, T1, Q1 and P1 each against N0 on the PRIMARY metric (excess > 500 us); the secondary thresholds are reported beside it with the same treatment. Never pool different datasets.
+Classification by numerical boundaries only (no "met / not met" wording), per comparison: DECREASES if the variant's rate interval lies entirely below N0's; INCREASES if entirely above; NO DETECTABLE DIFFERENCE if the intervals overlap and both datasets have 10 or more events; otherwise INCONCLUSIVE (overlapping intervals with fewer than 10 events in either dataset, or an UNSTABLE session). Disjoint intervals are classified whatever the event count.
+Additional pre-registered observations (no classification): for T1 the floors and the floor slope; for Q1 the deep-state usage deltas (a Q1 run is INVALID unless the deep-state usage counters of host CPUs 0-7 did not increase during the run); for P1 the frequency range during the run; for every dataset the host deep-state residency per run beside the event counts (observational only, no causal claim from a correlation of 3 runs).
+The evidence statements allowed per hypothesis are only: supported, contradicted or inconclusive, with the numbers. Causes stay [UNVERIFIED].
+
+**Not part of the verbatim text; fixed before the first run (Claude Code):**
+- T1 cannot be run. `tickset` was tested before this pre-registration: the guest refused `ClockPeriod(CLOCK_REALTIME, set)` with errno 48 (Not supported), both for 100000 ns and for the current 1000000 ns; the tick read back as 1000000 ns (`results/logs/a8d-tickset-functional.txt`). T1 is reported as NOT RUN, with no classification.
+- Analysis conventions are in `config/wake-a8d.json`, whose sha256 is logged with this section:
+  - floor = minimum lateness of the run; excess = lateness − floor;
+  - counts are strictly above the threshold;
+  - exact Poisson 95 % intervals, compared strictly (touching intervals count as overlapping);
+  - deep states = idle states with latency > 0;
+  - every run needs: an idle precheck (two snapshots 2 s apart; deep-state usage must rise, or stay flat for Q1), `min_perf_pct` read back equal to the condition's value (P1 100, all others the baseline), and the guest tick read back as 1 ms.
+- Mapping of a classification to the evidence statement for the hypotheses below:
+  - DECREASES → supported;
+  - NO DETECTABLE DIFFERENCE or INCREASES → contradicted;
+  - INCONCLUSIVE or NOT RUN → inconclusive.
+- The hypotheses:
+  - the tail comes from host idle states (Q1);
+  - the tail comes from low host core frequency (P1);
+  - the floor shrinks with a finer guest tick (T1).
+- S1 and K0 are reported with the same classification; they carry no hypothesis of their own.
+- P1 "frequency range during the run" can only come from the start and end snapshots, because a periodic sampler is excluded.
+
+**Recorded before the runs** (`results/logs/a8d-progress.txt`, "PRE-REGISTERED" line, with this file's sha256 at that moment, the sha256 of the §14.1 text and that of `config/wake-a8d.json`).
+
+### 14.2 Runs (A8d)
+
+- **Tools:** `wakeprobe` and `spinhot` unchanged from A8c (same sha256, `scripts/build-wake.sh a8d`); `tickset` (`vehicle/diag/tickset.c`, logic `vehicle/diag/ts_logic.c`); host snapshots `scripts/host-idle-snapshot.py` (cpuidle usage/time per state, `scaling_cur_freq`, thermal zones, CPUs 0-7), taken by `scripts/run-wake.sh --study a8d` before (idle precheck pair and start) and after every run.
+- **Order** (`results/logs/a8d-runs-sequence.txt`): N0a, S1, K0, T1, Q1, P1, N0b; 18 runs, 18 valid (`results/qnx/a8d/summary.json` → `runs[].validity`). Every run: TIMING-READY before and after, guest boot id, guest `CLOCK_MONOTONIC` at the first target, host idle snapshot pair, temperatures and variant tag.
+- **T1 NOT RUN:** `guest refused the tick change: ClockPeriod(CLOCK_REALTIME, set) returned -1 errno 48 (Not supported) for 100000 ns and for 1000000 ns; readback stayed 1000000 ns (results/logs/a8d-tickset-functional.txt)`.
+
+Per run (excess on each run's own minimum, as pre-registered; host columns E-H, start/end snapshots, observational only):
+
+| run | condition | valid | guest first target s | floor µs | excess >250 | >500 | >1000 | abs >1000 | excess p50 | p99 | p99.9 | max | min_perf_pct | deep-state entries CPUs 0-7 | deep time fraction CPUs 0,2,4,6 | max temp °C start/end |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| a8d-WN0a-20261203T155414 | N0a | valid | 7769.38 | 966 | 70 | 6 | 3 | 10909 | 151 | 239 | 316 | 2301 | 10 | 389163 | 0.9503 | 66/72 |
+| a8d-WN0a-20261203T155619 | N0a | valid | 7894.21 | 982 | 101 | 4 | 2 | 11542 | 170 | 248 | 306 | 2191 | 10 | 218536 | 0.9709 | 63/70 |
+| a8d-WN0a-20261203T155824 | N0a | valid | 8019.05 | 8 | 10543 | 10532 | 10368 | 10520 | 1157 | 1231 | 1287 | 3047 | 10 | 146733 | 0.9758 | 69/64 |
+| a8d-WS1-20261203T160029 | S1 | valid | 8144.85 | 12 | 46 | 12 | 9 | 9 | 74 | 227 | 426 | 3013 | 10 | 664780 | 0.8686 | 66/74 |
+| a8d-WS1-20261203T160234 | S1 | valid | 8270.75 | 26 | 23 | 4 | 3 | 3 | 67 | 194 | 278 | 2996 | 10 | 775681 | 0.8615 | 75/76 |
+| a8d-WS1-20261203T160440 | S1 | valid | 8396.7 | 43 | 76 | 11 | 11 | 11 | 132 | 240 | 350 | 2873 | 10 | 363974 | 0.9348 | 75/70 |
+| a8d-WK0-20261203T160646 | K0 | valid | 8522.57 | 54 | 0 | 0 | 0 | 0 | 8 | 16 | 20 | 29 | 10 | 98093 | 0.7388 | 71/74 |
+| a8d-WK0-20261203T160852 | K0 | valid | 8648.34 | 70 | 0 | 0 | 0 | 0 | 8 | 15 | 20 | 36 | 10 | 115580 | 0.7409 | 74/74 |
+| a8d-WK0-20261203T161057 | K0 | valid | 8774.12 | 85 | 0 | 0 | 0 | 0 | 8 | 16 | 20 | 58 | 10 | 84567 | 0.7411 | 70/70 |
+| a8d-WQ1-20261203T161509 | Q1 | valid | 9025.09 | 117 | 1 | 0 | 0 | 0 | 9 | 23 | 34 | 304 | 10 | 0 | 0.0000 | 80/82 |
+| a8d-WQ1-20261203T161714 | Q1 | valid | 9149.89 | 133 | 5 | 2 | 2 | 2 | 8 | 28 | 45 | 1232 | 10 | 0 | 0.0000 | 85/84 |
+| a8d-WQ1-20261203T161919 | Q1 | valid | 9274.69 | 148 | 3 | 1 | 0 | 0 | 9 | 27 | 43 | 759 | 10 | 0 | 0.0000 | 85/86 |
+| a8d-WP1-20261203T162517 | P1 | valid | 9632.97 | 193 | 91 | 0 | 0 | 0 | 171 | 246 | 295 | 442 | 100 | 225607 | 0.9708 | 72/65 |
+| a8d-WP1-20261203T162721 | P1 | valid | 9757.73 | 211 | 88 | 4 | 3 | 3 | 173 | 246 | 313 | 4579 | 100 | 113245 | 0.9821 | 70/64 |
+| a8d-WP1-20261203T162926 | P1 | valid | 9882.52 | 226 | 105 | 8 | 3 | 5 | 174 | 248 | 333 | 1341 | 100 | 97574 | 0.9852 | 65/63 |
+| a8d-WN0b-20261203T163606 | N0b | valid | 10282.45 | 275 | 79 | 13 | 6 | 11 | 145 | 241 | 628 | 2996 | 10 | 338106 | 0.9321 | 69/61 |
+| a8d-WN0b-20261203T163810 | N0b | valid | 10407.27 | 292 | 35 | 4 | 2 | 2 | 66 | 200 | 280 | 3024 | 10 | 690312 | 0.8619 | 70/69 |
+| a8d-WN0b-20261203T164015 | N0b | valid | 10532.08 | 307 | 36 | 2 | 2 | 2 | 67 | 202 | 285 | 2409 | 10 | 743201 | 0.8642 | 68/72 |
+
+### 14.3 Results as pre-registered (numbers from `results/qnx/a8d/summary.json`, generated by `scripts/analyze-wake.py --study a8d`)
+
+Per dataset (valid runs; N0 = N0a + N0b; floor = each run's minimum lateness; rates per 100000 wakes with the exact Poisson 95 % interval):
+
+| dataset | runs | wakes | floors µs | excess >250 | >500 | >1000 | abs >1000 | excess p50 | p99 | p99.9 | max | rate excess >500 [95 %] | rate excess >250 | rate excess >1000 | rate abs >1000 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| N0a | 3 | 36000 | 966, 982, 8 | 10714 | 10542 | 10373 | 32971 | 178 | 1217 | 1248 | 3047 | 29283.33 [28726.98, 29847.76] | 29761.11 [29200.21, 30330.08] | 28813.89 [28262.03, 29373.81] | 91586.11 [90600.17, 92580.11] |
+| S1 | 3 | 36000 | 12, 26, 43 | 145 | 27 | 23 | 23 | 78 | 230 | 329 | 3013 | 75.00 [49.43, 109.12] | 402.78 [339.89, 473.93] | 63.89 [40.50, 95.86] | 63.89 [40.50, 95.86] |
+| K0 | 3 | 36000 | 54, 70, 85 | 0 | 0 | 0 | 0 | 8 | 16 | 20 | 58 | 0.00 [0.00, 10.25] | 0.00 [0.00, 10.25] | 0.00 [0.00, 10.25] | 0.00 [0.00, 10.25] |
+| T1 | 0 | | NOT RUN | | | | | | | | | | | | |
+| Q1 | 3 | 36000 | 117, 133, 148 | 9 | 3 | 2 | 2 | 8 | 26 | 41 | 1232 | 8.33 [1.72, 24.35] | 25.00 [11.43, 47.46] | 5.56 [0.67, 20.07] | 5.56 [0.67, 20.07] |
+| P1 | 3 | 36000 | 193, 211, 226 | 284 | 12 | 6 | 8 | 173 | 246 | 314 | 4579 | 33.33 [17.22, 58.23] | 788.89 [699.80, 886.18] | 16.67 [6.12, 36.28] | 22.22 [9.59, 43.79] |
+| N0b | 3 | 36000 | 275, 292, 307 | 150 | 19 | 10 | 15 | 76 | 230 | 301 | 3024 | 52.78 [31.78, 82.42] | 416.67 [352.66, 488.94] | 27.78 [13.32, 51.08] | 41.67 [23.32, 68.72] |
+| N0 | 6 | 72000 | 966, 982, 8, 275, 292, 307 | 10864 | 10561 | 10383 | 32986 | 140 | 1202 | 1241 | 3047 | 14668.06 [14389.62, 14950.52] | 15088.89 [14806.47, 15375.34] | 14420.83 [14144.77, 14700.93] | 45813.89 [45320.80, 46311.00] |
+
+**Session stability (N0a vs N0b, primary):** N0a 29283.33 [28726.98, 29847.76], N0b 52.78 [31.78, 82.42] per 100k; intervals do not overlap: UNSTABLE (every comparison INCONCLUSIVE).
+
+**Classification (pre-registered boundaries, §14.1):**
+
+| threshold | comparison | variant rate [95 %] | N0 rate [95 %] | rate ratio variant/N0 [95 %] | classification |
+|---|---|---|---|---|---|
+| excess > 500 µs (PRIMARY) | S1 vs N0 | 75.00 [49.43, 109.12] | 14668.06 [14389.62, 14950.52] | 0.005 [0.003, 0.007] | INCONCLUSIVE (UNSTABLE session: N0a and N0b intervals do not overlap) |
+| excess > 500 µs (PRIMARY) | K0 vs N0 | 0.00 [0.00, 10.25] | 14668.06 [14389.62, 14950.52] | not estimable (k1 = 0); the data allow only the upper bound | INCONCLUSIVE (UNSTABLE session: N0a and N0b intervals do not overlap) |
+| excess > 500 µs (PRIMARY) | T1 vs N0 | | | | NOT RUN (guest refused the tick change: ClockPeriod(CLOCK_REALTIME, set) returned -1 errno 48 (Not supported) for 100000 ns and for 1000000 ns; readback stayed 1000000 ns (results/logs/a8d-tickset-functional.txt)) |
+| excess > 500 µs (PRIMARY) | Q1 vs N0 | 8.33 [1.72, 24.35] | 14668.06 [14389.62, 14950.52] | 0.001 [0.000, 0.002] | INCONCLUSIVE (UNSTABLE session: N0a and N0b intervals do not overlap) |
+| excess > 500 µs (PRIMARY) | P1 vs N0 | 33.33 [17.22, 58.23] | 14668.06 [14389.62, 14950.52] | 0.002 [0.001, 0.004] | INCONCLUSIVE (UNSTABLE session: N0a and N0b intervals do not overlap) |
+| excess > 250 µs (secondary) | S1 vs N0 | 402.78 [339.89, 473.93] | 15088.89 [14806.47, 15375.34] | 0.027 [0.023, 0.031] | INCONCLUSIVE (UNSTABLE session: N0a and N0b intervals do not overlap) |
+| excess > 250 µs (secondary) | K0 vs N0 | 0.00 [0.00, 10.25] | 15088.89 [14806.47, 15375.34] | not estimable (k1 = 0); the data allow only the upper bound | INCONCLUSIVE (UNSTABLE session: N0a and N0b intervals do not overlap) |
+| excess > 250 µs (secondary) | T1 vs N0 | | | | NOT RUN (guest refused the tick change: ClockPeriod(CLOCK_REALTIME, set) returned -1 errno 48 (Not supported) for 100000 ns and for 1000000 ns; readback stayed 1000000 ns (results/logs/a8d-tickset-functional.txt)) |
+| excess > 250 µs (secondary) | Q1 vs N0 | 25.00 [11.43, 47.46] | 15088.89 [14806.47, 15375.34] | 0.002 [0.001, 0.003] | INCONCLUSIVE (UNSTABLE session: N0a and N0b intervals do not overlap) |
+| excess > 250 µs (secondary) | P1 vs N0 | 788.89 [699.80, 886.18] | 15088.89 [14806.47, 15375.34] | 0.052 [0.046, 0.059] | INCONCLUSIVE (UNSTABLE session: N0a and N0b intervals do not overlap) |
+| excess > 1000 µs (secondary) | S1 vs N0 | 63.89 [40.50, 95.86] | 14420.83 [14144.77, 14700.93] | 0.004 [0.003, 0.007] | INCONCLUSIVE (UNSTABLE session: N0a and N0b intervals do not overlap) |
+| excess > 1000 µs (secondary) | K0 vs N0 | 0.00 [0.00, 10.25] | 14420.83 [14144.77, 14700.93] | not estimable (k1 = 0); the data allow only the upper bound | INCONCLUSIVE (UNSTABLE session: N0a and N0b intervals do not overlap) |
+| excess > 1000 µs (secondary) | T1 vs N0 | | | | NOT RUN (guest refused the tick change: ClockPeriod(CLOCK_REALTIME, set) returned -1 errno 48 (Not supported) for 100000 ns and for 1000000 ns; readback stayed 1000000 ns (results/logs/a8d-tickset-functional.txt)) |
+| excess > 1000 µs (secondary) | Q1 vs N0 | 5.56 [0.67, 20.07] | 14420.83 [14144.77, 14700.93] | 0.000 [0.000, 0.001] | INCONCLUSIVE (UNSTABLE session: N0a and N0b intervals do not overlap) |
+| excess > 1000 µs (secondary) | P1 vs N0 | 16.67 [6.12, 36.28] | 14420.83 [14144.77, 14700.93] | 0.001 [0.000, 0.003] | INCONCLUSIVE (UNSTABLE session: N0a and N0b intervals do not overlap) |
+
+### 14.4 DEVIATION (POST HOC, not pre-registered; user decision 2026-12-03): runs split at a tick-phase wrap
+
+POST HOC, not pre-registered (user decision 2026-12-03): a run is split where the 1 ms tick phase wraps (floor drop > 500 µs, confirmed by the median of the next 100 wakes); each part uses its own floor; each part's floor is checked against the A8c line allowing whole 1000 µs wraps
+
+| run | part | wakes | first target s | part floor µs | A8c line µs | wraps | line − 1000 × wraps µs | residual µs |
+|---|---|---|---|---|---|---|---|---|
+| a8d-WK0-20261203T160646 | 1 of 1 | 0–11999 | 8522.57 | 54 | 1056.658 | 1 | 56.658 | -2.658 |
+| a8d-WK0-20261203T160852 | 1 of 1 | 0–11999 | 8648.34 | 70 | 1072.109 | 1 | 72.109 | -2.109 |
+| a8d-WK0-20261203T161057 | 1 of 1 | 0–11999 | 8774.12 | 85 | 1087.562 | 1 | 87.562 | -2.562 |
+| a8d-WN0a-20261203T155414 | 1 of 1 | 0–11999 | 7769.38 | 966 | 964.124 | 0 | 964.124 | 1.876 |
+| a8d-WN0a-20261203T155619 | 1 of 1 | 0–11999 | 7894.21 | 982 | 979.46 | 0 | 979.46 | 2.54 |
+| a8d-WN0a-20261203T155824 | 1 of 2 | 0–10531 | 8019.05 | 994 | 994.797 | 0 | 994.797 | -0.797 |
+| a8d-WN0a-20261203T155824 | 2 of 2 | 10532–11999 | 8124.37 | 8 | 1007.737 | 1 | 7.737 | 0.263 |
+| a8d-WN0b-20261203T163606 | 1 of 1 | 0–11999 | 10282.45 | 275 | 1272.87 | 1 | 272.87 | 2.13 |
+| a8d-WN0b-20261203T163810 | 1 of 1 | 0–11999 | 10407.27 | 292 | 1288.205 | 1 | 288.205 | 3.795 |
+| a8d-WN0b-20261203T164015 | 1 of 1 | 0–11999 | 10532.08 | 307 | 1303.538 | 1 | 303.538 | 3.462 |
+| a8d-WP1-20261203T162517 | 1 of 1 | 0–11999 | 9632.97 | 193 | 1193.077 | 1 | 193.077 | -0.077 |
+| a8d-WP1-20261203T162721 | 1 of 1 | 0–11999 | 9757.73 | 211 | 1208.405 | 1 | 208.405 | 2.595 |
+| a8d-WP1-20261203T162926 | 1 of 1 | 0–11999 | 9882.52 | 226 | 1223.736 | 1 | 223.736 | 2.264 |
+| a8d-WQ1-20261203T161509 | 1 of 1 | 0–11999 | 9025.09 | 117 | 1118.395 | 1 | 118.395 | -1.395 |
+| a8d-WQ1-20261203T161714 | 1 of 1 | 0–11999 | 9149.89 | 133 | 1133.728 | 1 | 133.728 | -0.728 |
+| a8d-WQ1-20261203T161919 | 1 of 1 | 0–11999 | 9274.69 | 148 | 1149.06 | 1 | 149.06 | -1.06 |
+| a8d-WS1-20261203T160029 | 1 of 1 | 0–11999 | 8144.85 | 12 | 1010.253 | 1 | 10.253 | 1.747 |
+| a8d-WS1-20261203T160234 | 1 of 1 | 0–11999 | 8270.75 | 26 | 1025.72 | 1 | 25.72 | 0.28 |
+| a8d-WS1-20261203T160440 | 1 of 1 | 0–11999 | 8396.7 | 43 | 1041.194 | 1 | 41.194 | 1.806 |
+
+Every part's floor lies within 3.795 µs of the A8c line once whole 1000 µs wraps are allowed (19 parts).
+
+| dataset (deviation) | runs | split runs | wakes | part floors µs | excess >250 | >500 | >1000 | abs >1000 | excess p50 | p99 | p99.9 | max | rate excess >500 [95 %] | rate excess >250 | rate excess >1000 | rate abs >1000 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| N0a | 3 | a8d-WN0a-20261203T155824 | 36000 | 966, 982, 994, 8 | 262 | 16 | 9 | 32971 | 168 | 245 | 309 | 2301 | 44.44 [25.40, 72.17] | 727.78 [642.31, 821.45] | 25.00 [11.43, 47.46] | 91586.11 [90600.17, 92580.11] |
+| S1 | 3 | none | 36000 | 12, 26, 43 | 145 | 27 | 23 | 23 | 78 | 230 | 329 | 3013 | 75.00 [49.43, 109.12] | 402.78 [339.89, 473.93] | 63.89 [40.50, 95.86] | 63.89 [40.50, 95.86] |
+| K0 | 3 | none | 36000 | 54, 70, 85 | 0 | 0 | 0 | 0 | 8 | 16 | 20 | 58 | 0.00 [0.00, 10.25] | 0.00 [0.00, 10.25] | 0.00 [0.00, 10.25] | 0.00 [0.00, 10.25] |
+| T1 | 0 | | | NOT RUN | | | | | | | | | | | | |
+| Q1 | 3 | none | 36000 | 117, 133, 148 | 9 | 3 | 2 | 2 | 8 | 26 | 41 | 1232 | 8.33 [1.72, 24.35] | 25.00 [11.43, 47.46] | 5.56 [0.67, 20.07] | 5.56 [0.67, 20.07] |
+| P1 | 3 | none | 36000 | 193, 211, 226 | 284 | 12 | 6 | 8 | 173 | 246 | 314 | 4579 | 33.33 [17.22, 58.23] | 788.89 [699.80, 886.18] | 16.67 [6.12, 36.28] | 22.22 [9.59, 43.79] |
+| N0b | 3 | none | 36000 | 275, 292, 307 | 150 | 19 | 10 | 15 | 76 | 230 | 301 | 3024 | 52.78 [31.78, 82.42] | 416.67 [352.66, 488.94] | 27.78 [13.32, 51.08] | 41.67 [23.32, 68.72] |
+| N0 | 6 | a8d-WN0a-20261203T155824 | 72000 | 966, 982, 994, 8, 275, 292, 307 | 412 | 35 | 19 | 32986 | 133 | 240 | 308 | 3024 | 48.61 [33.86, 67.61] | 572.22 [518.30, 630.24] | 26.39 [15.89, 41.21] | 45813.89 [45320.80, 46311.00] |
+
+**Deviation session stability (N0a vs N0b, primary, post hoc):** N0a 44.44 [25.40, 72.17], N0b 52.78 [31.78, 82.42] per 100k; intervals overlap: STABLE.
+
+| threshold | comparison (deviation) | variant rate [95 %] | N0 rate [95 %] | rate ratio variant/N0 [95 %] | classification (same boundaries, post hoc) |
+|---|---|---|---|---|---|
+| excess > 500 µs (PRIMARY) | S1 vs N0 | 75.00 [49.43, 109.12] | 48.61 [33.86, 67.61] | 1.543 [0.898, 2.623] | NO DETECTABLE DIFFERENCE |
+| excess > 500 µs (PRIMARY) | K0 vs N0 | 0.00 [0.00, 10.25] | 48.61 [33.86, 67.61] | not estimable (k1 = 0); the data allow only the upper bound | DECREASES |
+| excess > 500 µs (PRIMARY) | T1 vs N0 | | | | NOT RUN (guest refused the tick change: ClockPeriod(CLOCK_REALTIME, set) returned -1 errno 48 (Not supported) for 100000 ns and for 1000000 ns; readback stayed 1000000 ns (results/logs/a8d-tickset-functional.txt)) |
+| excess > 500 µs (PRIMARY) | Q1 vs N0 | 8.33 [1.72, 24.35] | 48.61 [33.86, 67.61] | 0.171 [0.034, 0.544] | DECREASES |
+| excess > 500 µs (PRIMARY) | P1 vs N0 | 33.33 [17.22, 58.23] | 48.61 [33.86, 67.61] | 0.686 [0.324, 1.353] | NO DETECTABLE DIFFERENCE |
+| excess > 250 µs (secondary) | S1 vs N0 | 402.78 [339.89, 473.93] | 572.22 [518.30, 630.24] | 0.704 [0.578, 0.853] | DECREASES |
+| excess > 250 µs (secondary) | K0 vs N0 | 0.00 [0.00, 10.25] | 572.22 [518.30, 630.24] | not estimable (k1 = 0); the data allow only the upper bound | DECREASES |
+| excess > 250 µs (secondary) | T1 vs N0 | | | | NOT RUN (guest refused the tick change: ClockPeriod(CLOCK_REALTIME, set) returned -1 errno 48 (Not supported) for 100000 ns and for 1000000 ns; readback stayed 1000000 ns (results/logs/a8d-tickset-functional.txt)) |
+| excess > 250 µs (secondary) | Q1 vs N0 | 25.00 [11.43, 47.46] | 572.22 [518.30, 630.24] | 0.044 [0.020, 0.084] | DECREASES |
+| excess > 250 µs (secondary) | P1 vs N0 | 788.89 [699.80, 886.18] | 572.22 [518.30, 630.24] | 1.379 [1.181, 1.608] | INCREASES |
+| excess > 1000 µs (secondary) | S1 vs N0 | 63.89 [40.50, 95.86] | 26.39 [15.89, 41.21] | 2.421 [1.261, 4.701] | NO DETECTABLE DIFFERENCE |
+| excess > 1000 µs (secondary) | K0 vs N0 | 0.00 [0.00, 10.25] | 26.39 [15.89, 41.21] | not estimable (k1 = 0); the data allow only the upper bound | DECREASES |
+| excess > 1000 µs (secondary) | T1 vs N0 | | | | NOT RUN (guest refused the tick change: ClockPeriod(CLOCK_REALTIME, set) returned -1 errno 48 (Not supported) for 100000 ns and for 1000000 ns; readback stayed 1000000 ns (results/logs/a8d-tickset-functional.txt)) |
+| excess > 1000 µs (secondary) | Q1 vs N0 | 5.56 [0.67, 20.07] | 26.39 [15.89, 41.21] | 0.211 [0.024, 0.873] | INCONCLUSIVE (overlapping intervals, fewer than 10 events in a dataset) |
+| excess > 1000 µs (secondary) | P1 vs N0 | 16.67 [6.12, 36.28] | 26.39 [15.89, 41.21] | 0.632 [0.206, 1.645] | INCONCLUSIVE (overlapping intervals, fewer than 10 events in a dataset) |
+
+### 14.5 Floor line and guest tick
+
+- **A8c line** (read from `results/qnx/a8c/summary.json`): floor = 9.609 + 0.122856 × t µs (20 points, max \|residual\| 3.291 µs).
+- **Refit as pre-registered** (A8c points plus the A8d run minima, 1 ms tick, boot `dfcaefeb06093e6fbd4805558676ad33`): floor = 433.004 + -0.012556 × t µs, 38 points, max \|residual\| 648.117 µs. Excluded runs: none. The A8d run minima are the tick phase modulo 1000 µs, so a straight line through raw minima breaks at a wrap; this refit is reported as pre-registered and not interpreted.
+- **Refit, deviation (post hoc, unwrapped):** floor = 9.129 + 0.122979 × t µs, 39 points, max \|residual\| 3.434 µs, 8131.5 s per 1000 µs (A8c points plus every A8d part (1 ms tick, this boot) with floor + 1000 x wraps, wraps from line_check).
+- **Guest tick (T1):** tickset mode=set requested_nsec=100000 old_nsec=1000000 new_nsec=1000000 getres_before_ns=1000000 getres_after_ns=1000000 set_rc=-1 set_errno=48 (Not supported) verdict=REFUSED
+
+| A8d run | guest first target s | floor µs | A8c line predicts µs | residual µs (pre-registered, no wrap allowance) |
+|---|---|---|---|---|
+| a8d-WN0a-20261203T155414 | 7769.38 | 966 | 964.124 | 1.876 |
+| a8d-WN0a-20261203T155619 | 7894.21 | 982 | 979.46 | 2.54 |
+| a8d-WN0a-20261203T155824 | 8019.05 | 8 | 994.797 | -986.797 |
+| a8d-WS1-20261203T160029 | 8144.85 | 12 | 1010.253 | -998.253 |
+| a8d-WS1-20261203T160234 | 8270.75 | 26 | 1025.72 | -999.72 |
+| a8d-WS1-20261203T160440 | 8396.7 | 43 | 1041.194 | -998.194 |
+| a8d-WK0-20261203T160646 | 8522.57 | 54 | 1056.658 | -1002.658 |
+| a8d-WK0-20261203T160852 | 8648.34 | 70 | 1072.109 | -1002.109 |
+| a8d-WK0-20261203T161057 | 8774.12 | 85 | 1087.562 | -1002.562 |
+| a8d-WQ1-20261203T161509 | 9025.09 | 117 | 1118.395 | -1001.395 |
+| a8d-WQ1-20261203T161714 | 9149.89 | 133 | 1133.728 | -1000.728 |
+| a8d-WQ1-20261203T161919 | 9274.69 | 148 | 1149.06 | -1001.06 |
+| a8d-WP1-20261203T162517 | 9632.97 | 193 | 1193.077 | -1000.077 |
+| a8d-WP1-20261203T162721 | 9757.73 | 211 | 1208.405 | -997.405 |
+| a8d-WP1-20261203T162926 | 9882.52 | 226 | 1223.736 | -997.736 |
+| a8d-WN0b-20261203T163606 | 10282.45 | 275 | 1272.87 | -997.87 |
+| a8d-WN0b-20261203T163810 | 10407.27 | 292 | 1288.205 | -996.205 |
+| a8d-WN0b-20261203T164015 | 10532.08 | 307 | 1303.538 | -996.538 |
+
+### 14.6 Host idle states, frequency and temperature (E-H; start and end snapshots only; observational)
+
+| condition | runs | deep-state entries CPUs 0-7 per run | deep time fraction CPUs 0,2,4,6 (mean per run) | `scaling_cur_freq` CPUs 0,2,4,6 at snapshots kHz | max zone temperature °C (start and end) |
+|---|---|---|---|---|---|
+| N0a | 3 | 389163, 218536, 146733 | 0.9503, 0.9709, 0.9758 | 392494–4400000 | 63–72 |
+| S1 | 3 | 664780, 775681, 363974 | 0.8686, 0.8615, 0.9348 | 400160–4408943 | 66–76 |
+| K0 | 3 | 98093, 115580, 84567 | 0.7388, 0.7409, 0.7411 | 399970–4400000 | 70–74 |
+| T1 | 0 | NOT RUN | | | |
+| Q1 | 3 | 0, 0, 0 | 0.0000, 0.0000, 0.0000 | 3943546–4100041 | 80–86 |
+| P1 | 3 | 225607, 113245, 97574 | 0.9708, 0.9821, 0.9852 | 399884–4400044 | 63–72 |
+| N0b | 3 | 338106, 690312, 743201 | 0.9321, 0.8619, 0.8642 | 485467–4400000 | 61–72 |
+
+### 14.7 Offline harness floor table (EXPLORATORY; existing A8/A8b harness data; no new runs; no causal claim)
+
+| set | run | boot | guest start s | floor (min lka wake lateness) µs | A8c line predicts µs | residual µs | warnings | e2e > warn_us | e2e p50 µs | e2e p99 µs |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A8 R-A | `results/raw/a8/a8-RA-20261203T024202` | 2188701c | 4217.39 | 221 | n/a (other boot) | n/a | 2 | 2 | 1298 | 1465 |
+| A8 R-A | `results/raw/a8/a8-RA-20261203T024315` | 2188701c | 4290.59 | 208 | n/a (other boot) | n/a | 1 | 1 | 1475 | 1641 |
+| A8 R-A | `results/raw/a8/a8-RA-20261203T024428` | 2188701c | 4363.79 | 192 | n/a (other boot) | n/a | 2 | 2 | 1258 | 1418 |
+| A8b H-3n | `results/raw/a8b/a8b-H3n-20261203T135702/harness` | dfcaefeb | 731.42 | 98 | 99.468 (in-sample) | -1.468 | 1 | 1 | 1338 | 1477 |
+| A8b H-3n | `results/raw/a8b/a8b-H3n-20261203T140200/harness` | dfcaefeb | 1029.16 | 137 | 136.047 (in-sample) | 0.953 | 0 | 0 | 1237 | 1372 |
+| A8b H-3n | `results/raw/a8b/a8b-H3n-20261203T140815/harness` | dfcaefeb | 1404.68 | 184 | 182.182 (in-sample) | 1.818 | 1 | 1 | 1229 | 1396 |
+| A8b H-3s | `results/raw/a8b/a8b-H3s-20261203T135817/harness` | dfcaefeb | 806.8 | 106 | 108.729 (in-sample) | -2.729 | 0 | 0 | 1224 | 1342 |
+| A8b H-3s | `results/raw/a8b/a8b-H3s-20261203T140044/harness` | dfcaefeb | 954.64 | 128 | 126.892 (in-sample) | 1.108 | 0 | 0 | 1371 | 1519 |
+| A8b H-3s | `results/raw/a8b/a8b-H3s-20261203T140314/harness` | dfcaefeb | 1104.6 | 146 | 145.316 (in-sample) | 0.684 | 0 | 0 | 1252 | 1365 |
+
+`warn_us` = 3000 µs (`config/wake-a8d.json`). The harness floors are the same tick-phase quantity as the probe floors; this table only places them on the line.
+
+### 14.8 Interpretation (three levels kept apart)
+
+**Evidence statements for the pre-registered hypotheses (mapping fixed in §14.1):**
+
+| hypothesis | pre-registered result (primary) | evidence (pre-registered) | post-hoc deviation result (primary, same boundaries) | evidence under the same mapping (POST HOC, not pre-registered) |
+|---|---|---|---|---|
+| the tail comes from host idle states (Q1) | INCONCLUSIVE (UNSTABLE session: N0a and N0b intervals do not overlap) | inconclusive | DECREASES | supported |
+| the tail comes from low host core frequency (P1) | INCONCLUSIVE (UNSTABLE session: N0a and N0b intervals do not overlap) | inconclusive | NO DETECTABLE DIFFERENCE | contradicted |
+| the floor shrinks with a finer guest tick (T1) | NOT RUN | inconclusive | NOT RUN | inconclusive |
+
+S1 and K0 (no hypothesis): pre-registered INCONCLUSIVE (UNSTABLE session: N0a and N0b intervals do not overlap) / INCONCLUSIVE (UNSTABLE session: N0a and N0b intervals do not overlap); deviation (primary) S1 NO DETECTABLE DIFFERENCE, K0 DECREASES.
+
+**OBSERVED (E-Q unless marked):**
+- The pre-registered session check failed: N0a and N0b primary-metric intervals do not overlap (29283.33 [28726.98, 29847.76] vs 52.78 [31.78, 82.42] per 100k). In N0a run a8d-WN0a-20261203T155824 the tick phase wrapped during the run (floor 8 µs as the run minimum, while the part before the wrap sat at 994 µs), so the run minimum made almost every wake of that run count as excess. Every pre-registered comparison is therefore INCONCLUSIVE.
+- With each run split at the wrap (post hoc, §14.4) N0a and N0b agree (44.44 [25.40, 72.17] vs 52.78 [31.78, 82.42] per 100k), and every part floor lies within 3.795 µs of the A8c line once whole 1000 µs wraps are allowed.
+- Deviation, primary (excess > 500 µs per 100k): N0 48.61 [33.86, 67.61]; K0 0.00 [0.00, 10.25] (DECREASES); Q1 8.33 [1.72, 24.35] (DECREASES); S1 75.00 [49.43, 109.12] (NO DETECTABLE DIFFERENCE); P1 33.33 [17.22, 58.23] (NO DETECTABLE DIFFERENCE).
+- Deviation, secondary: > 250 µs S1 DECREASES, K0 DECREASES, Q1 DECREASES, P1 INCREASES; > 1000 µs S1 NO DETECTABLE DIFFERENCE, K0 DECREASES, Q1 INCONCLUSIVE (overlapping intervals, fewer than 10 events in a dataset), P1 INCONCLUSIVE (overlapping intervals, fewer than 10 events in a dataset).
+- Typical cost above the floor (excess p50 / p99.9 / max µs, deviation datasets): N0 133 / 308 / 3024; K0 8 / 20 / 58; Q1 8 / 41 / 1232; P1 173 / 314 / 4579; S1 78 / 329 / 3013.
+- Q1 (E-H): deep-state entries of CPUs 0-7 during each run 0, 0, 0; max zone temperature 80–86 °C (limit 95 °C [ASSUMPTION]).
+- P1 (E-H): `min_perf_pct` read back as 100 in every run, yet `scaling_cur_freq` of CPUs 0,2,4,6 at the start/end snapshots ranged 399884–4400044 kHz.
+- Per run, outside K0 and Q1 (wrap-split run excluded), sorted by deep time fraction of CPUs 0,2,4,6 → excess p50 µs: S1 0.8615 → 67; N0b 0.8619 → 66; N0b 0.8642 → 67; S1 0.8686 → 74; N0b 0.9321 → 145; S1 0.9348 → 132; N0a 0.9503 → 151; P1 0.9708 → 171; N0a 0.9709 → 170; P1 0.9821 → 173; P1 0.9852 → 174. Observational only (§14.1: no causal claim from a correlation of runs).
+
+**SUPPORTED INFERENCE (post hoc; rests on the deviation, not on the pre-registered result):**
+- Keeping the vCPU from halting (K0) and keeping the host cores out of deep idle states (Q1) both remove most of the above-floor wake cost and the > 500 µs events in these runs; a higher host frequency floor (P1) and the host sampler (S1) do not reduce the primary rate. Together with A8c (§13.4) this points at the halted-vCPU wake path through host deep idle states as the main source of the typical cost and of most > 500 µs events here.
+- The floor (tick phase) behaves as in A8c: it is predictable from guest time, modulo 1000 µs. A threshold on absolute lateness therefore depends on when a run happens; the floor-adjusted metric does not, as long as wraps inside a run are handled.
+
+**[UNVERIFIED]:** which host idle state, or the KVM halt-exit path itself, causes the cost; whether P1 actually held a higher frequency while the vCPU ran (the snapshots are idle-time readings); why the excess p50 differs between runs of the same condition; why a few Q1 events above 500 µs remain; whether the drift of the tick phase comes from the tick source or the `CLOCK_MONOTONIC` source. T1 could not test the tick hypothesis (guest refused the change).
+
+### 14.9 Confounders
+
+1. **The wrap inside N0a run a8d-WN0a-20261203T155824** made the pre-registered run-minimum floor wrong for that run; the fix (split at the wrap) is post hoc.
+2. **Order:** one fixed order (N0a, S1, K0, T1, Q1, P1, N0b); the floor drifts with time, and Q1 ran hotter than the other conditions (80–86 °C).
+3. **Between-run spread** of the typical excess within one condition (per-run table, §14.2) is of the same size as some between-condition differences in p50.
+4. **P1 frequency** is known only from start/end idle snapshots (no periodic sampler, by design).
+5. **Probe ≠ harness:** the probe does no work; the harness rows in §14.7 are existing data from A8/A8b, not new runs under a variant.
+6. **Three runs per dataset;** rates rest on few events (K0 0, Q1 3 at the primary threshold).
+

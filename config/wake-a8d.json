@@ -1,0 +1,37 @@
+{
+  "_note": "A8d platform-noise variants (Prompt 13). Single source of the A8d wake-run parameters and analysis conventions, read by scripts/run-wake.sh --study a8d and scripts/analyze-wake.py --study a8d. Fixed before the first A8d run (its sha256 is logged with the pre-registration). Values in _assumptions are working choices.",
+  "_assumptions": ["host.max_temp_c", "host.precheck_s", "wakeprobe.lead_us", "wakeprobe.capacity", "spinhot.max_extra_s", "runs.unresponsive_margin_s", "runs.duration_tolerance_s"],
+  "wakeprobe": { "priority": 60, "period_us": 10000, "lead_us": 100000, "capacity": 13000 },
+  "spinhot": { "priority": 1, "max_extra_s": 60 },
+  "runs": { "duration_s": 120, "expected_wakes": 12000, "duration_tolerance_s": 1.0, "unresponsive_margin_s": 30 },
+  "sampler": { "interval_ms": 100, "missed_ms": 150, "min_coverage": 0.95, "watch_cpus": [0, 2, 4, 6], "vcpu_map": "results/qnx/a8c/vcpu-map.json" },
+  "host": {
+    "snapshot_cpus": "0-7", "max_temp_c": 95, "precheck_s": 2,
+    "baseline": { "min_perf_pct": 10, "deep_idle": "rises" },
+    "_deep_idle": "precheck before every run: two idle snapshots precheck_s apart; 'rises' = deep-state usage (latency > 0) of CPUs 0-7 must increase (no idle limit held), 'flat' = it must not increase (Q1 limit held)"
+  },
+  "guest_tick_ns": 1000000,
+  "conditions": {
+    "N0a": { "cpu": 1, "sampler": false, "hot": false, "min_perf_pct": 10,  "deep_idle": "rises", "tick_ns": 1000000 },
+    "S1":  { "cpu": 1, "sampler": true,  "hot": false, "min_perf_pct": 10,  "deep_idle": "rises", "tick_ns": 1000000 },
+    "K0":  { "cpu": 1, "sampler": false, "hot": true,  "min_perf_pct": 10,  "deep_idle": "rises", "tick_ns": 1000000 },
+    "T1":  { "cpu": 1, "sampler": false, "hot": false, "min_perf_pct": 10,  "deep_idle": "rises", "tick_ns": 100000,
+             "skipped": "guest refused the tick change: ClockPeriod(CLOCK_REALTIME, set) returned -1 errno 48 (Not supported) for 100000 ns and for 1000000 ns; readback stayed 1000000 ns (results/logs/a8d-tickset-functional.txt)" },
+    "Q1":  { "cpu": 1, "sampler": false, "hot": false, "min_perf_pct": 10,  "deep_idle": "flat",  "tick_ns": 1000000 },
+    "P1":  { "cpu": 1, "sampler": false, "hot": false, "min_perf_pct": 100, "deep_idle": "rises", "tick_ns": 1000000 },
+    "N0b": { "cpu": 1, "sampler": false, "hot": false, "min_perf_pct": 10,  "deep_idle": "rises", "tick_ns": 1000000 }
+  },
+  "run_order": ["N0a", "S1", "K0", "T1", "Q1", "P1", "N0b"],
+  "runs_per_dataset": 3,
+  "analysis": {
+    "primary_excess_us": 500, "secondary_excess_us": [250, 1000], "absolute_us": [1000],
+    "underpowered_below": 10, "confidence": 0.95,
+    "reference": "N0", "stability_pair": ["N0a", "N0b"],
+    "comparisons": ["S1", "K0", "T1", "Q1", "P1"],
+    "_floor": "per run: floor = minimum lateness of the run; excess = lateness - floor for every wake of that run",
+    "_rates": "rate per 100000 wakes with the exact Poisson 95 % interval; intervals compared strictly (touching = overlap); rate ratio variant/N0 with the exact conditional-binomial interval; a 0 count makes the ratio not estimable and only the bound the data allow is reported",
+    "floor_refit": { "boot_id": "dfcaefeb06093e6fbd4805558676ad33", "include": ["A8b H-3 harness runs", "A8c wake runs", "A8d wake runs with tick_ns 1000000"],
+                     "a8c_line_source": "results/qnx/a8c/summary.json exploratory.floor_vs_guest_time (read, never copied)" },
+    "harness_offline": { "A8 R-A": ["a8-RA-20261203T024202", "a8-RA-20261203T024315", "a8-RA-20261203T024428"], "warn_us": 3000 }
+  }
+}

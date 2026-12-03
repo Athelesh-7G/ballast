@@ -1,0 +1,11 @@
+# A8d tickset functional check (tool test, not a dataset); 2026-12-03T15:48:24+05:30; tickset sha256 1fa9f23d679b986a2ee67a9a8a41f8c2e36eade735bb08eecc1e03a03e8eaee8
+SHA2-256(/tmp/ballast_a8d/tickset)= 1fa9f23d679b986a2ee67a9a8a41f8c2e36eade735bb08eecc1e03a03e8eaee8
+tickset mode=show clockperiod_rc=0 clockperiod_nsec=1000000 getres_ns=1000000
+exit=0
+tickset mode=set requested_nsec=100000 old_nsec=1000000 new_nsec=1000000 getres_before_ns=1000000 getres_after_ns=1000000 set_rc=-1 set_errno=48 (Not supported) verdict=REFUSED
+exit=5
+tickset mode=show clockperiod_rc=0 clockperiod_nsec=1000000 getres_ns=1000000
+tickset mode=restore requested_nsec=1000000 old_nsec=1000000 new_nsec=1000000 getres_before_ns=1000000 getres_after_ns=1000000 set_rc=-1 set_errno=48 (Not supported) verdict=REFUSED
+exit=5
+tickset mode=show clockperiod_rc=0 clockperiod_nsec=1000000 getres_ns=1000000
+exit=0

@@ -1,0 +1,128 @@
+# A8d Task 1: shared-region protocol findings (read-only; at HEAD e3e5760; "pre-fix" = 3f7c994)
+(a) READY flag: yes. `_Atomic uint32_t init_state` in the region header (vehicle/common/bv_shm.h:98); value BV_INIT_READY set by the plant in bv_region_init (vehicle/common/bv_shm.c:121), after memset to 0 and the header fields (bv_shm.c:113-120).
+(b) Ordering: publication is a release store, atomic_store_explicit(&r->init_state, BV_INIT_READY, memory_order_release) "last" (bv_shm.c:121); the attacher's check is an acquire load in bv_region_validate (bv_shm.c:128). Section payloads use a seqlock (seq release/acquire, bv_shm.c:17-22 and 28-33) with liveness `alive` release/acquire (bv_shm.c:43-44).
+(c) Validation: magic (bv_shm.c:129), layout version (:130), size both as mapped and as stored in the header (:131), ring capacity (:132). Object size from fstat before mapping: pre-fix 3f7c994 bv_qnx.c:107-112 (checked once); now inside the bounded loop (bv_shm.c:167-172). creator_uid is stored (bv_shm.c:119, bv_shm.h:99) but never checked (no reader in vehicle/ or tests/). No creator-pid field and no region-level generation/epoch field; each section has its own seqlock generation `gen` (bv_shm.h:14).
+(d) Stale region from a previous run: pre-fix, an attacher accepted any region that passed READY+magic+version+size+ring (3f7c994 bv_qnx.c:117-120 via bv_region_wait_ready), i.e. a stale region from a previous run was accepted. Since 2553b98: the attacher additionally requires the plant section to be alive and its generation to advance past the first value it saw within the timeout (bv_shm.c:189-195); a stale region (plant dead, alive=0 or generation frozen) is never accepted and ends in BV_ATTACH_TIMEOUT_NOT_LIVE (code 13) after region_attach_timeout_us. A region whose identity checks fail is refused at once (bv_shm.c:185-187). Operationally the run script also refuses to start with a stale region present (scripts/target/a8-run.sh:22) and removes it at the end (:43) or with --clean (:16).
+(e) Name already exists: the creator (plant) uses shm_open(O_RDWR|O_CREAT|O_EXCL) (vehicle/common/bv_qnx.c:80) and refuses with EEXIST ("stale region: refused", bv_qnx.c:82-83); it never reuses or reinitialises an existing object. ftruncate follows creation (bv_qnx.c:87), then bv_region_init (bv_qnx.c:91).
+Changed by 2553b98: only the attacher side (bounded loop over ENOENT, size and READY; liveness/generation requirement; distinct error codes 10-15): bv_shm.c:146-215 and bv_shm.h:126-160 added (0 lines removed from bv_shm.c), bv_qnx.c hunk starts at line 97 (attach only). Unchanged: the READY flag and its release/acquire pair, the identity checks, the missing creator_uid check, no region generation field, the creator's O_EXCL/EEXIST behaviour.
+
+# git show e3e5760 -- docs/PLAN_CHANGE_PROPOSALS.md
+commit e3e57602ca92e48c2d710711a7a1d5df820ea3d3
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+Date:   Thu Dec 3 15:34:36 2026 +0530
+
+    feat(A8c): vCPU map, idle-wake attribution probe, 1:1 pinning variant (measurement)
+    
+    Observed QEMU vCPU-thread to guest-CPU mapping (scripts/vcpu-map.py, KVM, 2 repeats);
+    wakeprobe (absolute 10 ms clock_nanosleep, lka_steer's lateness definition) and spinhot
+    (keep-hot) diagnostics with host tests; run-wake.sh conditions A1s/A1n/A2/A3/B/C, C as
+    variant V-A (per-vCPU taskset without sudo, readback, standard pinning restored);
+    analyze-wake.py with exact Poisson / Clopper-Pearson intervals and the classification
+    pre-registered in VEHICLE_HARNESS 13.1 (rules unchanged after the runs). 14 of 14 runs
+    valid; primary comparisons INCONCLUSIVE (underpowered). Unplanned, exploratory: the
+    wake-lateness floor drifts linearly with guest time (cause [UNVERIFIED]).
+    Docs: PLATFORM_FACTS A8c rows, P-A8-7 A8c evidence (OPEN), P-A8-8 note (OPEN),
+    "14 detector runs" wording corrected, VEHICLE_HARNESS 13.2-13.5 generated from
+    summary.json, STEP_A_INVENTORY A8c done. Raw data stays ignored (manifest committed).
+    Measurement only: no warn_us, warning or calibration change.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+diff --git a/docs/PLAN_CHANGE_PROPOSALS.md b/docs/PLAN_CHANGE_PROPOSALS.md
+index 778aa8c..5f6f65d 100644
+--- a/docs/PLAN_CHANGE_PROPOSALS.md
++++ b/docs/PLAN_CHANGE_PROPOSALS.md
+@@ -1,5 +1,9 @@
+ # Plan change proposals: proposed changes to the frozen `PROJECT_PLAN.md`, each with evidence, impact and options, awaiting approval.
+ 
++## Rule (user, 2026-12-03)
++
++Accepted proposals override PROJECT_PLAN.md text until the step-A exit revision (A16).
++
+ All proposals below are from A6 (27 Nov 2026). None is applied; each awaits approval. Evidence pointers are rows in `docs/PLATFORM_FACTS.md` and logs under `results/logs/`.
+ 
+ ## P-A6-1: CPU 0 is not where the system daemons run (plan §5.2 topology table)
+@@ -88,7 +92,7 @@ All proposals below are from A6 (27 Nov 2026). None is applied; each awaits appr
+ - **Impact:** with the plan's definition, a slow gateway (another function's fault) makes LKA look late; with A8's definition, the controller's evidence covers controller plus publication, and gateway reception is reported separately (`rx_delay_us`, `gw_late_handling`).
+ - **Options (none applied):** (a) define `e2e_us = visible_us − release_us` and report `rx_delay_us` beside it (A8 as built); (b) keep the plan's definition and add `visible_us` as a second field; (c) record both and let the profile name the one the budget applies to.
+ - **Recommendation:** (a).
+-- **Status:** OPEN.
++- **Status:** **ACCEPTED** (user, 2026-12-03), option (a): e2e_us = visible_us - release_us, rx_delay_us reported beside it; the supervisor's evidence layer must use the same definition.
+ 
+ ## P-A8-2: the harness processes run as root (plan §5.2 actor table: `lka_steer` "none needed (≤ 63)", `vehicle_plant` privilege none)
+ 
+@@ -97,7 +101,7 @@ All proposals below are from A6 (27 Nov 2026). None is applied; each awaits appr
+ - **Impact:** a protected function and the plant run with root's default abilities. For the demo this is a harness choice, not a property of Ballast. It does not change what the supervisor measures, but it weakens the "least privilege" story and must not be shown as the production arrangement.
+ - **Options (none applied):** (a) keep root for the harness and say so in §5.2 (A8 as built); (b) run `lka_steer` and `vehicle_plant` as non-root with explicit abilities granted by a root launcher (`procmgr_ability` for signalling to the gateway's uid and `PROCMGR_AID_MEM_LOCK`), `[UNVERIFIED]` whether `PROCMGR_AID_SIGNAL` covers pulses; (c) drop the lka → gw pulse and let the gateway wake only on its timer (then every cycle is decided at `D_c`, and the event path is lost); (d) run the gateway as non-root at priority ≤ 63, which would put it below the supervisor-side order in §5.2.
+ - **Recommendation:** (a) for A8–A13, with (b) investigated in step A if time allows.
+-- **Status:** OPEN.
++- **Status:** **ACCEPTED** (user, 2026-12-03), option (a) for A8 to A13; every public description (README, Devpost text, Cockpit labels) must state that the harness processes run as root and that this is not the production arrangement; option (b) is moved to the A15 containment probe.
+ 
+ ## P-A8-3: plant remainder step and wake rate (plan §4A.3 "advances the state over the remaining interval in a single analytic step"; no wake rate given)
+ 
+@@ -106,7 +110,7 @@ All proposals below are from A6 (27 Nov 2026). None is applied; each awaits appr
+ - **Impact:** the plan's "analytic" wording overstates what the plant does; a long gap (≥ 100 ms) gives centimetre-to-metre errors, but the step is always flagged (`plant_lag`, `lag_ms`) and the Cockpit greys out the vehicle pane, so a lagged state is never shown as a real deviation.
+ - **Options (none applied):** (a) say "one explicit-Euler step over the remaining interval" and add the wake rate (1 ms) to §4A.3 (A8 as built); (b) implement the closed-form solution of the kinematic model for constant δ and κ over the remainder (κ changes at the bend start, so the step must be split there); (c) remove the remainder step and drop the time (the plant then runs slower than real time while lagged).
+ - **Recommendation:** (a); the step never occurred in the baseline.
+-- **Status:** OPEN.
++- **Status:** **ACCEPTED** (user, 2026-12-03), option (a) (one explicit-Euler remainder step; plant wake 1 ms).
+ 
+ ## P-A8-4: an RT pulse receiver needs a fixed-priority channel (plan §5.2 thread table: supervisor threads at FIFO 65/66/70, `actuator_gw` at FIFO 64)
+ 
+@@ -115,7 +119,7 @@ All proposals below are from A6 (27 Nov 2026). None is applied; each awaits appr
+ - **Impact:** any supervisor thread at FIFO 65/66/70 that receives a pulse from a lower-priority sender (a timer at a low priority, a non-RT process) would silently drop to the sender's priority, below `actuator_gw` and possibly below the candidate, which defeats the priority order §5.2 relies on.
+ - **Options (none applied):** (a) require `_NTO_CHF_FIXED_PRIORITY` on every channel of a thread whose priority the plan fixes, and add a readback test after a pulse; (b) set every pulse's priority explicitly to the receiver's priority (fragile: one sender with a wrong value breaks it); (c) avoid pulses on those threads (poll or use timers only).
+ - **Recommendation:** (a).
+-- **Status:** OPEN.
++- **Status:** **ACCEPTED** (user, 2026-12-03), option (a), with an obligation recorded in docs/STEP_A_INVENTORY.md: every channel on which a thread with a plan-fixed priority receives pulses must be created with _NTO_CHF_FIXED_PRIORITY and covered by a post-pulse priority readback test.
+ 
+ ## P-A8-5: what "LKA is inactive" means in PARKED (plan §13 step A "Vehicle-mode source … In PARKED, `v = 0` and LKA is inactive")
+ 
+@@ -124,7 +128,7 @@ All proposals below are from A6 (27 Nov 2026). None is applied; each awaits appr
+ - **Impact:** if "inactive" meant that LKA stops cycling, `fn_deadline` would have no evidence in PARKED and would read UNKNOWN or LATE; scenario 13 and every PARKED-allowed update would then be judged on missing data.
+ - **Options (none applied):** (a) "inactive" = LKA keeps its schedule and commands zero, flagged `inactive`; its deadline evidence stays valid (A8 as built); (b) LKA stops in PARKED and `fn_deadline` is suspended for it while PARKED, a new rule for the evidence layer.
+ - **Recommendation:** (a).
+-- **Status:** OPEN.
++- **Status:** **ACCEPTED** (user, 2026-12-03), option (a).
+ 
+ ## P-A8-6: DEGRADED → ACTIVE cannot happen with the §4A.2 thresholds (plan §4A.2 state table)
+ 
+@@ -133,7 +137,7 @@ All proposals below are from A6 (27 Nov 2026). None is applied; each awaits appr
+ - **Impact:** a short burst of late cycles (3 in 10) always ends in UNAVAILABLE and a 200-cycle (2 s) recovery with a ramp-out and ramp-in, instead of a return to ACTIVE; the DEGRADED row is dead.
+ - **Options (none applied):** (a) make the DEGRADED → ACTIVE window shorter than the DEGRADED time limit (for example 0 late in the last 20); (b) make the DEGRADED time limit longer than the recovery window (for example > 500 ms); (c) accept and document that DEGRADED is a transitional state only.
+ - **Recommendation:** (a) or (b), decided with the scenario designs in A12/A13; A8 keeps the plan's thresholds.
+-- **Status:** OPEN.
++- **Status:** OPEN (user, 2026-12-03): it is decided with the A12/A13 scenario designs (note: nothing depends on it before then).
+ 
+ ## P-A8-7: the first baseline breaches the LKA 0-warning budget (plan §4A.1 budget "0 misses, 0 warnings (100 samples)")
+ 
+@@ -142,13 +146,19 @@ All proposals below are from A6 (27 Nov 2026). None is applied; each awaits appr
+ - **Impact:** with "0 warnings per window", the unloaded baseline itself would fail `fn_deadline` in 5 of 180 windows, so a candidate would be blamed for warnings the platform produces without it; promote/rollback evidence would be noise.
+ - **Options (none applied):** (a) budget on misses only (0 LATE) and report warnings as a trend; (b) a warning budget per window derived from the baseline (for example the baseline's maximum per window, 1); (c) find and remove the cause of the late wakes first (QEMU host scheduling, `[UNVERIFIED]`), then re-measure; (d) raise the warning threshold.
+ - **Recommendation:** (c) investigated in step A, then (b) with the measured value; never (d) without evidence.
+-- **Status:** OPEN.
++- **Status:** OPEN (user, 2026-12-03): decided after the A8c and the following experiments; warnings are NOT redefined before the cause is understood.
+ - **A8b evidence (Prompt 11 rev 2, 3 Dec 2026; measurement only; status stays OPEN; no decision proposed here):** `results/qnx/a8b/summary.md` and `summary.json` (generated by `scripts/analyze-noise.py`), cited ranges in `results/logs/a8b-facts-ranges.txt`; design and interpretation in `docs/VEHICLE_HARNESS.md` §12.
+   - OBSERVED (E-Q): the unchanged A8 harness, 6 valid runs of 6000 cycles (3 with the host sampler, H-3s; 3 without, H-3n; one further H-3n was invalid, a harness startup race, rerun): LATE 0 in all; warnings 1, 0, 1 (H-3n) and 0, 0, 0 (H-3s); e2e p99.9 1371–1751 µs and max 2044–3257 µs; lka wake lateness max 505–2207 µs. The [GATE] C0 pinned max was about 1.45–2.0 ms; every A8b and A8 e2e maximum is above it.
+-  - OBSERVED (E-Q): busy-spinning guest vCPUs (H-1, H-2 and the CAL load spinners, 14 detector runs) never showed a gap between consecutive ClockCycles() reads above 1 ms (largest 816.9 µs).
++  - OBSERVED (E-Q): busy-spinning guest vCPUs (H-1, H-2 and the CAL load spinners: 14 detector processes in 7 runs, 3 in H-1, 9 in H-2, 2 in CAL; wording corrected in A8c, previously "14 detector runs") never showed a gap between consecutive ClockCycles() reads above 1 ms (largest 816.9 µs).
+   - OBSERVED (E-H): in every run the QEMU vCPU threads migrated among host CPUs 0, 2, 4, 6 (in H-3s 87–197 migrations between 100 ms samples per thread); the sampled frequency of those cores ranged from 389563 to 4415331 kHz; during the harness one vCPU thread (tid 6140, by inference guest CPU 2) had host run_delay of 0.791, 3.611 and 4.141 ms/s.
+   - SUPPORTED INFERENCE: the late wakes that produce warnings are not reproduced as stalls of a continuously busy vCPU; they appear when a vCPU wakes from idle, where host wake-up placement, frequency and idle-state exit are involved. The cause stays `[UNVERIFIED]`.
+   - Options as they stand (none chosen): (1) reduce the noise first (for example one-to-one vCPU-to-core pinning or a host frequency floor; both need sudo) and re-measure; (2) calibrate the warning budget statistically from the C0 windows, keeping deadline misses strictly at 0; (3) raise `warn_us` by the §10.3 rule (above the C0 p99.9 with margin, below the 5 ms deadline). P-A8-8 (synthetic work size varies) affects all three.
++- **A8c evidence (Prompt 12 + Amendment 1, 3 Dec 2026; measurement only; status stays OPEN; no decision proposed here):** `results/qnx/a8c/summary.md` and `summary.json` (generated by `scripts/analyze-wake.py`); rules written before the runs and interpretation in `docs/VEHICLE_HARNESS.md` §13.
++  - OBSERVED (E-Q): an idle-wake probe (`wakeprobe`: FIFO 60, guest CPU 1, absolute 10 ms sleeps, no work; same lateness definition as `lka_steer`), 14 valid runs of 12000 wakes. Wakes > 1000 µs: A1s (sampler) 8 of 36000; A1n (no sampler) 37 of 36000; B (vCPU kept busy by a FIFO 1 spinner) 3 of 36000; C (one-to-one vCPU-to-core pinning, variant V-A) 53 of 36000. Pre-registered classification at > 1000 µs: A1s vs A8 R-A INCONCLUSIVE (underpowered); A1s vs A8b H-3n INCONCLUSIVE (underpowered); A1s vs A8b H-3s INCONCLUSIVE (underpowered); A1s vs A1n INCONCLUSIVE (underpowered); B vs A1s INCONCLUSIVE (underpowered); C vs A1s INCONCLUSIVE (underpowered). W-A1s needs about 1 more run for the primary threshold (not run).
++  - OBSERVED (E-Q, unplanned, exploratory): the minimum wake lateness of each run drifts linearly with guest time (0.122856 ppm; 1000 µs per 8139.6 s; 20 runs; max \|residual\| 3.291 µs): A8b H-3 floors 98–184 µs, A8c floors 512–711 µs.
++  - OBSERVED (E-Q, exploratory): lateness above each run's own floor, p50 180–185 µs without keep-hot and 8 µs with keep-hot (B); above-floor excess > 500 µs A1s 7, C 44 of 36000.
++  - SUPPORTED INFERENCE: (1) the floor is the 1 ms tick phase against the 10 ms release grid; it moves within [0, 1 ms) over hours, so the e2e of the same harness on the same platform shifts by up to about 1 ms depending on when it runs, and a fixed `warn_us` gives warning counts that depend on the time of the run; (2) the typical wake cost above the floor is mostly the halted-vCPU wake path (keep-hot removes it); (3) one-to-one pinning without other changes did not reduce the large excursions in these runs. Causes `[UNVERIFIED]`.
++  - Options as they stand (none chosen): (1) reduce the noise first and re-measure; (2) calibrate the warning budget statistically, keeping deadline misses strictly at 0; (3) raise `warn_us`. Any of the three has to account for the drifting floor.
+ 
+ ## P-A8-8: `lka_steer`'s synthetic work is not a stable 1000 µs: the calibrated count and the cost of a fixed count both vary (plan §4A.1 load profile; `docs/VEHICLE_HARNESS.md` §6)
+ 
+@@ -158,4 +168,5 @@ All proposals below are from A6 (27 Nov 2026). None is applied; each awaits appr
+ - **Impact:** every e2e figure contains a work part whose size differs between runs (A8 R-A p50 995–1199 µs), so run-to-run comparisons (C0 vs C1/C2/C3, H-3s vs H-3n) mix a load change with a work-size change, and the warning count depends on which work size a run happened to calibrate.
+ - **Suggested fix (not applied; `lka_steer` unchanged in A8b):** (a) time-based work: spin until `bvq_now_us() - woke >= work_us`, which fixes the CPU occupancy per cycle in time (preemption inside the window is then absorbed instead of added; documented as a changed semantics); alternatives: (b) keep a count but calibrate over many more periods with a robust statistic and report the count per run; (c) fix the count in the configuration (measured once) so it is identical in every run; (d) remove the cost variation at its source first (P-A8-7 option 1) and re-measure.
+ - **Recommendation:** (a), measured again with the A8b scripts after the change.
+-- **Status:** OPEN.
++- **Status:** OPEN (user, 2026-12-03).
++- **A8c note (measurement only; status stays OPEN):** A8c did not measure the synthetic work. Relevant here only because the e2e of a run also depends on the tick-phase floor (P-A8-7, A8c evidence; `docs/VEHICLE_HARNESS.md` §13.4: floors 98–184 µs in A8b H-3, 512–711 µs in A8c), so a run-to-run comparison of work size through e2e must also account for the floor.

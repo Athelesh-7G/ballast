@@ -1,0 +1,26 @@
+# a8d wake run a8d-WN0a-20261203T155414: condition N0a; host 2026-12-03T15:54:14+05:30
+--- target check before
+check: processes:
+  none
+check: /dev/shmem diag files:
+  none
+target copies verified (sha256): wakeprobe spinhot
+snapshot 'pre1': cpus 0-7, max temperature 70.0 C, errors 0
+snapshot 'pre2': cpus 0-7, max temperature 66.0 C, errors 0
+idle precheck: deep_usage_increase 4060 over 2.029 s between 'pre1' and 'pre2'; per cpu {'0': 844, '1': 248, '2': 839, '3': 52, '4': 800, '5': 258, '6': 973, '7': 46}
+snapshot 'start': cpus 0-7, max temperature 66.0 C, errors 0
+--- target
+probe run a8d-WN0a-20261203T155414 cpu 1 prio 60 dur 120s period 10000us; boot_id dfcaefeb06093e6fbd4805558676ad33
+wakeprobe exit=0
+--- leftovers
+no diag processes
+--- outputs
+SHA2-256(/dev/shmem/ballast_diag_a8d-WN0a-20261203T155414_wake_cpu1.csv)= a84a6d569f4fa454bd54a3939b1924cf901ccf4a27eb7abe0c265006281b7406
+snapshot 'end': cpus 0-7, max temperature 72.0 C, errors 0
+fetched ballast_diag_a8d-WN0a-20261203T155414_wake_cpu1.csv sha256 a84a6d569f4fa454bd54a3939b1924cf901ccf4a27eb7abe0c265006281b7406 (verified; target copy removed)
+--- target check after
+check: processes:
+  none
+check: /dev/shmem diag files:
+  none
+timing before TIMING-READY (results/logs/pin-20261203-155414-verify-57836.txt); after TIMING-READY (results/logs/pin-20261203-155619-verify-58445.txt)

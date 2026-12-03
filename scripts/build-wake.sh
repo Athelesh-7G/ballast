@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
-# scripts/build-wake.sh: cross-build the A8c diagnostics (wakeprobe, spinhot) for QNX 8.0.5 x86_64 into build/a8c/
-# with the flags of scripts/build-qnx.sh, and write build/a8c/SHA256SUMS. build/a8/ and build/a8b/ are not touched.
+# scripts/build-wake.sh [a8c|a8d]: cross-build the wake diagnostics for QNX 8.0.5 x86_64 with the flags of
+# scripts/build-qnx.sh and write SHA256SUMS. a8c (default): wakeprobe, spinhot into build/a8c/. a8d: wakeprobe,
+# spinhot and tickset (A8d guest tick tool) into build/a8d/. build/a8/ and build/a8b/ are not touched.
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-OUT="${REPO}/build/a8c"
+STUDY="${1:-a8c}"
+case "${STUDY}" in a8c | a8d) ;; *) echo "usage: $0 [a8c|a8d]" >&2; exit 2 ;; esac
+OUT="${REPO}/build/${STUDY}"
 SDP_ENV="${HOME}/qnx805/qnxsdp-env.sh"
 [ -f "${SDP_ENV}" ] || { echo "error: missing qnxsdp-env.sh under ~/qnx805" >&2; exit 1; }
 mkdir -p "${OUT}"
@@ -17,7 +20,13 @@ COMMON=(vehicle/common/bv_params.c vehicle/common/bv_model.c vehicle/common/bv_s
         vehicle/common/bv_lka.c vehicle/common/bv_rec.c vehicle/common/bv_mode.c vehicle/common/bv_qnx.c)
 "${QCC[@]}" -o "${OUT}/wakeprobe.tmp" vehicle/diag/wakeprobe.c vehicle/diag/wp_logic.c "${COMMON[@]}" -lm && mv "${OUT}/wakeprobe.tmp" "${OUT}/wakeprobe"
 "${QCC[@]}" -o "${OUT}/spinhot.tmp" vehicle/diag/spinhot.c "${COMMON[@]}" -lm && mv "${OUT}/spinhot.tmp" "${OUT}/spinhot"
+TOOLS="wakeprobe spinhot"
+if [ "${STUDY}" = a8d ]; then
+  "${QCC[@]}" -o "${OUT}/tickset.tmp" vehicle/diag/tickset.c vehicle/diag/ts_logic.c && mv "${OUT}/tickset.tmp" "${OUT}/tickset"
+  TOOLS="wakeprobe spinhot tickset"
+fi
 echo "qcc: $(qcc -V gcc_ntox86_64 --version 2>/dev/null | head -1)" > "${OUT}/BUILDINFO"
 echo "repo HEAD: $(git rev-parse --short HEAD); uncommitted or untracked paths under vehicle/: $(git status --porcelain -- vehicle | wc -l)" >> "${OUT}/BUILDINFO"
-(cd "${OUT}" && sha256sum wakeprobe spinhot > SHA256SUMS)
+# shellcheck disable=SC2086
+(cd "${OUT}" && sha256sum ${TOOLS} > SHA256SUMS)
 cat "${OUT}/BUILDINFO" "${OUT}/SHA256SUMS"

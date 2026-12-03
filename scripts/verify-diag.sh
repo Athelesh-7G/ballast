@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # scripts/verify-diag.sh: build and run every A8b host test (hiccup logic, manifest script, calprobe verbatim copy,
 # host sampler, noise analysis), every A8c host test (wake-probe logic, vCPU mapping, exact intervals, wake analysis),
-# then the A8 host tests (make verify-host). Exit non-zero on any failure.
+# every A8d host test (tick logic, idle snapshot, floor-adjusted analysis), then the A8 host tests (make verify-host). Exit non-zero on any failure.
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${REPO}"
@@ -17,5 +17,9 @@ echo "== build/host/test_wakeprobe"; build/host/test_wakeprobe
 echo "== tests/scripts/test_vcpumap.py"; python3 tests/scripts/test_vcpumap.py
 echo "== tests/scripts/test_exactci.py"; python3 tests/scripts/test_exactci.py
 echo "== tests/scripts/test_analyze_wake.py"; python3 tests/scripts/test_analyze_wake.py
+cc -std=c11 -O2 -Wall -Wextra -Werror -o build/host/test_tickset tests/vehicle/test_tickset.c vehicle/diag/ts_logic.c
+echo "== build/host/test_tickset"; build/host/test_tickset
+echo "== tests/scripts/test_host_idle_snapshot.py"; python3 tests/scripts/test_host_idle_snapshot.py
+echo "== tests/scripts/test_analyze_wake_a8d.py"; python3 tests/scripts/test_analyze_wake_a8d.py
 echo "== make verify-host"; make -s verify-host
-echo "verify-diag: all A8b, A8c and A8 host tests passed"
+echo "verify-diag: all A8b, A8c, A8d and A8 host tests passed"

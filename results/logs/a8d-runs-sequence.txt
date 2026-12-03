@@ -1,0 +1,62 @@
+# A8d run sequence part 1 (N0a x3, S1 x3, K0 x3), started 2026-12-03T15:54:14+05:30; stops at the first non-zero exit
+start N0a 2026-12-03T15:54:14+05:30
+run a8d-WN0a-20261203T155414 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8d-run-a8d-WN0a-20261203T155414.txt; raw results/raw/a8d/a8d-WN0a-20261203T155414
+end N0a exit=0 2026-12-03T15:56:19+05:30
+start N0a 2026-12-03T15:56:19+05:30
+run a8d-WN0a-20261203T155619 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8d-run-a8d-WN0a-20261203T155619.txt; raw results/raw/a8d/a8d-WN0a-20261203T155619
+end N0a exit=0 2026-12-03T15:58:23+05:30
+start N0a 2026-12-03T15:58:23+05:30
+run a8d-WN0a-20261203T155824 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8d-run-a8d-WN0a-20261203T155824.txt; raw results/raw/a8d/a8d-WN0a-20261203T155824
+end N0a exit=0 2026-12-03T16:00:28+05:30
+start S1 2026-12-03T16:00:28+05:30
+run a8d-WS1-20261203T160029 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8d-run-a8d-WS1-20261203T160029.txt; raw results/raw/a8d/a8d-WS1-20261203T160029
+end S1 exit=0 2026-12-03T16:02:34+05:30
+start S1 2026-12-03T16:02:34+05:30
+run a8d-WS1-20261203T160234 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8d-run-a8d-WS1-20261203T160234.txt; raw results/raw/a8d/a8d-WS1-20261203T160234
+end S1 exit=0 2026-12-03T16:04:40+05:30
+start S1 2026-12-03T16:04:40+05:30
+run a8d-WS1-20261203T160440 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8d-run-a8d-WS1-20261203T160440.txt; raw results/raw/a8d/a8d-WS1-20261203T160440
+end S1 exit=0 2026-12-03T16:06:46+05:30
+start K0 2026-12-03T16:06:46+05:30
+run a8d-WK0-20261203T160646 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8d-run-a8d-WK0-20261203T160646.txt; raw results/raw/a8d/a8d-WK0-20261203T160646
+end K0 exit=0 2026-12-03T16:08:51+05:30
+start K0 2026-12-03T16:08:51+05:30
+run a8d-WK0-20261203T160852 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8d-run-a8d-WK0-20261203T160852.txt; raw results/raw/a8d/a8d-WK0-20261203T160852
+end K0 exit=0 2026-12-03T16:10:57+05:30
+start K0 2026-12-03T16:10:57+05:30
+run a8d-WK0-20261203T161057 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8d-run-a8d-WK0-20261203T161057.txt; raw results/raw/a8d/a8d-WK0-20261203T161057
+end K0 exit=0 2026-12-03T16:13:03+05:30
+part 1 finished 2026-12-03T16:13:03+05:30
+# A8d run sequence part 2 (Q1 x3, cpu_dma_latency=0 held by the user), started 2026-12-03T16:15:09+05:30
+start Q1 2026-12-03T16:15:09+05:30
+run a8d-WQ1-20261203T161509 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8d-run-a8d-WQ1-20261203T161509.txt; raw results/raw/a8d/a8d-WQ1-20261203T161509
+end Q1 exit=0 2026-12-03T16:17:14+05:30
+start Q1 2026-12-03T16:17:14+05:30
+run a8d-WQ1-20261203T161714 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8d-run-a8d-WQ1-20261203T161714.txt; raw results/raw/a8d/a8d-WQ1-20261203T161714
+end Q1 exit=0 2026-12-03T16:19:18+05:30
+start Q1 2026-12-03T16:19:18+05:30
+run a8d-WQ1-20261203T161919 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8d-run-a8d-WQ1-20261203T161919.txt; raw results/raw/a8d/a8d-WQ1-20261203T161919
+end Q1 exit=0 2026-12-03T16:21:23+05:30
+part 2 finished 2026-12-03T16:21:23+05:30
+# A8d run sequence part 3 (P1 x3, min_perf_pct=100 set by the user), started 2026-12-03T16:25:16+05:30
+start P1 2026-12-03T16:25:16+05:30
+run a8d-WP1-20261203T162517 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8d-run-a8d-WP1-20261203T162517.txt; raw results/raw/a8d/a8d-WP1-20261203T162517
+end P1 exit=0 2026-12-03T16:27:21+05:30
+start P1 2026-12-03T16:27:21+05:30
+run a8d-WP1-20261203T162721 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8d-run-a8d-WP1-20261203T162721.txt; raw results/raw/a8d/a8d-WP1-20261203T162721
+end P1 exit=0 2026-12-03T16:29:26+05:30
+start P1 2026-12-03T16:29:26+05:30
+run a8d-WP1-20261203T162926 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8d-run-a8d-WP1-20261203T162926.txt; raw results/raw/a8d/a8d-WP1-20261203T162926
+end P1 exit=0 2026-12-03T16:31:30+05:30
+part 3 finished 2026-12-03T16:31:30+05:30
+# A8d run sequence part 4 (N0b x3, host settings restored), started 2026-12-03T16:36:05+05:30
+start N0b 2026-12-03T16:36:05+05:30
+run a8d-WN0b-20261203T163606 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8d-run-a8d-WN0b-20261203T163606.txt; raw results/raw/a8d/a8d-WN0b-20261203T163606
+end N0b exit=0 2026-12-03T16:38:10+05:30
+start N0b 2026-12-03T16:38:10+05:30
+run a8d-WN0b-20261203T163810 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8d-run-a8d-WN0b-20261203T163810.txt; raw results/raw/a8d/a8d-WN0b-20261203T163810
+end N0b exit=0 2026-12-03T16:40:15+05:30
+start N0b 2026-12-03T16:40:15+05:30
+run a8d-WN0b-20261203T164015 done (exit 0); timing before TIMING-READY after TIMING-READY; log results/logs/a8d-run-a8d-WN0b-20261203T164015.txt; raw results/raw/a8d/a8d-WN0b-20261203T164015
+end N0b exit=0 2026-12-03T16:42:19+05:30
+part 4 finished 2026-12-03T16:42:19+05:30

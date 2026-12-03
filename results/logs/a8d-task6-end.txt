@@ -1,0 +1,29 @@
+# A8d Task 6 end confirmation, 2026-12-03T16:42:53+05:30
+## 1 standard pinning
+VERDICT: TIMING-READY
+## 2 guest tick (tickset --show; binary sha256 from build/a8d/SHA256SUMS)
+1fa9f23d679b986a2ee67a9a8a41f8c2e36eade735bb08eecc1e03a03e8eaee8  tickset
+SHA2-256(/tmp/ballast_a8c/tickset)= 1fa9f23d679b986a2ee67a9a8a41f8c2e36eade735bb08eecc1e03a03e8eaee8
+tickset mode=show clockperiod_rc=0 clockperiod_nsec=1000000 getres_ns=1000000
+show_exit=0
+## 3 host settings (read-only)
+min_perf_pct=10
+max_perf_pct=100
+no_turbo=0
+hwp_dynamic_boost=0
+status=active
+governor_cpu0=powersave epp_cpu0=performance power_profile=performance
+deep_usage_increase 14451 over 2.033 s between 'end-a' and 'end-b'; per cpu {'0': 1935, '1': 2331, '2': 2467, '3': 574, '4': 2727, '5': 1348, '6': 2509, '7': 560}
+deep_rises_exit=0 (0 = deep-state usage rose over 2 s: no cpu_dma_latency hold in effect)
+cpu_dma_latency holders visible to this user: 0
+## 4 target clean
+  none
+check: processes:
+  none
+check: /dev/shmem diag files:
+  none
+pidin: no ballast diagnostic or harness process
+a8c-wake.sh
+spinhot
+wakeprobe
+## end

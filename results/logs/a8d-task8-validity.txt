@@ -1,0 +1,83 @@
+# A8d Task 8 validity review, 2026-12-03T18:56:23+05:30
+## V0 context: host rebooted after Task 7 (host boot 2026-12-03 18:47:29); QEMU and guest are new, expected; no run repeated
+guest boot id of the A8d runs: ['dfcaefeb06093e6fbd4805558676ad33']
+current QEMU pid 6463 start_time_ticks 33416 (A8d runs: pid 6131, start 17344; results/logs/a8d-progress.txt TASK 0)
+current guest boot id: ae5cd1ceb712950323c4367a2e060e74
+## V1 runs: every raw run dir is in summary.json, and valid or reported
+raw run dirs 18 summary runs 18 same set True valid 18
+a8d-WK0-20261203T160646 valid | timing TIMING-READY TIMING-READY | exit 0 | clean yes | min_perf_pct 10 | precheck rises | variant K0 | guest_t0_us 8522570000 | boot dfcaefeb
+a8d-WK0-20261203T160852 valid | timing TIMING-READY TIMING-READY | exit 0 | clean yes | min_perf_pct 10 | precheck rises | variant K0 | guest_t0_us 8648340000 | boot dfcaefeb
+a8d-WK0-20261203T161057 valid | timing TIMING-READY TIMING-READY | exit 0 | clean yes | min_perf_pct 10 | precheck rises | variant K0 | guest_t0_us 8774120000 | boot dfcaefeb
+a8d-WN0a-20261203T155414 valid | timing TIMING-READY TIMING-READY | exit 0 | clean yes | min_perf_pct 10 | precheck rises | variant N0a | guest_t0_us 7769380000 | boot dfcaefeb
+a8d-WN0a-20261203T155619 valid | timing TIMING-READY TIMING-READY | exit 0 | clean yes | min_perf_pct 10 | precheck rises | variant N0a | guest_t0_us 7894210000 | boot dfcaefeb
+a8d-WN0a-20261203T155824 valid | timing TIMING-READY TIMING-READY | exit 0 | clean yes | min_perf_pct 10 | precheck rises | variant N0a | guest_t0_us 8019050000 | boot dfcaefeb
+a8d-WN0b-20261203T163606 valid | timing TIMING-READY TIMING-READY | exit 0 | clean yes | min_perf_pct 10 | precheck rises | variant N0b | guest_t0_us 10282450000 | boot dfcaefeb
+a8d-WN0b-20261203T163810 valid | timing TIMING-READY TIMING-READY | exit 0 | clean yes | min_perf_pct 10 | precheck rises | variant N0b | guest_t0_us 10407270000 | boot dfcaefeb
+a8d-WN0b-20261203T164015 valid | timing TIMING-READY TIMING-READY | exit 0 | clean yes | min_perf_pct 10 | precheck rises | variant N0b | guest_t0_us 10532080000 | boot dfcaefeb
+a8d-WP1-20261203T162517 valid | timing TIMING-READY TIMING-READY | exit 0 | clean yes | min_perf_pct 100 | precheck rises | variant P1 | guest_t0_us 9632970000 | boot dfcaefeb
+a8d-WP1-20261203T162721 valid | timing TIMING-READY TIMING-READY | exit 0 | clean yes | min_perf_pct 100 | precheck rises | variant P1 | guest_t0_us 9757730000 | boot dfcaefeb
+a8d-WP1-20261203T162926 valid | timing TIMING-READY TIMING-READY | exit 0 | clean yes | min_perf_pct 100 | precheck rises | variant P1 | guest_t0_us 9882520000 | boot dfcaefeb
+a8d-WQ1-20261203T161509 valid | timing TIMING-READY TIMING-READY | exit 0 | clean yes | min_perf_pct 10 | precheck flat | variant Q1 | guest_t0_us 9025090000 | boot dfcaefeb
+a8d-WQ1-20261203T161714 valid | timing TIMING-READY TIMING-READY | exit 0 | clean yes | min_perf_pct 10 | precheck flat | variant Q1 | guest_t0_us 9149890000 | boot dfcaefeb
+a8d-WQ1-20261203T161919 valid | timing TIMING-READY TIMING-READY | exit 0 | clean yes | min_perf_pct 10 | precheck flat | variant Q1 | guest_t0_us 9274690000 | boot dfcaefeb
+a8d-WS1-20261203T160029 valid | timing TIMING-READY TIMING-READY | exit 0 | clean yes | min_perf_pct 10 | precheck rises | variant S1 | guest_t0_us 8144850000 | boot dfcaefeb
+a8d-WS1-20261203T160234 valid | timing TIMING-READY TIMING-READY | exit 0 | clean yes | min_perf_pct 10 | precheck rises | variant S1 | guest_t0_us 8270750000 | boot dfcaefeb
+a8d-WS1-20261203T160440 valid | timing TIMING-READY TIMING-READY | exit 0 | clean yes | min_perf_pct 10 | precheck rises | variant S1 | guest_t0_us 8396700000 | boot dfcaefeb
+## V2 outputs complete (rows whose column 1 is the integer wake index; idle.jsonl lines; generated files; manifest)
+a8d-WK0-20261203T160646 wake_rows=12000 idle_lines=2 precheck_lines=2
+a8d-WK0-20261203T160852 wake_rows=12000 idle_lines=2 precheck_lines=2
+a8d-WK0-20261203T161057 wake_rows=12000 idle_lines=2 precheck_lines=2
+a8d-WN0a-20261203T155414 wake_rows=12000 idle_lines=2 precheck_lines=2
+a8d-WN0a-20261203T155619 wake_rows=12000 idle_lines=2 precheck_lines=2
+a8d-WN0a-20261203T155824 wake_rows=12000 idle_lines=2 precheck_lines=2
+a8d-WN0b-20261203T163606 wake_rows=12000 idle_lines=2 precheck_lines=2
+a8d-WN0b-20261203T163810 wake_rows=12000 idle_lines=2 precheck_lines=2
+a8d-WN0b-20261203T164015 wake_rows=12000 idle_lines=2 precheck_lines=2
+a8d-WP1-20261203T162517 wake_rows=12000 idle_lines=2 precheck_lines=2
+a8d-WP1-20261203T162721 wake_rows=12000 idle_lines=2 precheck_lines=2
+a8d-WP1-20261203T162926 wake_rows=12000 idle_lines=2 precheck_lines=2
+a8d-WQ1-20261203T161509 wake_rows=12000 idle_lines=2 precheck_lines=2
+a8d-WQ1-20261203T161714 wake_rows=12000 idle_lines=2 precheck_lines=2
+a8d-WQ1-20261203T161919 wake_rows=12000 idle_lines=2 precheck_lines=2
+a8d-WS1-20261203T160029 wake_rows=12000 idle_lines=2 precheck_lines=2
+a8d-WS1-20261203T160234 wake_rows=12000 idle_lines=2 precheck_lines=2
+a8d-WS1-20261203T160440 wake_rows=12000 idle_lines=2 precheck_lines=2
+11663 raw-manifest.sha256
+196838 summary.json
+22713 summary.md
+verify: 83 files, 0 bad
+## V3 summary.json recomputed into a scratch dir and compared byte for byte
+wrote <SCRATCH>/recompute/summary.json and summary.md (18 runs)
+summary.json IDENTICAL
+summary.md IDENTICAL
+## V4 numbers recomputed independently with awk/sort on the raw CSVs (column 4 = lateness_us; floor = run minimum)
+N0b pooled excess > 500 us: 19  (summary: 19)
+P1 run 162721 max lateness us: 4790  (summary: 4790)
+Q1 pooled excess > 250 us: 9  (summary: 9)
+K0 run floors us (min lateness per run): 54 70 85  (summary: [54, 70, 85])
+## V5 every A8d doc number traced to summary.json / wake-a8d.json / host-facts / tickset log
+VEHICLE_HARNESS §14.2-14.9 == renderer output (file ends with it): True
+PLATFORM_FACTS A8d rows present verbatim: True
+PLAN_CHANGE_PROPOSALS P-A8-7 A8d block present verbatim: True | P-A8-8 note present verbatim: True
+numeric tokens in generated doc text: 1642 distinct: 476
+tokens not found in summary.json / wake-a8d.json / host-facts / tickset log: []
+## V6 pre-registration unchanged (results/logs/a8d-progress.txt PRE-REGISTERED line)
+logged: 18e51c02c7fb380c94913e42b49fe6efa84d1960ce43941921d729181eaa20c2 / 7b8e8a5112f8648c48519bfb77a5babdcdf1f10ee8dd0b8392a8b27f6a4ad22d
+now:    18e51c02c7fb380c94913e42b49fe6efa84d1960ce43941921d729181eaa20c2 / 7b8e8a5112f8648c48519bfb77a5babdcdf1f10ee8dd0b8392a8b27f6a4ad22d
+summary.json config_sha256: 7b8e8a5112f8648c48519bfb77a5babdcdf1f10ee8dd0b8392a8b27f6a4ad22d
+## V7 current host and guest state (read-only; after the reboot)
+VERDICT: TIMING-READY
+status=active min_perf_pct=10 max_perf_pct=100 no_turbo=0 hwp_dynamic_boost=0 
+governor_cpu0=powersave epp_cpu0=performance power_profile=performance
+cpuidle states disabled on CPUs 0-7 (disable != 0): none-listed-means-all-enabled; states cpu0: POLL C1E C6 C8 C10 
+/dev/cpu_dma_latency open fds visible to this user (no sudo; root processes not visible): 0
+deep_usage_increase 12842 over 2.029 s between 'v7-a' and 'v7-b'; per cpu {'0': 2708, '1': 1176, '2': 2519, '3': 284, '4': 2959, '5': 73, '6': 2374, '7': 749}
+deep_rises_exit=0 (0 = deep-state usage rose: no idle-latency hold in effect)
+SHA2-256(/tmp/ballast_a8c/tickset)= 1fa9f23d679b986a2ee67a9a8a41f8c2e36eade735bb08eecc1e03a03e8eaee8
+tickset mode=show clockperiod_rc=0 clockperiod_nsec=1000000 getres_ns=1000000
+show_exit=0
+pidin: no ballast diagnostic or harness process
+tickset sha256 expected: 1fa9f23d679b986a2ee67a9a8a41f8c2e36eade735bb08eecc1e03a03e8eaee8
+## V8 host test suites
+verify-diag: all A8b, A8c, A8d and A8 host tests passed
+## end
