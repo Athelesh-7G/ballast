@@ -11,7 +11,7 @@ def run(s):
 
 vh = open('docs/VEHICLE_HARNESS.md').read(); pf = open('docs/PLATFORM_FACTS.md').read(); pc = open('docs/PLAN_CHANGE_PROPOSALS.md').read()
 r14 = run('render14.py'); rpf = run('renderpf.py'); A, B = run('renderpcp.py').split("\n@@SPLIT@@\n")
-print("VEHICLE_HARNESS §14.2-14.9 == renderer output (file ends with it):", vh.endswith(r14))
+print("VEHICLE_HARNESS §14.2-14.9 == renderer output (contained verbatim):", r14 in vh)
 print("PLATFORM_FACTS A8d rows present verbatim:", all(l in pf.split('\n') for l in rpf.strip().split('\n')))
 print("PLAN_CHANGE_PROPOSALS P-A8-7 A8d block present verbatim:", A in pc, "| P-A8-8 note present verbatim:", B.strip() in pc)
 pool = set()

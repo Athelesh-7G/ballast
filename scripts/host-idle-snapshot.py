@@ -2,7 +2,9 @@
 """scripts/host-idle-snapshot.py: one read-only snapshot of the host's idle-state counters (A8d Task 3).
 
 Reads, for the given host CPUs (default 0-7), every cpuidle state's name, latency, residency, disable, usage and
-time counters and scaling_cur_freq, plus every thermal zone's temperature, and appends ONE JSON line per call.
+time counters and scaling_cur_freq, the read-only thermal_throttle counters (core_throttle_count,
+package_throttle_count; A8f), plus every thermal zone's temperature and the package temperature (zone type
+x86_pkg_temp, if present), and appends ONE JSON line per call.
 Called once at the start and once at the end of each run (no periodic sampling: a periodic sampler would itself
 change the host's idle behaviour). It changes no host setting. Standard library only.
 
@@ -11,6 +13,8 @@ change the host's idle behaviour). It changes no host setting. Standard library 
   scripts/host-idle-snapshot.py --deep-flat FILE    compare the last two lines: exit 0 if the deep-state usage
       (states with latency > 0) of the listed CPUs did not increase, 1 if it did
   scripts/host-idle-snapshot.py --deep-rises FILE   the reverse check: exit 0 if it increased, 1 if not
+  scripts/host-idle-snapshot.py --throttle-check FILE   compare the last two lines: exit 0 if no thermal_throttle
+      counter of the listed CPUs increased, 1 if any did (A8f rule: such a run is INVALID)
 Exit 2: usage error.
 """
 import argparse
@@ -66,7 +70,12 @@ def read_snapshot(root, cpus, label=""):
                                    "usage": int(_read(os.path.join(p, "usage"))), "time_us": int(_read(os.path.join(p, "time")))})
                 except (OSError, ValueError) as e:
                     errors.append(f"cpu{c} {d}: {e}")
-        snap["cpus"][str(c)] = {"cur_freq_khz": fq, "states": states}
+        try:
+            th = {k: int(_read(os.path.join(base, "thermal_throttle", k))) for k in ("core_throttle_count", "package_throttle_count")}
+        except (OSError, ValueError) as e:
+            th = None
+            errors.append(f"cpu{c} thermal_throttle: {e}")
+        snap["cpus"][str(c)] = {"cur_freq_khz": fq, "states": states, "throttle": th}
     tz = os.path.join(root, "sys/class/thermal")
     zones = sorted((d for d in os.listdir(tz) if d.startswith("thermal_zone") and d[12:].isdigit()), key=lambda d: int(d[12:])) if os.path.isdir(tz) else []
     for z in zones:
@@ -81,6 +90,7 @@ def read_snapshot(root, cpus, label=""):
             t = None
             errors.append(f"{z} temp: {e}")
         snap["thermal"].append({"zone": z, "type": typ, "temp_mC": t})
+    snap["package_temp_mC"] = next((z["temp_mC"] for z in snap["thermal"] if z["type"] == "x86_pkg_temp"), None)
     return snap
 
 
@@ -123,6 +133,22 @@ def deep_time_us(a, b, cpus):
     return sum(v["time_us"] for c in cpus for v in d.get(str(c), {}).values() if v["latency_us"] > 0)
 
 
+def throttle_increased(a, b):
+    """A8f: did any thermal_throttle counter increase from snapshot a to b? CPUs whose counters are missing in either
+    snapshot are listed as unreadable (never as an increase). A decreasing counter is an error."""
+    per, unread = {}, []
+    for c, cb in b["cpus"].items():
+        ta, tb = (a["cpus"].get(c) or {}).get("throttle"), cb.get("throttle")
+        if ta is None or tb is None:
+            unread.append(c)
+            continue
+        d = {k: tb[k] - ta[k] for k in ("core_throttle_count", "package_throttle_count")}
+        if any(v < 0 for v in d.values()):
+            raise ValueError(f"cpu{c}: throttle counter decreased {d}")
+        per[c] = d
+    return {"increased": any(v > 0 for d in per.values() for v in d.values()), "per_cpu": per, "unreadable": sorted(unread, key=int)}
+
+
 def _last_two(path):
     lines = [json.loads(l) for l in open(path) if l.strip()]
     if len(lines) < 2:
@@ -139,12 +165,18 @@ def main(argv=None):
     ap.add_argument("--root", default="/")
     ap.add_argument("--deep-flat")
     ap.add_argument("--deep-rises")
+    ap.add_argument("--throttle-check")
     a = ap.parse_args(argv)
     try:
         cpus = parse_cpus(a.cpus)
     except ValueError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
+    if a.throttle_check:
+        x, y = _last_two(a.throttle_check)
+        r = throttle_increased(x, y)
+        print(f"throttle_increased {r['increased']} between '{x['label']}' and '{y['label']}'; per cpu {r['per_cpu']}; unreadable {r['unreadable']}")
+        return 1 if r["increased"] else 0
     if a.deep_flat or a.deep_rises:
         x, y = _last_two(a.deep_flat or a.deep_rises)
         inc = deep_usage_increase(x, y, cpus)

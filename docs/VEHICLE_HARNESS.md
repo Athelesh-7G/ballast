@@ -1005,3 +1005,16 @@ Max zone temperature over all runs: 71–94 °C (stop limit 95 °C [ASSUMPTION])
 5. **Work size:** the harness calibrates its own `work_iters` per run (see above), so e2e mixes the platform with the work size (P-A8-8).
 6. **One boot, one host state:** all runs on boot `ae5cd1ceb712950323c4367a2e060e74`; the first-boot A8c/A8d floor line does not apply.
 
+
+### 15.9 Correction (A8f, user decision 2026-12-03, Prompt 15)
+
+The A8c ratio A1s/A1n at > 1000 µs (0.216 [0.087, 0.472], `results/qnx/a8c/summary.json` → `classification.comparisons."1000"."A1s vs A1n"`) is **withdrawn as a causal claim**: it must not be read as the host sampler cutting the wake tail by the inverse of that ratio. (A8c classified it INCONCLUSIVE, underpowered; this note withdraws the reading, not a classification.)
+- OBSERVED (E-Q, A8c raw, recorded in the A8e decision record): the paired A1s/A1n run floors differed by only 13–16 µs (A1s 525, 556, 587, A1n 512, 543, 571 µs); events > 1000 µs per run A1s 6, 0, 2, A1n 30, 4, 3: one A1n run held 30 of the 37 A1n events.
+- SUPPORTED INFERENCE: the difference comes from between-run clustering (overdispersion), not from the sampler; pooled exact Poisson intervals, which assume independent events, may therefore be optimistic. Run-level intervals: `results/qnx/a8f/runlevel.md` (A8f Task 4).
+
+## 16. Thermal throttle rule (A8f; P-A8-9 A8f decision)
+
+- From A8f on, every host idle snapshot (`scripts/host-idle-snapshot.py`, taken at the start and the end of each run by `scripts/run-a8e.sh` and `scripts/run-wake.sh --study a8d|a8e`) also records, per snapshot CPU, the read-only counters `/sys/devices/system/cpu/cpuN/thermal_throttle/core_throttle_count` and `package_throttle_count`, and the package temperature (`package_temp_mC`, thermal zone type `x86_pkg_temp`).
+- **Rule:** a timing run is **INVALID** if any of these counters increased between its start and end snapshots (`throttle_increased()`; CLI `scripts/host-idle-snapshot.py --throttle-check FILE`, exit 1). CPUs whose counters cannot be read are reported as unreadable, never as "no increase". Operating condition: the laptop runs on AC power, on a hard surface, with the vents clear.
+- Scope: the rule applies to runs taken after A8f. A8d and A8e snapshots have no counters, so throttling during those runs cannot be checked afterwards [UNVERIFIED]; their analyses are not changed. The analysis of the next timing step (A12) adds the check to its run validity.
+- Sanity check (no load, no run): `results/logs/a8f-throttle-sanity.txt`.

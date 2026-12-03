@@ -1,0 +1,15 @@
+{
+  "_note": "A8f (Prompt 15): analysis parameters for the offline work-drift and run-level analyses (read-only over existing raw data). Values in _assumptions are working choices.",
+  "_assumptions": ["workdrift.threshold_rel", "runlevel.resamples", "runlevel.seed"],
+  "workdrift": { "threshold_rel": 0.20, "runs_glob": ["results/raw/a8e/a8e-V0a-*", "results/raw/a8e/a8e-V1-*", "results/raw/a8e/a8e-V0b-*"] },
+  "runlevel": {
+    "resamples": 10000, "seed": 20261203, "confidence": 0.95, "per": 100000,
+    "groups": {
+      "A1n": { "source": "a8c wake runs", "glob": "results/raw/a8c/a8c-WA1n-*", "metric": "absolute lateness > 1000 us (A8c primary)", "threshold_us": 1000 },
+      "A1s": { "source": "a8c wake runs", "glob": "results/raw/a8c/a8c-WA1s-*", "metric": "absolute lateness > 1000 us (A8c primary)", "threshold_us": 1000 },
+      "V0":  { "source": "a8e harness runs", "glob": ["results/raw/a8e/a8e-V0a-*", "results/raw/a8e/a8e-V0b-*"], "metric": "lka wake lateness EXCESS > 500 us under the A8e WRAP RULE (A8e primary)", "threshold_us": 500 },
+      "V1":  { "source": "a8e harness runs", "glob": "results/raw/a8e/a8e-V1-*", "metric": "lka wake lateness EXCESS > 500 us under the A8e WRAP RULE (A8e primary)", "threshold_us": 500 }
+    },
+    "comparisons": [["A1s", "A1n", "A8c classification.comparisons.\"1000\".\"A1s vs A1n\""], ["V1", "V0", "A8e classification.\"500\""]]
+  }
+}

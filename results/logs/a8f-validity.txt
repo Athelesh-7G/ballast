@@ -1,0 +1,27 @@
+# A8f validity review, 2026-12-03T20:08:31+05:30
+## R1 generated outputs recompute identically
+wrote <SCRATCH>/a8f-re/workdrift.json and workdrift.md (12 runs); max |drift p50| 11.1 % in a8e-V1-20261203T193018; above threshold: []
+wrote <SCRATCH>/a8f-re/runlevel.json and runlevel.md; groups ['A1n', 'A1s', 'V0', 'V1']; comparisons [('A1s vs A1n', 'below', 'overlap'), ('V1 vs V0', 'below', 'below')]
+workdrift.json IDENTICAL
+workdrift.md IDENTICAL
+runlevel.json IDENTICAL
+runlevel.md IDENTICAL
+late-cycles.jsonl IDENTICAL
+## R2 independent recomputations (awk/sort on raw CSVs)
+V0a 192622 gw LATE cycles (column late): 5035  (late-cycles.jsonl: [5035])
+lka cycle 5035 visible_us - release_us: 5090  (jsonl: [5090])
+A1n first run events > 1000 us: 30  (runlevel.json: 30)
+V1 193018 work part p50 of the first 2000 cycles (nearest rank 1000): 993  (workdrift.json: 993)
+## R3 decision-record and doc blocks present verbatim
+{'P6': True, 'P7': True, 'P9': True, 'P8': True, 'P10': True, 'VH': True}
+a8c docs: VEHICLE_HARNESS §13.2-13.5 == renderer output (from summary.json, vcpu-map.json; contained verbatim): True tokens not found in summary.json / vcpu-map.json / wake.json / task3 log: [] 
+a8d docs: VEHICLE_HARNESS §14.2-14.9 == renderer output (contained verbatim): True tokens not found in summary.json / wake-a8d.json / host-facts / tickset log: [] 
+a8e docs: VEHICLE_HARNESS §15.2-15.8 == renderer output (contained verbatim): True tokens not found in the sources: [] 
+## R4 plan, traces, host tests
+plan 798d17dc960436023e765e4b78540bbbbc8ddc8956ef0b75ce93f6b9b8a437e1
+c0ab6603 docs/PLAN_V13_3_TRACE.md
+e2d6fef4 docs/PLAN_V13_4_TRACE.md
+78ac0e9f docs/PLAN_V13_5_TRACE.md
+e9fe12ef docs/PLAN_V13_8_TRACE.md
+verify-diag: all A8b, A8c, A8d, A8e, A8f and A8 host tests passed
+## end

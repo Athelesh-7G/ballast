@@ -5,7 +5,7 @@ SP=os.path.dirname(os.path.abspath(__file__))
 def run(s): return subprocess.run(['python3',f'{SP}/{s}'],capture_output=True,text=True,check=True).stdout
 vh=open('docs/VEHICLE_HARNESS.md').read(); pf=open('docs/PLATFORM_FACTS.md').read(); pc=open('docs/PLAN_CHANGE_PROPOSALS.md').read()
 r13=run('render13.py'); rpf=run('renderpf.py'); A,B=run('renderpcp.py').split("\n@@SPLIT@@\n")
-print("VEHICLE_HARNESS §13.2-13.5 == renderer output (from summary.json, vcpu-map.json):", vh.endswith(r13))
+print("VEHICLE_HARNESS §13.2-13.5 == renderer output (from summary.json, vcpu-map.json; contained verbatim):", r13 in vh)
 print("PLATFORM_FACTS A8c rows present verbatim:", all(l in pf for l in rpf.strip().split('\n')))
 print("PLAN_CHANGE_PROPOSALS P-A8-7 A8c block present verbatim:", A in pc, "| P-A8-8 note present verbatim:", B.strip() in pc)
 pool=set()

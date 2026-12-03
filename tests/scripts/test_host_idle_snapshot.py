@@ -26,17 +26,29 @@ def check(name, cond):
 STATES = [("POLL", 0, 0), ("C1E", 2, 4), ("C6", 170, 500), ("C10", 230, 700)]
 
 
+def raises(f):
+    try:
+        f()
+    except ValueError:
+        return True
+    return False
+
+
 def w(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
         f.write(text)
 
 
-def make_tree(root, cpus=8, usage=None, freq=1000000, temps=(("x86_pkg_temp", "53000"), ("acpitz", "50000")), skip_cpuidle_cpu=None):
+def make_tree(root, cpus=8, usage=None, freq=1000000, temps=(("x86_pkg_temp", "53000"), ("acpitz", "50000")), skip_cpuidle_cpu=None, throttle=None, no_throttle_cpu=None):
     usage = usage or {}
+    throttle = throttle or {}
     for c in range(cpus):
         base = f"{root}/sys/devices/system/cpu/cpu{c}"
         w(f"{base}/cpufreq/scaling_cur_freq", f"{freq + c}\n")
+        if c != no_throttle_cpu:
+            ct, pt = throttle.get(c, (5, 7))
+            w(f"{base}/thermal_throttle/core_throttle_count", f"{ct}\n"); w(f"{base}/thermal_throttle/package_throttle_count", f"{pt}\n")
         if c == skip_cpuidle_cpu:
             continue
         for i, (n, lat, res) in enumerate(STATES):
@@ -109,6 +121,38 @@ def main():
         check("cli_deep_rises_ok_when_rising", r6.returncode == 0)
         r7 = subprocess.run([sys.executable, SCRIPT, "--root", d, "--out", out, "--cpus", "0-7,x"], capture_output=True, text=True)
         check("cli_rejects_bad_cpu_list", r7.returncode == 2)
+    # A8f Task 3: thermal throttle counters and package temperature
+    with tempfile.TemporaryDirectory() as d:
+        make_tree(d)
+        s0 = his.read_snapshot(d, range(8), "start")
+        check("reads_throttle_counters", s0["cpus"]["2"]["throttle"] == {"core_throttle_count": 5, "package_throttle_count": 7})
+        check("reads_package_temperature", s0["package_temp_mC"] == 53000)
+        make_tree(d)
+        r = his.throttle_increased(s0, his.read_snapshot(d, range(8), "end"))
+        check("no_increase_when_counters_equal", r["increased"] is False and r["unreadable"] == [])
+        make_tree(d, throttle={3: (5, 9)})
+        r = his.throttle_increased(s0, his.read_snapshot(d, range(8), "end"))
+        check("package_increase_detected", r["increased"] is True and r["per_cpu"]["3"] == {"core_throttle_count": 0, "package_throttle_count": 2})
+        make_tree(d, throttle={0: (6, 7)})
+        check("core_increase_detected", his.throttle_increased(s0, his.read_snapshot(d, range(8), "end"))["increased"] is True)
+        make_tree(d, throttle={1: (4, 7)})
+        check("decreasing_counter_is_an_error", raises(lambda: his.throttle_increased(s0, his.read_snapshot(d, range(8), "end"))))
+    with tempfile.TemporaryDirectory() as d:
+        make_tree(d, no_throttle_cpu=5, temps=(("acpitz", "50000"),))
+        s1 = his.read_snapshot(d, range(8), "start")
+        check("missing_counters_recorded_as_none_with_error", s1["cpus"]["5"]["throttle"] is None and any("cpu5 thermal_throttle" in e for e in s1["errors"]))
+        check("no_package_zone_gives_none", s1["package_temp_mC"] is None)
+        r = his.throttle_increased(s1, his.read_snapshot(d, range(8), "end"))
+        check("unreadable_cpu_listed_not_increase", r["unreadable"] == ["5"] and r["increased"] is False)
+        check("old_snapshot_without_counters_is_unreadable", his.throttle_increased({"cpus": {"0": {"states": []}}}, s1)["unreadable"] == [str(c) for c in range(8)])
+        out = os.path.join(d, "t.jsonl")
+        make_tree(d)
+        subprocess.run([sys.executable, SCRIPT, "--root", d, "--out", out, "--label", "a"], capture_output=True, text=True)
+        subprocess.run([sys.executable, SCRIPT, "--root", d, "--out", out, "--label", "b"], capture_output=True, text=True)
+        check("cli_throttle_check_ok_when_flat", subprocess.run([sys.executable, SCRIPT, "--throttle-check", out], capture_output=True, text=True).returncode == 0)
+        make_tree(d, throttle={2: (9, 7)})
+        subprocess.run([sys.executable, SCRIPT, "--root", d, "--out", out, "--label", "c"], capture_output=True, text=True)
+        check("cli_throttle_check_fails_on_increase", subprocess.run([sys.executable, SCRIPT, "--throttle-check", out], capture_output=True, text=True).returncode == 1)
     print(f"tests/scripts/test_host_idle_snapshot.py: {checks} checks, {fails} failed")
     return 1 if fails else 0
 

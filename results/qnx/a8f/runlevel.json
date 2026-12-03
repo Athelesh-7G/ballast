@@ -1,0 +1,306 @@
+{
+ "comparisons": [
+  {
+   "comparison": "A1s vs A1n",
+   "earlier_classification": "INCONCLUSIVE (underpowered)",
+   "poisson_relation": "below",
+   "relation_differs": true,
+   "runlevel_relation": "overlap",
+   "source": "A8c classification.comparisons.\"1000\".\"A1s vs A1n\""
+  },
+  {
+   "comparison": "V1 vs V0",
+   "earlier_classification": "DECREASES",
+   "poisson_relation": "below",
+   "relation_differs": false,
+   "runlevel_relation": "below",
+   "source": "A8e classification.\"500\""
+  }
+ ],
+ "config": {
+  "comparisons": [
+   [
+    "A1s",
+    "A1n",
+    "A8c classification.comparisons.\"1000\".\"A1s vs A1n\""
+   ],
+   [
+    "V1",
+    "V0",
+    "A8e classification.\"500\""
+   ]
+  ],
+  "confidence": 0.95,
+  "groups": {
+   "A1n": {
+    "glob": "results/raw/a8c/a8c-WA1n-*",
+    "metric": "absolute lateness > 1000 us (A8c primary)",
+    "source": "a8c wake runs",
+    "threshold_us": 1000
+   },
+   "A1s": {
+    "glob": "results/raw/a8c/a8c-WA1s-*",
+    "metric": "absolute lateness > 1000 us (A8c primary)",
+    "source": "a8c wake runs",
+    "threshold_us": 1000
+   },
+   "V0": {
+    "glob": [
+     "results/raw/a8e/a8e-V0a-*",
+     "results/raw/a8e/a8e-V0b-*"
+    ],
+    "metric": "lka wake lateness EXCESS > 500 us under the A8e WRAP RULE (A8e primary)",
+    "source": "a8e harness runs",
+    "threshold_us": 500
+   },
+   "V1": {
+    "glob": "results/raw/a8e/a8e-V1-*",
+    "metric": "lka wake lateness EXCESS > 500 us under the A8e WRAP RULE (A8e primary)",
+    "source": "a8e harness runs",
+    "threshold_us": 500
+   }
+  },
+  "per": 100000,
+  "resamples": 10000,
+  "seed": 20261203
+ },
+ "generated_by": "scripts/analyze-runlevel.py",
+ "groups": {
+  "A1n": {
+   "metric": "absolute lateness > 1000 us (A8c primary)",
+   "poisson": {
+    "hi": 141.66562817202998,
+    "k": 37,
+    "lo": 72.36504046418338,
+    "n": 36000,
+    "rate": 102.77777777777777
+   },
+   "published_counts_match": true,
+   "runlevel": {
+    "confidence": 0.95,
+    "draws_sha256": "5fe0f2b04e0ef7b34032b91f6a0f2c8c5187697123a4eb904051759ffb99075d",
+    "hi": 250.0,
+    "k": 37,
+    "lo": 25.0,
+    "method": "percentile interval of the pooled rate over run resamples (runs drawn with replacement)",
+    "n": 36000,
+    "pooled_rate": 102.77777777777779,
+    "resamples": 10000,
+    "seed": 20261203
+   },
+   "runlevel_wider_than_poisson": true,
+   "runs": [
+    {
+     "k": 30,
+     "n": 12000,
+     "rate": 250.0,
+     "run": "a8c-WA1n-20261203T145250"
+    },
+    {
+     "k": 4,
+     "n": 12000,
+     "rate": 33.333333333333336,
+     "run": "a8c-WA1n-20261203T145656"
+    },
+    {
+     "k": 3,
+     "n": 12000,
+     "rate": 25.0,
+     "run": "a8c-WA1n-20261203T150102"
+    }
+   ]
+  },
+  "A1s": {
+   "metric": "absolute lateness > 1000 us (A8c primary)",
+   "poisson": {
+    "hi": 43.7866367227592,
+    "k": 8,
+    "lo": 9.593978268745836,
+    "n": 36000,
+    "rate": 22.22222222222222
+   },
+   "published_counts_match": true,
+   "runlevel": {
+    "confidence": 0.95,
+    "draws_sha256": "5fe0f2b04e0ef7b34032b91f6a0f2c8c5187697123a4eb904051759ffb99075d",
+    "hi": 50.0,
+    "k": 8,
+    "lo": 0.0,
+    "method": "percentile interval of the pooled rate over run resamples (runs drawn with replacement)",
+    "n": 36000,
+    "pooled_rate": 22.222222222222225,
+    "resamples": 10000,
+    "seed": 20261203
+   },
+   "runlevel_wider_than_poisson": true,
+   "runs": [
+    {
+     "k": 6,
+     "n": 12000,
+     "rate": 50.0,
+     "run": "a8c-WA1s-20261203T145453"
+    },
+    {
+     "k": 0,
+     "n": 12000,
+     "rate": 0.0,
+     "run": "a8c-WA1s-20261203T145859"
+    },
+    {
+     "k": 2,
+     "n": 12000,
+     "rate": 16.666666666666668,
+     "run": "a8c-WA1s-20261203T150305"
+    }
+   ]
+  },
+  "V0": {
+   "metric": "lka wake lateness EXCESS > 500 us under the A8e WRAP RULE (A8e primary)",
+   "poisson": {
+    "hi": 148.792073307305,
+    "k": 24,
+    "lo": 64.07188689452693,
+    "n": 24000,
+    "rate": 100.0
+   },
+   "published_counts_match": true,
+   "runlevel": {
+    "confidence": 0.95,
+    "draws_sha256": "99304712b5bea2b7764c14a90ad38133dcbe9a99c9d3f3cefcba9283ae7ea130",
+    "hi": 183.33333333333334,
+    "k": 24,
+    "lo": 25.0,
+    "method": "percentile interval of the pooled rate over run resamples (runs drawn with replacement)",
+    "n": 24000,
+    "pooled_rate": 100.0,
+    "resamples": 10000,
+    "seed": 20261203
+   },
+   "runlevel_wider_than_poisson": true,
+   "runs": [
+    {
+     "k": 14,
+     "n": 6000,
+     "rate": 233.33333333333334,
+     "run": "a8e-V0a-20261203T192505"
+    },
+    {
+     "k": 2,
+     "n": 6000,
+     "rate": 33.333333333333336,
+     "run": "a8e-V0a-20261203T192622"
+    },
+    {
+     "k": 7,
+     "n": 6000,
+     "rate": 116.66666666666667,
+     "run": "a8e-V0b-20261203T194347"
+    },
+    {
+     "k": 1,
+     "n": 6000,
+     "rate": 16.666666666666668,
+     "run": "a8e-V0b-20261203T194504"
+    }
+   ]
+  },
+  "V1": {
+   "metric": "lka wake lateness EXCESS > 500 us under the A8e WRAP RULE (A8e primary)",
+   "poisson": {
+    "hi": 11.607590397789366,
+    "k": 1,
+    "lo": 0.05274543330060385,
+    "n": 48000,
+    "rate": 2.0833333333333335
+   },
+   "published_counts_match": true,
+   "runlevel": {
+    "confidence": 0.95,
+    "draws_sha256": "75a5227e8d3b98eb090b15e36d6ba38ce60d0f5d9c61af73de859b17db552a64",
+    "hi": 6.25,
+    "k": 1,
+    "lo": 0.0,
+    "method": "percentile interval of the pooled rate over run resamples (runs drawn with replacement)",
+    "n": 48000,
+    "pooled_rate": 2.0833333333333335,
+    "resamples": 10000,
+    "seed": 20261203
+   },
+   "runlevel_wider_than_poisson": false,
+   "runs": [
+    {
+     "k": 0,
+     "n": 6000,
+     "rate": 0.0,
+     "run": "a8e-V1-20261203T192739"
+    },
+    {
+     "k": 0,
+     "n": 6000,
+     "rate": 0.0,
+     "run": "a8e-V1-20261203T192858"
+    },
+    {
+     "k": 1,
+     "n": 6000,
+     "rate": 16.666666666666668,
+     "run": "a8e-V1-20261203T193018"
+    },
+    {
+     "k": 0,
+     "n": 6000,
+     "rate": 0.0,
+     "run": "a8e-V1-20261203T193138"
+    },
+    {
+     "k": 0,
+     "n": 6000,
+     "rate": 0.0,
+     "run": "a8e-V1-20261203T193258"
+    },
+    {
+     "k": 0,
+     "n": 6000,
+     "rate": 0.0,
+     "run": "a8e-V1-20261203T193418"
+    },
+    {
+     "k": 0,
+     "n": 6000,
+     "rate": 0.0,
+     "run": "a8e-V1-20261203T193538"
+    },
+    {
+     "k": 0,
+     "n": 6000,
+     "rate": 0.0,
+     "run": "a8e-V1-20261203T193657"
+    }
+   ]
+  }
+ },
+ "inputs_sha256": {
+  "config/a8f.json": "fe01e2278a5d8b3f14ab250ef9622518227666b0f2847dc050811a47056f2313",
+  "results/qnx/a8c/summary.json": "dd112fd3dd1dfff7eb67f651b8c63ac77567d67b77301a0931f675536c8a2f6b",
+  "results/qnx/a8e/summary.json": "0ebba2ab66a8c2fc2da5785df85094838143cf68f891e7f9b41d368e8ae78d93",
+  "results/raw/a8c/a8c-WA1n-20261203T145250/guest/ballast_diag_a8c-WA1n-20261203T145250_wake_cpu1.csv": "8ac0532d4a05190f99cf24d8d4bb21b607981daa594395f78696d4b1eea279ce",
+  "results/raw/a8c/a8c-WA1n-20261203T145656/guest/ballast_diag_a8c-WA1n-20261203T145656_wake_cpu1.csv": "9604b725b5cd57ffa8e4b6da00124b30d3e174a92aeb52e6371269c80360a2dd",
+  "results/raw/a8c/a8c-WA1n-20261203T150102/guest/ballast_diag_a8c-WA1n-20261203T150102_wake_cpu1.csv": "b9b4d7d94b38878a8a5634a648453abdd654aa308ad30a61c9e2961cd8fbd92c",
+  "results/raw/a8c/a8c-WA1s-20261203T145453/guest/ballast_diag_a8c-WA1s-20261203T145453_wake_cpu1.csv": "f83308359e580a8913a14933c70b7ebb116740d89f28bae2558a5a3c0640b8c1",
+  "results/raw/a8c/a8c-WA1s-20261203T145859/guest/ballast_diag_a8c-WA1s-20261203T145859_wake_cpu1.csv": "73588aa6464cb49b28a9c65a5904a345a315d9edbb74d91ff9ff977ec5219a1a",
+  "results/raw/a8c/a8c-WA1s-20261203T150305/guest/ballast_diag_a8c-WA1s-20261203T150305_wake_cpu1.csv": "4ac05ccf64746282ebdd4ada270d6a895c3966e64085259f98c63059986aaab1",
+  "results/raw/a8e/a8e-V0a-20261203T192505/harness/lka_steer.csv": "241a7213a50a17c8e7c5a3f0302da2b8bf8af62f47edb6acc0f40efc06fd15a5",
+  "results/raw/a8e/a8e-V0a-20261203T192622/harness/lka_steer.csv": "031c5c30ffb38c860f413b2871b833dae335c380f2cabc92dd59a070e4e02ea5",
+  "results/raw/a8e/a8e-V0b-20261203T194347/harness/lka_steer.csv": "3301e952eb6a0b5b9a5bcce71f1b07be51f34ae482558cefed315466b7c7ec74",
+  "results/raw/a8e/a8e-V0b-20261203T194504/harness/lka_steer.csv": "5058c60cefeae9883894add760fd09900e6b5572562587adf5dbdb54f01f098f",
+  "results/raw/a8e/a8e-V1-20261203T192739/harness/lka_steer.csv": "b74dd26271f5a2b76699cddeae3b78fdf1f4fcd8422e0be346283a41e088233a",
+  "results/raw/a8e/a8e-V1-20261203T192858/harness/lka_steer.csv": "b82d88eb62c5149c4f86a194966803bfed114592cdde9649302da5797dfb29a8",
+  "results/raw/a8e/a8e-V1-20261203T193018/harness/lka_steer.csv": "4f8b3e9a509588042128022bfa39b8ebccd6ba348bb8391e1c5acad6460d91f6",
+  "results/raw/a8e/a8e-V1-20261203T193138/harness/lka_steer.csv": "0ba74baaa0892149f241ed1a03a9cac323fcc0f04fa43549c6b399a6309221dc",
+  "results/raw/a8e/a8e-V1-20261203T193258/harness/lka_steer.csv": "04705eb177dfd77e5f3f6b1a7c1c63bd7f175363dc9c1323d543c360aee1e45b",
+  "results/raw/a8e/a8e-V1-20261203T193418/harness/lka_steer.csv": "10622ff39a89be044c6bf38c265cf877fa117e34851abd72f3974109ce296240",
+  "results/raw/a8e/a8e-V1-20261203T193538/harness/lka_steer.csv": "cb6c9604cdf2a0531ab43a52802c2d928794a67a9f57387978704dc36039e922",
+  "results/raw/a8e/a8e-V1-20261203T193657/harness/lka_steer.csv": "403a09d652676cd8aee5f16f92030dd315645c8f86f0d3d0b00c94ac3efa3336"
+ },
+ "method": "scripts/lib/runlevel.py: A8f Task 4 pure logic (no I/O). Run-level view of event rates: a per-run table, and a\nrun-level bootstrap of the pooled rate (resample the RUNS with replacement; pooled rate = sum k / sum n per `per`\nwakes) with a percentile interval, next to the exact Poisson interval that treats every event as independent.\nRandom draws use random.Random(seed).random() only (stable across Python versions); a sha256 of the draws is kept."
+}

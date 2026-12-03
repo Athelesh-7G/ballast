@@ -23,5 +23,8 @@ echo "== tests/scripts/test_host_idle_snapshot.py"; python3 tests/scripts/test_h
 echo "== tests/scripts/test_analyze_wake_a8d.py"; python3 tests/scripts/test_analyze_wake_a8d.py
 echo "== tests/scripts/test_a8e_logic.py"; python3 tests/scripts/test_a8e_logic.py
 echo "== tests/scripts/test-latest-log-sigpipe.sh"; bash tests/scripts/test-latest-log-sigpipe.sh
+echo "== tests/scripts/test_late_cycles.py"; python3 tests/scripts/test_late_cycles.py
+echo "== tests/scripts/test_workdrift.py"; python3 tests/scripts/test_workdrift.py
+echo "== tests/scripts/test_runlevel.py"; python3 tests/scripts/test_runlevel.py
 echo "== make verify-host"; make -s verify-host
-echo "verify-diag: all A8b, A8c, A8d, A8e and A8 host tests passed"
+echo "verify-diag: all A8b, A8c, A8d, A8e, A8f and A8 host tests passed"

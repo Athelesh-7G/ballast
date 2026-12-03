@@ -22,7 +22,7 @@ def blocks(t):
 
 vh = open('docs/VEHICLE_HARNESS.md').read(); pf = open('docs/PLATFORM_FACTS.md').read(); pc = open('docs/PLAN_CHANGE_PROPOSALS.md').read(); inv = open('docs/STEP_A_INVENTORY.md').read()
 r15 = run('render15.py'); rpf = run('renderpf.py'); pcp = blocks(run('renderpcp.py')); dec = blocks(run('decisions.py'))
-print("VEHICLE_HARNESS §15.2-15.8 == renderer output (file ends with it):", vh.endswith(r15))
+print("VEHICLE_HARNESS §15.2-15.8 == renderer output (contained verbatim):", r15 in vh)
 print("PLATFORM_FACTS A8e rows present verbatim:", all(l in pf.split('\n') for l in rpf.strip().split('\n')))
 print("PLAN_CHANGE_PROPOSALS A8e blocks present verbatim:", {k: v in pc for k, v in pcp.items()})
 pres = {k: (v.strip() in (pf if k == 'PF' else inv if k.startswith('INV') else pc)) for k, v in dec.items()}

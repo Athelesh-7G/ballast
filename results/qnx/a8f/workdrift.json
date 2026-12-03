@@ -1,0 +1,243 @@
+{
+ "definition": "scripts/lib/workdrift.py: A8f Task 2.2 pure logic (no I/O). Work part per lka_steer cycle = compute_us -\n(ts_us - release_us), the definition of scripts/analyze-harness.py (injected rows excluded). Per run: rows in cycle\norder cut into thirds (first = rows [0, n//3), last = rows [n - n//3, n)); nearest-rank p50/p99 of each; relative\ndrift of p50 = (last - first) / first.",
+ "generated_by": "scripts/analyze-workdrift.py",
+ "inputs_sha256": {
+  "results/raw/a8e/a8e-V0a-20261203T192505/harness/lka_steer.csv": "241a7213a50a17c8e7c5a3f0302da2b8bf8af62f47edb6acc0f40efc06fd15a5",
+  "results/raw/a8e/a8e-V0a-20261203T192622/harness/lka_steer.csv": "031c5c30ffb38c860f413b2871b833dae335c380f2cabc92dd59a070e4e02ea5",
+  "results/raw/a8e/a8e-V0b-20261203T194347/harness/lka_steer.csv": "3301e952eb6a0b5b9a5bcce71f1b07be51f34ae482558cefed315466b7c7ec74",
+  "results/raw/a8e/a8e-V0b-20261203T194504/harness/lka_steer.csv": "5058c60cefeae9883894add760fd09900e6b5572562587adf5dbdb54f01f098f",
+  "results/raw/a8e/a8e-V1-20261203T192739/harness/lka_steer.csv": "b74dd26271f5a2b76699cddeae3b78fdf1f4fcd8422e0be346283a41e088233a",
+  "results/raw/a8e/a8e-V1-20261203T192858/harness/lka_steer.csv": "b82d88eb62c5149c4f86a194966803bfed114592cdde9649302da5797dfb29a8",
+  "results/raw/a8e/a8e-V1-20261203T193018/harness/lka_steer.csv": "4f8b3e9a509588042128022bfa39b8ebccd6ba348bb8391e1c5acad6460d91f6",
+  "results/raw/a8e/a8e-V1-20261203T193138/harness/lka_steer.csv": "0ba74baaa0892149f241ed1a03a9cac323fcc0f04fa43549c6b399a6309221dc",
+  "results/raw/a8e/a8e-V1-20261203T193258/harness/lka_steer.csv": "04705eb177dfd77e5f3f6b1a7c1c63bd7f175363dc9c1323d543c360aee1e45b",
+  "results/raw/a8e/a8e-V1-20261203T193418/harness/lka_steer.csv": "10622ff39a89be044c6bf38c265cf877fa117e34851abd72f3974109ce296240",
+  "results/raw/a8e/a8e-V1-20261203T193538/harness/lka_steer.csv": "cb6c9604cdf2a0531ab43a52802c2d928794a67a9f57387978704dc36039e922",
+  "results/raw/a8e/a8e-V1-20261203T193657/harness/lka_steer.csv": "403a09d652676cd8aee5f16f92030dd315645c8f86f0d3d0b00c94ac3efa3336"
+ },
+ "runs": {
+  "a8e-V0a-20261203T192505": {
+   "all": {
+    "p50": 954,
+    "p99": 1091
+   },
+   "drift_p50_rel": -0.04893617021276596,
+   "first": {
+    "p50": 940,
+    "p99": 1077
+   },
+   "last": {
+    "p50": 894,
+    "p99": 1087
+   },
+   "n": 6000,
+   "n_first": 2000,
+   "n_last": 2000
+  },
+  "a8e-V0a-20261203T192622": {
+   "all": {
+    "p50": 1044,
+    "p99": 1132
+   },
+   "drift_p50_rel": 0.0,
+   "first": {
+    "p50": 1047,
+    "p99": 1125
+   },
+   "last": {
+    "p50": 1047,
+    "p99": 1139
+   },
+   "n": 6000,
+   "n_first": 2000,
+   "n_last": 2000
+  },
+  "a8e-V0b-20261203T194347": {
+   "all": {
+    "p50": 956,
+    "p99": 1055
+   },
+   "drift_p50_rel": 0.024442082890541977,
+   "first": {
+    "p50": 941,
+    "p99": 1093
+   },
+   "last": {
+    "p50": 964,
+    "p99": 1042
+   },
+   "n": 6000,
+   "n_first": 2000,
+   "n_last": 2000
+  },
+  "a8e-V0b-20261203T194504": {
+   "all": {
+    "p50": 957,
+    "p99": 1035
+   },
+   "drift_p50_rel": -0.008333333333333333,
+   "first": {
+    "p50": 960,
+    "p99": 1029
+   },
+   "last": {
+    "p50": 952,
+    "p99": 1029
+   },
+   "n": 6000,
+   "n_first": 2000,
+   "n_last": 2000
+  },
+  "a8e-V1-20261203T192739": {
+   "all": {
+    "p50": 965,
+    "p99": 1052
+   },
+   "drift_p50_rel": -0.010427528675703858,
+   "first": {
+    "p50": 959,
+    "p99": 1032
+   },
+   "last": {
+    "p50": 949,
+    "p99": 1036
+   },
+   "n": 6000,
+   "n_first": 2000,
+   "n_last": 2000
+  },
+  "a8e-V1-20261203T192858": {
+   "all": {
+    "p50": 1072,
+    "p99": 1175
+   },
+   "drift_p50_rel": 0.010309278350515464,
+   "first": {
+    "p50": 1067,
+    "p99": 1167
+   },
+   "last": {
+    "p50": 1078,
+    "p99": 1210
+   },
+   "n": 6000,
+   "n_first": 2000,
+   "n_last": 2000
+  },
+  "a8e-V1-20261203T193018": {
+   "all": {
+    "p50": 958,
+    "p99": 1136
+   },
+   "drift_p50_rel": -0.1107754279959718,
+   "first": {
+    "p50": 993,
+    "p99": 1059
+   },
+   "last": {
+    "p50": 883,
+    "p99": 1114
+   },
+   "n": 6000,
+   "n_first": 2000,
+   "n_last": 2000
+  },
+  "a8e-V1-20261203T193138": {
+   "all": {
+    "p50": 1037,
+    "p99": 1123
+   },
+   "drift_p50_rel": -0.02095238095238095,
+   "first": {
+    "p50": 1050,
+    "p99": 1121
+   },
+   "last": {
+    "p50": 1028,
+    "p99": 1113
+   },
+   "n": 6000,
+   "n_first": 2000,
+   "n_last": 2000
+  },
+  "a8e-V1-20261203T193258": {
+   "all": {
+    "p50": 961,
+    "p99": 1044
+   },
+   "drift_p50_rel": -0.024691358024691357,
+   "first": {
+    "p50": 972,
+    "p99": 1059
+   },
+   "last": {
+    "p50": 948,
+    "p99": 1044
+   },
+   "n": 6000,
+   "n_first": 2000,
+   "n_last": 2000
+  },
+  "a8e-V1-20261203T193418": {
+   "all": {
+    "p50": 1017,
+    "p99": 1124
+   },
+   "drift_p50_rel": 0.0,
+   "first": {
+    "p50": 1016,
+    "p99": 1097
+   },
+   "last": {
+    "p50": 1016,
+    "p99": 1135
+   },
+   "n": 6000,
+   "n_first": 2000,
+   "n_last": 2000
+  },
+  "a8e-V1-20261203T193538": {
+   "all": {
+    "p50": 975,
+    "p99": 1091
+   },
+   "drift_p50_rel": 0.0041279669762641896,
+   "first": {
+    "p50": 969,
+    "p99": 1092
+   },
+   "last": {
+    "p50": 973,
+    "p99": 1084
+   },
+   "n": 6000,
+   "n_first": 2000,
+   "n_last": 2000
+  },
+  "a8e-V1-20261203T193657": {
+   "all": {
+    "p50": 958,
+    "p99": 1051
+   },
+   "drift_p50_rel": 0.0010449320794148381,
+   "first": {
+    "p50": 957,
+    "p99": 1050
+   },
+   "last": {
+    "p50": 958,
+    "p99": 1051
+   },
+   "n": 6000,
+   "n_first": 2000,
+   "n_last": 2000
+  }
+ },
+ "summary": {
+  "max_abs_drift_p50_rel": 0.1107754279959718,
+  "max_run": "a8e-V1-20261203T193018",
+  "runs_above_threshold": [],
+  "threshold_rel": 0.2
+ },
+ "threshold_rel": 0.2
+}
