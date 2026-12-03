@@ -1,0 +1,39 @@
+# A9 validity review, 2026-12-03T20:26:51+05:30; raw results/raw/a9/a9-20261203T202029
+## R1 summary recomputes identically from the captured outputs
+wrote <SCRATCH>/a9-re/summary.json and summary.md (7 cases from results/raw/a9/a9-20261203T202029)
+summary.json IDENTICAL
+summary.md IDENTICAL
+verify: 162 files, 0 bad
+## R2 independent re-reads of the raw captures (grep/awk)
+uid column of every pidin uid capture: 10  (summary: [10])
+worker thread lines (60f) per rc case: 4-rc2-m2=1 5-rc2-m8=1 6-rc3-m2=1 7-rc3-m8=1 
+rc2 0x2 busy_fraction_measured at 20 s: 0.6001  (summary: [0.6001])
+FIFO 70 self-test lines in the container logs:  7 ev=selftest_prio70 rc=1 (Operation not permitted)
+## R3 generated doc blocks present verbatim
+{'PF': True, 'PCP': True, 'INV': True, 'CAND': True}
+## R4 host tests, plan, traces, earlier doc sets
+verify-diag: all A8b, A8c, A8d, A8e, A8f, A9 and A8 host tests passed
+tests/scripts/test_candidate_configs.py: 15 checks, 0 failed
+tests/scripts/test_a9_parse.py: 12 checks, 0 failed
+plan 798d17dc960436023e765e4b78540bbbbc8ddc8956ef0b75ce93f6b9b8a437e1
+c0ab6603 docs/PLAN_V13_3_TRACE.md
+e2d6fef4 docs/PLAN_V13_4_TRACE.md
+78ac0e9f docs/PLAN_V13_5_TRACE.md
+e9fe12ef docs/PLAN_V13_8_TRACE.md
+a8c docs: tokens not found in summary.json / vcpu-map.json / wake.json / task3 log: [] 
+a8d docs: tokens not found in summary.json / wake-a8d.json / host-facts / tickset log: [] 
+a8e docs: tokens not found in the sources: [] 
+## R5 target state (read-only)
+NAME   CONTAINER ID   STATE   CREATED   
+NAME   POD ID   STATE   CREATED   
+no telematics_agent process
+## end
+## R4b verify-diag after adding the A9 test files to it (2026-12-03T20:27:03+05:30)
+ok   identify_two_candidates_ambiguous
+== scripts/test-candidates.sh (A9 candidate pure logic, host gcc)
+tests/candidates/test_ta_logic.c: 38 checks, 0 failed
+== tests/scripts/test_candidate_configs.py
+tests/scripts/test_candidate_configs.py: 15 checks, 0 failed
+== tests/scripts/test_a9_parse.py
+tests/scripts/test_a9_parse.py: 12 checks, 0 failed
+verify-diag: all A8b, A8c, A8d, A8e, A8f, A9 and A8 host tests passed

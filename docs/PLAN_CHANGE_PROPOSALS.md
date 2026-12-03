@@ -206,3 +206,10 @@ All proposals below are from A6 (27 Nov 2026). None is applied; each awaits appr
 - **Options (none applied):** (a) accept and budget it; (b) high-resolution timers for the supervisor threads and the protected loops; (c) a boot-time tick via `procnto -C`.
 - **Status:** OPEN (user, 2026-12-03); to be decided with the P0 data in A14.
 - **A8f decision (user, 2026-12-03, Prompt 15):** status stays **OPEN**. Added: run the high-resolution-timer test (`TIMER_TOLERANCE`, `PROCMGR_AID_HIGH_RESOLUTION_TIMER`) for the supervisor-priority thread in A14. The two [VERIFY] items above stay open.
+
+## P-A9-1: candidate containers have no persistent data directory (plan §4A.4 telematics-agent 1.4.0 → 2.0.0 data migration into `/data/telematics/v2/`; rollback to 1.4.0 "on its own data")
+
+- **Evidence (A9, E-Q):** in all 7 A9 cases the agent's `mkdir /data/telematics` inside the container failed with errno 2 (No such file or directory): the image rootfs has no `/data`, so each container's view is its own image; data written by one version is never seen by another (`results/qnx/a9/summary.json` → `cases[].cache_in_container`).
+- **Impact:** the 2.0.0 migration test (A11; scenario 13) needs 1.4.0's data to persist outside the container and stay readable after a rollback; that cannot happen today. 1.4.0 and 1.5.0 run, but on no data.
+- **Options (none applied):** (a) a host data mount per service, e.g. container `/data/telematics` ← a host directory owned by uid 10 (mounts are process-manager symlinks without a read-only option, P-A7-1; ownership must be prepared by a privileged step, and the supervisor's CHECK would have to allow exactly this mount); (b) a data directory inside the image owned by uid 10 (does not survive a version change, so no migration test); (c) keep the cache in memory only and drop the migration scenario (contradicts plan §4A.4).
+- **Status:** OPEN (Claude Code, 2026-12-03); to be decided before A11.

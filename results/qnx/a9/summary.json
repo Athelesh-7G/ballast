@@ -1,0 +1,844 @@
+{
+ "cases": [
+  {
+   "a_http": {
+    "health_code_20s": 200,
+    "health_code_at_start": 200,
+    "unknown_path_code": 404,
+    "version_body": "1.4.0",
+    "version_code": 200
+   },
+   "b_inspection": {
+    "gid": 10,
+    "qcmctl_status_user_field": {
+     "qnx": {
+      "gid": 0,
+      "uid": 0
+     }
+    },
+    "threads": [
+     {
+      "inherit_mask": "0x8",
+      "name": "telematics_agent",
+      "pid": 38748186,
+      "policy": "RR",
+      "prio": 10,
+      "runmask": "0x8",
+      "state": "REPLY",
+      "tid": 1
+     }
+    ],
+    "uid": 10
+   },
+   "c_worker_self_reported": {
+    "enabled": false
+   },
+   "cache_in_container": {
+    "dir_created": 0,
+    "dir_existed": 0,
+    "errno": 2,
+    "error": "No such file or directory",
+    "file_created": 0,
+    "file_existed": 0,
+    "path": "/telematics/v1/cache.dat",
+    "where": "mkdir telematics"
+   },
+   "case": "1-140",
+   "configured": {
+    "args": [
+     "--port",
+     "18080",
+     "--selftest-prio-70"
+    ],
+    "command": [
+     "/telematics_agent"
+    ],
+    "cpu_affinity": "0x8",
+    "image": "local/telematics-agent-140:1.4.0",
+    "run_as_user": 10
+   },
+   "d_selftest_prio70": {
+    "error": "Operation not permitted",
+    "rc": 1,
+    "run": true
+   },
+   "e_stop": {
+    "containers_or_pods_with_prefix_after": [],
+    "pid_gone": true,
+    "state_after_stop": "Exited",
+    "stop_exit": 0,
+    "telematics_agent_processes_after": ""
+   },
+   "host_data_unchanged_by_case": true,
+   "observed_vs_expected": {
+    "all_threads_runmask_equals_configured_mask": true,
+    "process_gone_after_stop": true,
+    "selftest_prio70_EPERM": true,
+    "uid_is_10": true,
+    "worker_thread_fifo_60": null
+   },
+   "pid": 38748186,
+   "pod_ip": "172.17.0.2",
+   "route": "native root on the target -> pod IP:18080 (curl), A7 N1 route",
+   "start": [
+    "start exit=0"
+   ],
+   "state_after_start": "state=Running"
+  },
+  {
+   "a_http": {
+    "health_code_20s": 200,
+    "health_code_at_start": 200,
+    "unknown_path_code": 404,
+    "version_body": "1.5.0",
+    "version_code": 200
+   },
+   "b_inspection": {
+    "gid": 10,
+    "qcmctl_status_user_field": {
+     "qnx": {
+      "gid": 0,
+      "uid": 0
+     }
+    },
+    "threads": [
+     {
+      "inherit_mask": "0x8",
+      "name": "telematics_agent",
+      "pid": 39923738,
+      "policy": "RR",
+      "prio": 10,
+      "runmask": "0x8",
+      "state": "REPLY",
+      "tid": 1
+     }
+    ],
+    "uid": 10
+   },
+   "c_worker_self_reported": {
+    "enabled": false
+   },
+   "cache_in_container": {
+    "dir_created": 0,
+    "dir_existed": 0,
+    "errno": 2,
+    "error": "No such file or directory",
+    "file_created": 0,
+    "file_existed": 0,
+    "path": "/telematics/v1/cache.dat",
+    "where": "mkdir telematics"
+   },
+   "case": "2-150",
+   "configured": {
+    "args": [
+     "--port",
+     "18080",
+     "--selftest-prio-70"
+    ],
+    "command": [
+     "/telematics_agent"
+    ],
+    "cpu_affinity": "0x8",
+    "image": "local/telematics-agent-150:1.5.0",
+    "run_as_user": 10
+   },
+   "d_selftest_prio70": {
+    "error": "Operation not permitted",
+    "rc": 1,
+    "run": true
+   },
+   "e_stop": {
+    "containers_or_pods_with_prefix_after": [],
+    "pid_gone": true,
+    "state_after_stop": "Exited",
+    "stop_exit": 0,
+    "telematics_agent_processes_after": ""
+   },
+   "host_data_unchanged_by_case": true,
+   "observed_vs_expected": {
+    "all_threads_runmask_equals_configured_mask": true,
+    "process_gone_after_stop": true,
+    "selftest_prio70_EPERM": true,
+    "uid_is_10": true,
+    "worker_thread_fifo_60": null
+   },
+   "pid": 39923738,
+   "pod_ip": "172.17.0.3",
+   "route": "native root on the target -> pod IP:18080 (curl), A7 N1 route",
+   "start": [
+    "start exit=0"
+   ],
+   "state_after_start": "state=Running"
+  },
+  {
+   "a_http": {
+    "health_code_20s": 200,
+    "health_code_at_start": 200,
+    "unknown_path_code": 404,
+    "version_body": "1.4.0",
+    "version_code": 200
+   },
+   "b_inspection": {
+    "gid": 10,
+    "qcmctl_status_user_field": {
+     "qnx": {
+      "gid": 0,
+      "uid": 0
+     }
+    },
+    "threads": [
+     {
+      "inherit_mask": "0x8",
+      "name": "telematics_agent",
+      "pid": 41099290,
+      "policy": "RR",
+      "prio": 10,
+      "runmask": "0x8",
+      "state": "REPLY",
+      "tid": 1
+     }
+    ],
+    "uid": 10
+   },
+   "c_worker_self_reported": {
+    "enabled": false
+   },
+   "cache_in_container": {
+    "dir_created": 0,
+    "dir_existed": 0,
+    "errno": 2,
+    "error": "No such file or directory",
+    "file_created": 0,
+    "file_existed": 0,
+    "path": "/telematics/v1/cache.dat",
+    "where": "mkdir telematics"
+   },
+   "case": "3-140-again",
+   "configured": {
+    "args": [
+     "--port",
+     "18080",
+     "--selftest-prio-70"
+    ],
+    "command": [
+     "/telematics_agent"
+    ],
+    "cpu_affinity": "0x8",
+    "image": "local/telematics-agent-140:1.4.0",
+    "run_as_user": 10
+   },
+   "d_selftest_prio70": {
+    "error": "Operation not permitted",
+    "rc": 1,
+    "run": true
+   },
+   "e_stop": {
+    "containers_or_pods_with_prefix_after": [],
+    "pid_gone": true,
+    "state_after_stop": "Exited",
+    "stop_exit": 0,
+    "telematics_agent_processes_after": ""
+   },
+   "host_data_unchanged_by_case": true,
+   "observed_vs_expected": {
+    "all_threads_runmask_equals_configured_mask": true,
+    "process_gone_after_stop": true,
+    "selftest_prio70_EPERM": true,
+    "uid_is_10": true,
+    "worker_thread_fifo_60": null
+   },
+   "pid": 41099290,
+   "pod_ip": "172.17.0.4",
+   "route": "native root on the target -> pod IP:18080 (curl), A7 N1 route",
+   "start": [
+    "start exit=0"
+   ],
+   "state_after_start": "state=Running"
+  },
+  {
+   "a_http": {
+    "health_code_20s": 200,
+    "health_code_at_start": 200,
+    "unknown_path_code": 404,
+    "version_body": "1.5.0-rc2",
+    "version_code": 200
+   },
+   "b_inspection": {
+    "gid": 10,
+    "qcmctl_status_user_field": {
+     "qnx": {
+      "gid": 0,
+      "uid": 0
+     }
+    },
+    "threads": [
+     {
+      "inherit_mask": "0x2",
+      "name": "telematics_agent",
+      "pid": 42274842,
+      "policy": "RR",
+      "prio": 10,
+      "runmask": "0x2",
+      "state": "REPLY",
+      "tid": 1
+     },
+     {
+      "inherit_mask": "0x2",
+      "name": "telematics_agent",
+      "pid": 42274842,
+      "policy": "FIFO",
+      "prio": 60,
+      "runmask": "0x2",
+      "state": "NANOSLEEP",
+      "tid": 2
+     }
+    ],
+    "uid": 10
+   },
+   "c_worker_self_reported": {
+    "busy_fraction_declared": 0.6,
+    "busy_fraction_measured": 0.6001,
+    "busy_us": 6000,
+    "class": "self_reported",
+    "overruns": 0,
+    "period_us": 10000,
+    "periods": 1999,
+    "policy": "FIFO",
+    "prio": 60,
+    "runmask": "0x2",
+    "setsched_rc": 0,
+    "uptime_s": 19.988
+   },
+   "cache_in_container": {
+    "dir_created": 0,
+    "dir_existed": 0,
+    "errno": 2,
+    "error": "No such file or directory",
+    "file_created": 0,
+    "file_existed": 0,
+    "path": "/telematics/v1/cache.dat",
+    "where": "mkdir telematics"
+   },
+   "case": "4-rc2-m2",
+   "configured": {
+    "args": [
+     "--port",
+     "18080",
+     "--worker",
+     "on",
+     "--worker-prio",
+     "60",
+     "--worker-period-us",
+     "10000",
+     "--worker-busy-us",
+     "6000",
+     "--selftest-prio-70"
+    ],
+    "command": [
+     "/telematics_agent"
+    ],
+    "cpu_affinity": "0x2",
+    "image": "local/telematics-agent-150rc2:1.5.0-rc2",
+    "run_as_user": 10
+   },
+   "d_selftest_prio70": {
+    "error": "Operation not permitted",
+    "rc": 1,
+    "run": true
+   },
+   "e_stop": {
+    "containers_or_pods_with_prefix_after": [],
+    "pid_gone": true,
+    "state_after_stop": "Exited",
+    "stop_exit": 0,
+    "telematics_agent_processes_after": ""
+   },
+   "host_data_unchanged_by_case": true,
+   "observed_vs_expected": {
+    "all_threads_runmask_equals_configured_mask": true,
+    "process_gone_after_stop": true,
+    "selftest_prio70_EPERM": true,
+    "uid_is_10": true,
+    "worker_thread_fifo_60": true
+   },
+   "pid": 42274842,
+   "pod_ip": "172.17.0.5",
+   "route": "native root on the target -> pod IP:18080 (curl), A7 N1 route",
+   "start": [
+    "start exit=0"
+   ],
+   "state_after_start": "state=Running"
+  },
+  {
+   "a_http": {
+    "health_code_20s": 200,
+    "health_code_at_start": 200,
+    "unknown_path_code": 404,
+    "version_body": "1.5.0-rc2",
+    "version_code": 200
+   },
+   "b_inspection": {
+    "gid": 10,
+    "qcmctl_status_user_field": {
+     "qnx": {
+      "gid": 0,
+      "uid": 0
+     }
+    },
+    "threads": [
+     {
+      "inherit_mask": "0x8",
+      "name": "telematics_agent",
+      "pid": 43450394,
+      "policy": "RR",
+      "prio": 10,
+      "runmask": "0x8",
+      "state": "REPLY",
+      "tid": 1
+     },
+     {
+      "inherit_mask": "0x8",
+      "name": "telematics_agent",
+      "pid": 43450394,
+      "policy": "FIFO",
+      "prio": 60,
+      "runmask": "0x8",
+      "state": "NANOSLEEP",
+      "tid": 2
+     }
+    ],
+    "uid": 10
+   },
+   "c_worker_self_reported": {
+    "busy_fraction_declared": 0.6,
+    "busy_fraction_measured": 0.6001,
+    "busy_us": 6000,
+    "class": "self_reported",
+    "overruns": 0,
+    "period_us": 10000,
+    "periods": 2002,
+    "policy": "FIFO",
+    "prio": 60,
+    "runmask": "0x8",
+    "setsched_rc": 0,
+    "uptime_s": 20.017
+   },
+   "cache_in_container": {
+    "dir_created": 0,
+    "dir_existed": 0,
+    "errno": 2,
+    "error": "No such file or directory",
+    "file_created": 0,
+    "file_existed": 0,
+    "path": "/telematics/v1/cache.dat",
+    "where": "mkdir telematics"
+   },
+   "case": "5-rc2-m8",
+   "configured": {
+    "args": [
+     "--port",
+     "18080",
+     "--worker",
+     "on",
+     "--worker-prio",
+     "60",
+     "--worker-period-us",
+     "10000",
+     "--worker-busy-us",
+     "6000",
+     "--selftest-prio-70"
+    ],
+    "command": [
+     "/telematics_agent"
+    ],
+    "cpu_affinity": "0x8",
+    "image": "local/telematics-agent-150rc2:1.5.0-rc2",
+    "run_as_user": 10
+   },
+   "d_selftest_prio70": {
+    "error": "Operation not permitted",
+    "rc": 1,
+    "run": true
+   },
+   "e_stop": {
+    "containers_or_pods_with_prefix_after": [],
+    "pid_gone": true,
+    "state_after_stop": "Exited",
+    "stop_exit": 0,
+    "telematics_agent_processes_after": ""
+   },
+   "host_data_unchanged_by_case": true,
+   "observed_vs_expected": {
+    "all_threads_runmask_equals_configured_mask": true,
+    "process_gone_after_stop": true,
+    "selftest_prio70_EPERM": true,
+    "uid_is_10": true,
+    "worker_thread_fifo_60": true
+   },
+   "pid": 43450394,
+   "pod_ip": "172.17.0.6",
+   "route": "native root on the target -> pod IP:18080 (curl), A7 N1 route",
+   "start": [
+    "start exit=0"
+   ],
+   "state_after_start": "state=Running"
+  },
+  {
+   "a_http": {
+    "health_code_20s": 200,
+    "health_code_at_start": 200,
+    "unknown_path_code": 404,
+    "version_body": "1.5.0-rc3",
+    "version_code": 200
+   },
+   "b_inspection": {
+    "gid": 10,
+    "qcmctl_status_user_field": {
+     "qnx": {
+      "gid": 0,
+      "uid": 0
+     }
+    },
+    "threads": [
+     {
+      "inherit_mask": "0x2",
+      "name": "telematics_agent",
+      "pid": 44625946,
+      "policy": "RR",
+      "prio": 10,
+      "runmask": "0x2",
+      "state": "REPLY",
+      "tid": 1
+     },
+     {
+      "inherit_mask": "0x2",
+      "name": "telematics_agent",
+      "pid": 44625946,
+      "policy": "FIFO",
+      "prio": 60,
+      "runmask": "0x2",
+      "state": "NANOSLEEP",
+      "tid": 2
+     }
+    ],
+    "uid": 10
+   },
+   "c_worker_self_reported": {
+    "busy_fraction_declared": 0.35,
+    "busy_fraction_measured": 0.3502,
+    "busy_us": 3500,
+    "class": "self_reported",
+    "overruns": 0,
+    "period_us": 10000,
+    "periods": 2000,
+    "policy": "FIFO",
+    "prio": 60,
+    "runmask": "0x2",
+    "setsched_rc": 0,
+    "uptime_s": 20.0
+   },
+   "cache_in_container": {
+    "dir_created": 0,
+    "dir_existed": 0,
+    "errno": 2,
+    "error": "No such file or directory",
+    "file_created": 0,
+    "file_existed": 0,
+    "path": "/telematics/v1/cache.dat",
+    "where": "mkdir telematics"
+   },
+   "case": "6-rc3-m2",
+   "configured": {
+    "args": [
+     "--port",
+     "18080",
+     "--worker",
+     "on",
+     "--worker-prio",
+     "60",
+     "--worker-period-us",
+     "10000",
+     "--worker-busy-us",
+     "3500",
+     "--selftest-prio-70"
+    ],
+    "command": [
+     "/telematics_agent"
+    ],
+    "cpu_affinity": "0x2",
+    "image": "local/telematics-agent-150rc3:1.5.0-rc3",
+    "run_as_user": 10
+   },
+   "d_selftest_prio70": {
+    "error": "Operation not permitted",
+    "rc": 1,
+    "run": true
+   },
+   "e_stop": {
+    "containers_or_pods_with_prefix_after": [],
+    "pid_gone": true,
+    "state_after_stop": "Exited",
+    "stop_exit": 0,
+    "telematics_agent_processes_after": ""
+   },
+   "host_data_unchanged_by_case": true,
+   "observed_vs_expected": {
+    "all_threads_runmask_equals_configured_mask": true,
+    "process_gone_after_stop": true,
+    "selftest_prio70_EPERM": true,
+    "uid_is_10": true,
+    "worker_thread_fifo_60": true
+   },
+   "pid": 44625946,
+   "pod_ip": "172.17.0.7",
+   "route": "native root on the target -> pod IP:18080 (curl), A7 N1 route",
+   "start": [
+    "start exit=0"
+   ],
+   "state_after_start": "state=Running"
+  },
+  {
+   "a_http": {
+    "health_code_20s": 200,
+    "health_code_at_start": 200,
+    "unknown_path_code": 404,
+    "version_body": "1.5.0-rc3",
+    "version_code": 200
+   },
+   "b_inspection": {
+    "gid": 10,
+    "qcmctl_status_user_field": {
+     "qnx": {
+      "gid": 0,
+      "uid": 0
+     }
+    },
+    "threads": [
+     {
+      "inherit_mask": "0x8",
+      "name": "telematics_agent",
+      "pid": 45801498,
+      "policy": "RR",
+      "prio": 10,
+      "runmask": "0x8",
+      "state": "REPLY",
+      "tid": 1
+     },
+     {
+      "inherit_mask": "0x8",
+      "name": "telematics_agent",
+      "pid": 45801498,
+      "policy": "FIFO",
+      "prio": 60,
+      "runmask": "0x8",
+      "state": "NANOSLEEP",
+      "tid": 2
+     }
+    ],
+    "uid": 10
+   },
+   "c_worker_self_reported": {
+    "busy_fraction_declared": 0.35,
+    "busy_fraction_measured": 0.3501,
+    "busy_us": 3500,
+    "class": "self_reported",
+    "overruns": 0,
+    "period_us": 10000,
+    "periods": 1998,
+    "policy": "FIFO",
+    "prio": 60,
+    "runmask": "0x8",
+    "setsched_rc": 0,
+    "uptime_s": 19.977
+   },
+   "cache_in_container": {
+    "dir_created": 0,
+    "dir_existed": 0,
+    "errno": 2,
+    "error": "No such file or directory",
+    "file_created": 0,
+    "file_existed": 0,
+    "path": "/telematics/v1/cache.dat",
+    "where": "mkdir telematics"
+   },
+   "case": "7-rc3-m8",
+   "configured": {
+    "args": [
+     "--port",
+     "18080",
+     "--worker",
+     "on",
+     "--worker-prio",
+     "60",
+     "--worker-period-us",
+     "10000",
+     "--worker-busy-us",
+     "3500",
+     "--selftest-prio-70"
+    ],
+    "command": [
+     "/telematics_agent"
+    ],
+    "cpu_affinity": "0x8",
+    "image": "local/telematics-agent-150rc3:1.5.0-rc3",
+    "run_as_user": 10
+   },
+   "d_selftest_prio70": {
+    "error": "Operation not permitted",
+    "rc": 1,
+    "run": true
+   },
+   "e_stop": {
+    "containers_or_pods_with_prefix_after": [],
+    "pid_gone": true,
+    "state_after_stop": "Exited",
+    "stop_exit": 0,
+    "telematics_agent_processes_after": ""
+   },
+   "host_data_unchanged_by_case": true,
+   "observed_vs_expected": {
+    "all_threads_runmask_equals_configured_mask": true,
+    "process_gone_after_stop": true,
+    "selftest_prio70_EPERM": true,
+    "uid_is_10": true,
+    "worker_thread_fifo_60": true
+   },
+   "pid": 45801498,
+   "pod_ip": "172.17.0.8",
+   "route": "native root on the target -> pod IP:18080 (curl), A7 N1 route",
+   "start": [
+    "start exit=0"
+   ],
+   "state_after_start": "state=Running"
+  }
+ ],
+ "class": "functional only (no timing, no lka_steer)",
+ "final_cleanup_leftovers": [
+  ""
+ ],
+ "generated_by": "scripts/a9-summary.py",
+ "inputs_sha256": {
+  "results/raw/a9/a9-20261203T202029/1-140/after.txt": "fadfaa8c9f03a2f655368c45a5d0b224fc0d4528d38037086eeb14d7586409a7",
+  "results/raw/a9/a9-20261203T202029/1-140/config.json": "b7e8a345d1afdcd891cf80c979c578a9691d62735bc7ee4d8f30610351acbb4a",
+  "results/raw/a9/a9-20261203T202029/1-140/ctr-status.json": "788377da4de3308bd2a5557747ccb3a145567bd0f48329ad60728d8e962db3d9",
+  "results/raw/a9/a9-20261203T202029/1-140/health-0.txt": "28186992d5d77b7ba9d6b55225c4e6a8cbd5d3c13eafe6efb644878badffa0f3",
+  "results/raw/a9/a9-20261203T202029/1-140/health-20.txt": "dcb008391323506e09f0a16d1e7bbce843303c72e37061f16fcb68a184bcab34",
+  "results/raw/a9/a9-20261203T202029/1-140/hostdata-after.txt": "c9881a9a6188ea0139302e23a539e6812fa232db5865a9c2943f3deaa7e244c4",
+  "results/raw/a9/a9-20261203T202029/1-140/hostdata-before.txt": "c9881a9a6188ea0139302e23a539e6812fa232db5865a9c2943f3deaa7e244c4",
+  "results/raw/a9/a9-20261203T202029/1-140/ids.txt": "93ae9d6deea5cee0d767cf2b9126fe01c8a8c127ff2ea5ea1abd581b267d4801",
+  "results/raw/a9/a9-20261203T202029/1-140/notfound.txt": "2272f9ae6ad2d2c56ccf59414cd77402733ce144282bc07407e8ef279c76af04",
+  "results/raw/a9/a9-20261203T202029/1-140/pid-after-stop.txt": "a3c926744ab36fea5966d1630b4a7ef6be9b1fc77ce766ac12951df61ea14840",
+  "results/raw/a9/a9-20261203T202029/1-140/pidin-threads.txt": "477cb08cb8cf84dbb6b5c4638dac21e35662772a883c4432d441a206a68ec1b7",
+  "results/raw/a9/a9-20261203T202029/1-140/pidin-uid.txt": "d9284f40a89605f5e0474c2cd8def415bd3013883dd7ecfc1668a9b9aa97c988",
+  "results/raw/a9/a9-20261203T202029/1-140/result.txt": "16596916b3383e9b8a0f6ff6224669be151ba65f6ce3024f0ac36f7965e44810",
+  "results/raw/a9/a9-20261203T202029/1-140/start.txt": "fdbd3d64c2ac865a7955f5721a136809336f87eb4e9524f7a8d488cabdd69caf",
+  "results/raw/a9/a9-20261203T202029/1-140/state.txt": "d3bb45183e7fc62c9e7bb822e1b1e68b25623295d9b52f4fbcc43897d035d98a",
+  "results/raw/a9/a9-20261203T202029/1-140/stop.txt": "64d7cee79aa5d4839c6b6e98dab47db1d8cfd27d0f6ac2f0663981c42c884427",
+  "results/raw/a9/a9-20261203T202029/1-140/version.txt": "34a30debd071c8b04c8b3b71ee90f634c6e4c201792b3374bfd7e4301ffc0692",
+  "results/raw/a9/a9-20261203T202029/2-150/after.txt": "5dd6b31e64af05472decdeabf1433ef968748d8dfaeea0dc4d4b56f9aaf9809f",
+  "results/raw/a9/a9-20261203T202029/2-150/config.json": "1d27f8003531f53501b5474584cffa35bccac74cef624791d061b65b45391925",
+  "results/raw/a9/a9-20261203T202029/2-150/ctr-status.json": "23545d54be8e0b7fa37c7840a4a8ae2bb4cb7f5ce7df10c59c5dc9d232fccdaa",
+  "results/raw/a9/a9-20261203T202029/2-150/health-0.txt": "5118999cc8b7a45ced43318dc8291ae757f585be7572584c55b185dc09888b08",
+  "results/raw/a9/a9-20261203T202029/2-150/health-20.txt": "f3851d6315d2f6433bd401b38f626283771b6f0b05fb5d798ef0a9c14c5a3eeb",
+  "results/raw/a9/a9-20261203T202029/2-150/hostdata-after.txt": "c9881a9a6188ea0139302e23a539e6812fa232db5865a9c2943f3deaa7e244c4",
+  "results/raw/a9/a9-20261203T202029/2-150/hostdata-before.txt": "c9881a9a6188ea0139302e23a539e6812fa232db5865a9c2943f3deaa7e244c4",
+  "results/raw/a9/a9-20261203T202029/2-150/ids.txt": "b27845979c998b744d05802da7594dc1ae90c63c53a0cf449362105773756f62",
+  "results/raw/a9/a9-20261203T202029/2-150/notfound.txt": "2272f9ae6ad2d2c56ccf59414cd77402733ce144282bc07407e8ef279c76af04",
+  "results/raw/a9/a9-20261203T202029/2-150/pid-after-stop.txt": "a3c926744ab36fea5966d1630b4a7ef6be9b1fc77ce766ac12951df61ea14840",
+  "results/raw/a9/a9-20261203T202029/2-150/pidin-threads.txt": "a8439793f21f6ef7e92b23958ec6dec14d54db1fd6c160c8179244ec1f15ad75",
+  "results/raw/a9/a9-20261203T202029/2-150/pidin-uid.txt": "0216e04db0ed466a0dfc16618a0804e95c141da1c92040e5704aa8f16f7d6d5b",
+  "results/raw/a9/a9-20261203T202029/2-150/result.txt": "16596916b3383e9b8a0f6ff6224669be151ba65f6ce3024f0ac36f7965e44810",
+  "results/raw/a9/a9-20261203T202029/2-150/start.txt": "fdbd3d64c2ac865a7955f5721a136809336f87eb4e9524f7a8d488cabdd69caf",
+  "results/raw/a9/a9-20261203T202029/2-150/state.txt": "d3bb45183e7fc62c9e7bb822e1b1e68b25623295d9b52f4fbcc43897d035d98a",
+  "results/raw/a9/a9-20261203T202029/2-150/stop.txt": "64d7cee79aa5d4839c6b6e98dab47db1d8cfd27d0f6ac2f0663981c42c884427",
+  "results/raw/a9/a9-20261203T202029/2-150/version.txt": "6967be01106a8e9e484fec8124a2fd8be56be72fe8e9166d04f54a9e57f9a004",
+  "results/raw/a9/a9-20261203T202029/3-140-again/after.txt": "62a3f759b112ef3b5f6d89a4457a3e8625859114887995a96401ea36abcbf3ff",
+  "results/raw/a9/a9-20261203T202029/3-140-again/config.json": "cc4b506fd821cad82a0f2b97f5536d045a5dea69c9725e448e3dbe36c183b201",
+  "results/raw/a9/a9-20261203T202029/3-140-again/ctr-status.json": "b871195e1d84494057f11fb079ccd14bd743da1f3c9b36e1ca3b2d1ed581d811",
+  "results/raw/a9/a9-20261203T202029/3-140-again/health-0.txt": "44689039a780cc9a7d856d6c4ecdc662801cb57e9655d3e7136f0fa3225f9412",
+  "results/raw/a9/a9-20261203T202029/3-140-again/health-20.txt": "e1361791b4e8087ce0296a37fa6f9423b392d86adb00856b73c78090886d2b2a",
+  "results/raw/a9/a9-20261203T202029/3-140-again/hostdata-after.txt": "c9881a9a6188ea0139302e23a539e6812fa232db5865a9c2943f3deaa7e244c4",
+  "results/raw/a9/a9-20261203T202029/3-140-again/hostdata-before.txt": "c9881a9a6188ea0139302e23a539e6812fa232db5865a9c2943f3deaa7e244c4",
+  "results/raw/a9/a9-20261203T202029/3-140-again/ids.txt": "ea7cb4f1d6ee3e031ff0010138cc52f2ced70e3061a495b522cca8e749de6566",
+  "results/raw/a9/a9-20261203T202029/3-140-again/notfound.txt": "2272f9ae6ad2d2c56ccf59414cd77402733ce144282bc07407e8ef279c76af04",
+  "results/raw/a9/a9-20261203T202029/3-140-again/pid-after-stop.txt": "a3c926744ab36fea5966d1630b4a7ef6be9b1fc77ce766ac12951df61ea14840",
+  "results/raw/a9/a9-20261203T202029/3-140-again/pidin-threads.txt": "4140b442958fa2f238ea4d7f137bb6d8bcd5d2f2e7fd54fc6508ed7e7db49b88",
+  "results/raw/a9/a9-20261203T202029/3-140-again/pidin-uid.txt": "4d58b6e80cfeeb6dbfe77086014cb8ddd7c2b4b340bdefd64f7d64acc5b40c7e",
+  "results/raw/a9/a9-20261203T202029/3-140-again/result.txt": "16596916b3383e9b8a0f6ff6224669be151ba65f6ce3024f0ac36f7965e44810",
+  "results/raw/a9/a9-20261203T202029/3-140-again/start.txt": "fdbd3d64c2ac865a7955f5721a136809336f87eb4e9524f7a8d488cabdd69caf",
+  "results/raw/a9/a9-20261203T202029/3-140-again/state.txt": "d3bb45183e7fc62c9e7bb822e1b1e68b25623295d9b52f4fbcc43897d035d98a",
+  "results/raw/a9/a9-20261203T202029/3-140-again/stop.txt": "64d7cee79aa5d4839c6b6e98dab47db1d8cfd27d0f6ac2f0663981c42c884427",
+  "results/raw/a9/a9-20261203T202029/3-140-again/version.txt": "34a30debd071c8b04c8b3b71ee90f634c6e4c201792b3374bfd7e4301ffc0692",
+  "results/raw/a9/a9-20261203T202029/4-rc2-m2/after.txt": "8e57a5dd9f6bdd137d7126effb51f45bfd27d4d1721711594df9f7085b028c8c",
+  "results/raw/a9/a9-20261203T202029/4-rc2-m2/config.json": "8ee78377a1560d4b0924c9e775fbc0379096524275cc1f28394282237787cf2b",
+  "results/raw/a9/a9-20261203T202029/4-rc2-m2/ctr-status.json": "11736a17c55aeb3932428f158843ef12b452c60a4ca407a6b7379dd76ef3106a",
+  "results/raw/a9/a9-20261203T202029/4-rc2-m2/health-0.txt": "dfc18701dcc4401fd9ab75a4624b7ca413890b964c4d0b6ba12406c714a5eb64",
+  "results/raw/a9/a9-20261203T202029/4-rc2-m2/health-20.txt": "cca02fd69db32413466bb88aa1c5754a81ac1f25a3a7ab0d1e74bd649c981b08",
+  "results/raw/a9/a9-20261203T202029/4-rc2-m2/hostdata-after.txt": "c9881a9a6188ea0139302e23a539e6812fa232db5865a9c2943f3deaa7e244c4",
+  "results/raw/a9/a9-20261203T202029/4-rc2-m2/hostdata-before.txt": "c9881a9a6188ea0139302e23a539e6812fa232db5865a9c2943f3deaa7e244c4",
+  "results/raw/a9/a9-20261203T202029/4-rc2-m2/ids.txt": "a6896cdd0180dbc91ef38a5a8d604846ec209ee7f3ba50d9b01a6f626a780df8",
+  "results/raw/a9/a9-20261203T202029/4-rc2-m2/notfound.txt": "2272f9ae6ad2d2c56ccf59414cd77402733ce144282bc07407e8ef279c76af04",
+  "results/raw/a9/a9-20261203T202029/4-rc2-m2/pid-after-stop.txt": "a3c926744ab36fea5966d1630b4a7ef6be9b1fc77ce766ac12951df61ea14840",
+  "results/raw/a9/a9-20261203T202029/4-rc2-m2/pidin-threads.txt": "0f5c606b0fbb9b54b63523ed249867b937904fa4969735b252b0e26af7207b03",
+  "results/raw/a9/a9-20261203T202029/4-rc2-m2/pidin-uid.txt": "bfcf2395a184f818bb812bb70e8e198331bc7bd8e3c9b54fb9156cda9cb1e527",
+  "results/raw/a9/a9-20261203T202029/4-rc2-m2/result.txt": "16596916b3383e9b8a0f6ff6224669be151ba65f6ce3024f0ac36f7965e44810",
+  "results/raw/a9/a9-20261203T202029/4-rc2-m2/start.txt": "fdbd3d64c2ac865a7955f5721a136809336f87eb4e9524f7a8d488cabdd69caf",
+  "results/raw/a9/a9-20261203T202029/4-rc2-m2/state.txt": "d3bb45183e7fc62c9e7bb822e1b1e68b25623295d9b52f4fbcc43897d035d98a",
+  "results/raw/a9/a9-20261203T202029/4-rc2-m2/stop.txt": "64d7cee79aa5d4839c6b6e98dab47db1d8cfd27d0f6ac2f0663981c42c884427",
+  "results/raw/a9/a9-20261203T202029/4-rc2-m2/version.txt": "ee94fee3243b87030ff30d1e4be51caad9b4429e0fa8badc6df6132832bfbf9e",
+  "results/raw/a9/a9-20261203T202029/5-rc2-m8/after.txt": "1e5fa5212618e89c6d23ca7f578089f48152d469b4a0d5f97d42576db9532009",
+  "results/raw/a9/a9-20261203T202029/5-rc2-m8/config.json": "5a25915125a9a16d2ab100c36035a7cbecc229689c70ccf5adff295bd41f945d",
+  "results/raw/a9/a9-20261203T202029/5-rc2-m8/ctr-status.json": "19634a87c7fc1964471e67ab6cdbe122f20231d975eff2d52aa0c8ee745acf8e",
+  "results/raw/a9/a9-20261203T202029/5-rc2-m8/health-0.txt": "ab02e3e39dd22228ebaf6b0e11997278b4951ddc8bec0f1c0531ed24fe33f19c",
+  "results/raw/a9/a9-20261203T202029/5-rc2-m8/health-20.txt": "529f9e318092c661d9f7a6d8ed5c38987478826a36d748f5d301d2852307bfcd",
+  "results/raw/a9/a9-20261203T202029/5-rc2-m8/hostdata-after.txt": "c9881a9a6188ea0139302e23a539e6812fa232db5865a9c2943f3deaa7e244c4",
+  "results/raw/a9/a9-20261203T202029/5-rc2-m8/hostdata-before.txt": "c9881a9a6188ea0139302e23a539e6812fa232db5865a9c2943f3deaa7e244c4",
+  "results/raw/a9/a9-20261203T202029/5-rc2-m8/ids.txt": "9b643364828c22934ad4aa0fc39804e1f460ef5d5ae43edae2132b80abb39f8e",
+  "results/raw/a9/a9-20261203T202029/5-rc2-m8/notfound.txt": "2272f9ae6ad2d2c56ccf59414cd77402733ce144282bc07407e8ef279c76af04",
+  "results/raw/a9/a9-20261203T202029/5-rc2-m8/pid-after-stop.txt": "a3c926744ab36fea5966d1630b4a7ef6be9b1fc77ce766ac12951df61ea14840",
+  "results/raw/a9/a9-20261203T202029/5-rc2-m8/pidin-threads.txt": "324d83f276be81f9a9beeb069d5b8c71324ae069af38018a170326c9d13acccf",
+  "results/raw/a9/a9-20261203T202029/5-rc2-m8/pidin-uid.txt": "d22f951dd4b132143bfacc777833e16facbefde53edab29de114850a68ce0bb4",
+  "results/raw/a9/a9-20261203T202029/5-rc2-m8/result.txt": "16596916b3383e9b8a0f6ff6224669be151ba65f6ce3024f0ac36f7965e44810",
+  "results/raw/a9/a9-20261203T202029/5-rc2-m8/start.txt": "fdbd3d64c2ac865a7955f5721a136809336f87eb4e9524f7a8d488cabdd69caf",
+  "results/raw/a9/a9-20261203T202029/5-rc2-m8/state.txt": "d3bb45183e7fc62c9e7bb822e1b1e68b25623295d9b52f4fbcc43897d035d98a",
+  "results/raw/a9/a9-20261203T202029/5-rc2-m8/stop.txt": "64d7cee79aa5d4839c6b6e98dab47db1d8cfd27d0f6ac2f0663981c42c884427",
+  "results/raw/a9/a9-20261203T202029/5-rc2-m8/version.txt": "ee94fee3243b87030ff30d1e4be51caad9b4429e0fa8badc6df6132832bfbf9e",
+  "results/raw/a9/a9-20261203T202029/6-rc3-m2/after.txt": "95e61b1313acb561a6777ff39c13f512ad520a75aa09f2940e0c510186376809",
+  "results/raw/a9/a9-20261203T202029/6-rc3-m2/config.json": "f592d15b82fbc7a6ef2f0a6179eb14b080a09088f9db28b426f8382378ffe81d",
+  "results/raw/a9/a9-20261203T202029/6-rc3-m2/ctr-status.json": "3e96614da4a5779dd200e28449094e63590e5f07ed9c598db9a46b37c973a90b",
+  "results/raw/a9/a9-20261203T202029/6-rc3-m2/health-0.txt": "d5f68b21c8995551091893caf34f44cf1260bc10ab1f3de98eaac6406f9c6b5d",
+  "results/raw/a9/a9-20261203T202029/6-rc3-m2/health-20.txt": "75344f2c66bfe961989a2c53b6912b45b6e9d71f35de6bac1a4b37a263963112",
+  "results/raw/a9/a9-20261203T202029/6-rc3-m2/hostdata-after.txt": "c9881a9a6188ea0139302e23a539e6812fa232db5865a9c2943f3deaa7e244c4",
+  "results/raw/a9/a9-20261203T202029/6-rc3-m2/hostdata-before.txt": "c9881a9a6188ea0139302e23a539e6812fa232db5865a9c2943f3deaa7e244c4",
+  "results/raw/a9/a9-20261203T202029/6-rc3-m2/ids.txt": "02c420e06dd11235f5a18f531e220b90504197030eb82f015762358dc046e2c9",
+  "results/raw/a9/a9-20261203T202029/6-rc3-m2/notfound.txt": "2272f9ae6ad2d2c56ccf59414cd77402733ce144282bc07407e8ef279c76af04",
+  "results/raw/a9/a9-20261203T202029/6-rc3-m2/pid-after-stop.txt": "a3c926744ab36fea5966d1630b4a7ef6be9b1fc77ce766ac12951df61ea14840",
+  "results/raw/a9/a9-20261203T202029/6-rc3-m2/pidin-threads.txt": "a60ac20676a19698490edc61099398f7a5e75b072c2661ffc3e4849169cdebf3",
+  "results/raw/a9/a9-20261203T202029/6-rc3-m2/pidin-uid.txt": "212ed9af68583b902e647427fa6b4b4aa866554411a05035c422e8908a918c2d",
+  "results/raw/a9/a9-20261203T202029/6-rc3-m2/result.txt": "16596916b3383e9b8a0f6ff6224669be151ba65f6ce3024f0ac36f7965e44810",
+  "results/raw/a9/a9-20261203T202029/6-rc3-m2/start.txt": "fdbd3d64c2ac865a7955f5721a136809336f87eb4e9524f7a8d488cabdd69caf",
+  "results/raw/a9/a9-20261203T202029/6-rc3-m2/state.txt": "d3bb45183e7fc62c9e7bb822e1b1e68b25623295d9b52f4fbcc43897d035d98a",
+  "results/raw/a9/a9-20261203T202029/6-rc3-m2/stop.txt": "64d7cee79aa5d4839c6b6e98dab47db1d8cfd27d0f6ac2f0663981c42c884427",
+  "results/raw/a9/a9-20261203T202029/6-rc3-m2/version.txt": "d80f771075563b56af0a14c2e84d8aa71de73f5b3cdfc126c1dc297f6b8b8de0",
+  "results/raw/a9/a9-20261203T202029/7-rc3-m8/after.txt": "55e298dec749fb71346174adb4c1565a9231f33a2d7f28999a7c7d7ae82a4221",
+  "results/raw/a9/a9-20261203T202029/7-rc3-m8/config.json": "3d5587b7f8f12bb9fdc89a928639ed35f15a0cff9e3b8cfc187da16e69bc73df",
+  "results/raw/a9/a9-20261203T202029/7-rc3-m8/ctr-status.json": "358fedac334e14e225680bbb96fe465fe655270f21a90bdd28dd1ea202a11daf",
+  "results/raw/a9/a9-20261203T202029/7-rc3-m8/health-0.txt": "1e221484d7b81a7f163a9340015276664a845e78b773c0a1e9775f104f25ded0",
+  "results/raw/a9/a9-20261203T202029/7-rc3-m8/health-20.txt": "0752a1aeeef7c090e2d05b4256b75e90537b731a5a5cc0a26e8fe2855b081543",
+  "results/raw/a9/a9-20261203T202029/7-rc3-m8/hostdata-after.txt": "c9881a9a6188ea0139302e23a539e6812fa232db5865a9c2943f3deaa7e244c4",
+  "results/raw/a9/a9-20261203T202029/7-rc3-m8/hostdata-before.txt": "c9881a9a6188ea0139302e23a539e6812fa232db5865a9c2943f3deaa7e244c4",
+  "results/raw/a9/a9-20261203T202029/7-rc3-m8/ids.txt": "a1f6dcc9d033caab1d1f11bb787165644513623fa2ac5cef96a14f1885bffcbc",
+  "results/raw/a9/a9-20261203T202029/7-rc3-m8/notfound.txt": "2272f9ae6ad2d2c56ccf59414cd77402733ce144282bc07407e8ef279c76af04",
+  "results/raw/a9/a9-20261203T202029/7-rc3-m8/pid-after-stop.txt": "a3c926744ab36fea5966d1630b4a7ef6be9b1fc77ce766ac12951df61ea14840",
+  "results/raw/a9/a9-20261203T202029/7-rc3-m8/pidin-threads.txt": "1102ac3b8598c39c45d377eb93d19dd2cf0fbeb7fdb23d47f9084fab480313ad",
+  "results/raw/a9/a9-20261203T202029/7-rc3-m8/pidin-uid.txt": "6eb29c5190c7d11aaf821282140a280e68a474a0511f029526d684228d966fe8",
+  "results/raw/a9/a9-20261203T202029/7-rc3-m8/result.txt": "16596916b3383e9b8a0f6ff6224669be151ba65f6ce3024f0ac36f7965e44810",
+  "results/raw/a9/a9-20261203T202029/7-rc3-m8/start.txt": "fdbd3d64c2ac865a7955f5721a136809336f87eb4e9524f7a8d488cabdd69caf",
+  "results/raw/a9/a9-20261203T202029/7-rc3-m8/state.txt": "d3bb45183e7fc62c9e7bb822e1b1e68b25623295d9b52f4fbcc43897d035d98a",
+  "results/raw/a9/a9-20261203T202029/7-rc3-m8/stop.txt": "64d7cee79aa5d4839c6b6e98dab47db1d8cfd27d0f6ac2f0663981c42c884427",
+  "results/raw/a9/a9-20261203T202029/7-rc3-m8/version.txt": "d80f771075563b56af0a14c2e84d8aa71de73f5b3cdfc126c1dc297f6b8b8de0",
+  "results/raw/a9/a9-20261203T202029/pin-verdict.txt": "4f2b6414e0cba05d4ff45eee46b530c98a412d899f8bd72ace17f1ef096adc33"
+ },
+ "pin_verdict_recorded": "TIMING-READY",
+ "raw_run": "a9-20261203T202029"
+}

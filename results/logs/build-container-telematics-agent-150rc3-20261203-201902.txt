@@ -1,0 +1,85 @@
+# build-container-image.sh 2026-12-03T20:19:02+05:30 args=telematics-agent-150rc3
+# build-container-image telematics-agent-150rc3 20261203-201902 rebuild=0
+def: name=telematics-agent-150rc3 source=workloads/telematics-agent/variants/v150rc3.c binary=telematics_agent entrypoint=/telematics_agent tag=1.5.0-rc3 image_ref=local/telematics-agent-150rc3:1.5.0-rc3 link=dynamic-sdp link_libs=-lsocket
++ qcc -V gcc_ntox86_64 -Wall -Wextra -Werror -o build/images/stage/telematics-agent-150rc3/telematics_agent workloads/telematics-agent/variants/v150rc3.c -lsocket
+dynamic binary: interpreter=/usr/lib/ldqnx-64.so.2 needed=libsocket.so.4,libc.so.6,libgcc_s.so.1
+layout: SDP libraries in /proc/boot + symlink /usr/lib/ldqnx-64.so.2 -> /proc/boot/ldqnx-64.so.2
+sdp libraries: [{"name": "ldqnx-64.so.2", "sha256": "2000134515a6e1629392084dd8df82bf8cd6104ab78d673e8098e21d3ce883a2", "source": "x86_64/usr/lib/ldqnx-64.so.2"}, {"name": "libsocket.so.4", "sha256": "906b06576c370e42f75e598d4313dea3ae818ca644eaa8f86876d0bb1c909117", "source": "x86_64/lib/libsocket.so.4"}, {"name": "libc.so.6", "sha256": "45462065828552373a22cbbe31bb2909c8b79358c19c82386224ba6e35ff97b0", "source": "x86_64/lib/libc.so.6"}, {"name": "libgcc_s.so.1", "sha256": "1714e97493c6327b2ca2d4435e238a5b58ed31b1769211b79daf0a029a55f65a", "source": "x86_64/lib/libgcc_s.so.1"}]
+rootfs tar:
+  drwxr-xr-x 0/0               0 1970-01-01 05:30 ./
+  drwxr-xr-x 0/0               0 1970-01-01 05:30 ./proc/
+  drwxr-xr-x 0/0               0 1970-01-01 05:30 ./proc/boot/
+  -rwxr-xr-x 0/0          306824 1970-01-01 05:30 ./proc/boot/ldqnx-64.so.2
+  -rwxr-xr-x 0/0         1040240 1970-01-01 05:30 ./proc/boot/libc.so.6
+  -rwxr-xr-x 0/0          564856 1970-01-01 05:30 ./proc/boot/libgcc_s.so.1
+  -rwxr-xr-x 0/0          337488 1970-01-01 05:30 ./proc/boot/libsocket.so.4
+  -rwxr-xr-x 0/0           28320 1970-01-01 05:30 ./telematics_agent
+  drwxr-xr-x 0/0               0 1970-01-01 05:30 ./usr/
+  drwxr-xr-x 0/0               0 1970-01-01 05:30 ./usr/lib/
+  lrwxrwxrwx 0/0               0 1970-01-01 05:30 ./usr/lib/ldqnx-64.so.2 -> /proc/boot/ldqnx-64.so.2
++ docker import --platform linux/amd64 --change 'ENTRYPOINT ["/telematics_agent"]' rootfs.tar local/telematics-agent-150rc3:1.5.0-rc3
+sha256:3d179a726bce5c7e0d72aa033fbee08f8304b8012ea5b23f6000f66bfee4342f
++ docker save local/telematics-agent-150rc3:1.5.0-rc3 -o build/images/telematics-agent-150rc3-1.5.0-rc3.tar
+archive checks: config blob name == its sha256; one layer; diffID == rootfs tar sha256; RepoTags has local/telematics-agent-150rc3:1.5.0-rc3: OK
+lock diff (workloads/images.lock.json):
+  --- <HOME>/ballast/build/images/stage/telematics-agent-150rc3/lock.before.json	2026-12-03 20:19:03.382980543 +0530
+  +++ <HOME>/ballast/workloads/images.lock.json	2026-12-03 20:19:03.396601329 +0530
+  @@ -333,6 +333,56 @@
+         "source": "workloads/telematics-agent/variants/v150rc2.c",
+         "source_commit": "2c52f98bbc10561971bd3f997124fa11aa8cac3f",
+         "source_sha256": "5921839b49d9ad46b7e676319b8515e66a9de3048a5dc4e6a067db2f52108bbc"
+  +    },
+  +    "telematics-agent-150rc3": {
+  +      "archive": "telematics-agent-150rc3-1.5.0-rc3.tar",
+  +      "archive_sha256": "86e6ebca9bb6f15e4706ec78a77031549a5c400457fca7370190b05e1785c590",
+  +      "binary": "telematics_agent",
+  +      "binary_sha256": "923f99d195accec80634af3e3e59a880ed66059ba164d2e1cf3dc1f6004e893b",
+  +      "built_at": "2026-12-03T20:19:03+05:30",
+  +      "compiler": "ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0",
+  +      "docker_tag": "local/telematics-agent-150rc3:1.5.0-rc3",
+  +      "entrypoint": "/telematics_agent",
+  +      "image_created": "2026-12-03T20:19:03.196702689+05:30",
+  +      "image_id": "sha256:fca31f59a9c2a7841f673cd95096a6a6ad9a4f991a6b91f9a8d95db4985dfe7b",
+  +      "image_ref": "local/telematics-agent-150rc3:1.5.0-rc3",
+  +      "interp_symlink": true,
+  +      "interpreter": "/usr/lib/ldqnx-64.so.2",
+  +      "layer_diff_id": "sha256:6967641ed1d88e4a028817d4affc085e723d5de5bea6bef3f57c477f802d8650",
+  +      "link": "dynamic-sdp",
+  +      "link_libs": "-lsocket",
+  +      "manifest_digest": "sha256:3d179a726bce5c7e0d72aa033fbee08f8304b8012ea5b23f6000f66bfee4342f",
+  +      "needed": [
+  +        "libsocket.so.4",
+  +        "libc.so.6",
+  +        "libgcc_s.so.1"
+  +      ],
+  +      "rootfs_tar_sha256": "6967641ed1d88e4a028817d4affc085e723d5de5bea6bef3f57c477f802d8650",
+  +      "sdp_libs": [
+  +        {
+  +          "name": "ldqnx-64.so.2",
+  +          "sha256": "2000134515a6e1629392084dd8df82bf8cd6104ab78d673e8098e21d3ce883a2",
+  +          "source": "x86_64/usr/lib/ldqnx-64.so.2"
+  +        },
+  +        {
+  +          "name": "libsocket.so.4",
+  +          "sha256": "906b06576c370e42f75e598d4313dea3ae818ca644eaa8f86876d0bb1c909117",
+  +          "source": "x86_64/lib/libsocket.so.4"
+  +        },
+  +        {
+  +          "name": "libc.so.6",
+  +          "sha256": "45462065828552373a22cbbe31bb2909c8b79358c19c82386224ba6e35ff97b0",
+  +          "source": "x86_64/lib/libc.so.6"
+  +        },
+  +        {
+  +          "name": "libgcc_s.so.1",
+  +          "sha256": "1714e97493c6327b2ca2d4435e238a5b58ed31b1769211b79daf0a029a55f65a",
+  +          "source": "x86_64/lib/libgcc_s.so.1"
+  +        }
+  +      ],
+  +      "source": "workloads/telematics-agent/variants/v150rc3.c",
+  +      "source_commit": "2c52f98bbc10561971bd3f997124fa11aa8cac3f",
+  +      "source_sha256": "f351fc81cb1f5cd30b680c594c74a46cc87bc2e30b085147d53d586b0bbb091b"
+       }
+     },
+     "schema": 1
+docker tag created/updated on the host: local/telematics-agent-150rc3:1.5.0-rc3 (sha256:3d179a726bce5c7e0d72aa033fbee08f8304b8012ea5b23f6000f66bfee4342f)
+BUILT telematics-agent-150rc3: build/images/telematics-agent-150rc3-1.5.0-rc3.tar sha256 86e6ebca9bb6f15e4706ec78a77031549a5c400457fca7370190b05e1785c590; image_id sha256:fca31f59a9c2a7841f673cd95096a6a6ad9a4f991a6b91f9a8d95db4985dfe7b; log results/logs/build-container-telematics-agent-150rc3-20261203-201902.txt

@@ -1,0 +1,57 @@
+# A9 functional validation a9-20261203T202029 2026-12-03T20:20:29+05:30; boot ae5cd1ceb712950323c4367a2e060e74
+pin verify (recorded; functional run): TIMING-READY (results/logs/pin-20261203-202029-verify-51337.txt)
+
+== case 1-140: variant 140 mask 0x8 2026-12-03T20:20:29+05:30
+container ballast-a9-ta140-m8
+start exit=0
+state=Running
+pid=38748186 pod_ip=172.17.0.2
+case 1-140 done: stop exit=0 state_after_stop=Exited 
+
+== case 2-150: variant 150 mask 0x8 2026-12-03T20:20:53+05:30
+container ballast-a9-ta150-m8
+start exit=0
+state=Running
+pid=39923738 pod_ip=172.17.0.3
+case 2-150 done: stop exit=0 state_after_stop=Exited 
+
+== case 3-140-again: variant 140 mask 0x8 2026-12-03T20:21:18+05:30
+container ballast-a9-ta140-m8
+start exit=0
+state=Running
+pid=41099290 pod_ip=172.17.0.4
+case 3-140-again done: stop exit=0 state_after_stop=Exited 
+
+== case 4-rc2-m2: variant 150rc2 mask 0x2 2026-12-03T20:21:42+05:30
+container ballast-a9-ta150rc2-m2
+start exit=0
+state=Running
+pid=42274842 pod_ip=172.17.0.5
+case 4-rc2-m2 done: stop exit=0 state_after_stop=Exited 
+
+== case 5-rc2-m8: variant 150rc2 mask 0x8 2026-12-03T20:22:06+05:30
+container ballast-a9-ta150rc2-m8
+start exit=0
+state=Running
+pid=43450394 pod_ip=172.17.0.6
+case 5-rc2-m8 done: stop exit=0 state_after_stop=Exited 
+
+== case 6-rc3-m2: variant 150rc3 mask 0x2 2026-12-03T20:22:31+05:30
+container ballast-a9-ta150rc3-m2
+start exit=0
+state=Running
+pid=44625946 pod_ip=172.17.0.7
+case 6-rc3-m2 done: stop exit=0 state_after_stop=Exited 
+
+== case 7-rc3-m8: variant 150rc3 mask 0x8 2026-12-03T20:22:55+05:30
+container ballast-a9-ta150rc3-m8
+start exit=0
+state=Running
+pid=45801498 pod_ip=172.17.0.8
+case 7-rc3-m8 done: stop exit=0 state_after_stop=Exited 
+raw results/raw/a9/a9-20261203T202029
+-- a7 cleanup: containers=() pods=() staged=14
+-- a7 leftovers (prefix ballast-a9-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+a9-validate a9-20261203T202029 done exit=0

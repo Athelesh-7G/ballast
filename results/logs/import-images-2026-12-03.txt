@@ -1,0 +1,37 @@
+# import-images.sh 2026-12-03T20:19:39+05:30 args=telematics-agent-140 telematics-agent-150 telematics-agent-150rc2 telematics-agent-150rc3
+# lock=workloads/images.lock.json verify_only=0 selection=telematics-agent-140 telematics-agent-150 telematics-agent-150rc2 telematics-agent-150rc3
+== telematics-agent-140: local/telematics-agent-140:1.4.0 (archive telematics-agent-140-1.4.0.tar, image_id sha256:977ba8d40dd748d2db57f0693f5522996b0f07039a5220c829e29db96b8a6383)
+   local archive sha256 OK (a872d738505685ad312d9e1f6a49287117c25db4017a90e2e2eeda08ad5554de)
+   absent on target (confirmed just now): importing
+   staged /data/var/ballast_stage/telematics-agent-140-1.4.0.tar (sha256 verified on target)
+   qcmctl image import exit=0: sha256:977ba8d40dd748d2db57f0693f5522996b0f07039a5220c829e29db96b8a6383
+   imported and verified (image_id sha256:977ba8d40dd748d2db57f0693f5522996b0f07039a5220c829e29db96b8a6383); staged archive deleted
+== telematics-agent-150: local/telematics-agent-150:1.5.0 (archive telematics-agent-150-1.5.0.tar, image_id sha256:5a677e1fdf90c1707d7568a48a52aa0500dfb47382f82f57e70fdbef35a4e432)
+   local archive sha256 OK (959f19c268f134d0b566c58d58ccb0753b86af9546f93822d23d13c5e4972505)
+   absent on target (confirmed just now): importing
+   staged /data/var/ballast_stage/telematics-agent-150-1.5.0.tar (sha256 verified on target)
+   qcmctl image import exit=0: sha256:5a677e1fdf90c1707d7568a48a52aa0500dfb47382f82f57e70fdbef35a4e432
+   imported and verified (image_id sha256:5a677e1fdf90c1707d7568a48a52aa0500dfb47382f82f57e70fdbef35a4e432); staged archive deleted
+== telematics-agent-150rc2: local/telematics-agent-150rc2:1.5.0-rc2 (archive telematics-agent-150rc2-1.5.0-rc2.tar, image_id sha256:b57ba9b88617ae09f32c169c5fbe024f6b3c5de41787e55284e74bd9527137d6)
+   local archive sha256 OK (91eb28a78f0896b15788045ac6e7891c90ca551dfd10d16654b623d5f6bcefe1)
+   absent on target (confirmed just now): importing
+   staged /data/var/ballast_stage/telematics-agent-150rc2-1.5.0-rc2.tar (sha256 verified on target)
+   qcmctl image import exit=0: sha256:b57ba9b88617ae09f32c169c5fbe024f6b3c5de41787e55284e74bd9527137d6
+   imported and verified (image_id sha256:b57ba9b88617ae09f32c169c5fbe024f6b3c5de41787e55284e74bd9527137d6); staged archive deleted
+== telematics-agent-150rc3: local/telematics-agent-150rc3:1.5.0-rc3 (archive telematics-agent-150rc3-1.5.0-rc3.tar, image_id sha256:fca31f59a9c2a7841f673cd95096a6a6ad9a4f991a6b91f9a8d95db4985dfe7b)
+   local archive sha256 OK (86e6ebca9bb6f15e4706ec78a77031549a5c400457fca7370190b05e1785c590)
+   absent on target (confirmed just now): importing
+   staged /data/var/ballast_stage/telematics-agent-150rc3-1.5.0-rc3.tar (sha256 verified on target)
+   qcmctl image import exit=0: sha256:fca31f59a9c2a7841f673cd95096a6a6ad9a4f991a6b91f9a8d95db4985dfe7b
+   imported and verified (image_id sha256:fca31f59a9c2a7841f673cd95096a6a6ad9a4f991a6b91f9a8d95db4985dfe7b); staged archive deleted
+# import-images.sh 2026-12-03T20:19:43+05:30 args=--verify-only telematics-agent-140 telematics-agent-150 telematics-agent-150rc2 telematics-agent-150rc3
+# lock=workloads/images.lock.json verify_only=1 selection=telematics-agent-140 telematics-agent-150 telematics-agent-150rc2 telematics-agent-150rc3
+== telematics-agent-140: local/telematics-agent-140:1.4.0 (archive telematics-agent-140-1.4.0.tar, image_id sha256:977ba8d40dd748d2db57f0693f5522996b0f07039a5220c829e29db96b8a6383)
+   local archive: ok; target: match
+== telematics-agent-150: local/telematics-agent-150:1.5.0 (archive telematics-agent-150-1.5.0.tar, image_id sha256:5a677e1fdf90c1707d7568a48a52aa0500dfb47382f82f57e70fdbef35a4e432)
+   local archive: ok; target: match
+== telematics-agent-150rc2: local/telematics-agent-150rc2:1.5.0-rc2 (archive telematics-agent-150rc2-1.5.0-rc2.tar, image_id sha256:b57ba9b88617ae09f32c169c5fbe024f6b3c5de41787e55284e74bd9527137d6)
+   local archive: ok; target: match
+== telematics-agent-150rc3: local/telematics-agent-150rc3:1.5.0-rc3 (archive telematics-agent-150rc3-1.5.0-rc3.tar, image_id sha256:fca31f59a9c2a7841f673cd95096a6a6ad9a4f991a6b91f9a8d95db4985dfe7b)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
