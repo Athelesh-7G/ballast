@@ -174,7 +174,7 @@ Every event is delivered with `now_us`. Additions to the event list of the promp
 | `stop_graceful` | ROLLBACK | `stop_grace_ms` | `out=1, running=0` graceful_done; `out=1, running=1` failed/mismatch; `out=2` failed/error |
 | `stop_forced` | ROLLBACK | `stop_forced_timeout_ms` | `out=1, running=0` done; `out=1, running=1` failed/mismatch; `out=2` failed/error |
 
-Any other `out` value is **invalid**: the completion is ignored with `NOTE invalid_completion` (§12.4) and the action stays outstanding.
+Any other `out` value is **invalid**: the completion is ignored with `NOTE invalid_completion` (§12.4) and the action stays outstanding. Likewise, for `start`, `stop_graceful` and `stop_forced` with `out=1`, a `running` value other than 0 or 1 is invalid (the action stays outstanding and its deadline resolves it). In a `CHECK` event a check result is ok only if it equals 1; any other value is a failed check (fail closed).
 
 **Route-operation ordering contract (rev 3 R4; obligation on the step D proxy adapter, Q-18).** Every route operation (switch and restore) carries its `aid`. The proxy applies route operations in `aid` order and rejects an operation whose `aid` is lower than one it already applied, so a delayed switch can never override a later restore. The core guarantees that a restore is always issued after, and therefore with a higher `aid` than, any switch of the same transaction, and that a switch completion arriving after the rollback began is ignored (abandoned action, §12.3).
 
@@ -246,7 +246,7 @@ Notation: `F` = a forward state with an in-progress forward action (IMPORT, STAG
 | T-60 | any | `SMP`/`MODE` stale, future, invalid or not subscribed (§9.3) | ignored-event `J NOTE stale_sample|future_timestamp|invalid_sample|not_subscribed|mode_stale` | same | prompt S3; §4A.8 (last fresh never moves backwards) |
 | T-61 | any | `CMP` not processed (§12.3 classification) | ignored-event `J NOTE <class>` | same | prompt S1 completion table; §7.2 helper generations ("an older generation is discarded") |
 | T-62 | any | `JD`/`JF` duplicate, unknown or conflicting (§12.5) | ignored-event `J NOTE duplicate_durable|unknown_record|conflicting_journal` | same | prompt S1; §7.1 append-only |
-| T-63 | any | `START` outside IDLE, `CHECK` outside CHECK-awaiting, a repeated `CUNAV`, an event in a state that does not use it | ignored-event `J NOTE busy|unexpected_event|duplicate_event` | same | prompt S1 (every ignored event gives a bounded NOTE) |
+| T-63 | any | `START` outside IDLE, `CHECK` outside CHECK-awaiting, a repeated `CUNAV`, `CUNAV` in a terminal state, an event in a state that does not use it (`TICK` is used in every state and is never ignored) | ignored-event `J NOTE busy|unexpected_event|duplicate_event` | same | prompt S1 (every ignored event gives a bounded NOTE) |
 | T-64 | any non-terminal | first `CUNAV` | `J NOTE containment_unavailable ref=0`; `containment_unavailable := 1` | same | §4A.7 "if containment is not available, step (1) is skipped"; rev 3 R2 |
 | T-65 | ROLLBACK or terminal | `JF` accepted | `J NOTE journal_failed ref=<rec>`; `journal_broken := 1` (no state change; act-first rollback continues) | same | §7.2 act-first; prompt S4 |
 | T-66 | any | the step would exceed `act_cap`, `TRANS_MAX` or `ACTION_MAX` | none: the step returns `E_CAPACITY` and the state is unchanged | same | prompt S3/S6 ("exceeding it fails closed") |
@@ -269,10 +269,10 @@ In every state, in this order; the first row that changes the state to ROLLBACK,
 2. effect deadlines: forward (T-19, T-38), COMMITTED remove (T-48), rollback items (T-50, T-51, T-53, T-54), in ascending `aid`;
 3. state rules:
    - CHECK: T-08, then T-07, then T-06 (the timeout wins over a restored mode at the same instant);
-   - START / PROMOTE in PRE_HOLD: T-13, then T-12;
+   - START in PRE_HOLD: T-13, then T-12;
    - VALIDATE: the rollback causes in the priority order of §7.4 (T-21 … T-25, T-33), then T-32, T-26/T-27, T-28, T-30/T-31;
-   - PROMOTE: T-39 (VALIDATE causes, priority order), then in DONE_WAIT T-40;
-   - WATCH: T-41, T-42, T-43, T-44 (priority order), then T-45, then T-46;
+   - PROMOTE: every rollback cause that applies in its phase (T-39's VALIDATE causes; T-13 in PRE_HOLD; T-40 in DONE_WAIT) in the one priority order of §7.4; then, in PRE_HOLD only, T-12 (a rollback cause always wins over emitting the switch, BI-8);
+   - WATCH: T-41, T-42, T-43, T-44 (priority order), then T-45, then: if all `s ∈ C` are PASS and `cpass_since = none`, `cpass_since := now` (the WATCH counterpart of T-28, §10), then T-46;
 4. ROLLBACK: the terminal check T-55/T-56 (also run after every processed rollback completion);
 5. terminal states: T-58.
 
@@ -469,7 +469,7 @@ At most **one** forward effect is outstanding at a time. Lifecycle: `INTENT(aid)
 
 An ignored event (T-59 … T-63, the classes above, a stale or invalid sample) produces **at most one** ignored-event NOTE per step (one event per step: the per-step cap is 1 by construction) and increments `ignored_events`. Only the first `ignored_note_cap` ignored-event NOTEs of a transaction are emitted; beyond the cap the NOTE is replaced by incrementing `ignored_suppressed`. Both counters appear in every terminal record (`ignored`, `suppressed`). Informational NOTEs (§5.2, T-02, T-12, T-27, T-30, T-32, T-45, T-48, T-55, T-58, T-64, T-65) are bounded by construction (edge-triggered, once each) and are not capped. Samples in ROLLBACK and terminal states are counted in `ignored_events` without a NOTE.
 
-NOTE `ref` values: completions `aid`; journal events `rec`; samples the signal id (functions `4 + fn`); `MODE` the `mode_seq`; time NOTEs 0.
+NOTE `ref` values: completions `aid`; journal events `rec`; samples the signal id (functions `4 + fn`; an unknown signal its `sig` value); `MODE` the `mode_seq`; time NOTEs 0; `START`, `CHECK` and `CUNAV` 0.
 
 ### 12.5 Journal events
 
@@ -523,7 +523,7 @@ ASCII, one line per item, each line ends with `\n`; tokens separated by one spac
 | effect | `AC n i EFF kind= tx= aid= deadline= arg=` |
 | report | `AC n i REPORT tx= what= rec=` |
 
-Value tokens: `-` for an absent signal, function or list; lists are comma-separated without spaces; `fn` fields print the function id.
+Value tokens: `-` for an absent signal, function or list; lists are comma-separated without spaces; `fn` fields print the function id. In an `EV` line a `sig` or `kind` value outside its enumeration (§3.1) is printed as its decimal number.
 
 ### 14.2 Example configuration (test values, `[ASSUMPTION]`, not the plan's numbers where they differ)
 

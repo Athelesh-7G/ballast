@@ -36,3 +36,14 @@ Ambiguities, contradictions and gaps found between plan sections while writing `
 | Q-30 | VALIDATE "any FAIL" includes off-CPU functions? | Yes (promotion only into a healthy vehicle; §6.3 says any FAIL). | §6.3 P63-11, §4A.8 | open |
 | Q-31 | Does `journal_durable(rec)` cover earlier records? | Yes (append-only journal with `fsync`: prefix semantics). | §7.1, §7.2 | open |
 | Q-32 | One transaction per core instance (the explorer models one transaction per run, §9.1); a new update uses a new core instance with a new `txid`. | As stated. | §9.1 | open |
+
+## SPEC defects fixed during B1 Task 3 (each fixed in `docs/SPEC.md` in a separate commit before the core code)
+
+| D | Defect | Fix in SPEC | Section |
+|---|---|---|---|
+| D1 | §7.2 ran PROMOTE's T-39 causes before T-40 and T-13, but §7.4 puts `mode_left_allowed` before `offcpu_protected_unknown`, `readiness_timeout` and `evidence_unavailable`. Its "START / PROMOTE in PRE_HOLD: T-13, then T-12" also let T-12 emit the switch before a T-39 rollback cause was checked. | PROMOTE evaluates every rollback cause of its phase in the one §7.4 priority order, then T-12. | §7.2 |
+| D2 | A completion's `running` value other than 0/1, and a CHECK result other than 0/1, had no defined meaning. | `running ∉ {0,1}` with `out=1` is an invalid completion (stays outstanding, deadline resolves it). A check result is ok only if it is 1. | §5.3 |
+| D3 | The trace format did not say how an out-of-range `sig` or `kind` in an event is printed. | Printed as its decimal number. | §14.1 |
+| D4 | T-63 "an event in a state that does not use it" left TICK, and CUNAV in a terminal state, undecided. | TICK is used in every state and is never ignored. CUNAV in a terminal state is `unexpected_event`. | §6 T-63 |
+| D5 | The NOTE `ref` of ignored START/CHECK/CUNAV events and of an unknown signal was not given. | 0 for START, CHECK and CUNAV; the `sig` value for an unknown signal. | §12.4 |
+| D6 | The rule that sets `cpass_since` in WATCH was only in §10's prose, not in the §7.2 order. | Made explicit in §7.2, between T-45 and T-46. | §7.2, §10 |
