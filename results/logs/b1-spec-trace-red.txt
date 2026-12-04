@@ -1,0 +1,15 @@
+FAIL consistent_fixture_passes
+FAIL t_row_without_plan_ref_fails
+FAIL plan_row_without_t_id_fails
+FAIL plan_row_with_empty_t_ids_fails
+FAIL from_cell_mismatch_fails
+FAIL unknown_t_id_in_mapping_fails
+FAIL mapping_row_for_missing_plan_row_fails
+FAIL bi_missing_in_trace_fails
+FAIL bi_unclassified_in_spec_fails
+FAIL bi_unknown_class_fails
+FAIL bi_class_differs_spec_trace_fails
+FAIL plan_with_fewer_rows_detected
+FAIL duplicate_t_id_fails
+FAIL repository_files_pass
+tests/scripts/test_check_spec_trace.py: 14 checks, 14 failed

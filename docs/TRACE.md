@@ -79,3 +79,52 @@ Requirement sources: Prompt 17 variable definitions (user), plan §3.4, §4A.4, 
 | requirement | positive test | negative / boundary test | QNX evidence |
 |---|---|---|---|
 | `scripts/build-container-image.sh` never prints an absolute personal path; its lock diff uses repo-relative labels (`scripts/lib/lock-diff.sh`) | `test-lock-diff.sh` `labels_repo_relative`, `body_shows_change`, `builder_uses_lock_diff` | `no_line_contains_fake_home_prefix`, `no_line_contains_temp_root`, `unchanged_lock_prints_nothing_exit_0`, `file_outside_repo_refused`; control `control_prefix_form_leaks` | — (host; the next image build log is the field check) |
+
+## B1 plan §6.3 row → T-id (SPEC self-review; checked by `scripts/check-spec-trace.py`)
+
+Every row of plan §6.3, numbered in plan order; From is the plan's cell verbatim; T-ids are the rows of `docs/SPEC.md` §6 that implement it.
+
+| plan row | From | Event / condition (plan text, abbreviated) | T-ids |
+|---|---|---|---|
+| P63-01 | IDLE | `start(manifest)` parses | T-01, T-02 |
+| P63-02 | CHECK | target matches, running version = `requires.running_version`, SHA-256 matches, vehicle mode allowed | T-03, T-06 |
+| P63-03 | CHECK | any check fails | T-04, T-08, T-09 |
+| P63-04 | CHECK | vehicle mode not allowed | T-05, T-06, T-07 |
+| P63-05 | IMPORT | imported | T-10, T-14, T-15 |
+| P63-06 | IMPORT/STAGE/START | failure or timeout | T-18, T-19, T-49 |
+| P63-07 | START | candidate running | T-17 |
+| P63-08 | START, VALIDATE→PROMOTE boundary | vehicle mode now outside `requires.vehicle_mode` (rechecked at each stage in `precondition_recheck`) | T-11, T-12, T-13, T-31, T-32, T-33 |
+| P63-09 | PROMOTE | mode read (value + sequence counter) immediately before the route switch; the switch is performed; the mode… | T-34, T-36 |
+| P63-10 | WATCH | vehicle mode leaves the allowed set (mode is sampled every evidence cycle) | T-40, T-43 |
+| P63-11 | VALIDATE | any FAIL | T-21, T-39 |
+| P63-12 | VALIDATE | any UNKNOWN | T-26, T-27 |
+| P63-13 | VALIDATE / WATCH | **co-located protected function**: time since its last fresh sample ≥ `unknown_reaction_ms` (LKA 50 ms, mir… | T-22, T-39, T-42 |
+| P63-14 | VALIDATE | candidate not ready within `readiness_timeout_s` (30 s) | T-24, T-39 |
+| P63-15 | VALIDATE | other non-protected evidence: time since last fresh ≥ `evidence_timeout_s` (30 s) | T-25, T-39 |
+| P63-16 | VALIDATE | candidate-relevant set **and all protected functions** PASS continuously for `hold_down` | T-28, T-29, T-30 |
+| P63-17 | VALIDATE | an off-CPU protected function's evidence UNKNOWN ≥ `evidence_timeout_s` from its last fresh sample (or `t_s… | T-23, T-39 |
+| P63-18 | PROMOTE | route confirmed | T-34, T-35 |
+| P63-19 | PROMOTE | route switch fails | T-37, T-38 |
+| P63-20 | WATCH | FAIL, or co-located protected evidence past `unknown_reaction_ms` | T-41, T-42 |
+| P63-21 | WATCH | other non-protected evidence: time since last fresh ≥ `watch_evidence_timeout_s` (5 s) | T-44 |
+| P63-22 | WATCH | window elapsed with the **candidate-relevant set** PASS (§4A.8) | T-45, T-46, T-47 |
+| P63-23 | ROLLBACK | previous routed + candidate stopped (graceful → forced, bounded) | T-49, T-50, T-51, T-52, T-53, T-54, T-55 |
+| P63-24 | ROLLBACK | cannot restore | T-56 |
+
+## B1 BI-n → classification
+
+| BI | classification | where it is checked |
+|---|---|---|
+| BI-1 | CORE-EXECUTABLE | `core/src/invariants.c` on the observed world |
+| BI-2 | CORE-EXECUTABLE | `core/src/invariants.c` step predicate |
+| BI-3 | CORE-EXECUTABLE | `core/src/invariants.c` step predicate |
+| BI-4 | CORE-EXECUTABLE | `core/src/invariants.c` step predicate |
+| BI-5 | CORE-EXECUTABLE | `core/src/invariants.c` step predicate |
+| BI-6 | CORE-EXECUTABLE | `core/src/invariants.c` step predicate |
+| BI-7 | SPECIFIED-LATER | recovery: step C explorer (CP-1…CP-18), step D/E; interface only in B1 |
+| BI-8 | CORE-EXECUTABLE | `core/src/invariants.c` step predicate |
+| BI-9 | EXTERNAL | B2 journal-record parser + fuzzing; step D journal adapter |
+| BI-10 | EXTERNAL | step D supervisor structure, F-16, mutant M-09 |
+| BI-11 | CORE-EXECUTABLE | `core/src/invariants.c` on the observed world |
+| BI-12 | EXTERNAL | explainer and console tests (steps D/G) |
+| BI-13 | CORE-EXECUTABLE | `core/src/invariants.c` step predicate |

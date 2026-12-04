@@ -1,3 +1,6 @@
 2026-12-05T03:21:11+05:30 B1 T0 preflight: HEAD 80ed608, plan sha 798d17dc OK, traces c0ab6603 e2d6fef4 78ac0e9f e9fe12ef, model Claude Opus 5.5; dirty = allowed list only
 2026-12-05T03:21:37+05:30 T1.1: A11 review decision written; P-A11-1 STOPPED (option (b) text differs from the prompt's meaning; matches (c)); P-A9-1 plan Z/F, rc2/rc3 stale, PUBLIC_CLEANUP
 2026-12-05T03:22:28+05:30 T1.2: test-lock-diff RED 5/8 (b1-lockdiff-red.txt), GREEN 8/0; builder uses lock_diff
+2026-12-05T03:45:21+05:30 T2: SPEC.md written (15 sections, T-01..T-66, Appendix A R5 table, 3 golden traces); SPEC_QUESTIONS Q-1..Q-32 (15 DECISION NEEDED, no serious-issue stop)
+2026-12-05T03:45:21+05:30 T2: check-spec-trace tests RED 14/14 (b1-spec-trace-red.txt); GREEN 14/0; repo: "OK: 24 plan §6.3 rows mapped, 66 T-rows with plan_ref, 13 invariants classified"
+2026-12-05T03:45:21+05:30 T2: TRACE plan-row and BI tables, INVARIANTS.md classification; core/ not yet created (commit order)
