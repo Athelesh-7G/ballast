@@ -1,0 +1,13 @@
+# A11 cleanup-data Y run cleanup-data-Y-20261204T190552 2026-12-04T19:05:52+05:30; git c10c84a; boot 78adaba9b696f958755590d880eef687; pin verify (recorded, functional run): TIMING-READY
+reference v1 2891 B sha256 fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46; v2 4025 B sha256 5670892eb6f1a347d2473b5a96a92b075b361bf95482f23a95b1e7db9ed2bed0; host dir /data/ballast-cand/telematics
+## before
+drwxr-xr-x  2 10 10 4096 2026-12-04 12:41 /data/ballast-cand/telematics
+ls: /data/ballast-cand/telematics/v1: No such file or directory
+ls: /data/ballast-cand/telematics/v2: No such file or directory
+ls: /data/ballast-cand/telematics/v2.tmp: No such file or directory
+total 0
+removed /data/ballast-cand/telematics
+## after (listing 1)
+ls: /data/ballast-cand/telematics: No such file or directory
+## after (listing 2)
+ls: /data/ballast-cand/telematics: No such file or directory

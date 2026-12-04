@@ -1,0 +1,60 @@
+=== listing 1 2026-12-05T02:45:42+05:30
+-- processes:
+  none
+-- matcher control (qcmgr/qrunc):
+307220 system/bin/qrunc
+327701 system/bin/qcmgr
+-- containers:
+NAME   CONTAINER ID   STATE   CREATED   
+-- pods:
+NAME   POD ID   STATE   CREATED   
+-- data paths:
+ls: /data/telematics: No such file or directory
+ls: /data/ballast-cand/telematics: No such file or directory
+drwxr-xr-x  2 0 0 4096 2026-12-04 13:35 /data/ballast-cand
+total 0
+-- shm objects:
+  none
+-- staging:
+/data/var/ballast_stage:
+total 0
+
+/tmp/ballast_a10:
+total 514
+-rw-r--r--  1 root root  4820 2026-12-04 12:38 a10-run.sh
+-rw-r--r--  1 root root   832 2026-12-04 12:38 a8.params
+-rwxr-xr-x  1 root root 51704 2026-12-04 12:38 actuator_gw
+-rwxr-xr-x  1 root root 56456 2026-12-04 12:38 ballast_telemetry
+-rwxr-xr-x  1 root root 51448 2026-12-04 12:38 lka_steer
+-- a11 configs staged:
+ls: /data/var/ballast_a7_stage: No such file or directory
+=== listing 2 2026-12-05T02:45:44+05:30
+-- processes:
+  none
+-- matcher control (qcmgr/qrunc):
+307220 system/bin/qrunc
+327701 system/bin/qcmgr
+-- containers:
+NAME   CONTAINER ID   STATE   CREATED   
+-- pods:
+NAME   POD ID   STATE   CREATED   
+-- data paths:
+ls: /data/telematics: No such file or directory
+ls: /data/ballast-cand/telematics: No such file or directory
+drwxr-xr-x  2 0 0 4096 2026-12-04 13:35 /data/ballast-cand
+total 0
+-- shm objects:
+  none
+-- staging:
+/data/var/ballast_stage:
+total 0
+
+/tmp/ballast_a10:
+total 514
+-rw-r--r--  1 root root  4820 2026-12-04 12:38 a10-run.sh
+-rw-r--r--  1 root root   832 2026-12-04 12:38 a8.params
+-rwxr-xr-x  1 root root 51704 2026-12-04 12:38 actuator_gw
+-rwxr-xr-x  1 root root 56456 2026-12-04 12:38 ballast_telemetry
+-rwxr-xr-x  1 root root 51448 2026-12-04 12:38 lka_steer
+-- a11 configs staged:
+ls: /data/var/ballast_a7_stage: No such file or directory

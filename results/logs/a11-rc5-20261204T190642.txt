@@ -1,0 +1,22 @@
+# A11 rc5  run rc5-20261204T190642 2026-12-04T19:06:42+05:30; git c10c84a; boot 78adaba9b696f958755590d880eef687; pin verify (recorded, functional run): TIMING-READY
+reference v1 2891 B sha256 fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46; v2 4025 B sha256 5670892eb6f1a347d2473b5a96a92b075b361bf95482f23a95b1e7db9ed2bed0
+
+== rc5: variant 150rc5 (mask 0x8) 2026-12-04T19:06:43+05:30
+config sha256 5631f4d8bc1a8b07610cb818cbb0d7257a7b28c3f58d501b4d29bdcc2478c54e
+start exit=0
+state=Running
+pid=15392794 pod_ip=172.17.0.9
+CHECK PASS rc5_start Running pid 15392794
+CHECK PASS rc5_version_200 1.5.0-rc5 code 200
+health polls 30 over 31 s (target clock); 503 with the exact body: 30
+pidin uid: 15392794 telematics_agent           10         10; stop exit=0 
+CHECK PASS rc5_health_503_body_whole_window polls 30, 503+body 30, span 31 s
+CHECK PASS rc5_uid_10 15392794 telematics_agent           10         10
+CHECK PASS rc5_stops_cleanly stop exit=0 
+RESULT: all checks passed (rc5 ); raw results/raw/a11/rc5-20261204T190642
+-- a7 cleanup: containers=() pods=(ballast-a11-pod-rc5) staged=2
+   pod remove ballast-a11-pod-rc5 exit=0
+-- a7 leftovers (prefix ballast-a11-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+-- leftovers: none

@@ -1,0 +1,131 @@
+# A11 Task 7 vehicle-mode check vmode-20261205T024718 2026-12-05T02:47:18+05:30; pin verify: TIMING-READY (results/logs/pin-20261205-024718-verify-7267.txt); functional only, no timing claim
+git HEAD c10c84a
+04cd52a1eb4a6f90309d78ff44e66153651b7aaa0292334a2e713960f8486461  lka_steer
+24303180c365025923521b0a55ca5d06879b171dad67fded553bd84cb8c1fb65  lka_steer_test
+65482b108978f3e13cd2ebdd564cf56bcb07e922732215e5a1a51a4e27c8a1b1  actuator_gw
+317cb97babc255423f8cba1baa04a756b8b03396fb05cb82c7ee66e80b2b15f4  vehicle_plant
+775c2e76387ea7566a7d7dbac24d8b5e1908fa275bfc4acb06df1fb4af7229c7  vmode
+2b6d278192d4e575b04a8a235b6b8f4148cfa8bd620c2094ab2365492dea8cf8  vstatus
+109405fc702295e3ddb4c05d449fb2f8a7194c4f1c43c69b789119f4b2801ec4  a8.params
+e2d97bc0bfad875e8a385bad677445fcacb879a921ba72beb8ccf08991ec89cb  mirror_ctl
+d8aaa814cae7990b8736a59406576a23d02eee6628549db189f37f9ea719adef  ballast_telemetry
+target copies verified (sha256)
+receiver listening on 172.31.1.1:18300
+a11 vmode run vmode-20261205T024718 dur 20s; boot_id ddba7e779ed12d342a37a98bd2dbc2ac
+started plant=1388571 gw=1388572 lka=1388573 mirror=1388574 telemetry=1388570
+--- S0 initial
+vmode: mode=DRIVE mode_seq=0 plant_ts_us=199565929
+vmode get exit=0
+vstatus at 1796419042
+plant: rc=OK gen=2997 alive=1 mode=DRIVE mode_seq=0 v=20.000000 plant_ts_us=199570929
+lka: rc=OK gen=247 alive=1 heartbeat=246 cycle=245 done=0
+act: rc=OK gen=247 alive=1 fn_state=ACTIVE last_cycle=245 applied_delta=0.000000
+mirror: rc=OK gen=24 alive=1 state=RUNNING heartbeat=23 cycle=22 release_us=199550000 completion_us=199551992 response_us=1992 late_total=0 warn_total=0 now_us=199571139 age_us=19147 max_age_us=150000 stale=0
+vstatus exit=0
+--- S1 set PARKED
+vmode: set PARKED req_seq=1 at 199574045 us; plant published mode=PARKED mode_seq=1 at plant_ts_us=199575929 (+1884 us)
+vmode set exit=0
+vmode: mode=PARKED mode_seq=1 plant_ts_us=199578929
+vmode get exit=0
+vstatus at 1796419043
+plant: rc=OK gen=4011 alive=1 mode=PARKED mode_seq=1 v=0.000000 plant_ts_us=200584929
+lka: rc=OK gen=349 alive=1 heartbeat=348 cycle=347 done=0
+act: rc=OK gen=349 alive=1 fn_state=ACTIVE last_cycle=347 applied_delta=0.000000
+mirror: rc=OK gen=44 alive=1 state=RUNNING heartbeat=43 cycle=42 release_us=200550000 completion_us=200551949 response_us=1949 late_total=0 warn_total=0 now_us=200585235 age_us=33286 max_age_us=150000 stale=0
+vstatus exit=0
+vstatus at 1796419044
+plant: rc=OK gen=5017 alive=1 mode=PARKED mode_seq=1 v=0.000000 plant_ts_us=201591929
+lka: rc=OK gen=449 alive=1 heartbeat=448 cycle=447 done=0
+act: rc=OK gen=449 alive=1 fn_state=ACTIVE last_cycle=447 applied_delta=0.000000
+mirror: rc=OK gen=64 alive=1 state=RUNNING heartbeat=63 cycle=62 release_us=201550000 completion_us=201552031 response_us=2031 late_total=0 warn_total=0 now_us=201592116 age_us=40085 max_age_us=150000 stale=0
+vstatus exit=0
+--- S2 set DRIVE
+vmode: set DRIVE req_seq=2 at 201595988 us; plant published mode=DRIVE mode_seq=2 at plant_ts_us=201596929 (+941 us)
+vmode set exit=0
+vmode: mode=DRIVE mode_seq=2 plant_ts_us=201600929
+vmode get exit=0
+vstatus at 1796419045
+plant: rc=OK gen=6034 alive=1 mode=DRIVE mode_seq=2 v=20.000000 plant_ts_us=202608929
+lka: rc=OK gen=551 alive=1 heartbeat=550 cycle=549 done=0
+act: rc=OK gen=551 alive=1 fn_state=ACTIVE last_cycle=549 applied_delta=0.000000
+mirror: rc=OK gen=85 alive=1 state=RUNNING heartbeat=84 cycle=83 release_us=202600000 completion_us=202602006 response_us=2006 late_total=0 warn_total=0 now_us=202609527 age_us=7521 max_age_us=150000 stale=0
+vstatus exit=0
+vstatus at 1796419046
+plant: rc=OK gen=7035 alive=1 mode=DRIVE mode_seq=2 v=20.000000 plant_ts_us=203615929
+lka: rc=OK gen=652 alive=1 heartbeat=651 cycle=650 done=0
+act: rc=OK gen=652 alive=1 fn_state=ACTIVE last_cycle=650 applied_delta=0.011178
+mirror: rc=OK gen=105 alive=1 state=RUNNING heartbeat=104 cycle=103 release_us=203600000 completion_us=203602026 response_us=2026 late_total=0 warn_total=0 now_us=203616299 age_us=14273 max_age_us=150000 stale=0
+vstatus exit=0
+--- S3 mirror running
+vstatus at 1796419046
+plant: rc=OK gen=7039 alive=1 mode=DRIVE mode_seq=2 v=20.000000 plant_ts_us=203619929
+lka: rc=OK gen=652 alive=1 heartbeat=651 cycle=650 done=0
+act: rc=OK gen=652 alive=1 fn_state=ACTIVE last_cycle=650 applied_delta=0.011178
+mirror: rc=OK gen=105 alive=1 state=RUNNING heartbeat=104 cycle=103 release_us=203600000 completion_us=203602026 response_us=2026 late_total=0 warn_total=0 now_us=203620159 age_us=18133 max_age_us=150000 stale=0
+vstatus exit=0
+vstatus at 1796419047
+plant: rc=OK gen=8041 alive=1 mode=DRIVE mode_seq=2 v=20.000000 plant_ts_us=204624929
+lka: rc=OK gen=753 alive=1 heartbeat=752 cycle=751 done=0
+act: rc=OK gen=753 alive=1 fn_state=ACTIVE last_cycle=751 applied_delta=0.010783
+mirror: rc=OK gen=125 alive=1 state=RUNNING heartbeat=124 cycle=123 release_us=204600000 completion_us=204601904 response_us=1904 late_total=0 warn_total=0 now_us=204626005 age_us=24101 max_age_us=150000 stale=0
+vstatus exit=0
+--- S4 stop mirror_ctl (SIGTERM 1388574)
+mirror_ctl exit=0
+vstatus at 1796419047
+plant: rc=OK gen=8046 alive=1 mode=DRIVE mode_seq=2 v=20.000000 plant_ts_us=204629929
+lka: rc=OK gen=753 alive=1 heartbeat=752 cycle=751 done=0
+act: rc=OK gen=753 alive=1 fn_state=ACTIVE last_cycle=751 applied_delta=0.010783
+mirror: rc=OK gen=126 alive=0 state=DONE heartbeat=124 cycle=123 release_us=204600000 completion_us=204601904 response_us=1904 late_total=0 warn_total=0 now_us=204630466 age_us=28562 max_age_us=150000 stale=0
+vstatus exit=0
+vstatus at 1796419048
+plant: rc=OK gen=9053 alive=1 mode=DRIVE mode_seq=2 v=20.000000 plant_ts_us=205636929
+lka: rc=OK gen=854 alive=1 heartbeat=853 cycle=852 done=0
+act: rc=OK gen=854 alive=1 fn_state=ACTIVE last_cycle=852 applied_delta=0.010800
+mirror: rc=OK gen=126 alive=0 state=DONE heartbeat=124 cycle=123 release_us=204600000 completion_us=204601904 response_us=1904 late_total=0 warn_total=0 now_us=205637417 age_us=1035513 max_age_us=150000 stale=1
+vstatus exit=0
+--- end of steps
+lka_steer exit=0
+actuator_gw exit=0
+vehicle_plant exit=0
+ballast_telemetry exit=0
+--- plant output
+vehicle_plant: rows=27176 drops=0 lag_events=0 csv=ok meta=ok
+--- gw output
+actuator_gw: rows=2000 fresh=2000 late=0 state=ACTIVE csv=ok meta=ok
+--- lka output
+lka_steer: rows=2000 cmd_lost=0 stale=0 pulse_errors=0 csv=ok meta=ok
+--- mirror output
+mirror_ctl: placement uid=0 cpu=3 prio=50 runmask_set=0(EOK) run=0x8 inherit=0x8 setsched=0(EOK) policy=FIFO prio=50 -> OK
+mirror_ctl: rows=124 late=0 warn=0 csv=ok meta=ok
+--- tele output
+ballast_telemetry: placement uid=0 cpu=2 prio=10 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=10 -> OK
+ballast_telemetry: started mlockall=EOK host=172.31.1.1 port=18300 duration_s=28 queue_bytes=1048576 txid=none candidate_version=none placement_cpu=none
+ballast_telemetry: done connects=1 reconnects=0 bytes_sent=11814486 queue_left=0 queue_dropped_lines=0
+ballast_telemetry: src=lka attached=1 emitted=2000 dropped=0 lapped_events=0 torn=0 queue_drops=0 head=2000 header_errors=0
+ballast_telemetry: src=gw attached=1 emitted=2000 dropped=0 lapped_events=0 torn=0 queue_drops=0 head=2000 header_errors=0
+ballast_telemetry: src=plant attached=1 emitted=27176 dropped=0 lapped_events=0 torn=0 queue_drops=0 head=27176 header_errors=0
+ballast_telemetry: src=mirror attached=1 emitted=124 dropped=0 lapped_events=0 torn=0 queue_drops=0 head=124 header_errors=0
+region and telemetry rings removed
+--- leftovers (listing 1)
+no processes
+no objects
+--- leftovers (listing 2)
+no processes
+--- outputs
+SHA2-256(/dev/shmem/ballast_run_vmode-20261205T024718_actuator_gw.csv)= 0b6c23944bab0c7fe136124bdac84ffccdcc95587a13d56ffdcb71161ac55bea
+SHA2-256(/dev/shmem/ballast_run_vmode-20261205T024718_actuator_gw.meta)= 51ef7cfa8c28474827266198e2e4ac35880dec3255e37edff3a9334e2feeacbf
+SHA2-256(/dev/shmem/ballast_run_vmode-20261205T024718_lka_steer.csv)= db5c83d14d52a29d2a550c485a6fd4141a1795ef8a039c13e55d34232f444fc5
+SHA2-256(/dev/shmem/ballast_run_vmode-20261205T024718_lka_steer.meta)= a363895d93df0e0a8b423d66b711d7692fede8bd6ba7d581e7607ee8d2020ffb
+SHA2-256(/dev/shmem/ballast_run_vmode-20261205T024718_mirror_ctl.csv)= ba7b43eb73a9c805e7410176ed1255520e01aa6fcfecabf1701cd8b487142181
+SHA2-256(/dev/shmem/ballast_run_vmode-20261205T024718_mirror_ctl.csv.meta)= 0959531107c793025c39364fd2b6d359f1347b698b29ce5f1e091f3c6b21cb43
+SHA2-256(/dev/shmem/ballast_run_vmode-20261205T024718_vehicle_plant.csv)= 13eee2d77d509719e9a97a440c62d51403294e98548e1d38393cd9a83c4e6544
+SHA2-256(/dev/shmem/ballast_run_vmode-20261205T024718_vehicle_plant.meta)= ba5360ec44b87a74c8a558647c26f045b14b41abb0b71e7ca1c7a42f764586b7
+target script exit 0
+receiver exit 0
+{"boot_ids": ["ddba7e779ed12d342a37a98bd2dbc2ac"], "connections": 1, "listen": "172.31.1.1:18300", "records": 33328, "violations_total": 0}
+fetched 8 output files (sha256 verified; target copies removed)
+check: processes:
+  none
+check: objects:
+  none
+run vmode-20261205T024718 done; raw results/raw/a11/vmode-20261205T024718; log results/logs/a11-vmode-20261205T024718.txt

@@ -1,0 +1,37 @@
+# A11 datadir Y run datadir-Y-20261204T190526 2026-12-04T19:05:26+05:30; git c10c84a; boot 78adaba9b696f958755590d880eef687; pin verify (recorded, functional run): TIMING-READY
+reference v1 2891 B sha256 fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46; v2 4025 B sha256 5670892eb6f1a347d2473b5a96a92b075b361bf95482f23a95b1e7db9ed2bed0; host dir /data/ballast-cand/telematics
+## host view before
+$ ls -lnd /data/ballast-cand/telematics; ls -ln /data/ballast-cand/telematics /data/ballast-cand/telematics/v1 /data/ballast-cand/telematics/v2 /data/ballast-cand/telematics/v2.tmp
+drwxr-xr-x  2 10 10 4096 2026-12-04 12:41 /data/ballast-cand/telematics
+ls: /data/ballast-cand/telematics/v1: No such file or directory
+ls: /data/ballast-cand/telematics/v2: No such file or directory
+ls: /data/ballast-cand/telematics/v2.tmp: No such file or directory
+total 0
+
+== a-140: variant 140 (mask 0x8, data Y) 2026-12-04T19:05:27+05:30
+config sha256 6afd0ab90437574bd35d21ad7476338293675b64314d49f26dc8164f7495fd3a
+start exit=0
+state=Running
+pid=12787738 pod_ip=172.17.0.7
+CHECK PASS a-140_start Running pid 12787738
+   ## /data/var/lib/containers/311e3bc262dba3ca8520979629f3a49ec7307f54312ef7a666f0f8593a3fa46d
+   bundle mounts: [{"source": "/data/ballast-cand/telematics", "destination": "/data/ballast-cand/telematics", "type": "pathmanager-symlink"}]
+   rootfs /data/var/lib/containers/311e3bc262dba3ca8520979629f3a49ec7307f54312ef7a666f0f8593a3fa46d/bundle/rootfs
+   ls: /data/var/lib/containers/311e3bc262dba3ca8520979629f3a49ec7307f54312ef7a666f0f8593a3fa46d/bundle/rootfs/data/telematics: No such file or directory
+   dr-xr-xr-x  2 root root  0 2026-12-04 13:34 /data/var/lib/containers/311e3bc262dba3ca8520979629f3a49ec7307f54312ef7a666f0f8593a3fa46d/bundle/rootfs/data
+   dr-xr-xr-x  2 root root  0 2026-12-04 13:34 /data/var/lib/containers/311e3bc262dba3ca8520979629f3a49ec7307f54312ef7a666f0f8593a3fa46d/bundle/rootfs/data/ballast-cand
+   lrwxrwxrwx  1 root root 29 2026-12-04 13:34 /data/var/lib/containers/311e3bc262dba3ca8520979629f3a49ec7307f54312ef7a666f0f8593a3fa46d/bundle/rootfs/data/ballast-cand/telematics -> /data/ballast-cand/telematics
+   ## /var/run/containers/runtime/311e3bc262dba3ca8520979629f3a49ec7307f54312ef7a666f0f8593a3fa46d
+   ## /data/var/run/containers/runtime/311e3bc262dba3ca8520979629f3a49ec7307f54312ef7a666f0f8593a3fa46d
+health cache: {'path': '/telematics/v1/cache.dat', 'dir_created': 0, 'dir_existed': 0, 'file_created': 0, 'file_existed': 0, 'errno': 90, 'error': 'Too many levels of symbolic links or prefixes', 'where': 'mkdir telematics'}
+host dir: drwxr-xr-x 10:10; v1 dir: absent; v1/cache.dat: absent
+pidin uid: 12787738 telematics_agent           10         10; stop exit=0 
+CHECK PASS a-140_uid_10 12787738 telematics_agent           10         10
+CHECK PASS a-140_health_200 code 200
+CHECK FAIL a-140_cache_created_in_container {'path': '/telematics/v1/cache.dat', 'dir_created': 0, 'dir_existed': 0, 'file_created': 0, 'file_existed': 0, 'errno': 90, 'error': 'Too many levels of symbolic links or prefixes', 'where': 'mkdir telematics'}
+-- a7 cleanup: containers=() pods=(ballast-a11-pod-datadir-Y) staged=2
+   pod remove ballast-a11-pod-datadir-Y exit=0
+-- a7 leftovers (prefix ballast-a11-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+-- leftovers: none

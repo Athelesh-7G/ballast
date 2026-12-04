@@ -1,0 +1,37 @@
+config/manifests/telematics-1.5.0.json: OK
+config/manifests/telematics-1.5.0-rc2.comfort.json: OK
+config/manifests/telematics-1.5.0-rc2.steering.json: OK
+config/manifests/telematics-1.5.0-rc3.comfort.json: OK
+config/manifests/telematics-1.5.0-rc3.steering.json: OK
+config/manifests/telematics-1.5.0-rc4.json: OK
+config/manifests/telematics-1.5.0-rc5.json: OK
+config/manifests/telematics-1.5.0-tampered.json: OK
+config/manifests/telematics-2.0.0.parked.json: OK
+build/a10/manifests/telematics-1.5.0.json telematics-agent-150-1.5.0.tar 4a3ef1fcea466128003152c650c0593a3612f6caef847341280bb1b1c9f3720f mask 0x8
+build/a10/manifests/telematics-1.5.0-rc2.comfort.json telematics-agent-150rc2-1.5.0-rc2.tar 91eb28a78f0896b15788045ac6e7891c90ca551dfd10d16654b623d5f6bcefe1 mask 0x8
+build/a10/manifests/telematics-1.5.0-rc2.steering.json telematics-agent-150rc2-1.5.0-rc2.tar 91eb28a78f0896b15788045ac6e7891c90ca551dfd10d16654b623d5f6bcefe1 mask 0x2
+build/a10/manifests/telematics-1.5.0-rc3.comfort.json telematics-agent-150rc3-1.5.0-rc3.tar 86e6ebca9bb6f15e4706ec78a77031549a5c400457fca7370190b05e1785c590 mask 0x8
+build/a10/manifests/telematics-1.5.0-rc3.steering.json telematics-agent-150rc3-1.5.0-rc3.tar 86e6ebca9bb6f15e4706ec78a77031549a5c400457fca7370190b05e1785c590 mask 0x2
+build/a10/manifests/telematics-1.5.0-rc4.json telematics-agent-150rc4-1.5.0-rc4.tar 337924b7a485501fa15cd9030abebab4981d4a2a424aaea2f3298d99dd642b4e mask 0x8
+build/a10/manifests/telematics-1.5.0-rc5.json telematics-agent-150rc5-1.5.0-rc5.tar 486276e7085bbf527d222ca8eea8377ae0100fe1156f3c3512e32c6d3090e52d mask 0x8
+build/a10/manifests/telematics-1.5.0-tampered.json telematics-agent-150-1.5.0-tampered.tar 4a3ef1fcea466128003152c650c0593a3612f6caef847341280bb1b1c9f3720f mask 0x8
+build/a10/manifests/telematics-2.0.0.parked.json telematics-agent-200-2.0.0.tar ded3c579b1fa1b84ee0e97583da0c535b3fdd9c0c6b011a36391c3dc9ef3147c mask 0x8
+build/a10/manifests/telematics-1.5.0.json: OK
+build/a10/manifests/telematics-1.5.0-rc2.comfort.json: OK
+build/a10/manifests/telematics-1.5.0-rc2.steering.json: OK
+build/a10/manifests/telematics-1.5.0-rc3.comfort.json: OK
+build/a10/manifests/telematics-1.5.0-rc3.steering.json: OK
+build/a10/manifests/telematics-1.5.0-rc4.json: OK
+build/a10/manifests/telematics-1.5.0-rc5.json: OK
+build/a10/manifests/telematics-1.5.0-tampered.json: OK
+build/a10/manifests/telematics-2.0.0.parked.json: OK
+build/a10/manifests/telematics-1.5.0.json vs build/images/telematics-agent-150-1.5.0.tar: OK
+build/a10/manifests/telematics-1.5.0-rc2.comfort.json vs build/images/telematics-agent-150rc2-1.5.0-rc2.tar: OK
+build/a10/manifests/telematics-1.5.0-rc2.steering.json vs build/images/telematics-agent-150rc2-1.5.0-rc2.tar: OK
+build/a10/manifests/telematics-1.5.0-rc3.comfort.json vs build/images/telematics-agent-150rc3-1.5.0-rc3.tar: OK
+build/a10/manifests/telematics-1.5.0-rc3.steering.json vs build/images/telematics-agent-150rc3-1.5.0-rc3.tar: OK
+build/a10/manifests/telematics-1.5.0-rc4.json vs build/images/telematics-agent-150rc4-1.5.0-rc4.tar: OK
+build/a10/manifests/telematics-1.5.0-rc5.json vs build/images/telematics-agent-150rc5-1.5.0-rc5.tar: OK
+build/a10/manifests/telematics-1.5.0-tampered.json vs build/tampered/telematics-agent-150-1.5.0-tampered.tar: FAIL sha256 916ca6f5a296c279b9866241c2f9423c3e3c4a6e7bac922822d6b549bdddad3d != recorded 4a3ef1fcea466128003152c650c0593a3612f6caef847341280bb1b1c9f3720f: fail closed
+tampered package REFUSED as required (fail closed)
+build/a10/manifests/telematics-2.0.0.parked.json vs build/images/telematics-agent-200-2.0.0.tar: OK

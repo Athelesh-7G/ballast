@@ -1,0 +1,24 @@
+# A11 Task 8 target cleanup 2026-12-05T02:49:23+05:30; boot ddba7e779ed12d342a37a98bd2dbc2ac
+removed /tmp/ballast_a10
+removed /tmp/ballast_a11
+removed /data/ballast-cand (empty)
+== listing 1 2026-12-05T02:49:23+05:30
+processes: none
+control: 327701 system/bin/qcmgr
+NAME   CONTAINER ID   STATE   CREATED   
+NAME   POD ID   STATE   CREATED   
+shm: none
+ls: /tmp/ballast_a10: No such file or directory
+ls: /tmp/ballast_a11: No such file or directory
+ls: /data/ballast-cand: No such file or directory
+ls: /data/telematics: No such file or directory
+== listing 2 2026-12-05T02:49:26+05:30
+processes: none
+control: 327701 system/bin/qcmgr
+NAME   CONTAINER ID   STATE   CREATED   
+NAME   POD ID   STATE   CREATED   
+shm: none
+ls: /tmp/ballast_a10: No such file or directory
+ls: /tmp/ballast_a11: No such file or directory
+ls: /data/ballast-cand: No such file or directory
+ls: /data/telematics: No such file or directory

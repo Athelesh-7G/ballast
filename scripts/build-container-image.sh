@@ -17,6 +17,9 @@
 # ONCE and pinned; import never rebuilds.
 # Refuses if the archive exists, unless --rebuild (then the old archive is moved to
 # build/images/old/, never deleted). The source file must be committed (clean in git).
+# A11: "the source" is the file named in images.def plus its quoted local #include closure
+# (scripts/lib/include-closure.py): all of it must be clean, source_commit is the last commit touching
+# any of it, and the lock records the list as source_deps (a variant file includes the shared agent code).
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -63,8 +66,10 @@ LIBARGS=(); [ -z "${LIBS}" ] || IFS=, read -r -a LIBARGS <<< "${LIBS}"
 REF="local/${NAME}:${TAG}"
 ARCH="${NAME}-${TAG}.tar"
 [ -f "${REPO}/${SRC}" ] || { echo "error: source ${SRC} missing" >&2; exit 1; }
-if [ -n "$(git -C "${REPO}" status --porcelain -- "${SRC}")" ]; then
-  echo "error: ${SRC} has uncommitted changes; commit it first so the lock can name its commit" >&2; exit 1
+mapfile -t DEPS < <(python3 "${REPO}/scripts/lib/include-closure.py" --root "${REPO}" "${SRC}") || { echo "error: include closure of ${SRC} failed" >&2; exit 1; }
+[ "${#DEPS[@]}" -ge 1 ] || { echo "error: empty include closure for ${SRC}" >&2; exit 1; }
+if [ -n "$(git -C "${REPO}" status --porcelain -- "${DEPS[@]}")" ]; then
+  echo "error: ${SRC} or a file it includes (${DEPS[*]}) has uncommitted changes; commit first so the lock can name its commit" >&2; exit 1
 fi
 mkdir -p "${OUT}"
 if [ -e "${OUT}/${ARCH}" ]; then
@@ -214,7 +219,8 @@ EOF
 echo "archive checks: config blob name == its sha256; one layer; diffID == rootfs tar sha256; RepoTags has ${REF}: OK"
 
 SRC_SHA="$(sha256sum < "${REPO}/${SRC}" | cut -c1-64)"
-SRC_COMMIT="$(git -C "${REPO}" log -1 --format=%H -- "${SRC}")"
+SRC_COMMIT="$(git -C "${REPO}" log -1 --format=%H -- "${DEPS[@]}")"
+SRC_DEPS_JSON="$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1:]))' "${DEPS[@]}")"
 BIN_SHA="$(sha256sum < "${ST}/${BIN}" | cut -c1-64)"
 [ -f "${LOCK}" ] || printf '{\n  "schema": 1,\n  "images": {}\n}\n' > "${LOCK}"
 cp "${LOCK}" "${ST}/lock.before.json"
@@ -236,6 +242,7 @@ lock["images"]["${NAME}"] = {
     "source": "${SRC}",
     "source_sha256": "${SRC_SHA}",
     "source_commit": "${SRC_COMMIT}",
+    "source_deps": json.loads('${SRC_DEPS_JSON}'),
     "binary": "${BIN}",
     "binary_sha256": "${BIN_SHA}",
     "entrypoint": "${ENTRY}",

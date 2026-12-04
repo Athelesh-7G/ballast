@@ -45,10 +45,13 @@ with tempfile.TemporaryDirectory() as td:
     check("check_uses_given_allowed_set", any("allowed" in e for e in M.check_template(t0, M.allowed_cpus(pth))))
 T = sorted(glob.glob(os.path.join(REPO, "config/manifests/*.json")))
 names = sorted(os.path.basename(t) for t in T)
-check("five_templates", names == ["telematics-1.5.0-rc2.comfort.json", "telematics-1.5.0-rc2.steering.json", "telematics-1.5.0-rc3.comfort.json",
-                                   "telematics-1.5.0-rc3.steering.json", "telematics-1.5.0.json"])
+check("nine_templates (A10 five + A11 rc4, rc5, tampered, 2.0.0.parked)", names == ["telematics-1.5.0-rc2.comfort.json", "telematics-1.5.0-rc2.steering.json", "telematics-1.5.0-rc3.comfort.json",
+                                   "telematics-1.5.0-rc3.steering.json", "telematics-1.5.0-rc4.json", "telematics-1.5.0-rc5.json",
+                                   "telematics-1.5.0-tampered.json", "telematics-1.5.0.json", "telematics-2.0.0.parked.json"])
 want = {"telematics-1.5.0.json": ("150", "0x8"), "telematics-1.5.0-rc2.steering.json": ("150rc2", "0x2"), "telematics-1.5.0-rc2.comfort.json": ("150rc2", "0x8"),
-        "telematics-1.5.0-rc3.steering.json": ("150rc3", "0x2"), "telematics-1.5.0-rc3.comfort.json": ("150rc3", "0x8")}
+        "telematics-1.5.0-rc3.steering.json": ("150rc3", "0x2"), "telematics-1.5.0-rc3.comfort.json": ("150rc3", "0x8"),
+        "telematics-1.5.0-rc4.json": ("150rc4", "0x8"), "telematics-1.5.0-rc5.json": ("150rc5", "0x8"),
+        "telematics-1.5.0-tampered.json": ("150", "0x8"), "telematics-2.0.0.parked.json": ("200", "0x8")}
 for t in T:
     d = json.load(open(t)); n = os.path.basename(t); v, m = want[n]
     errs = M.check_template(d)
@@ -78,5 +81,43 @@ f = M.fill(d, "telematics-agent-150-1.5.0.tar", "ab" * 32)
 check("fill_replaces_placeholders", f["package"]["file"] == "telematics-agent-150-1.5.0.tar" and f["package"]["sha256"] == "ab" * 32 and d["package"]["file"] == M.PH_FILE)
 check("fill_refuses_bad_sha", raises(lambda: M.fill(d, "x.tar", "zz")))
 check("filled_has_no_placeholder", "@" not in json.dumps(f))
+# A11 Task 6: vehicle modes per update class (plan §277, scenario 13): PARKED-only is a valid manifest; 2.0.0 (data
+# migration from 1.4.0's v1 cache) must declare from/running_version 1.4.0 and vehicle_mode ["PARKED"] only.
+pk = json.load(open(os.path.join(REPO, "config/manifests/telematics-1.5.0.json"))); pk["requires"]["vehicle_mode"] = ["PARKED"]
+check("parked_only_accepted", M.check_template(pk) == [])
+v2 = json.load(open(os.path.join(REPO, "config/manifests/telematics-2.0.0.parked.json")))
+check("v200_declares_140_parked", v2["version"] == {"from": "1.4.0", "to": "2.0.0"} and v2["requires"] == {"running_version": "1.4.0", "vehicle_mode": ["PARKED"]}
+      and v2["placement"]["cpu_affinity"] == [3] and v2["placement"]["priority_cap"] == 60)
+b = json.loads(json.dumps(v2)); b["requires"]["running_version"] = "1.5.0"
+check("v200_refuses_running_version_150", any("running_version" in e for e in M.check_template(b)))
+b = json.loads(json.dumps(v2)); b["version"]["from"] = "1.5.0"
+check("v200_refuses_from_150", any("version.from" in e for e in M.check_template(b)))
+b = json.loads(json.dumps(v2)); b["requires"]["vehicle_mode"] = ["PARKED", "DRIVE"]
+check("v200_refuses_drive", any("PARKED" in e for e in M.check_template(b)))
+check("v150_drive_still_allowed", M.check_template(json.load(open(os.path.join(REPO, "config/manifests/telematics-1.5.0.json")))) == [])
+# tampered package: the manifest carries the PRISTINE digest; verifying the delivered (tampered) archive fails closed
+tp = json.load(open(os.path.join(REPO, "config/manifests/telematics-1.5.0-tampered.json")))
+check("tampered_template_is_150", tp["package"]["image_ref"] == CC.image_ref("150") and tp["version"] == {"from": "1.4.0", "to": "1.5.0"} and M.is_tampered_template("x/telematics-1.5.0-tampered.json")
+      and not M.is_tampered_template("telematics-1.5.0.json"))
+check("tampered_archive_name", M.tampered_archive_name("telematics-agent-150-1.5.0.tar") == "telematics-agent-150-1.5.0-tampered.tar")
+with tempfile.TemporaryDirectory() as td:
+    a = os.path.join(td, "telematics-agent-150-1.5.0.tar"); open(a, "wb").write(bytes(range(256)) * 64)
+    t = os.path.join(td, M.tampered_archive_name(os.path.basename(a))); bb = bytearray(open(a, "rb").read()); bb[8192] ^= 1; open(t, "wb").write(bb)
+    good = M.fill(tp, os.path.basename(a), M._sha(a))
+    check("verify_pristine_ok", M.verify_package(good, a) == [])
+    bad = M.fill(tp, os.path.basename(t), M._sha(a))
+    e = M.verify_package(bad, t)
+    check("verify_tampered_fails_closed", len(e) == 1 and "sha256" in e[0])
+    check("verify_missing_archive_fails", len(M.verify_package(good, os.path.join(td, "nope.tar"))) == 1)
+    check("verify_name_mismatch_fails", any("file" in x for x in M.verify_package(good, t)))
+    pl = json.loads(json.dumps(tp))
+    check("verify_placeholder_fails", len(M.verify_package(pl, a)) >= 1)
+    o = os.path.join(td, "m.json")
+    rc = M.main(["fill", os.path.join(REPO, "config/manifests/telematics-1.5.0-tampered.json"), a, o, "--file", os.path.basename(t)])
+    f = json.load(open(o))
+    check("cli_fill_file_override_keeps_pristine_digest", rc == 0 and f["package"]["file"] == os.path.basename(t) and f["package"]["sha256"] == M._sha(a))
+    check("cli_verify_tampered_exit_1", M.main(["verify", o, t]) == 1 and M.main(["verify", os.path.join(td, "m.json"), a]) == 1)
+    o2 = os.path.join(td, "m2.json"); M.main(["fill", os.path.join(REPO, "config/manifests/telematics-1.5.0-tampered.json"), a, o2])
+    check("cli_verify_pristine_exit_0", M.main(["verify", o2, a]) == 0)
 print(f"tests/scripts/test_manifests.py: {checks} checks, {fails} failed")
 sys.exit(1 if fails else 0)

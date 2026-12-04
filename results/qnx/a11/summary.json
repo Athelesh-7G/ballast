@@ -1,0 +1,966 @@
+{
+ "evidence": "E-Q functional (QNX 8.0.5 QEMU guest); no timing or interference claim",
+ "generated_by": "scripts/a11-summary.py",
+ "git_head": "c10c84a",
+ "task4_p_a9_1": {
+  "X": {
+   "boot_id": "78adaba9b696f958755590d880eef687",
+   "checks": [
+    {
+     "detail": "Running pid 11038746",
+     "name": "a-140_start",
+     "ok": true
+    },
+    {
+     "detail": "11038746 telematics_agent           10         10",
+     "name": "a-140_uid_10",
+     "ok": true
+    },
+    {
+     "detail": "code 200",
+     "name": "a-140_health_200",
+     "ok": true
+    },
+    {
+     "detail": "{'path': '/telematics/v1/cache.dat', 'dir_created': 0, 'dir_existed': 0, 'file_created': 0, 'file_existed': 0, 'errno': 90, 'error': 'Too many levels of symbolic links or prefixes', 'where': 'mkdir telematics'}",
+     "name": "a-140_cache_created_in_container",
+     "ok": false
+    }
+   ],
+   "first_failure": {
+    "detail": "{'path': '/telematics/v1/cache.dat', 'dir_created': 0, 'dir_existed': 0, 'file_created': 0, 'file_existed': 0, 'errno': 90, 'error': 'Too many levels of symbolic links or prefixes', 'where': 'mkdir telematics'}",
+    "name": "a-140_cache_created_in_container",
+    "ok": false
+   },
+   "git": "c10c84a",
+   "host_dir": "/data/telematics",
+   "log": "results/logs/a11-datadir-X-20261204T190456.txt",
+   "passed": false,
+   "pin_verdict": "TIMING-READY",
+   "raw": "results/raw/a11/datadir-X-20261204T190456/ (ignored)",
+   "ref_v1": {
+    "bytes": 2891,
+    "sha256": "fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46"
+   },
+   "ref_v2": {
+    "bytes": 4025,
+    "sha256": "5670892eb6f1a347d2473b5a96a92b075b361bf95482f23a95b1e7db9ed2bed0"
+   },
+   "run": "datadir-X-20261204T190456",
+   "steps": [
+    {
+     "bundle_data_mounts": [
+      {
+       "destination": "/data/telematics",
+       "source": "/data/telematics",
+       "type": "pathmanager-symlink"
+      }
+     ],
+     "cache_in_container": {
+      "dir_created": 0,
+      "dir_existed": 0,
+      "errno": 90,
+      "error": "Too many levels of symbolic links or prefixes",
+      "file_created": 0,
+      "file_existed": 0,
+      "path": "/telematics/v1/cache.dat",
+      "where": "mkdir telematics"
+     },
+     "config_sha256": "436a4073176bee267d1454d6e7fab557c693ec183427e3aac74b6acd4b0c8c87",
+     "host_dir_listing": "drwxr-xr-x  2 10 10 4096 2026-12-04 13:34 /data/telematics",
+     "pidin_uid_line": "11038746 telematics_agent           10         10",
+     "ran": true,
+     "rootfs_link": {
+      "mode": "lrwxrwxrwx",
+      "owner": "root:root",
+      "path_in_rootfs": "/data/telematics",
+      "target": "/data/telematics"
+     },
+     "step": "a-140",
+     "v1_cache_facts": "absent"
+    },
+    {
+     "ran": false,
+     "step": "b-150"
+    },
+    {
+     "ran": false,
+     "step": "c-140-again"
+    },
+    {
+     "ran": false,
+     "step": "d-140-recreated"
+    }
+   ],
+   "variant": "X"
+  },
+  "Y": {
+   "boot_id": "78adaba9b696f958755590d880eef687",
+   "checks": [
+    {
+     "detail": "Running pid 12787738",
+     "name": "a-140_start",
+     "ok": true
+    },
+    {
+     "detail": "12787738 telematics_agent           10         10",
+     "name": "a-140_uid_10",
+     "ok": true
+    },
+    {
+     "detail": "code 200",
+     "name": "a-140_health_200",
+     "ok": true
+    },
+    {
+     "detail": "{'path': '/telematics/v1/cache.dat', 'dir_created': 0, 'dir_existed': 0, 'file_created': 0, 'file_existed': 0, 'errno': 90, 'error': 'Too many levels of symbolic links or prefixes', 'where': 'mkdir telematics'}",
+     "name": "a-140_cache_created_in_container",
+     "ok": false
+    }
+   ],
+   "first_failure": {
+    "detail": "{'path': '/telematics/v1/cache.dat', 'dir_created': 0, 'dir_existed': 0, 'file_created': 0, 'file_existed': 0, 'errno': 90, 'error': 'Too many levels of symbolic links or prefixes', 'where': 'mkdir telematics'}",
+    "name": "a-140_cache_created_in_container",
+    "ok": false
+   },
+   "git": "c10c84a",
+   "host_dir": "/data/ballast-cand/telematics",
+   "log": "results/logs/a11-datadir-Y-20261204T190526.txt",
+   "passed": false,
+   "pin_verdict": "TIMING-READY",
+   "raw": "results/raw/a11/datadir-Y-20261204T190526/ (ignored)",
+   "ref_v1": {
+    "bytes": 2891,
+    "sha256": "fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46"
+   },
+   "ref_v2": {
+    "bytes": 4025,
+    "sha256": "5670892eb6f1a347d2473b5a96a92b075b361bf95482f23a95b1e7db9ed2bed0"
+   },
+   "run": "datadir-Y-20261204T190526",
+   "steps": [
+    {
+     "bundle_data_mounts": [
+      {
+       "destination": "/data/ballast-cand/telematics",
+       "source": "/data/ballast-cand/telematics",
+       "type": "pathmanager-symlink"
+      }
+     ],
+     "cache_in_container": {
+      "dir_created": 0,
+      "dir_existed": 0,
+      "errno": 90,
+      "error": "Too many levels of symbolic links or prefixes",
+      "file_created": 0,
+      "file_existed": 0,
+      "path": "/telematics/v1/cache.dat",
+      "where": "mkdir telematics"
+     },
+     "config_sha256": "6afd0ab90437574bd35d21ad7476338293675b64314d49f26dc8164f7495fd3a",
+     "host_dir_listing": "drwxr-xr-x  2 10 10 4096 2026-12-04 12:41 /data/ballast-cand/telematics",
+     "pidin_uid_line": "12787738 telematics_agent           10         10",
+     "ran": true,
+     "rootfs_link": {
+      "mode": "lrwxrwxrwx",
+      "owner": "root:root",
+      "path_in_rootfs": "/data/ballast-cand/telematics",
+      "target": "/data/ballast-cand/telematics"
+     },
+     "step": "a-140",
+     "v1_cache_facts": "absent"
+    },
+    {
+     "ran": false,
+     "step": "b-150"
+    },
+    {
+     "ran": false,
+     "step": "c-140-again"
+    },
+    {
+     "ran": false,
+     "step": "d-140-recreated"
+    }
+   ],
+   "variant": "Y"
+  },
+  "passed_variant": null
+ },
+ "task5": {
+  "rc4": {
+   "boot_id": "78adaba9b696f958755590d880eef687",
+   "checks": [
+    {
+     "detail": "ev=fatal reason=declared_test_fault_rc4 action=abort version=1.5.0-rc4|",
+     "name": "rc4_fatal_line_logged",
+     "ok": true
+    },
+    {
+     "detail": "",
+     "name": "rc4_no_listen",
+     "ok": true
+    },
+    {
+     "detail": "state Exited start_exit 0",
+     "name": "rc4_not_running",
+     "ok": true
+    },
+    {
+     "detail": "codes 000 000 000 ",
+     "name": "rc4_health_never_reachable",
+     "ok": true
+    },
+    {
+     "detail": "pidin telematics_agent: ''",
+     "name": "rc4_process_gone",
+     "ok": true
+    }
+   ],
+   "git": "c10c84a",
+   "log": "results/logs/a11-rc4-20261204T190625.txt",
+   "logs": [
+    "ev=fatal reason=declared_test_fault_rc4 action=abort version=1.5.0-rc4"
+   ],
+   "passed": true,
+   "pin_verdict": "TIMING-READY",
+   "ref_v1": {
+    "bytes": 2891,
+    "sha256": "fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46"
+   },
+   "ref_v2": {
+    "bytes": 4025,
+    "sha256": "5670892eb6f1a347d2473b5a96a92b075b361bf95482f23a95b1e7db9ed2bed0"
+   },
+   "run": "rc4-20261204T190625",
+   "start_exit": "0",
+   "state_text": "Exited",
+   "status_exit_code": 6,
+   "status_signaled": "1"
+  },
+  "rc5": {
+   "boot_id": "78adaba9b696f958755590d880eef687",
+   "checks": [
+    {
+     "detail": "Running pid 15392794",
+     "name": "rc5_start",
+     "ok": true
+    },
+    {
+     "detail": "1.5.0-rc5 code 200",
+     "name": "rc5_version_200",
+     "ok": true
+    },
+    {
+     "detail": "polls 30, 503+body 30, span 31 s",
+     "name": "rc5_health_503_body_whole_window",
+     "ok": true
+    },
+    {
+     "detail": "15392794 telematics_agent           10         10",
+     "name": "rc5_uid_10",
+     "ok": true
+    },
+    {
+     "detail": "stop exit=0 ",
+     "name": "rc5_stops_cleanly",
+     "ok": true
+    }
+   ],
+   "git": "c10c84a",
+   "health_window": {
+    "exact_503_body": 30,
+    "polls": 30,
+    "span_s": 31
+   },
+   "log": "results/logs/a11-rc5-20261204T190642.txt",
+   "passed": true,
+   "pin_verdict": "TIMING-READY",
+   "ref_v1": {
+    "bytes": 2891,
+    "sha256": "fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46"
+   },
+   "ref_v2": {
+    "bytes": 4025,
+    "sha256": "5670892eb6f1a347d2473b5a96a92b075b361bf95482f23a95b1e7db9ed2bed0"
+   },
+   "run": "rc5-20261204T190642",
+   "stop": "stop exit=0",
+   "version_body": "1.5.0-rc5"
+  },
+  "v200": {
+   "reason": "not run on the target: Task 4 (persistent data directory) failed in both variants; Prompt 17 stops the Task 5 migration test in that case. The migration, idempotence and interruption properties are covered by host tests only (tests/candidates/test_ta_a11.c).",
+   "run": null
+  }
+ },
+ "task7_vmode": {
+  "boot_id": "ddba7e779ed12d342a37a98bd2dbc2ac",
+  "checks": [
+   {
+    "detail": {
+     "confirm_us": 1884,
+     "mode": "PARKED",
+     "mode_seq": 1,
+     "published_mode": "PARKED",
+     "req_seq": 1
+    },
+    "name": "parked_published",
+    "ok": true
+   },
+   {
+    "detail": {
+     "confirm_us": 941,
+     "mode": "DRIVE",
+     "mode_seq": 2,
+     "published_mode": "DRIVE",
+     "req_seq": 2
+    },
+    "name": "drive_published_seq_increased",
+    "ok": true
+   },
+   {
+    "detail": 0.0,
+    "name": "plant_v_zero_in_parked",
+    "ok": true
+   },
+   {
+    "detail": 20.0,
+    "name": "plant_v_nonzero_in_drive",
+    "ok": true
+   },
+   {
+    "detail": "",
+    "name": "vstatus_parked_v0_drive_v_nonzero",
+    "ok": true
+   },
+   {
+    "detail": {
+     "in_parked_window": 202,
+     "inactive_in_parked_window": 202,
+     "inactive_outside_parked_window": 0,
+     "total": 2000
+    },
+    "name": "lka_inactive_in_parked_window",
+    "ok": true
+   },
+   {
+    "detail": 33328,
+    "name": "telemetry_zero_violations",
+    "ok": true
+   },
+   {
+    "detail": {
+     "gw": 0,
+     "lka": 0,
+     "mirror": 0,
+     "plant": 0
+    },
+    "name": "telemetry_header_errors_zero",
+    "ok": true
+   },
+   {
+    "detail": [
+     [
+      "104",
+      "RUNNING",
+      "18133"
+     ],
+     [
+      "124",
+      "RUNNING",
+      "24101"
+     ]
+    ],
+    "name": "mirror_heartbeat_increases_while_running",
+    "ok": true
+   },
+   {
+    "detail": [
+     [
+      "124",
+      "DONE",
+      "0",
+      "28562",
+      "0"
+     ],
+     [
+      "124",
+      "DONE",
+      "0",
+      "1035513",
+      "1"
+     ]
+    ],
+    "name": "mirror_heartbeat_stops_age_grows",
+    "ok": true
+   },
+   {
+    "detail": {
+     "actuator_gw": "0",
+     "ballast_telemetry": "0",
+     "lka_steer": "0",
+     "mirror_ctl": "0",
+     "vehicle_plant": "0",
+     "vstatus": "0"
+    },
+    "name": "all_exits_zero",
+    "ok": true
+   },
+   {
+    "detail": "",
+    "name": "no_leftovers",
+    "ok": true
+   }
+  ],
+  "exits": {
+   "actuator_gw": "0",
+   "ballast_telemetry": "0",
+   "lka_steer": "0",
+   "mirror_ctl": "0",
+   "vehicle_plant": "0",
+   "vstatus": "0"
+  },
+  "gw_rows_in_parked_window": {
+   "fn_state_values": [
+    "ACTIVE"
+   ],
+   "max_abs_applied_delta": 0.0,
+   "rows": 202
+  },
+  "leftovers_listing_2": true,
+  "lka_rows": {
+   "in_parked_window": 202,
+   "inactive_in_parked_window": 202,
+   "inactive_outside_parked_window": 0,
+   "total": 2000
+  },
+  "log": "results/logs/a11-vmode-20261205T024718.txt",
+  "mirror_heartbeat": {
+   "after_stop": [
+    [
+     "124",
+     "DONE",
+     "0",
+     "28562",
+     "0"
+    ],
+    [
+     "124",
+     "DONE",
+     "0",
+     "1035513",
+     "1"
+    ]
+   ],
+   "running": [
+    [
+     "104",
+     "RUNNING",
+     "18133"
+    ],
+    [
+     "124",
+     "RUNNING",
+     "24101"
+    ]
+   ]
+  },
+  "passed": true,
+  "pin_verdict": "TIMING-READY",
+  "plant_rows": {
+   "drive": 25156,
+   "drive_min_v": 20.0,
+   "parked": 2020,
+   "parked_e_y_values": [
+    "0"
+   ],
+   "parked_max_abs_v": 0.0,
+   "parked_s_range": [
+    60.0,
+    60.0
+   ],
+   "parked_windows_us": [
+    [
+     199574983,
+     201596026
+    ]
+   ],
+   "total": 27176
+  },
+  "raw": "results/raw/a11/vmode-20261205T024718/ (ignored)",
+  "run": "vmode-20261205T024718",
+  "telemetry": {
+   "header_errors": {
+    "gw": 0,
+    "lka": 0,
+    "mirror": 0,
+    "plant": 0
+   },
+   "plant_records_with_mode_or_mode_seq": 0,
+   "records": 33328,
+   "records_by_kind": {
+    "actuator": 2000,
+    "drops": 28,
+    "function_cycle": 2124,
+    "gateway_verdict": 2000,
+    "plant": 27176
+   },
+   "violations_total": 0
+  },
+  "vmode_get": [
+   [
+    "DRIVE",
+    "0"
+   ],
+   [
+    "PARKED",
+    "1"
+   ],
+   [
+    "DRIVE",
+    "2"
+   ]
+  ],
+  "vmode_set": [
+   {
+    "confirm_us": 1884,
+    "mode": "PARKED",
+    "mode_seq": 1,
+    "published_mode": "PARKED",
+    "req_seq": 1
+   },
+   {
+    "confirm_us": 941,
+    "mode": "DRIVE",
+    "mode_seq": 2,
+    "published_mode": "DRIVE",
+    "req_seq": 2
+   }
+  ],
+  "vstatus": [
+   {
+    "act": {
+     "alive": "1",
+     "applied_delta": "0.000000",
+     "fn_state": "ACTIVE",
+     "gen": "247",
+     "last_cycle": "245",
+     "rc": "OK"
+    },
+    "exit": 0,
+    "lka": {
+     "alive": "1",
+     "cycle": "245",
+     "done": "0",
+     "gen": "247",
+     "heartbeat": "246",
+     "rc": "OK"
+    },
+    "mirror": {
+     "age_us": "19147",
+     "alive": "1",
+     "completion_us": "199551992",
+     "cycle": "22",
+     "gen": "24",
+     "heartbeat": "23",
+     "late_total": "0",
+     "max_age_us": "150000",
+     "now_us": "199571139",
+     "rc": "OK",
+     "release_us": "199550000",
+     "response_us": "1992",
+     "stale": "0",
+     "state": "RUNNING",
+     "warn_total": "0"
+    },
+    "plant": {
+     "alive": "1",
+     "gen": "2997",
+     "mode": "DRIVE",
+     "mode_seq": "0",
+     "plant_ts_us": "199570929",
+     "rc": "OK",
+     "v": "20.000000"
+    },
+    "step": "S0",
+    "t_s": 1796419042
+   },
+   {
+    "act": {
+     "alive": "1",
+     "applied_delta": "0.000000",
+     "fn_state": "ACTIVE",
+     "gen": "349",
+     "last_cycle": "347",
+     "rc": "OK"
+    },
+    "exit": 0,
+    "lka": {
+     "alive": "1",
+     "cycle": "347",
+     "done": "0",
+     "gen": "349",
+     "heartbeat": "348",
+     "rc": "OK"
+    },
+    "mirror": {
+     "age_us": "33286",
+     "alive": "1",
+     "completion_us": "200551949",
+     "cycle": "42",
+     "gen": "44",
+     "heartbeat": "43",
+     "late_total": "0",
+     "max_age_us": "150000",
+     "now_us": "200585235",
+     "rc": "OK",
+     "release_us": "200550000",
+     "response_us": "1949",
+     "stale": "0",
+     "state": "RUNNING",
+     "warn_total": "0"
+    },
+    "plant": {
+     "alive": "1",
+     "gen": "4011",
+     "mode": "PARKED",
+     "mode_seq": "1",
+     "plant_ts_us": "200584929",
+     "rc": "OK",
+     "v": "0.000000"
+    },
+    "step": "S1",
+    "t_s": 1796419043
+   },
+   {
+    "act": {
+     "alive": "1",
+     "applied_delta": "0.000000",
+     "fn_state": "ACTIVE",
+     "gen": "449",
+     "last_cycle": "447",
+     "rc": "OK"
+    },
+    "exit": 0,
+    "lka": {
+     "alive": "1",
+     "cycle": "447",
+     "done": "0",
+     "gen": "449",
+     "heartbeat": "448",
+     "rc": "OK"
+    },
+    "mirror": {
+     "age_us": "40085",
+     "alive": "1",
+     "completion_us": "201552031",
+     "cycle": "62",
+     "gen": "64",
+     "heartbeat": "63",
+     "late_total": "0",
+     "max_age_us": "150000",
+     "now_us": "201592116",
+     "rc": "OK",
+     "release_us": "201550000",
+     "response_us": "2031",
+     "stale": "0",
+     "state": "RUNNING",
+     "warn_total": "0"
+    },
+    "plant": {
+     "alive": "1",
+     "gen": "5017",
+     "mode": "PARKED",
+     "mode_seq": "1",
+     "plant_ts_us": "201591929",
+     "rc": "OK",
+     "v": "0.000000"
+    },
+    "step": "S1",
+    "t_s": 1796419044
+   },
+   {
+    "act": {
+     "alive": "1",
+     "applied_delta": "0.000000",
+     "fn_state": "ACTIVE",
+     "gen": "551",
+     "last_cycle": "549",
+     "rc": "OK"
+    },
+    "exit": 0,
+    "lka": {
+     "alive": "1",
+     "cycle": "549",
+     "done": "0",
+     "gen": "551",
+     "heartbeat": "550",
+     "rc": "OK"
+    },
+    "mirror": {
+     "age_us": "7521",
+     "alive": "1",
+     "completion_us": "202602006",
+     "cycle": "83",
+     "gen": "85",
+     "heartbeat": "84",
+     "late_total": "0",
+     "max_age_us": "150000",
+     "now_us": "202609527",
+     "rc": "OK",
+     "release_us": "202600000",
+     "response_us": "2006",
+     "stale": "0",
+     "state": "RUNNING",
+     "warn_total": "0"
+    },
+    "plant": {
+     "alive": "1",
+     "gen": "6034",
+     "mode": "DRIVE",
+     "mode_seq": "2",
+     "plant_ts_us": "202608929",
+     "rc": "OK",
+     "v": "20.000000"
+    },
+    "step": "S2",
+    "t_s": 1796419045
+   },
+   {
+    "act": {
+     "alive": "1",
+     "applied_delta": "0.011178",
+     "fn_state": "ACTIVE",
+     "gen": "652",
+     "last_cycle": "650",
+     "rc": "OK"
+    },
+    "exit": 0,
+    "lka": {
+     "alive": "1",
+     "cycle": "650",
+     "done": "0",
+     "gen": "652",
+     "heartbeat": "651",
+     "rc": "OK"
+    },
+    "mirror": {
+     "age_us": "14273",
+     "alive": "1",
+     "completion_us": "203602026",
+     "cycle": "103",
+     "gen": "105",
+     "heartbeat": "104",
+     "late_total": "0",
+     "max_age_us": "150000",
+     "now_us": "203616299",
+     "rc": "OK",
+     "release_us": "203600000",
+     "response_us": "2026",
+     "stale": "0",
+     "state": "RUNNING",
+     "warn_total": "0"
+    },
+    "plant": {
+     "alive": "1",
+     "gen": "7035",
+     "mode": "DRIVE",
+     "mode_seq": "2",
+     "plant_ts_us": "203615929",
+     "rc": "OK",
+     "v": "20.000000"
+    },
+    "step": "S2",
+    "t_s": 1796419046
+   },
+   {
+    "act": {
+     "alive": "1",
+     "applied_delta": "0.011178",
+     "fn_state": "ACTIVE",
+     "gen": "652",
+     "last_cycle": "650",
+     "rc": "OK"
+    },
+    "exit": 0,
+    "lka": {
+     "alive": "1",
+     "cycle": "650",
+     "done": "0",
+     "gen": "652",
+     "heartbeat": "651",
+     "rc": "OK"
+    },
+    "mirror": {
+     "age_us": "18133",
+     "alive": "1",
+     "completion_us": "203602026",
+     "cycle": "103",
+     "gen": "105",
+     "heartbeat": "104",
+     "late_total": "0",
+     "max_age_us": "150000",
+     "now_us": "203620159",
+     "rc": "OK",
+     "release_us": "203600000",
+     "response_us": "2026",
+     "stale": "0",
+     "state": "RUNNING",
+     "warn_total": "0"
+    },
+    "plant": {
+     "alive": "1",
+     "gen": "7039",
+     "mode": "DRIVE",
+     "mode_seq": "2",
+     "plant_ts_us": "203619929",
+     "rc": "OK",
+     "v": "20.000000"
+    },
+    "step": "S3",
+    "t_s": 1796419046
+   },
+   {
+    "act": {
+     "alive": "1",
+     "applied_delta": "0.010783",
+     "fn_state": "ACTIVE",
+     "gen": "753",
+     "last_cycle": "751",
+     "rc": "OK"
+    },
+    "exit": 0,
+    "lka": {
+     "alive": "1",
+     "cycle": "751",
+     "done": "0",
+     "gen": "753",
+     "heartbeat": "752",
+     "rc": "OK"
+    },
+    "mirror": {
+     "age_us": "24101",
+     "alive": "1",
+     "completion_us": "204601904",
+     "cycle": "123",
+     "gen": "125",
+     "heartbeat": "124",
+     "late_total": "0",
+     "max_age_us": "150000",
+     "now_us": "204626005",
+     "rc": "OK",
+     "release_us": "204600000",
+     "response_us": "1904",
+     "stale": "0",
+     "state": "RUNNING",
+     "warn_total": "0"
+    },
+    "plant": {
+     "alive": "1",
+     "gen": "8041",
+     "mode": "DRIVE",
+     "mode_seq": "2",
+     "plant_ts_us": "204624929",
+     "rc": "OK",
+     "v": "20.000000"
+    },
+    "step": "S3",
+    "t_s": 1796419047
+   },
+   {
+    "act": {
+     "alive": "1",
+     "applied_delta": "0.010783",
+     "fn_state": "ACTIVE",
+     "gen": "753",
+     "last_cycle": "751",
+     "rc": "OK"
+    },
+    "exit": 0,
+    "lka": {
+     "alive": "1",
+     "cycle": "751",
+     "done": "0",
+     "gen": "753",
+     "heartbeat": "752",
+     "rc": "OK"
+    },
+    "mirror": {
+     "age_us": "28562",
+     "alive": "0",
+     "completion_us": "204601904",
+     "cycle": "123",
+     "gen": "126",
+     "heartbeat": "124",
+     "late_total": "0",
+     "max_age_us": "150000",
+     "now_us": "204630466",
+     "rc": "OK",
+     "release_us": "204600000",
+     "response_us": "1904",
+     "stale": "0",
+     "state": "DONE",
+     "warn_total": "0"
+    },
+    "plant": {
+     "alive": "1",
+     "gen": "8046",
+     "mode": "DRIVE",
+     "mode_seq": "2",
+     "plant_ts_us": "204629929",
+     "rc": "OK",
+     "v": "20.000000"
+    },
+    "step": "S4",
+    "t_s": 1796419047
+   },
+   {
+    "act": {
+     "alive": "1",
+     "applied_delta": "0.010800",
+     "fn_state": "ACTIVE",
+     "gen": "854",
+     "last_cycle": "852",
+     "rc": "OK"
+    },
+    "exit": 0,
+    "lka": {
+     "alive": "1",
+     "cycle": "852",
+     "done": "0",
+     "gen": "854",
+     "heartbeat": "853",
+     "rc": "OK"
+    },
+    "mirror": {
+     "age_us": "1035513",
+     "alive": "0",
+     "completion_us": "204601904",
+     "cycle": "123",
+     "gen": "126",
+     "heartbeat": "124",
+     "late_total": "0",
+     "max_age_us": "150000",
+     "now_us": "205637417",
+     "rc": "OK",
+     "release_us": "204600000",
+     "response_us": "1904",
+     "stale": "1",
+     "state": "DONE",
+     "warn_total": "0"
+    },
+    "plant": {
+     "alive": "1",
+     "gen": "9053",
+     "mode": "DRIVE",
+     "mode_seq": "2",
+     "plant_ts_us": "205636929",
+     "rc": "OK",
+     "v": "20.000000"
+    },
+    "step": "S4",
+    "t_s": 1796419048
+   }
+  ]
+ }
+}

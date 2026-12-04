@@ -1,0 +1,8 @@
+skip telematics-agent-140: build/images/telematics-agent-140-1.4.0.tar present with the locked SHA-256
+skip telematics-agent-150: build/images/telematics-agent-150-1.5.0.tar present with the locked SHA-256
+STALE telematics-agent-150rc2: build/images/telematics-agent-150rc2-1.5.0-rc2.tar is pinned at an older agent source (kept; rebuild with --rebuild-stale telematics-agent-150rc2)
+STALE telematics-agent-150rc3: build/images/telematics-agent-150rc3-1.5.0-rc3.tar is pinned at an older agent source (kept; rebuild with --rebuild-stale telematics-agent-150rc3)
+skip telematics-agent-150rc4: build/images/telematics-agent-150rc4-1.5.0-rc4.tar present with the locked SHA-256
+skip telematics-agent-150rc5: build/images/telematics-agent-150rc5-1.5.0-rc5.tar present with the locked SHA-256
+skip telematics-agent-200: build/images/telematics-agent-200-2.0.0.tar present with the locked SHA-256
+wrote 6 configs to build/a9/configs

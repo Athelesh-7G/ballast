@@ -1,0 +1,34 @@
+# A11 source commit c10c84a (procedure outputs c, f, g)
+commit c10c84a886b08ba9446c57f3bba56e11d9f702bf
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    feat(A11): telematics-agent rc4/rc5/2.0.0 source, deterministic v1 cache, v1->v2 migration logic
+
+ scripts/build-candidates.sh                    |  35 ++++-
+ scripts/lib/candidate-configs.py               |  45 ++++--
+ scripts/test-candidates.sh                     |   6 +
+ tests/candidates/test_ta_a11.c                 | 131 +++++++++++++++++
+ tests/candidates/test_ta_logic.c               |   7 +-
+ tests/scripts/test_candidate_configs.py        |  16 +++
+ workloads/images.def                           |   5 +
+ workloads/telematics-agent/agent.c             |  44 +++++-
+ workloads/telematics-agent/ta_logic.c          | 186 ++++++++++++++++++++++++-
+ workloads/telematics-agent/ta_logic.h          |  50 +++++++
+ workloads/telematics-agent/tools/ta_cachegen.c |  24 ++++
+ workloads/telematics-agent/variants/v150rc4.c  |   7 +
+ workloads/telematics-agent/variants/v150rc5.c  |   7 +
+ workloads/telematics-agent/variants/v200.c     |   7 +
+ 14 files changed, 548 insertions(+), 22 deletions(-)
+== status after
+ M docs/CANDIDATES.md
+ M results/logs/a11-progress.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a11-commit-src.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261204-183508-verify-29742.txt
+?? results/logs/pin-20261204-183627-verify-29953.txt
+?? scripts/lib/a11-docs/

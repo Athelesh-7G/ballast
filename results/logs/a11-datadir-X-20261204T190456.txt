@@ -1,0 +1,65 @@
+# A11 datadir X run datadir-X-20261204T190456 2026-12-04T19:04:56+05:30; git c10c84a; boot 78adaba9b696f958755590d880eef687; pin verify (recorded, functional run): TIMING-READY
+reference v1 2891 B sha256 fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46; v2 4025 B sha256 5670892eb6f1a347d2473b5a96a92b075b361bf95482f23a95b1e7db9ed2bed0; host dir /data/telematics
+## host view before
+$ ls -lnd /data/telematics; ls -ln /data/telematics /data/telematics/v1 /data/telematics/v2 /data/telematics/v2.tmp
+drwxr-xr-x  2 10 10 4096 2026-12-04 13:34 /data/telematics
+ls: /data/telematics/v1: No such file or directory
+ls: /data/telematics/v2: No such file or directory
+ls: /data/telematics/v2.tmp: No such file or directory
+total 0
+
+== a-140: variant 140 (mask 0x8, data X) 2026-12-04T19:04:58+05:30
+config sha256 436a4073176bee267d1454d6e7fab557c693ec183427e3aac74b6acd4b0c8c87
+start exit=0
+state=Running
+pid=11038746 pod_ip=172.17.0.6
+CHECK PASS a-140_start Running pid 11038746
+   ## /data/var/lib/containers/eb0e17a086c8d98a5c8f6c3a36c62e5ee918876f801b2a4f44afc2cc66ce27ed
+   bundle mounts: [{"source": "/data/telematics", "destination": "/data/telematics", "type": "pathmanager-symlink"}]
+   rootfs /data/var/lib/containers/eb0e17a086c8d98a5c8f6c3a36c62e5ee918876f801b2a4f44afc2cc66ce27ed/bundle/rootfs
+   ls: /data/var/lib/containers/eb0e17a086c8d98a5c8f6c3a36c62e5ee918876f801b2a4f44afc2cc66ce27ed/bundle/rootfs/data/ballast-cand: No such file or directory
+   ls: /data/var/lib/containers/eb0e17a086c8d98a5c8f6c3a36c62e5ee918876f801b2a4f44afc2cc66ce27ed/bundle/rootfs/data/ballast-cand/telematics: No such file or directory
+   dr-xr-xr-x  2 root root  0 2026-12-04 13:34 /data/var/lib/containers/eb0e17a086c8d98a5c8f6c3a36c62e5ee918876f801b2a4f44afc2cc66ce27ed/bundle/rootfs/data
+   lrwxrwxrwx  1 root root 16 2026-12-04 13:34 /data/var/lib/containers/eb0e17a086c8d98a5c8f6c3a36c62e5ee918876f801b2a4f44afc2cc66ce27ed/bundle/rootfs/data/telematics -> /data/telematics
+   ## /var/run/containers/runtime/eb0e17a086c8d98a5c8f6c3a36c62e5ee918876f801b2a4f44afc2cc66ce27ed
+   bundle mounts: Traceback (most recent call last):
+     File "<string>", line 1, in <module>
+     File "/usr/lib/python3.12/json/__init__.py", line 293, in load
+       return loads(fp.read(),
+              ^^^^^^^^^^^^^^^^
+     File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+       return _default_decoder.decode(s)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+       obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     File "/usr/lib/python3.12/json/decoder.py", line 355, in raw_decode
+       raise JSONDecodeError("Expecting value", s, err.value) from None
+   json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+   ## /data/var/run/containers/runtime/eb0e17a086c8d98a5c8f6c3a36c62e5ee918876f801b2a4f44afc2cc66ce27ed
+   bundle mounts: Traceback (most recent call last):
+     File "<string>", line 1, in <module>
+     File "/usr/lib/python3.12/json/__init__.py", line 293, in load
+       return loads(fp.read(),
+              ^^^^^^^^^^^^^^^^
+     File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+       return _default_decoder.decode(s)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+       obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     File "/usr/lib/python3.12/json/decoder.py", line 355, in raw_decode
+       raise JSONDecodeError("Expecting value", s, err.value) from None
+   json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+health cache: {'path': '/telematics/v1/cache.dat', 'dir_created': 0, 'dir_existed': 0, 'file_created': 0, 'file_existed': 0, 'errno': 90, 'error': 'Too many levels of symbolic links or prefixes', 'where': 'mkdir telematics'}
+host dir: drwxr-xr-x 10:10; v1 dir: absent; v1/cache.dat: absent
+pidin uid: 11038746 telematics_agent           10         10; stop exit=0 
+CHECK PASS a-140_uid_10 11038746 telematics_agent           10         10
+CHECK PASS a-140_health_200 code 200
+CHECK FAIL a-140_cache_created_in_container {'path': '/telematics/v1/cache.dat', 'dir_created': 0, 'dir_existed': 0, 'file_created': 0, 'file_existed': 0, 'errno': 90, 'error': 'Too many levels of symbolic links or prefixes', 'where': 'mkdir telematics'}
+-- a7 cleanup: containers=() pods=(ballast-a11-pod-datadir-X) staged=2
+   pod remove ballast-a11-pod-datadir-X exit=0
+-- a7 leftovers (prefix ballast-a11-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+-- leftovers: none

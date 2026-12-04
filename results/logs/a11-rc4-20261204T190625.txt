@@ -1,0 +1,25 @@
+# A11 rc4  run rc4-20261204T190625 2026-12-04T19:06:25+05:30; git c10c84a; boot 78adaba9b696f958755590d880eef687; pin verify (recorded, functional run): TIMING-READY
+reference v1 2891 B sha256 fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46; v2 4025 B sha256 5670892eb6f1a347d2473b5a96a92b075b361bf95482f23a95b1e7db9ed2bed0
+
+== rc4: variant 150rc4 (mask 0x8) 2026-12-04T19:06:26+05:30
+config sha256 87c15c202bc20af4c5bc8759219764ebc267a235cc196b93ecf3235956b73e76
+start exit=0
+state=Exited
+pid=14307354 pod_ip=172.17.0.8
+status: {'state': 2, 'exit_code': 6, 'reason': None, 'message': None, 'started_at': 1796391336, 'finished_at': 1796391336} {'com.qnx.containers.container.status.pid': '14307354', 'com.qnx.containers.container.status.signaled': '1'}
+logs:
+   ev=fatal reason=declared_test_fault_rc4 action=abort version=1.5.0-rc4
+CHECK PASS rc4_fatal_line_logged ev=fatal reason=declared_test_fault_rc4 action=abort version=1.5.0-rc4|
+CHECK PASS rc4_no_listen 
+CHECK PASS rc4_not_running state Exited start_exit 0
+CHECK PASS rc4_health_never_reachable codes 000 000 000 
+CHECK PASS rc4_process_gone pidin telematics_agent: ''
+RESULT: all checks passed (rc4 ); raw results/raw/a11/rc4-20261204T190625
+-- a7 cleanup: containers=(ballast-a11-ta150rc4-m8) pods=(ballast-a11-pod-rc4) staged=2
+   stop ballast-a11-ta150rc4-m8 skipped (state Exited)
+   container remove ballast-a11-ta150rc4-m8 exit=0
+   pod remove ballast-a11-pod-rc4 exit=0
+-- a7 leftovers (prefix ballast-a11-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+-- leftovers: none

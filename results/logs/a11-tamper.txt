@@ -1,0 +1,6 @@
+pristine: build/images/telematics-agent-150-1.5.0.tar sha256 4a3ef1fcea466128003152c650c0593a3612f6caef847341280bb1b1c9f3720f (matches the pinned digest)
+offset 453560 (0x6ebb8): member blobs/sha256/2f5ba24bf965ea140411f50add6ee12a7a9b36a01495e51259a118b0dc222e72 (first bytes 1f8b), inner file None (inner size None)
+byte 0xc8 -> 0xc9; cmp: 1 byte(s) differ, first at offset 453560
+pristine sha256 4a3ef1fcea466128003152c650c0593a3612f6caef847341280bb1b1c9f3720f
+tampered sha256 916ca6f5a296c279b9866241c2f9423c3e3c4a6e7bac922822d6b549bdddad3d
+VERIFY: OK (exactly one byte, at the recorded offset; digests differ)

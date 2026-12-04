@@ -1,0 +1,7 @@
+# A11 prepare X run prepare-X-20261204T190452 2026-12-04T19:04:52+05:30; git c10c84a; boot 78adaba9b696f958755590d880eef687; pin verify (recorded, functional run): TIMING-READY
+reference v1 2891 B sha256 fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46; v2 4025 B sha256 5670892eb6f1a347d2473b5a96a92b075b361bf95482f23a95b1e7db9ed2bed0; host dir /data/telematics
+$ mkdir -p /data/telematics && chown 10:10 /data/telematics
+exit=0
+$ ls -lnd /data/telematics
+drwxr-xr-x  2 10 10 4096 2026-12-04 13:34 /data/telematics
+CHECK PASS prepare_owner_10 drwxr-xr-x 10:10

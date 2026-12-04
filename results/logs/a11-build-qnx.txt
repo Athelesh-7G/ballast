@@ -1,0 +1,9 @@
+qcc: Toolchain:  12.2.0	Version:  gcc_ntox86_64
+repo HEAD: c10c84a; uncommitted or untracked paths under vehicle/ config/ a8-params.py: 5
+04cd52a1eb4a6f90309d78ff44e66153651b7aaa0292334a2e713960f8486461  lka_steer
+24303180c365025923521b0a55ca5d06879b171dad67fded553bd84cb8c1fb65  lka_steer_test
+65482b108978f3e13cd2ebdd564cf56bcb07e922732215e5a1a51a4e27c8a1b1  actuator_gw
+317cb97babc255423f8cba1baa04a756b8b03396fb05cb82c7ee66e80b2b15f4  vehicle_plant
+775c2e76387ea7566a7d7dbac24d8b5e1908fa275bfc4acb06df1fb4af7229c7  vmode
+2b6d278192d4e575b04a8a235b6b8f4148cfa8bd620c2094ab2365492dea8cf8  vstatus
+109405fc702295e3ddb4c05d449fb2f8a7194c4f1c43c69b789119f4b2801ec4  a8.params

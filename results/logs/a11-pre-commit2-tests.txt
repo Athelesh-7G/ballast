@@ -1,0 +1,34 @@
+# A11 pre-commit-2 host regression 2026-12-05T02:56:59+05:30; git HEAD c10c84a
+tests/scripts/test_manifests.py: 91 checks, 0 failed
+exit 0 tests/scripts/test_manifests.py
+tests/scripts/test_tamper.py: 12 checks, 0 failed
+exit 0 tests/scripts/test_tamper.py
+tests/scripts/test_include_closure.py: 7 checks, 0 failed
+exit 0 tests/scripts/test_include_closure.py
+tests/scripts/test_a11_summary.py: 10 checks, 0 failed
+exit 0 tests/scripts/test_a11_summary.py
+tests/scripts/test_candidate_configs.py: 31 checks, 0 failed
+exit 0 tests/scripts/test_candidate_configs.py
+tests/scripts/test-make-tampered.sh: 4 checks, 0 failed
+exit 0 tests/scripts/test-make-tampered.sh
+tests/scripts/test-find-personal-paths.sh: 16 checks, 0 failed
+exit 0 tests/scripts/test-find-personal-paths.sh
+tests/candidates/test_ta_a11.c: 42 checks, 0 failed
+v1_bytes=2891 v2_bytes=4025
+fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46  ref-v1-cache.dat
+5670892eb6f1a347d2473b5a96a92b075b361bf95482f23a95b1e7db9ed2bed0  ref-v2-cache.dat
+exit 0 scripts/test-candidates.sh
+ok   concurrent_reads_consistent_heartbeat_monotonic
+ok   reader_through_readonly_mapping
+tests/vehicle/test_status.c: 25 checks, 0 failed
+verify-host: all host tests passed
+exit 0 make verify-host
+# correction: the python 'exit' lines above are tail's status; re-run with the test's own exit status:
+exit 0 tests/scripts/test_manifests.py
+exit 0 tests/scripts/test_tamper.py
+exit 0 tests/scripts/test_include_closure.py
+exit 0 tests/scripts/test_a11_summary.py
+exit 0 tests/scripts/test_candidate_configs.py
+# 2026-12-05T02:58:39+05:30 after the --doc fixes:
+tests/scripts/test-find-personal-paths.sh: 18 checks, 0 failed
+exit 0 tests/scripts/test-find-personal-paths.sh

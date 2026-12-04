@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # scripts/build-candidates.sh: build the telematics-agent candidate images (A9: 1.4.0, 1.5.0, rc2, rc3; A11: rc4, rc5,
-# 2.0.0) through the UNCHANGED A5/A7 pipeline
+# 2.0.0) through the A5/A7 pipeline (A11: source_commit over the include closure)
 # (scripts/build-container-image.sh: qcc dynamic-sdp layout, deterministic rootfs tar, docker import/save, pin in
 # workloads/images.lock.json) and render the test container configurations (scripts/lib/candidate-configs.py).
 #   scripts/build-candidates.sh            build what is missing; an existing pinned archive is kept (never rebuilt)
@@ -8,7 +8,7 @@
 #                                          archive is kept by build-container-image.sh in build/images/old/
 # Idempotent: a variant whose archive exists with the locked SHA-256 is skipped. A pinned variant is STALE when a commit
 # after its lock source_commit changed its variant file, agent.c or ta_logic.{h,c}; stale variants are reported and
-# rebuilt only when named with --rebuild-stale (A11: 1.4.0 and 1.5.0 for the deterministic v1 cache). Outputs stay in the ignored build/
+# rebuilt only when named with --rebuild-stale (A11: 1.4.0 and 1.5.0 for the deterministic v1 cache; closure from scripts/lib/include-closure.py). Outputs stay in the ignored build/
 # (build/images/*.tar, build/a9/); binaries and tars are never committed. Prints a JSON line per variant with the
 # archive name, size, image ID, binary SHA-256 and the source commit (git SHA) recorded in the lock.
 set -euo pipefail
@@ -20,12 +20,12 @@ if [ "${1:-}" = --rebuild-stale ]; then
   shift; [ $# -ge 1 ] || { echo "usage: $0 [--rebuild-stale NAME...]" >&2; exit 2; }
   for n in "$@"; do [[ " ${NAMES} " == *" ${n} "* ]] || { echo "error: unknown name ${n}" >&2; exit 2; }; REBUILD_STALE+="${n} "; done
 elif [ $# -ne 0 ]; then echo "usage: $0 [--rebuild-stale NAME...]" >&2; exit 2; fi
-AGENT_SRC="workloads/telematics-agent/agent.c workloads/telematics-agent/ta_logic.c workloads/telematics-agent/ta_logic.h"
-stale() { # stale NAME: 0 if a commit after the lock's source_commit changed the variant's sources
-  local src lc last
+stale() { # stale NAME: 0 if a commit after the lock's source_commit changed the variant file or its include closure
+  local src lc last deps
   src="$(awk -v n="$1" '$1 == n {print $2}' workloads/images.def)"
+  mapfile -t deps < <(python3 scripts/lib/include-closure.py "${src}")
   lc="$(python3 -c "import json,sys; print(json.load(open('workloads/images.lock.json'))['images'][sys.argv[1]]['source_commit'])" "$1")"
-  last="$(git log -1 --format=%H -- "${src}" ${AGENT_SRC})"
+  last="$(git log -1 --format=%H -- "${deps[@]}")"
   ! git merge-base --is-ancestor "${last}" "${lc}"
 }
 for n in ${NAMES}; do

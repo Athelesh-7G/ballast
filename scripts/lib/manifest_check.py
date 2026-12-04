@@ -11,8 +11,16 @@
                         refused), every CPU in the allowed set (default: allowed_cpus() of config/functions.json),
                         priority_cap 1..60, run_as 10:10, package placeholders or a filled file/sha256.
   fill(d, file, sha)    copy of d with package.file and package.sha256 set (sha must be 64 lowercase hex).
-CLI: manifest_check.py fill TEMPLATE ARCHIVE OUT   (sha256 computed from ARCHIVE; OUT must not exist)
+  A11: MIGRATIONS (plan §277, §384, scenario 13): a data-migration release (2.0.0) must declare version.from and
+                        requires.running_version 1.4.0 and vehicle_mode ["PARKED"] only; PARKED-only is valid for any.
+  verify_package(d, archive)  fail-closed package check: the archive exists, its name equals package.file and its
+                        recomputed sha256 equals package.sha256 (placeholders fail); list of errors (empty = OK).
+  is_tampered_template(path), tampered_archive_name(arc)  the tampered-package template and its archive name
+                        (scripts/make-tampered.sh output): the manifest keeps the PRISTINE digest.
+CLI: manifest_check.py fill TEMPLATE ARCHIVE OUT [--file NAME]   (sha256 computed from ARCHIVE; package.file = NAME,
+                                                   default the ARCHIVE name; OUT must not exist)
      manifest_check.py check FILE...               (exit 1 on any violation)
+     manifest_check.py verify MANIFEST ARCHIVE     (exit 1 unless the archive matches package.file and package.sha256)
 No clock, no network; the CLI only reads the given files and writes OUT."""
 import copy, hashlib, json, os, re, sys
 
@@ -29,6 +37,7 @@ KEYS = {"": {"update_id", "service", "version", "package", "target", "requires",
         "policy": {"window_ms", "precondition_timeout_s", "precondition_recheck", "hold_down_s", "rollback_window_s",
                    "evidence_timeout_s", "watch_evidence_timeout_s"}}
 MODES = {"PARKED", "DRIVE"}
+MIGRATIONS = {"2.0.0": {"from": "1.4.0", "vehicle_mode": ["PARKED"]}}
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -108,6 +117,15 @@ def check_template(d, allowed=None):
         vm = rq["vehicle_mode"]
         if not isinstance(vm, list) or not vm or any(m not in MODES for m in vm) or len(set(vm)) != len(vm):
             errs.append(f"vehicle_mode {vm!r}: a non-empty list of PARKED/DRIVE")
+    vr = d.get("version", {})
+    mg = MIGRATIONS.get(vr.get("to")) if isinstance(vr, dict) else None
+    if mg:
+        if vr.get("from") != mg["from"]:
+            errs.append(f"version.from {vr.get('from')!r}: release {vr.get('to')} migrates {mg['from']}'s data and must declare from {mg['from']}")
+        if isinstance(rq, dict) and rq.get("running_version") != mg["from"]:
+            errs.append(f"requires.running_version {rq.get('running_version')!r}: release {vr.get('to')} must declare {mg['from']}")
+        if isinstance(rq, dict) and rq.get("vehicle_mode") != mg["vehicle_mode"]:
+            errs.append(f"vehicle_mode {rq.get('vehicle_mode')!r}: release {vr.get('to')} (data migration) must be {mg['vehicle_mode']} only (plan §277)")
     pk = d.get("package", {})
     if isinstance(pk, dict) and "file" in pk and "sha256" in pk:
         placeholder = pk["file"] == PH_FILE and pk["sha256"] == PH_SHA
@@ -128,6 +146,32 @@ def fill(d, file, sha):
     return f
 
 
+def is_tampered_template(path):
+    return os.path.basename(path).endswith("-tampered.json")
+
+
+def tampered_archive_name(arc):
+    if not arc.endswith(".tar") or "/" in arc:
+        raise ValueError("archive must be a bare .tar name")
+    return arc[:-4] + "-tampered.tar"
+
+
+def verify_package(d, archive):
+    pk = d.get("package", {}) if isinstance(d, dict) else {}
+    want = pk.get("sha256")
+    if not isinstance(want, str) or not HEX64.match(want):
+        return ["package.sha256 is not a recorded digest (placeholder or malformed): fail closed"]
+    if not os.path.isfile(archive):
+        return [f"archive {archive} missing: fail closed"]
+    errs = []
+    if os.path.basename(archive) != pk.get("file"):
+        errs.append(f"archive name {os.path.basename(archive)} != package.file {pk.get('file')}")
+    got = _sha(archive)
+    if got != want:
+        errs.append(f"sha256 {got} != recorded {want}: fail closed")
+    return errs
+
+
 def _sha(path):
     h = hashlib.sha256()
     with open(path, "rb") as fh:
@@ -137,15 +181,16 @@ def _sha(path):
 
 
 def main(argv):
-    if len(argv) == 4 and argv[0] == "fill":
-        tpl, arc, out = argv[1:]
+    if argv and argv[0] == "fill" and (len(argv) == 4 or (len(argv) == 6 and argv[4] == "--file")):
+        tpl, arc, out = argv[1:4]
+        name = argv[5] if len(argv) == 6 else os.path.basename(arc)
         d = json.load(open(tpl))
         e = check_template(d)
         if e:
             print(f"error: {tpl}: {e}", file=sys.stderr); return 1
         if os.path.exists(out):
             print(f"error: {out} exists (never overwritten)", file=sys.stderr); return 1
-        f = fill(d, os.path.basename(arc), _sha(arc))
+        f = fill(d, name, _sha(arc))
         e = check_template(f)
         if e:
             print(f"error: filled {out}: {e}", file=sys.stderr); return 1
@@ -160,7 +205,11 @@ def main(argv):
             print(f"{p}: {'OK' if not e else e}")
             rc |= bool(e)
         return rc
-    print("usage: manifest_check.py fill TEMPLATE ARCHIVE OUT | check FILE...", file=sys.stderr)
+    if len(argv) == 3 and argv[0] == "verify":
+        e = verify_package(json.load(open(argv[1])), argv[2])
+        print(f"{argv[1]} vs {argv[2]}: {'OK' if not e else 'FAIL ' + '; '.join(e)}")
+        return 1 if e else 0
+    print("usage: manifest_check.py fill TEMPLATE ARCHIVE OUT [--file NAME] | check FILE... | verify MANIFEST ARCHIVE", file=sys.stderr)
     return 2
 
 
