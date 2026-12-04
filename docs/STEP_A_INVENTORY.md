@@ -181,3 +181,22 @@ Recorded in A5 from A4 measurements. Each one constrains the supervisor and HAM 
 - **R-A7-7.** `qcmctl pod remove` is refused while a container in the pod is running ("Invalid state of function or object", exit 1): the stop adapter must stop (and remove) containers before removing the pod; a container stop closes held TCP connections (client EOF about 1.5 ms after the stop command started); after a pod is removed its IP times out rather than refusing. Evidence (E-Q): `results/logs/a7-net-n3-20261202-201808.txt`.
 - **R-A7-8.** A plain `write()` on `/data` can wait for a concurrent `fsync()` of another file on the same filesystem (one write per fsync > 1 ms, worst observed 53946.9 µs among 6052 overlapping writes) and for periodic stalls (up to 53262.6 µs with no fsync); `/dev/shmem` showed a worst of 177.9 µs among 6025. Until P-A7-3 is decided, no thread on the route-restore path may write to `/data`; rollback latency measurements must report whether a journal write preceded the route restore. Evidence (E-Q): `results/raw/a7/wlat/summary.md`.
 - **R-A8-1 (obligation, P-A8-9).** Every public description of measured numbers (README, Devpost text, `CLAIMS.md`, Cockpit labels) states the platform configuration (keep-hot idle spinners at FIFO 1 on guest CPUs 1, 2 and 3, or none) and that the spinners occupy those CPUs' idle time. Evidence and decision: `docs/PLAN_CHANGE_PROPOSALS.md` P-A8-9.
+
+## Step B status (B1, Prompt 18 rev 2 + rev 3)
+
+Evidence class of everything in B1: **E-H (host)**. Nothing in this section was run on the target.
+
+**B1 added:**
+- `docs/SPEC.md`: the core specification, written before the code. It has 66 transition rows T-01…T-66, each with a plan_ref, the §7 evaluation order, the §8 rollback with the rev 3 R5 outcome table, and three golden traces.
+- `docs/SPEC_QUESTIONS.md`: Q-1…Q-32, 15 of them marked DECISION NEEDED, and the SPEC defects D1–D6, fixed in their own commit.
+- The traceability tables in `docs/TRACE.md` (plan §6.3 row → T-id, BI classification, B1 core tests), checked by `scripts/check-spec-trace.py`.
+- `core/`: the portable C11 core. It holds `step()`, evidence and profiles, the outstanding-action table, rollback progress, the trace writer and `invariants.c`. Its tests live in `core/tests/`: 322 tests, every T-row with a positive and a negative test, the three SPEC §14 traces byte for byte and all 80 R5 rows. Logs: `results/logs/b1-tests-red.txt`, `b1-tests-green.txt` and `b1-gcov.txt` (98.01% of 1610 lines).
+- `scripts/check-core-purity.sh` with its 34 tests.
+- `make verify-host` now also runs the core tests twice (strict flags, then ASan+UBSan), the purity gate and the SPEC/TRACE checker.
+
+**Remaining for B2:** manifest and journal-record parsers, fuzzing, the seeded deterministic simulator, property tests that check the executable invariants over random event sequences, and make verify-host complete.
+
+**Open after B1:**
+- The DECISION NEEDED items of `docs/SPEC_QUESTIONS.md`.
+- BI-7, BI-9, BI-10 and BI-12 are NOT_EVALUABLE in the core (steps C, D, G).
+- The gcov list of never-executed lines still has to be classified in `docs/COVERAGE.md` (test to write, or unreachable defensive code).
