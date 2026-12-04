@@ -1,0 +1,9 @@
+{
+  "_note": "A10 (Prompt 16) functional runs, read by scripts/run-a10.sh. Functional only (no timing claim). Values in _assumptions are working choices.",
+  "_assumptions": ["telemetry_port", "duration_s", "unresponsive_margin_s"],
+  "duration_s": 30,
+  "mirror_cpu": 3,
+  "telemetry_cpu": 2,
+  "telemetry_port": 18300,
+  "unresponsive_margin_s": 30
+}

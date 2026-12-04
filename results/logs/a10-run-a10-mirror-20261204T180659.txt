@@ -1,0 +1,38 @@
+# A10 functional run a10-mirror-20261204T180659 (mirror) 2026-12-04T18:06:59+05:30; pin verify: TIMING-READY (results/logs/pin-20261204-180659-verify-19060.txt); functional only, no timing claim
+git HEAD 65b2422; config config/a10.json sha256 a15d45fed250de94b35dd07326673c1ba3a825ca0a5a219782811664d0145b55
+62f70daaf7b55773d65b07cc66a4dc1d4629abd8ed9d6c7f1bb7903929426bea  lka_steer
+f3e233b8c36f3e7714c69b50369bb8fbfdfb82ad3363f3dc9435f00008e37dc0  lka_steer_test
+886633c6601ebb2e3b3d4dca066864b2c1438814c4f807eaa2634d326bd1e15c  actuator_gw
+2be0c738cd6c4e811b1e884f9dd27f7d48abb507949247a0497d714812090ec6  vehicle_plant
+b9177a865b1672248f39e9fb96c30bd84e73ff3553f8b89c47096be6032e662b  vmode
+6aed66b29f2175eacdd2bf202e93d1040a754a98ec27ea712f59dacbae9f37f6  a8.params
+7081b2d8cd777d1a8abfff6169f4af2950636ce03907948e65bcb1331f3ea4b9  mirror_ctl
+88f6e930e1debb15dd597b813e2bffa90a14e32288a504a9013fb8bb49499cad  ballast_telemetry
+target copies verified (sha256)
+a10 mirror run a10-mirror-20261204T180659 dur 30s cpu 3; boot_id 78adaba9b696f958755590d880eef687
+--- readback at ~DUR/2
+     pid tid name               prio STATE          
+ 1347610   1 mirror_ctl          50f NANOSLEEP      
+	Runmask     : 0x00000008
+	Inherit Mask: 0x00000008
+
+mirror_ctl exit=0
+--- mirror output
+mirror_ctl: placement uid=0 cpu=3 prio=50 runmask_set=0(EOK) run=0x8 inherit=0x8 setsched=0(EOK) policy=FIFO prio=50 -> OK
+mirror_ctl: rows=600 late=0 warn=0 csv=ok meta=ok
+mirror ring removed
+--- leftovers (listing 1)
+no processes
+no objects
+--- leftovers (listing 2)
+no processes
+--- outputs
+SHA2-256(/dev/shmem/ballast_run_a10-mirror-20261204T180659_mirror_ctl.csv)= ac162e3cf19ca332df0831b197388e182d823d0c449508f5507e9a634709dfe1
+SHA2-256(/dev/shmem/ballast_run_a10-mirror-20261204T180659_mirror_ctl.csv.meta)= fed4e31017fed5d33b887010bb0583c39327b8104727863c5c645328e2495a5e
+target script exit 0
+fetched 2 output files (sha256 verified; target copies removed)
+check: processes:
+  none
+check: objects:
+  none
+run a10-mirror-20261204T180659 done; raw results/raw/a10/a10-mirror-20261204T180659; log results/logs/a10-run-a10-mirror-20261204T180659.txt

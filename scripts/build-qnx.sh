@@ -17,7 +17,7 @@ source "${SDP_ENV}" > /dev/null
 set -u
 QCC=(qcc -V gcc_ntox86_64 -std=gnu11 -O2 -Wall -Wextra -Werror)
 COMMON=(vehicle/common/bv_params.c vehicle/common/bv_model.c vehicle/common/bv_shm.c vehicle/common/bv_gw.c
-        vehicle/common/bv_lka.c vehicle/common/bv_rec.c vehicle/common/bv_mode.c vehicle/common/bv_qnx.c)
+        vehicle/common/bv_lka.c vehicle/common/bv_rec.c vehicle/common/bv_mode.c vehicle/common/bv_qnx.c vehicle/common/bv_tring.c vehicle/common/bv_tring_qnx.c)
 build() { # name source [extra flags]
   local name="$1" src="$2"; shift 2
   "${QCC[@]}" "$@" -o "${OUT}/${name}.tmp" "${src}" "${COMMON[@]}" -lm

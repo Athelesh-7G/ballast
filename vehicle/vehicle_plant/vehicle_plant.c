@@ -11,11 +11,13 @@
 #include "../common/bv_mode.h"
 #include "../common/bv_model.h"
 #include "../common/bv_qnx.h"
+#include "../common/bv_tring.h"
 #include "../common/bv_rec.h"
 
 static volatile int stop;
 
 int main(int argc, char **argv) {
+    int tele_on = bv_tele_flag(&argc, argv); /* P-A10-1: strips --no-tele-ring before the pair parser */
     const char *params_path = NULL, *run_id = NULL;
     int64_t duration_s = -1;
     for (int i = 1; i + 1 < argc; i += 2) {
@@ -25,7 +27,7 @@ int main(int argc, char **argv) {
         else { fprintf(stderr, "vehicle_plant: unknown argument %s\n", argv[i]); return 2; }
     }
     if (argc % 2 == 0 || !params_path || !run_id || duration_s < 1 || bv_run_id_valid(run_id)) {
-        fprintf(stderr, "usage: vehicle_plant --params FILE --run-id ID --duration-s N\n");
+        fprintf(stderr, "usage: vehicle_plant --params FILE --run-id ID --duration-s N [--no-tele-ring]\n");
         return 2;
     }
     bv_params P;
@@ -45,6 +47,11 @@ int main(int argc, char **argv) {
     bvq_pretouch(rows, (size_t)P.plant_rec_cap * sizeof *rows);
     bv_rec rec;
     bv_rec_init(&rec, rows, sizeof *rows, (size_t)P.plant_rec_cap);
+    /* P-A10-1 telemetry ring: created and mapped at startup only; failure is loud */
+    bv_tring *TR = NULL;
+    if (tele_on && bvq_tring_create("/ballast_tele_plant", BV_TRING_DEFAULT_CAP, BV_TSRC_PLANT, 1, boot_id, run_id, &TR, err, sizeof err)) {
+        fprintf(stderr, "vehicle_plant: telemetry ring: %s\n", err); return 7;
+    }
 
     bv_region *R;
     if (bvq_region_create(&R, (uint32_t)P.ring_capacity, err, sizeof err)) { fprintf(stderr, "vehicle_plant: %s\n", err); return 4; }
@@ -105,6 +112,13 @@ int main(int argc, char **argv) {
             r->act_read = arc;
             r->mode_read = mrc;
         }
+        /* P-A10-1: publish AFTER the state write and the record store (no row stored: the loop's own now) */
+        if (TR) {
+            bv_tele_plant tp = {.ts_us = r ? r->ts_us : now, .plant_ts_us = out.plant_ts_us, .e_y = out.e_y, .e_psi = out.e_psi, .s = out.s,
+                                .delta_applied = out.delta_applied, .tlc_ms = bv_tlc_ms(&P, out.e_y, out.e_y_dot), .plant_lag = (int32_t)pl.lag,
+                                .mode = (int32_t)ms.mode};
+            bv_tring_publish(TR, &tp, sizeof tp);
+        }
         next += P.wake_us;
         int64_t after = bvq_now_us();
         while (next <= after) { next += P.wake_us; skipped_wakes++; } /* no catch-up burst: the integrator covers the gap */
@@ -134,11 +148,11 @@ int main(int argc, char **argv) {
     int mk = snprintf(meta, sizeof meta,
                       "process=vehicle_plant\nrun_id=%s\nboot_id=%s\nconfig_sha256=%s\nplacement=%s\nmlockall=%s\nrows=%zu\ndrops=%llu\n"
                       "complete=%d\nformat_errors=%d\nlag_events=%lld\nmax_lag_us=%lld\nact_invalid=%lld\nact_unavailable=%lld\n"
-                      "mode_unavailable=%lld\nmode_rejected=%lld\nmode_seq=%lld\nskipped_wakes=%lld\nstopped_by_signal=%d\ncsv_write=%s\n",
+                      "mode_unavailable=%lld\nmode_rejected=%lld\nmode_seq=%lld\nskipped_wakes=%lld\nstopped_by_signal=%d\ncsv_write=%s\ntele_ring=%d\n",
                       run_id, boot_id, sha, place_msg, mlock_rc ? strerror(mlock_rc) : "EOK", rec.n, (unsigned long long)rec.drops,
                       bv_rec_complete(&rec) && !fmt_err, fmt_err, (long long)lag_events, (long long)max_lag_us, (long long)act_invalid,
                       (long long)act_unavail, (long long)mode_unavail, (long long)ms.rejected, (long long)ms.mode_seq, (long long)skipped_wakes, stop ? 1 : 0,
-                      wrc ? strerror(wrc) : "EOK");
+                      wrc ? strerror(wrc) : "EOK", tele_on);
     snprintf(path, sizeof path, "%s%s_vehicle_plant.meta", BV_CSV_PREFIX, run_id);
     int mrc2 = bvq_write_excl(path, meta, (size_t)mk);
     printf("vehicle_plant: rows=%zu drops=%llu lag_events=%lld csv=%s meta=%s\n", rec.n, (unsigned long long)rec.drops, (long long)lag_events,

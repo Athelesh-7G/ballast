@@ -1,0 +1,105 @@
+# A10 Task 7.3(d) diagnosis datadir-20261204T181306 2026-12-04T18:13:06+05:30
+## after create: /data/var/lib/containers/74495843f114698c18e7ed6b3e053acbc7bdce6c4f87516f7af698f82ad56e4b
+/data/var/lib/containers/74495843f114698c18e7ed6b3e053acbc7bdce6c4f87516f7af698f82ad56e4b:
+total 10
+drwxr-x--x  3 root root 4096 2026-12-04 12:42 bundle
+-rw-r-----  1 root root  766 2026-12-04 12:42 request.json
+
+/data/var/lib/containers/74495843f114698c18e7ed6b3e053acbc7bdce6c4f87516f7af698f82ad56e4b/bundle:
+total 10
+-rw-r-----  1 root root 1023 2026-12-04 12:42 config.json
+drwxr-xr-x  5 root root 4096 2026-12-04 12:42 rootfs
+bundle mounts: [{"source": "/dev/socket", "destination": "/dev/socket", "type": "pathmanager-symlink"}, {"source": "/data/ballast-cand/telematics", "destination": "/data/telematics", "type": "pathmanager-symlink"}]
+## rootfs after create (ls -la of /, /data, /dev)
+/data/var/lib/containers/74495843f114698c18e7ed6b3e053acbc7bdce6c4f87516f7af698f82ad56e4b/bundle/rootfs
+total 96
+drwxr-xr-x  5 root root  4096 2026-12-04 12:42 .
+drwxr-x--x  3 root root  4096 2026-12-04 12:42 ..
+dr-xr-xr-x  2 root root     0 2026-12-04 12:42 data
+dr-xr-xr-x  2 root root     0 2026-12-04 12:42 dev
+drwxr-xr-x  2 root root  4096 2026-12-04 12:42 etc
+drwxr-xr-x  3 root root  4096 1970-01-01 00:00 proc
+-rwxr-xr-x  1 root root 28320 1970-01-01 00:00 telematics_agent
+drwxr-xr-x  3 root root  4096 1970-01-01 00:00 usr
+/data/var/lib/containers/74495843f114698c18e7ed6b3e053acbc7bdce6c4f87516f7af698f82ad56e4b/bundle/rootfs/data:
+total 0
+lrwxrwxrwx  1 root root 29 2026-12-04 12:42 telematics -> /data/ballast-cand/telematics
+
+/data/var/lib/containers/74495843f114698c18e7ed6b3e053acbc7bdce6c4f87516f7af698f82ad56e4b/bundle/rootfs/dev:
+total 0
+lrwxrwxrwx  1 root root 11 2026-12-04 12:42 socket -> /dev/socket
+## after create: /var/run/containers/runtime/74495843f114698c18e7ed6b3e053acbc7bdce6c4f87516f7af698f82ad56e4b
+ls: /var/run/containers/runtime/74495843f114698c18e7ed6b3e053acbc7bdce6c4f87516f7af698f82ad56e4b/bundle: No such file or directory
+total 2
+-rw-rw----  1 root root 523 2026-12-04 12:42 state.json
+bundle mounts: Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/usr/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+## rootfs after create (ls -la of /, /data, /dev)
+## after create: /data/var/run/containers/runtime/74495843f114698c18e7ed6b3e053acbc7bdce6c4f87516f7af698f82ad56e4b
+ls: /data/var/run/containers/runtime/74495843f114698c18e7ed6b3e053acbc7bdce6c4f87516f7af698f82ad56e4b/bundle: No such file or directory
+total 2
+-rw-rw----  1 root root 523 2026-12-04 12:42 state.json
+bundle mounts: Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/usr/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+## rootfs after create (ls -la of /, /data, /dev)
+start exit=0
+## rootfs after start: /data/var/lib/containers/74495843f114698c18e7ed6b3e053acbc7bdce6c4f87516f7af698f82ad56e4b
+/data/var/lib/containers/74495843f114698c18e7ed6b3e053acbc7bdce6c4f87516f7af698f82ad56e4b/bundle/rootfs
+total 96
+drwxr-xr-x  5 root root  4096 2026-12-04 12:42 .
+drwxr-x--x  3 root root  4096 2026-12-04 12:42 ..
+dr-xr-xr-x  2 root root     0 2026-12-04 12:42 data
+dr-xr-xr-x  2 root root     0 2026-12-04 12:42 dev
+drwxr-xr-x  2 root root  4096 2026-12-04 12:42 etc
+drwxr-xr-x  3 root root  4096 1970-01-01 00:00 proc
+-rwxr-xr-x  1 root root 28320 1970-01-01 00:00 telematics_agent
+drwxr-xr-x  3 root root  4096 1970-01-01 00:00 usr
+/data/var/lib/containers/74495843f114698c18e7ed6b3e053acbc7bdce6c4f87516f7af698f82ad56e4b/bundle/rootfs/data:
+total 0
+lrwxrwxrwx  1 root root 29 2026-12-04 12:42 telematics -> /data/ballast-cand/telematics
+
+/data/var/lib/containers/74495843f114698c18e7ed6b3e053acbc7bdce6c4f87516f7af698f82ad56e4b/bundle/rootfs/dev:
+total 0
+lrwxrwxrwx  1 root root 11 2026-12-04 12:42 socket -> /dev/socket
+## rootfs after start: /var/run/containers/runtime/74495843f114698c18e7ed6b3e053acbc7bdce6c4f87516f7af698f82ad56e4b
+## rootfs after start: /data/var/run/containers/runtime/74495843f114698c18e7ed6b3e053acbc7bdce6c4f87516f7af698f82ad56e4b
+## qcmctl logs
+ev=start version=1.4.0 euid=10 port=18080 worker=0 prio=60 period_us=10000 busy_us=0 selftest70=1
+ev=cache dir_created=0 dir_existed=0 file_created=0 file_existed=0 errno=2 (No such file or directory) where=mkdir telematics
+ev=selftest_prio70 rc=1 (Operation not permitted)
+ev=listen port=18080
+## slog qrunc/qcmgr (last lines)
+Dec 04 12:23:02.570                   qrunc.307220              default*     0  qrunc daemon is now running. Supported OCI version is 1.2.0
+Dec 04 12:23:03.603                   qcmgr.327701              default*     0  Running without external network configuration
+-- a7 cleanup: containers=(ballast-a10-ta140-m8-data-diag) pods=(ballast-a10-pod-diag) staged=2
+   stop ballast-a10-ta140-m8-data-diag exit=0
+   container remove ballast-a10-ta140-m8-data-diag exit=0
+   pod remove ballast-a10-pod-diag exit=0
+-- a7 leftovers (prefix ballast-a10-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+-- leftovers: none

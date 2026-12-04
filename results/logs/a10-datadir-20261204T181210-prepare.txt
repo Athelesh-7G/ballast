@@ -1,0 +1,6 @@
+# A10 Task 7.2 prepare 2026-12-04T18:12:10+05:30
+$ mkdir -p /data/ballast-cand/telematics && chown 10:10 /data/ballast-cand/telematics
+exit=0
+$ ls -lnd /data/ballast-cand /data/ballast-cand/telematics
+drwxr-xr-x  3 0  0  4096 2026-12-04 12:41 /data/ballast-cand
+drwxr-xr-x  2 10 10 4096 2026-12-04 12:41 /data/ballast-cand/telematics

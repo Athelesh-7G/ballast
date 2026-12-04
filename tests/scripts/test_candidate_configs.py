@@ -47,5 +47,12 @@ with tempfile.TemporaryDirectory() as d:
     q = j["config"]["qnx"]
     check("rendered_json_fields", j["pod_sandbox_id"] == "0000000000000000000000000000000000000000000000000000000000000000" and q["security_context"]["run_as_user"] == 10 and q["resources"]["cpu_affinity"] in ("0x2", "0x8")
           and j["config"]["command"] == ["/telematics_agent"] and j["config"]["args"][:2] == ["--port", "18080"])
+# A10 Task 7 (P-A9-1): data-directory mount for 1.4.0/1.5.0 at 0x8
+dm = C.render_args("140", "0x8", "POD", 18080, data_mount=True)
+check("data_mount_added", "/data/telematics=/data/ballast-cand/telematics" in dm and "/dev/socket=/dev/socket" in dm)
+check("data_mount_name_distinct", C.container_name("140", "0x8", data_mount=True) != C.container_name("140", "0x8") and C.container_name("140", "0x8", data_mount=True).startswith("ballast-a10-"))
+check("no_data_mount_by_default", not any("ballast-cand" in x for x in C.render_args("140", "0x8", "POD", 18080)))
+check("data_mount_only_140_150", raises(lambda: C.render_args("150rc2", "0x8", "POD", 18080, data_mount=True)))
+check("data_combos", sorted(C.data_combos()) == [("140", "0x8"), ("150", "0x8")])
 print(f"tests/scripts/test_candidate_configs.py: {checks} checks, {fails} failed")
 sys.exit(1 if fails else 0)

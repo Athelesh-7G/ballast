@@ -1,0 +1,1015 @@
+{
+ "act_invalid_earlier_runs": {
+  "counts": {
+   "1": 14,
+   "2": 22,
+   "3": 11,
+   "67105": 1
+  },
+  "note": "vehicle_plant act_invalid counts plant wakes that read the actuator section before actuator_gw's first write (start-up ordering); distribution over earlier runs WITHOUT telemetry rings (A8 R-A raw, A8e V runs)"
+ },
+ "class": "functional only (no timing claim)",
+ "contract": {
+  "boot_ids": [
+   "78adaba9b696f958755590d880eef687"
+  ],
+  "connections": 1,
+  "drops_records": 38,
+  "last_drops": {
+   "boot_id": "78adaba9b696f958755590d880eef687",
+   "candidate_version": "none",
+   "index": 0,
+   "kind": "drops",
+   "placement_cpu": "none",
+   "queue_drops_total": 0,
+   "reconnects": 0,
+   "run_id": "none",
+   "sources": {
+    "gw": {
+     "attached": 1,
+     "dropped": 0,
+     "emitted": 3000,
+     "lapped_events": 0,
+     "queue_drops": 0,
+     "torn": 0
+    },
+    "lka": {
+     "attached": 1,
+     "dropped": 0,
+     "emitted": 3000,
+     "lapped_events": 0,
+     "queue_drops": 0,
+     "torn": 0
+    },
+    "mirror": {
+     "attached": 1,
+     "dropped": 0,
+     "emitted": 600,
+     "lapped_events": 0,
+     "queue_drops": 0,
+     "torn": 0
+    },
+    "plant": {
+     "attached": 1,
+     "dropped": 0,
+     "emitted": 37179,
+     "lapped_events": 0,
+     "queue_drops": 0,
+     "torn": 0
+    }
+   },
+   "src": "telemetry",
+   "ts_monotonic_us": 961630202,
+   "txid": "none"
+  },
+  "listen": "172.31.1.1:18300",
+  "records": 46817,
+  "violations": {},
+  "violations_total": 0
+ },
+ "delivery": [
+  {
+   "index_gaps": 0,
+   "index_out_of_order": 0,
+   "lapped_events": 0,
+   "producer_rows": 3000,
+   "queue_drops": 0,
+   "received": 3000,
+   "received_actuator": null,
+   "ring_head": 3000,
+   "src": "lka",
+   "telemetry_dropped": 0,
+   "telemetry_emitted": 3000,
+   "torn": 0
+  },
+  {
+   "index_gaps": 0,
+   "index_out_of_order": 0,
+   "lapped_events": 0,
+   "producer_rows": 3000,
+   "queue_drops": 0,
+   "received": 3000,
+   "received_actuator": 3000,
+   "ring_head": 3000,
+   "src": "gw",
+   "telemetry_dropped": 0,
+   "telemetry_emitted": 3000,
+   "torn": 0
+  },
+  {
+   "index_gaps": 0,
+   "index_out_of_order": 0,
+   "lapped_events": 0,
+   "producer_rows": 37179,
+   "queue_drops": 0,
+   "received": 37179,
+   "received_actuator": null,
+   "ring_head": 37179,
+   "src": "plant",
+   "telemetry_dropped": 0,
+   "telemetry_emitted": 37179,
+   "torn": 0
+  },
+  {
+   "index_gaps": 0,
+   "index_out_of_order": 0,
+   "lapped_events": 0,
+   "producer_rows": 600,
+   "queue_drops": 0,
+   "received": 600,
+   "received_actuator": null,
+   "ring_head": 600,
+   "src": "mirror",
+   "telemetry_dropped": 0,
+   "telemetry_emitted": 600,
+   "torn": 0
+  }
+ ],
+ "generated_by": "scripts/a10-summary.py",
+ "harness_notele": {
+  "exits": {
+   "actuator_gw": "0",
+   "lka_steer": "0",
+   "mirror_ctl": "0",
+   "vehicle_plant": "0"
+  },
+  "leftovers": {
+   "listing_1": [
+    "no processes",
+    "no objects"
+   ],
+   "listing_2": [
+    "no processes"
+   ]
+  },
+  "metas": {
+   "actuator_gw": {
+    "boot_id": "78adaba9b696f958755590d880eef687",
+    "channel": "ChannelCreate(_NTO_CHF_FIXED_PRIORITY) chid=1",
+    "complete": "1",
+    "config_sha256": "0b6c49bd94e00a0e949abc48c2f4c957dbfc733f4953f5c3a692ea7ff6895938",
+    "csv_write": "EOK",
+    "cycles_per_sec": "2524456529",
+    "dec_rejected": "0",
+    "discarded": "0",
+    "drops": "0",
+    "dup_ignored": "0",
+    "final_cycle": "2999",
+    "final_state": "ACTIVE",
+    "format_errors": "0",
+    "fresh_total": "3000",
+    "late_total": "0",
+    "lka_done": "1",
+    "malformed": "0",
+    "max_handler_cycles": "277607",
+    "mlockall": "EOK",
+    "placement": "uid=0 cpu=2 prio=64 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=64 -> OK",
+    "process": "actuator_gw",
+    "race_discarded": "0",
+    "recv_errors": "0",
+    "rows": "3000",
+    "run_id": "a10-Hnotele-20261204T180745",
+    "stopped_by_signal": "0",
+    "t0_us": "876130000",
+    "tele_ring": "1",
+    "wake_cmd": "3000",
+    "wake_other": "0",
+    "wake_timer": "0",
+    "wakes": "3000"
+   },
+   "lka_steer": {
+    "boot_id": "78adaba9b696f958755590d880eef687",
+    "calib_round_medians_us": "557,988,1193",
+    "cmd_lost": "0",
+    "complete": "1",
+    "config_sha256": "0b6c49bd94e00a0e949abc48c2f4c957dbfc733f4953f5c3a692ea7ff6895938",
+    "csv_write": "EOK",
+    "cycles_planned": "3000",
+    "drops": "0",
+    "format_errors": "0",
+    "inactive_cycles": "0",
+    "inject_dec_at": "-1",
+    "inject_dup_at": "-1",
+    "inject_late_at": "-1",
+    "mlockall": "EOK",
+    "placement": "uid=0 cpu=1 prio=60 runmask_set=0(EOK) run=0x2 inherit=0x2 setsched=0(EOK) policy=FIFO prio=60 -> OK",
+    "process": "lka_steer",
+    "pulse_errors": "0",
+    "rows": "3000",
+    "run_id": "a10-Hnotele-20261204T180745",
+    "stale_cycles": "0",
+    "stopped_by_signal": "0",
+    "t0_us": "876130000",
+    "tele_ring": "1",
+    "test_build": "0",
+    "work_iters": "3046332",
+    "work_us": "1000"
+   },
+   "mirror_ctl": {
+    "boot_id": "78adaba9b696f958755590d880eef687",
+    "calib_round_medians_us": "54,990,1002",
+    "complete": "1",
+    "csv_write": "EOK",
+    "cycles_planned": "600",
+    "deadline_us": "40000",
+    "drops": "0",
+    "late": "0",
+    "max_late_per_window": "0",
+    "mlockall": "EOK",
+    "period_us": "50000",
+    "placement": "uid=0 cpu=3 prio=50 runmask_set=0(EOK) run=0x8 inherit=0x8 setsched=0(EOK) policy=FIFO prio=50 -> OK",
+    "process": "mirror_ctl",
+    "rows": "600",
+    "run_id": "a10-Hnotele-20261204T180745",
+    "stopped_by_signal": "0",
+    "substeps": "373364",
+    "t0_us": "877450000",
+    "tele_ring": "1",
+    "warn": "0",
+    "warn_us": "30000",
+    "windows": "30",
+    "windows_over_budget": "0",
+    "work_us_target": "1000"
+   },
+   "vehicle_plant": {
+    "act_invalid": "3",
+    "act_unavailable": "0",
+    "boot_id": "78adaba9b696f958755590d880eef687",
+    "complete": "1",
+    "config_sha256": "0b6c49bd94e00a0e949abc48c2f4c957dbfc733f4953f5c3a692ea7ff6895938",
+    "csv_write": "EOK",
+    "drops": "0",
+    "format_errors": "0",
+    "lag_events": "0",
+    "max_lag_us": "0",
+    "mlockall": "EOK",
+    "mode_rejected": "0",
+    "mode_seq": "0",
+    "mode_unavailable": "0",
+    "placement": "uid=0 cpu=2 prio=20 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=20 -> OK",
+    "process": "vehicle_plant",
+    "rows": "37168",
+    "run_id": "a10-Hnotele-20261204T180745",
+    "skipped_wakes": "32",
+    "stopped_by_signal": "0",
+    "tele_ring": "1"
+   }
+  },
+  "readback": [
+   {
+    "inherit_mask": "0x2",
+    "name": "lka_steer",
+    "pid": 2109468,
+    "policy": "FIFO",
+    "prio": 60,
+    "runmask": "0x2",
+    "state": "RUNNING",
+    "tid": 1
+   },
+   {
+    "inherit_mask": "0x4",
+    "name": "actuator_gw",
+    "pid": 2109467,
+    "policy": "FIFO",
+    "prio": 64,
+    "runmask": "0x4",
+    "state": "RECEIVE",
+    "tid": 1
+   },
+   {
+    "inherit_mask": "0x4",
+    "name": "vehicle_plant",
+    "pid": 2109466,
+    "policy": "FIFO",
+    "prio": 20,
+    "runmask": "0x4",
+    "state": "NANOSLEEP",
+    "tid": 1
+   },
+   {
+    "inherit_mask": "0x8",
+    "name": "mirror_ctl",
+    "pid": 2109470,
+    "policy": "FIFO",
+    "prio": 50,
+    "runmask": "0x8",
+    "state": "NANOSLEEP",
+    "tid": 1
+   }
+  ],
+  "recv": null,
+  "run": "a10-Hnotele-20261204T180745",
+  "telemetry_done": null,
+  "telemetry_per_source": {},
+  "telemetry_placement_self": null
+ },
+ "harness_tele": {
+  "exits": {
+   "actuator_gw": "0",
+   "ballast_telemetry": "0",
+   "lka_steer": "0",
+   "mirror_ctl": "0",
+   "vehicle_plant": "0"
+  },
+  "leftovers": {
+   "listing_1": [
+    "no processes",
+    "no objects"
+   ],
+   "listing_2": [
+    "no processes"
+   ]
+  },
+  "metas": {
+   "actuator_gw": {
+    "boot_id": "78adaba9b696f958755590d880eef687",
+    "channel": "ChannelCreate(_NTO_CHF_FIXED_PRIORITY) chid=1",
+    "complete": "1",
+    "config_sha256": "0b6c49bd94e00a0e949abc48c2f4c957dbfc733f4953f5c3a692ea7ff6895938",
+    "csv_write": "EOK",
+    "cycles_per_sec": "2524456529",
+    "dec_rejected": "0",
+    "discarded": "0",
+    "drops": "0",
+    "dup_ignored": "0",
+    "final_cycle": "2999",
+    "final_state": "ACTIVE",
+    "format_errors": "0",
+    "fresh_total": "3000",
+    "late_total": "0",
+    "lka_done": "1",
+    "malformed": "0",
+    "max_handler_cycles": "210147",
+    "mlockall": "EOK",
+    "placement": "uid=0 cpu=2 prio=64 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=64 -> OK",
+    "process": "actuator_gw",
+    "race_discarded": "0",
+    "recv_errors": "0",
+    "rows": "3000",
+    "run_id": "a10-Htele-20261204T180833",
+    "stopped_by_signal": "0",
+    "t0_us": "924170000",
+    "tele_ring": "1",
+    "wake_cmd": "3000",
+    "wake_other": "0",
+    "wake_timer": "0",
+    "wakes": "3000"
+   },
+   "lka_steer": {
+    "boot_id": "78adaba9b696f958755590d880eef687",
+    "calib_round_medians_us": "771,807,975",
+    "cmd_lost": "0",
+    "complete": "1",
+    "config_sha256": "0b6c49bd94e00a0e949abc48c2f4c957dbfc733f4953f5c3a692ea7ff6895938",
+    "csv_write": "EOK",
+    "cycles_planned": "3000",
+    "drops": "0",
+    "format_errors": "0",
+    "inactive_cycles": "0",
+    "inject_dec_at": "-1",
+    "inject_dup_at": "-1",
+    "inject_late_at": "-1",
+    "mlockall": "EOK",
+    "placement": "uid=0 cpu=1 prio=60 runmask_set=0(EOK) run=0x2 inherit=0x2 setsched=0(EOK) policy=FIFO prio=60 -> OK",
+    "process": "lka_steer",
+    "pulse_errors": "0",
+    "rows": "3000",
+    "run_id": "a10-Htele-20261204T180833",
+    "stale_cycles": "0",
+    "stopped_by_signal": "0",
+    "t0_us": "924170000",
+    "tele_ring": "1",
+    "test_build": "0",
+    "work_iters": "3296835",
+    "work_us": "1000"
+   },
+   "mirror_ctl": {
+    "boot_id": "78adaba9b696f958755590d880eef687",
+    "calib_round_medians_us": "59,988,999",
+    "complete": "1",
+    "csv_write": "EOK",
+    "cycles_planned": "600",
+    "deadline_us": "40000",
+    "drops": "0",
+    "late": "0",
+    "max_late_per_window": "0",
+    "mlockall": "EOK",
+    "period_us": "50000",
+    "placement": "uid=0 cpu=3 prio=50 runmask_set=0(EOK) run=0x8 inherit=0x8 setsched=0(EOK) policy=FIFO prio=50 -> OK",
+    "process": "mirror_ctl",
+    "rows": "600",
+    "run_id": "a10-Htele-20261204T180833",
+    "stopped_by_signal": "0",
+    "substeps": "343443",
+    "t0_us": "925500000",
+    "tele_ring": "1",
+    "warn": "0",
+    "warn_us": "30000",
+    "windows": "30",
+    "windows_over_budget": "0",
+    "work_us_target": "1000"
+   },
+   "vehicle_plant": {
+    "act_invalid": "2",
+    "act_unavailable": "0",
+    "boot_id": "78adaba9b696f958755590d880eef687",
+    "complete": "1",
+    "config_sha256": "0b6c49bd94e00a0e949abc48c2f4c957dbfc733f4953f5c3a692ea7ff6895938",
+    "csv_write": "EOK",
+    "drops": "0",
+    "format_errors": "0",
+    "lag_events": "0",
+    "max_lag_us": "0",
+    "mlockall": "EOK",
+    "mode_rejected": "0",
+    "mode_seq": "0",
+    "mode_unavailable": "0",
+    "placement": "uid=0 cpu=2 prio=20 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=20 -> OK",
+    "process": "vehicle_plant",
+    "rows": "37179",
+    "run_id": "a10-Htele-20261204T180833",
+    "skipped_wakes": "21",
+    "stopped_by_signal": "0",
+    "tele_ring": "1"
+   }
+  },
+  "readback": [
+   {
+    "inherit_mask": "0x2",
+    "name": "lka_steer",
+    "pid": 3448863,
+    "policy": "FIFO",
+    "prio": 60,
+    "runmask": "0x2",
+    "state": "NANOSLEEP",
+    "tid": 1
+   },
+   {
+    "inherit_mask": "0x4",
+    "name": "actuator_gw",
+    "pid": 3448860,
+    "policy": "FIFO",
+    "prio": 64,
+    "runmask": "0x4",
+    "state": "RECEIVE",
+    "tid": 1
+   },
+   {
+    "inherit_mask": "0x4",
+    "name": "vehicle_plant",
+    "pid": 3448859,
+    "policy": "FIFO",
+    "prio": 20,
+    "runmask": "0x4",
+    "state": "NANOSLEEP",
+    "tid": 1
+   },
+   {
+    "inherit_mask": "0x8",
+    "name": "mirror_ctl",
+    "pid": 3452960,
+    "policy": "FIFO",
+    "prio": 50,
+    "runmask": "0x8",
+    "state": "NANOSLEEP",
+    "tid": 1
+   },
+   {
+    "inherit_mask": "0x4",
+    "name": "ballast_telemetry",
+    "pid": 3448858,
+    "policy": "FIFO",
+    "prio": 10,
+    "runmask": "0x4",
+    "state": "NANOSLEEP",
+    "tid": 1
+   }
+  ],
+  "recv": {
+   "boot_ids": [
+    "78adaba9b696f958755590d880eef687"
+   ],
+   "by_src": {
+    "gw": {
+     "actuator": 3000,
+     "gateway_verdict": 3000
+    },
+    "lka": {
+     "function_cycle": 3000
+    },
+    "mirror": {
+     "function_cycle": 600
+    },
+    "plant": {
+     "plant": 37179
+    },
+    "telemetry": {
+     "drops": 38
+    }
+   },
+   "connections": 1,
+   "index": {
+    "gw": {
+     "distinct": 3000,
+     "first": 0,
+     "gaps": 0,
+     "last": 2999,
+     "out_of_order": 0
+    },
+    "lka": {
+     "distinct": 3000,
+     "first": 0,
+     "gaps": 0,
+     "last": 2999,
+     "out_of_order": 0
+    },
+    "mirror": {
+     "distinct": 600,
+     "first": 0,
+     "gaps": 0,
+     "last": 599,
+     "out_of_order": 0
+    },
+    "plant": {
+     "distinct": 37179,
+     "first": 0,
+     "gaps": 0,
+     "last": 37178,
+     "out_of_order": 0
+    }
+   },
+   "last_drops": {
+    "boot_id": "78adaba9b696f958755590d880eef687",
+    "candidate_version": "none",
+    "index": 0,
+    "kind": "drops",
+    "placement_cpu": "none",
+    "queue_drops_total": 0,
+    "reconnects": 0,
+    "run_id": "none",
+    "sources": {
+     "gw": {
+      "attached": 1,
+      "dropped": 0,
+      "emitted": 3000,
+      "lapped_events": 0,
+      "queue_drops": 0,
+      "torn": 0
+     },
+     "lka": {
+      "attached": 1,
+      "dropped": 0,
+      "emitted": 3000,
+      "lapped_events": 0,
+      "queue_drops": 0,
+      "torn": 0
+     },
+     "mirror": {
+      "attached": 1,
+      "dropped": 0,
+      "emitted": 600,
+      "lapped_events": 0,
+      "queue_drops": 0,
+      "torn": 0
+     },
+     "plant": {
+      "attached": 1,
+      "dropped": 0,
+      "emitted": 37179,
+      "lapped_events": 0,
+      "queue_drops": 0,
+      "torn": 0
+     }
+    },
+    "src": "telemetry",
+    "ts_monotonic_us": 961630202,
+    "txid": "none"
+   },
+   "listen": "172.31.1.1:18300",
+   "partial_line_bytes_left": 0,
+   "records": 46817,
+   "violations": {},
+   "violations_total": 0
+  },
+  "run": "a10-Htele-20261204T180833",
+  "telemetry_done": {
+   "bytes_sent": "16959286",
+   "connects": "1",
+   "queue_dropped_lines": "0",
+   "queue_left": "0",
+   "reconnects": "0"
+  },
+  "telemetry_per_source": {
+   "gw": {
+    "attached": 1,
+    "dropped": 0,
+    "emitted": 3000,
+    "head": 3000,
+    "lapped_events": 0,
+    "queue_drops": 0,
+    "torn": 0
+   },
+   "lka": {
+    "attached": 1,
+    "dropped": 0,
+    "emitted": 3000,
+    "head": 3000,
+    "lapped_events": 0,
+    "queue_drops": 0,
+    "torn": 0
+   },
+   "mirror": {
+    "attached": 1,
+    "dropped": 0,
+    "emitted": 600,
+    "head": 600,
+    "lapped_events": 0,
+    "queue_drops": 0,
+    "torn": 0
+   },
+   "plant": {
+    "attached": 1,
+    "dropped": 0,
+    "emitted": 37179,
+    "head": 37179,
+    "lapped_events": 0,
+    "queue_drops": 0,
+    "torn": 0
+   }
+  },
+  "telemetry_placement_self": "uid=0 cpu=2 prio=10 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=10 -> OK"
+ },
+ "inputs_sha256": {
+  "results/raw/a10/a10-Hnotele-20261204T180745/ballast_run_a10-Hnotele-20261204T180745_actuator_gw.meta": "8527e895d4b677578fbac769bc242c4724b46b5df7d36691be56603fc9d515e7",
+  "results/raw/a10/a10-Hnotele-20261204T180745/ballast_run_a10-Hnotele-20261204T180745_lka_steer.meta": "432705aac14c6781b36d88c2e8927007f25e0c6f9e9a2162ed47d78f89738f6f",
+  "results/raw/a10/a10-Hnotele-20261204T180745/ballast_run_a10-Hnotele-20261204T180745_mirror_ctl.csv.meta": "cfe4076a7adb860c2b36abd73081903816d96542870f634507e1909e07836aab",
+  "results/raw/a10/a10-Hnotele-20261204T180745/ballast_run_a10-Hnotele-20261204T180745_vehicle_plant.meta": "e4329e227d1f0212a33de4c38fdd07f63753cf21b5f47f9ca7c00371e77b0f6f",
+  "results/raw/a10/a10-Hnotele-20261204T180745/target.txt": "4acadd174e58b9c92f337c9d755a44965e723c6c56ad022422a791ab38c1313c",
+  "results/raw/a10/a10-Htele-20261204T180833/ballast_run_a10-Htele-20261204T180833_actuator_gw.meta": "eb6844c11873a83d7e1fce54e7a8e4418006aae97928b0d8912cb471a758fbac",
+  "results/raw/a10/a10-Htele-20261204T180833/ballast_run_a10-Htele-20261204T180833_lka_steer.meta": "98ad219e0d89139ef69bf22adc537f798315f6ce50cec197ade3eacb03ca8b28",
+  "results/raw/a10/a10-Htele-20261204T180833/ballast_run_a10-Htele-20261204T180833_mirror_ctl.csv.meta": "9e3157e8b371f0ee6ab5356897fd285a181e9202ff82a9ca43f4ef4bf4a3c621",
+  "results/raw/a10/a10-Htele-20261204T180833/ballast_run_a10-Htele-20261204T180833_vehicle_plant.meta": "a39cb1b732b808892aa391043404da4e595d9f3db23138de4f1720de7de7db1f",
+  "results/raw/a10/a10-Htele-20261204T180833/recv/recv-summary.json": "ea6d051d561fb323e516f998e44ebddeef90e24123ef2b3138a941c6230bdaa4",
+  "results/raw/a10/a10-Htele-20261204T180833/target.txt": "45182439e70f07e23446efb636b9b2528321dba0205e3f1c9cd781ebc92ef67f",
+  "results/raw/a10/a10-mirror-20261204T180659/ballast_run_a10-mirror-20261204T180659_mirror_ctl.csv": "ac162e3cf19ca332df0831b197388e182d823d0c449508f5507e9a634709dfe1",
+  "results/raw/a10/a10-mirror-20261204T180659/ballast_run_a10-mirror-20261204T180659_mirror_ctl.csv.meta": "fed4e31017fed5d33b887010bb0583c39327b8104727863c5c645328e2495a5e",
+  "results/raw/a10/a10-mirror-20261204T180659/target.txt": "ada9262ca766cc96872fefa50a2cfba9e05ca65a6ad27ae71b4876e216e29469",
+  "results/raw/a8/a8-RA-20261203T023215/vehicle_plant.meta": "d568725946f8b57a76701375c1c584573db39728128833d966e47df411328e3f",
+  "results/raw/a8/a8-RA-20261203T023344/vehicle_plant.meta": "c0f7f3166157dfdbb58d3239fd6b244d8ee299d19d2f6aeb1730ef9cee67ab29",
+  "results/raw/a8/a8-RA-20261203T023458/vehicle_plant.meta": "ee5ec7c1f209c257e3e12c3ba7ab2002ecad1cea5744590ffd246393dc2f7647",
+  "results/raw/a8/a8-RA-20261203T023611/vehicle_plant.meta": "bf0896c956dd76a1221a59f7fa1cd3610bf3081ec77866323b5b338cd8531fa2",
+  "results/raw/a8/a8-RA-20261203T024139/vehicle_plant.meta": "531317cac27218f1cfec0d7b58722982673dde50d5f103db002d5faa4cdb3107",
+  "results/raw/a8/a8-RA-20261203T024202/vehicle_plant.meta": "ecc1d154538096537bf06d99cf36343c0d6fa92a275f6fc8b8ed6cd69cf0c154",
+  "results/raw/a8/a8-RA-20261203T024315/vehicle_plant.meta": "2491ad16dffca921550b4c824055e634093d0310cc2e0ad08c1da716898b7523",
+  "results/raw/a8/a8-RA-20261203T024428/vehicle_plant.meta": "8d322f1fcbe16e40bcffe75bf6c154d2702528499da8d0fb86f2cd6fb306c93f",
+  "results/raw/a8/a8-RA-20261203T135703/vehicle_plant.meta": "f343b525dd1925a9b62058c098de68603887e531567c1de2cc0c8703777b5714",
+  "results/raw/a8/a8-RA-20261203T135818/vehicle_plant.meta": "b28d58567b072c75699809d7f27348a299c0880121179b9eb7076d986df7e19f",
+  "results/raw/a8/a8-RA-20261203T135933/vehicle_plant.meta": "d4c9a0926c1fc8ea4bff06e41b974b4cffbd467c2255d23531a0c8c998fa23a0",
+  "results/raw/a8/a8-RA-20261203T140046/vehicle_plant.meta": "31ab5d92175931c8da95e60036139213d030f6a83f0a2f0e57703c50554e1a7b",
+  "results/raw/a8/a8-RA-20261203T140200/vehicle_plant.meta": "1422ec8fb296c20ae4f3e703aadbad6222b77fc73d4e43556feca83c89fd7f80",
+  "results/raw/a8/a8-RA-20261203T140316/vehicle_plant.meta": "eb15b46c35406dd7be1594657a3c36693d0b5ed2abd7e98f73d8bd6626b5c964",
+  "results/raw/a8/a8-RA-20261203T140816/vehicle_plant.meta": "bb3a391d2edc1f48b8a77a30ca43e65df2707b5f9f8e30a4a0210d2591218f08",
+  "results/raw/a8/a8-RA-20261203T144101/vehicle_plant.meta": "743c293f624866414071f17b5b010a663fae38877456b59540a4b9c438d4ebe8",
+  "results/raw/a8/a8-RA-20261203T144131/vehicle_plant.meta": "9330efb754b9ba64c8607590c6de2b2e1f14737237caea76ebe63c4150c0999e",
+  "results/raw/a8/a8-RA-20261203T144200/vehicle_plant.meta": "852a39a9b6961d667c0cbdb9c6d21dd9a15c1a1e8cce1a78742cb5b13871d043",
+  "results/raw/a8/a8-RA-20261203T144229/vehicle_plant.meta": "0b5dc5486c351f563884ee1b7615fe76c944706aec58f2113d94c747405d4e4e",
+  "results/raw/a8/a8-RA-20261203T144258/vehicle_plant.meta": "d460c03d962c4c6b5ee0a5da2fc16cddac08ed74ec2445595a55c8d08a46b0b4",
+  "results/raw/a8/a8-RA-20261203T144327/vehicle_plant.meta": "ce81a1d73d294d78caa796a4c4786ad6a84e569a3098657190fa5ec7e3794a5e",
+  "results/raw/a8/a8-RA-20261203T144357/vehicle_plant.meta": "677a51737b250149ba842e32789bc196185ce08118c0e84ed635dc59e6a3ce0b",
+  "results/raw/a8/a8-RA-20261203T144425/vehicle_plant.meta": "8a975b29ea1b0ecaec40b864351515940add1a359db97fe6a33421962d9c080c",
+  "results/raw/a8/a8-RA-20261203T191821/vehicle_plant.meta": "db492e753d73f0d8ab611cbb22f9b8fa66d3fbf6350e03a1d574e16e7525defc",
+  "results/raw/a8/a8-RA-20261203T192508/vehicle_plant.meta": "3af9451514712fd6ed76421ecf96f2d0b0014ae9521a800bbedddf33e9eff232",
+  "results/raw/a8/a8-RA-20261203T192625/vehicle_plant.meta": "9b02d565b33fd4057738000fc9ca672b81e32107facdf4d715579e7c66d952ad",
+  "results/raw/a8/a8-RA-20261203T192744/vehicle_plant.meta": "f46993182db5ac2b5d6a1d274c380c99453054407e9812a9c610940d5745e2da",
+  "results/raw/a8/a8-RA-20261203T192904/vehicle_plant.meta": "94a57d9448ccc1b03f152240daddf45b72961faf6bc6662dbf337a60932349ee",
+  "results/raw/a8/a8-RA-20261203T193024/vehicle_plant.meta": "90bb6778a3d9feec61da4ac9d2a29b18fa23a2682b7646fb51fe6aee9bbd1dc6",
+  "results/raw/a8/a8-RA-20261203T193143/vehicle_plant.meta": "195e33768b635dd0d139d362d05755dfd550bf09dffeb688c2e01e61e471bbb7",
+  "results/raw/a8/a8-RA-20261203T193303/vehicle_plant.meta": "38c18d218871ad8a10d6954fac9eea04969d1ba212a47f36cc8ddccd0bc492b8",
+  "results/raw/a8/a8-RA-20261203T193423/vehicle_plant.meta": "3ca60f9d254ce95a1ff9328058dc6c77e3341cc43beca8c534d02df7913da0dd",
+  "results/raw/a8/a8-RA-20261203T193543/vehicle_plant.meta": "0cc46452dac65dd0f702cb43745ce44af5047b44b237a4e2077d03a436639159",
+  "results/raw/a8/a8-RA-20261203T193703/vehicle_plant.meta": "5a7ff2bb790db98d0a2b4db102f9545b8854707a9e49d458d36b2ac364168eda",
+  "results/raw/a8/a8-RA-20261203T194350/vehicle_plant.meta": "a1a46447b31543b47a9e31695c984f5be3fb891232bff9766814b1a8550f3457",
+  "results/raw/a8/a8-RA-20261203T194507/vehicle_plant.meta": "8e392eab1158fb603ec99a0c8f504a12ab290d8030aa1f99bc1e97cb6b5889bd",
+  "results/raw/a8e/a8e-V0a-20261203T192505/harness/vehicle_plant.meta": "3af9451514712fd6ed76421ecf96f2d0b0014ae9521a800bbedddf33e9eff232",
+  "results/raw/a8e/a8e-V0a-20261203T192622/harness/vehicle_plant.meta": "9b02d565b33fd4057738000fc9ca672b81e32107facdf4d715579e7c66d952ad",
+  "results/raw/a8e/a8e-V0b-20261203T194347/harness/vehicle_plant.meta": "a1a46447b31543b47a9e31695c984f5be3fb891232bff9766814b1a8550f3457",
+  "results/raw/a8e/a8e-V0b-20261203T194504/harness/vehicle_plant.meta": "8e392eab1158fb603ec99a0c8f504a12ab290d8030aa1f99bc1e97cb6b5889bd",
+  "results/raw/a8e/a8e-V1-20261203T192739/harness/vehicle_plant.meta": "f46993182db5ac2b5d6a1d274c380c99453054407e9812a9c610940d5745e2da",
+  "results/raw/a8e/a8e-V1-20261203T192858/harness/vehicle_plant.meta": "94a57d9448ccc1b03f152240daddf45b72961faf6bc6662dbf337a60932349ee",
+  "results/raw/a8e/a8e-V1-20261203T193018/harness/vehicle_plant.meta": "90bb6778a3d9feec61da4ac9d2a29b18fa23a2682b7646fb51fe6aee9bbd1dc6",
+  "results/raw/a8e/a8e-V1-20261203T193138/harness/vehicle_plant.meta": "195e33768b635dd0d139d362d05755dfd550bf09dffeb688c2e01e61e471bbb7",
+  "results/raw/a8e/a8e-V1-20261203T193258/harness/vehicle_plant.meta": "38c18d218871ad8a10d6954fac9eea04969d1ba212a47f36cc8ddccd0bc492b8",
+  "results/raw/a8e/a8e-V1-20261203T193418/harness/vehicle_plant.meta": "3ca60f9d254ce95a1ff9328058dc6c77e3341cc43beca8c534d02df7913da0dd",
+  "results/raw/a8e/a8e-V1-20261203T193538/harness/vehicle_plant.meta": "0cc46452dac65dd0f702cb43745ce44af5047b44b237a4e2077d03a436639159",
+  "results/raw/a8e/a8e-V1-20261203T193657/harness/vehicle_plant.meta": "5a7ff2bb790db98d0a2b4db102f9545b8854707a9e49d458d36b2ac364168eda"
+ },
+ "mirror": {
+  "calib_round_medians_us": "55,1028,968",
+  "complete": "1",
+  "cycles_planned": 600,
+  "cycles_planned_formula": "duration_s * 1e6 / period_us (the loop releases exactly this many cycles; no startup or shutdown edge cycle)",
+  "drops": 0,
+  "exit": "0",
+  "expected": {
+   "policy": "FIFO",
+   "prio": 50,
+   "runmask": "0x8"
+  },
+  "late": 0,
+  "leftovers": {
+   "listing_1": [
+    "no processes",
+    "no objects"
+   ],
+   "listing_2": [
+    "no processes"
+   ]
+  },
+  "max_late_per_window": 0,
+  "placement_self": "uid=0 cpu=3 prio=50 runmask_set=0(EOK) run=0x8 inherit=0x8 setsched=0(EOK) policy=FIFO prio=50 -> OK",
+  "readback": [
+   {
+    "inherit_mask": "0x8",
+    "name": "mirror_ctl",
+    "pid": 1347610,
+    "policy": "FIFO",
+    "prio": 50,
+    "runmask": "0x8",
+    "state": "NANOSLEEP",
+    "tid": 1
+   }
+  ],
+  "rows": 600,
+  "rows_equal_cycles_planned": true,
+  "run": "a10-mirror-20261204T180659",
+  "substeps": 365424,
+  "warn": 0,
+  "windows": 30,
+  "windows_over_budget": 0,
+  "work_drift": {
+   "drift_p50_rel": 0.0010615711252653928,
+   "first_p50": 942,
+   "last_p50": 943
+  },
+  "work_us": {
+   "max": 1089,
+   "p50": 942,
+   "p99": 1051
+  }
+ },
+ "producer_counters_compare": [
+  {
+   "counter": "rows",
+   "equal": true,
+   "process": "lka_steer",
+   "telemetry_attached": "3000",
+   "telemetry_not_attached": "3000"
+  },
+  {
+   "counter": "drops",
+   "equal": true,
+   "process": "lka_steer",
+   "telemetry_attached": "0",
+   "telemetry_not_attached": "0"
+  },
+  {
+   "counter": "complete",
+   "equal": true,
+   "process": "lka_steer",
+   "telemetry_attached": "1",
+   "telemetry_not_attached": "1"
+  },
+  {
+   "counter": "format_errors",
+   "equal": true,
+   "process": "lka_steer",
+   "telemetry_attached": "0",
+   "telemetry_not_attached": "0"
+  },
+  {
+   "counter": "cmd_lost",
+   "equal": true,
+   "process": "lka_steer",
+   "telemetry_attached": "0",
+   "telemetry_not_attached": "0"
+  },
+  {
+   "counter": "pulse_errors",
+   "equal": true,
+   "process": "lka_steer",
+   "telemetry_attached": "0",
+   "telemetry_not_attached": "0"
+  },
+  {
+   "counter": "stale_cycles",
+   "equal": true,
+   "process": "lka_steer",
+   "telemetry_attached": "0",
+   "telemetry_not_attached": "0"
+  },
+  {
+   "counter": "inactive_cycles",
+   "equal": true,
+   "process": "lka_steer",
+   "telemetry_attached": "0",
+   "telemetry_not_attached": "0"
+  },
+  {
+   "counter": "tele_ring",
+   "equal": true,
+   "process": "lka_steer",
+   "telemetry_attached": "1",
+   "telemetry_not_attached": "1"
+  },
+  {
+   "counter": "rows",
+   "equal": true,
+   "process": "actuator_gw",
+   "telemetry_attached": "3000",
+   "telemetry_not_attached": "3000"
+  },
+  {
+   "counter": "drops",
+   "equal": true,
+   "process": "actuator_gw",
+   "telemetry_attached": "0",
+   "telemetry_not_attached": "0"
+  },
+  {
+   "counter": "complete",
+   "equal": true,
+   "process": "actuator_gw",
+   "telemetry_attached": "1",
+   "telemetry_not_attached": "1"
+  },
+  {
+   "counter": "format_errors",
+   "equal": true,
+   "process": "actuator_gw",
+   "telemetry_attached": "0",
+   "telemetry_not_attached": "0"
+  },
+  {
+   "counter": "fresh_total",
+   "equal": true,
+   "process": "actuator_gw",
+   "telemetry_attached": "3000",
+   "telemetry_not_attached": "3000"
+  },
+  {
+   "counter": "discarded",
+   "equal": true,
+   "process": "actuator_gw",
+   "telemetry_attached": "0",
+   "telemetry_not_attached": "0"
+  },
+  {
+   "counter": "dup_ignored",
+   "equal": true,
+   "process": "actuator_gw",
+   "telemetry_attached": "0",
+   "telemetry_not_attached": "0"
+  },
+  {
+   "counter": "dec_rejected",
+   "equal": true,
+   "process": "actuator_gw",
+   "telemetry_attached": "0",
+   "telemetry_not_attached": "0"
+  },
+  {
+   "counter": "race_discarded",
+   "equal": true,
+   "process": "actuator_gw",
+   "telemetry_attached": "0",
+   "telemetry_not_attached": "0"
+  },
+  {
+   "counter": "malformed",
+   "equal": true,
+   "process": "actuator_gw",
+   "telemetry_attached": "0",
+   "telemetry_not_attached": "0"
+  },
+  {
+   "counter": "recv_errors",
+   "equal": true,
+   "process": "actuator_gw",
+   "telemetry_attached": "0",
+   "telemetry_not_attached": "0"
+  },
+  {
+   "counter": "final_state",
+   "equal": true,
+   "process": "actuator_gw",
+   "telemetry_attached": "ACTIVE",
+   "telemetry_not_attached": "ACTIVE"
+  },
+  {
+   "counter": "tele_ring",
+   "equal": true,
+   "process": "actuator_gw",
+   "telemetry_attached": "1",
+   "telemetry_not_attached": "1"
+  },
+  {
+   "counter": "drops",
+   "equal": true,
+   "process": "vehicle_plant",
+   "telemetry_attached": "0",
+   "telemetry_not_attached": "0"
+  },
+  {
+   "counter": "complete",
+   "equal": true,
+   "process": "vehicle_plant",
+   "telemetry_attached": "1",
+   "telemetry_not_attached": "1"
+  },
+  {
+   "counter": "format_errors",
+   "equal": true,
+   "process": "vehicle_plant",
+   "telemetry_attached": "0",
+   "telemetry_not_attached": "0"
+  },
+  {
+   "counter": "act_invalid",
+   "equal": false,
+   "process": "vehicle_plant",
+   "telemetry_attached": "2",
+   "telemetry_not_attached": "3"
+  },
+  {
+   "counter": "mode_rejected",
+   "equal": true,
+   "process": "vehicle_plant",
+   "telemetry_attached": "0",
+   "telemetry_not_attached": "0"
+  },
+  {
+   "counter": "tele_ring",
+   "equal": true,
+   "process": "vehicle_plant",
+   "telemetry_attached": "1",
+   "telemetry_not_attached": "1"
+  },
+  {
+   "counter": "rows",
+   "equal": true,
+   "process": "mirror_ctl",
+   "telemetry_attached": "600",
+   "telemetry_not_attached": "600"
+  },
+  {
+   "counter": "drops",
+   "equal": true,
+   "process": "mirror_ctl",
+   "telemetry_attached": "0",
+   "telemetry_not_attached": "0"
+  },
+  {
+   "counter": "complete",
+   "equal": true,
+   "process": "mirror_ctl",
+   "telemetry_attached": "1",
+   "telemetry_not_attached": "1"
+  },
+  {
+   "counter": "tele_ring",
+   "equal": true,
+   "process": "mirror_ctl",
+   "telemetry_attached": "1",
+   "telemetry_not_attached": "1"
+  }
+ ],
+ "producer_counters_timing_dependent": {
+  "note": "excluded from the non-timing comparison: vehicle_plant rows count the wakes it handled and skipped_wakes the wakes it missed (a late wake advances to the next boundary), so both depend on wake timing; listed without interpretation (A10 is functional only)",
+  "rows": [
+   {
+    "counter": "rows",
+    "process": "vehicle_plant",
+    "telemetry_attached": "37179",
+    "telemetry_not_attached": "37168"
+   },
+   {
+    "counter": "skipped_wakes",
+    "process": "vehicle_plant",
+    "telemetry_attached": "21",
+    "telemetry_not_attached": "32"
+   },
+   {
+    "counter": "lag_events",
+    "process": "vehicle_plant",
+    "telemetry_attached": "0",
+    "telemetry_not_attached": "0"
+   },
+   {
+    "counter": "max_lag_us",
+    "process": "vehicle_plant",
+    "telemetry_attached": "0",
+    "telemetry_not_attached": "0"
+   }
+  ]
+ }
+}

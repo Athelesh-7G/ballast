@@ -14,6 +14,7 @@
 
 #include "../common/bv_gw.h"
 #include "../common/bv_qnx.h"
+#include "../common/bv_tring.h"
 #include "../common/bv_rec.h"
 
 enum { CODE_CMD = 1, CODE_TIMER = 2 };
@@ -25,6 +26,7 @@ static void arm(timer_t tid, int64_t t_us) {
 }
 
 int main(int argc, char **argv) {
+    int tele_on = bv_tele_flag(&argc, argv); /* P-A10-1: strips --no-tele-ring before the pair parser */
     const char *params_path = NULL, *run_id = NULL;
     int64_t duration_s = -1;
     for (int i = 1; i + 1 < argc; i += 2) {
@@ -34,7 +36,7 @@ int main(int argc, char **argv) {
         else { fprintf(stderr, "actuator_gw: unknown argument %s\n", argv[i]); return 2; }
     }
     if (argc % 2 == 0 || !params_path || !run_id || duration_s < 1 || bv_run_id_valid(run_id)) {
-        fprintf(stderr, "usage: actuator_gw --params FILE --run-id ID --duration-s N\n");
+        fprintf(stderr, "usage: actuator_gw --params FILE --run-id ID --duration-s N [--no-tele-ring]\n");
         return 2;
     }
     bv_params P;
@@ -55,6 +57,11 @@ int main(int argc, char **argv) {
     bvq_pretouch(G, sizeof *G);
     bv_rec rec;
     bv_rec_init(&rec, rows, sizeof *rows, (size_t)P.gw_rec_cap);
+    /* P-A10-1 telemetry ring: created and mapped at startup only; failure is loud */
+    bv_tring *TR = NULL;
+    if (tele_on && bvq_tring_create("/ballast_tele_gw", BV_TRING_DEFAULT_CAP, BV_TSRC_GW, 1, boot_id, run_id, &TR, err, sizeof err)) {
+        fprintf(stderr, "actuator_gw: telemetry ring: %s\n", err); return 7;
+    }
 
     bv_region *R;
     if (bvq_region_attach(&R, (uint32_t)P.ring_capacity, P.region_attach_timeout_us, err, sizeof err)) { fprintf(stderr, "actuator_gw: %s\n", err); return 4; }
@@ -148,6 +155,15 @@ int main(int argc, char **argv) {
         uint64_t hc = bvq_cycles() - c0;
         if (hc > max_handler) max_handler = hc;
         for (size_t i = first_row; i < rec.n; i++) ((bv_gw_row *)bv_rec_at(&rec, i))->handler_cycles = hc;
+        /* P-A10-1: publish AFTER the decisions, the record store, the actuator section write, the timer re-arm and the
+         * handler-time measurement (hc above excludes it) */
+        if (TR) {
+            for (int i = 0; i < n; i++) {
+                bv_tele_gw tg = {.ts_us = handled, .cycle = V[i].cycle, .e2e_us = V[i].e2e_us, .cmd_seq = V[i].cmd_seq, .fresh = V[i].fresh,
+                                 .late = V[i].late, .warn = V[i].warn, .fn_state = V[i].state, .applied_delta = V[i].applied_delta};
+                bv_tring_publish(TR, &tg, sizeof tg);
+            }
+        }
         /* end: lka finished its last cycle and it is decided, or the time bound */
         if (!lka_done && bv_sec_read(&R->lka, &ls, sizeof ls, BV_SEQ_RETRIES, NULL) == BV_READ_OK && ls.done) lka_done = 1;
         if (G->next_cycle > final_cycle) break;
@@ -176,13 +192,13 @@ int main(int argc, char **argv) {
                       "t0_us=%lld\nrows=%zu\ndrops=%llu\ncomplete=%d\nformat_errors=%d\nwakes=%lld\nwake_cmd=%lld\nwake_timer=%lld\nwake_other=%lld\n"
                       "recv_errors=%lld\nfresh_total=%lld\nlate_total=%lld\ndiscarded=%lld\ndup_ignored=%lld\ndec_rejected=%lld\nrace_discarded=%lld\n"
                       "malformed=%lld\nfinal_state=%s\nlka_done=%d\nfinal_cycle=%lld\nmax_handler_cycles=%llu\ncycles_per_sec=%llu\n"
-                      "stopped_by_signal=%d\ncsv_write=%s\n",
+                      "stopped_by_signal=%d\ncsv_write=%s\ntele_ring=%d\n",
                       run_id, boot_id, sha, place_msg, mlock_rc ? strerror(mlock_rc) : "EOK", chid, (long long)G->t0_us, rec.n,
                       (unsigned long long)rec.drops, bv_rec_complete(&rec) && !fmt_err, fmt_err, (long long)wakes, (long long)wake_cmd,
                       (long long)wake_timer, (long long)wake_other, (long long)recv_err, (long long)G->fresh_total, (long long)G->late_total,
                       (long long)G->discarded, (long long)G->dup_ignored, (long long)G->dec_rejected, (long long)G->race_discarded,
                       (long long)G->malformed, bv_state_name(G->state), lka_done, (long long)final_cycle, (unsigned long long)max_handler,
-                      (unsigned long long)bvq_cycles_per_sec(), stop ? 1 : 0, wrc ? strerror(wrc) : "EOK");
+                      (unsigned long long)bvq_cycles_per_sec(), stop ? 1 : 0, wrc ? strerror(wrc) : "EOK", tele_on);
     snprintf(path, sizeof path, "%s%s_actuator_gw.meta", BV_CSV_PREFIX, run_id);
     int mrc = bvq_write_excl(path, meta, (size_t)mk);
     printf("actuator_gw: rows=%zu fresh=%lld late=%lld state=%s csv=%s meta=%s\n", rec.n, (long long)G->fresh_total, (long long)G->late_total,

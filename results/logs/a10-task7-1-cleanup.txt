@@ -1,0 +1,27 @@
+# A10 Task 7.1 stray-file removal (amendment 2 procedure), 2026-12-04T18:10:48+05:30
+$ scripts/target.sh ssh root 'ls -la /data/telematics /data/telematics/v1'
+/data/telematics:
+total 24
+drwxr-xr-x  3 root root 4096 2026-12-03 14:44 .
+drwxr-xr-x  6 root root 4096 2026-12-03 14:44 ..
+drwxr-xr-x  2 root root 4096 2026-12-03 14:44 v1
+
+/data/telematics/v1:
+total 16
+drwxr-xr-x  2 root root 4096 2026-12-03 14:44 .
+drwxr-xr-x  3 root root 4096 2026-12-03 14:44 ..
+-rw-r--r--  1 root root   41 2026-12-03 14:44 cache.dat
+$ scripts/target.sh ssh root 'rm -f /data/telematics/v1/cache.dat'
+exit=0
+$ scripts/target.sh ssh root 'rmdir /data/telematics/v1'
+exit=0
+$ scripts/target.sh ssh root 'rmdir /data/telematics'
+exit=0
+$ scripts/target.sh ssh root 'ls -la /data/telematics; ls -la /data'
+ls: /data/telematics: No such file or directory
+total 32
+drwxr-xr-x   5 root root 4096 2026-12-04 12:40 .
+drwxr-xr-x   2 root root   10 2026-11-27 12:20 ..
+drwx------   2 root root 4096 2026-11-27 12:20 .boot
+drwxr-xr-x  10 root root 4096 2026-11-27 12:20 home
+drwxr-xr-x  12 root root 4096 2026-12-02 15:13 var

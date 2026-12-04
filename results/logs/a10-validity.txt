@@ -1,0 +1,51 @@
+# A10 validity review, 2026-12-04T18:24:10+05:30
+## R1 summary recomputes identically from the captured outputs; raw manifest verifies
+wrote /tmp/claude-1000/s/883061456529/scratchpad/a10-re/summary.json and summary.md
+summary.json IDENTICAL
+summary.md IDENTICAL
+verify: 73 files, 0 bad
+## R2 independent re-reads of the raw captures (grep/awk/wc)
+gw rows(wc-1)=3000; steer rows(wc-1)=3000; ctl rows(wc-1)=600; plant rows(wc-1)=37179;  (Htele)
+gw rows(wc-1)=3000; steer rows(wc-1)=3000; ctl rows(wc-1)=600; plant rows(wc-1)=37168;  (Hnotele)
+ctl rows(wc-1)=600;  (mirror)
+received records per src/kind (jq-free awk over telemetry.jsonl):
+ 3000 "src":"gw","kind":"actuator"
+ 3000 "src":"gw","kind":"gateway_verdict"
+ 3000 "src":"lka","kind":"function_cycle"
+ 600 "src":"mirror","kind":"function_cycle"
+ 37179 "src":"plant","kind":"plant"
+ 38 "src":"telemetry","kind":"drops"
+mirror late/warn columns (awk): late=0 warn=0
+tele_ring lines in metas:  8 tele_ring=1
+data-mount errno lines in the test log:  3 'errno': 2
+## R3 generated doc blocks present verbatim
+{'PF': True, 'PCP': True, 'P101': True, 'INV': True, 'CLAIMS': True}
+## R4 host tests
+verify-host: all host tests passed
+tests/scripts/test_a8e_logic.py: tests/scripts/test_a8e_logic.py: 65 checks, 0 failed
+tests/scripts/test_a9_parse.py: tests/scripts/test_a9_parse.py: 12 checks, 0 failed
+tests/scripts/test_analyze_noise.py: tests/scripts/test_analyze_noise.py: 42 checks, 0 failed
+tests/scripts/test_analyze_wake_a8d.py: tests/scripts/test_analyze_wake_a8d.py: 46 checks, 0 failed
+tests/scripts/test_analyze_wake.py: tests/scripts/test_analyze_wake.py: 30 checks, 0 failed
+tests/scripts/test_candidate_configs.py: tests/scripts/test_candidate_configs.py: 20 checks, 0 failed
+tests/scripts/test_e2e_stats.py: tests/scripts/test_e2e_stats.py: 10 checks, 0 failed
+tests/scripts/test_exactci.py: tests/scripts/test_exactci.py: 24 checks, 0 failed
+tests/scripts/test_host_idle_snapshot.py: tests/scripts/test_host_idle_snapshot.py: 36 checks, 0 failed
+tests/scripts/test_host_sampler.py: tests/scripts/test_host_sampler.py: 24 checks, 0 failed
+tests/scripts/test_late_cycles.py: tests/scripts/test_late_cycles.py: 7 checks, 0 failed
+tests/scripts/test_manifests.py: tests/scripts/test_manifests.py: 42 checks, 0 failed
+tests/scripts/test_runlevel.py: tests/scripts/test_runlevel.py: 14 checks, 0 failed
+tests/scripts/test_telerecv.py: tests/scripts/test_telerecv.py: 13 checks, 0 failed
+tests/scripts/test_vcpumap.py: tests/scripts/test_vcpumap.py: 11 checks, 0 failed
+tests/scripts/test_workdrift.py: tests/scripts/test_workdrift.py: 10 checks, 0 failed
+tests/scripts/test-calprobe-verbatim.sh: pass
+tests/scripts/test-latest-log-sigpipe.sh: pass
+tests/scripts/test-make-raw-manifest.sh: pass
+build/a10/manifests/telematics-1.5.0-rc3.steering.json: OK
+## R5 plan, gate, traces
+plan sha256 798d17dc960436023e765e4b78540bbbbc8ddc8956ef0b75ce93f6b9b8a437e1
+plan and gate unchanged vs HEAD
+PLAN_V13_3_TRACE c0ab6603
+PLAN_V13_4_TRACE e2d6fef4
+PLAN_V13_5_TRACE 78ac0e9f
+PLAN_V13_8_TRACE e9fe12ef

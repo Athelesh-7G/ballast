@@ -1,0 +1,69 @@
+# A10 functional run a10-Hnotele-20261204T180745 (harness-notele) 2026-12-04T18:07:45+05:30; pin verify: TIMING-READY (results/logs/pin-20261204-180745-verify-19730.txt); functional only, no timing claim
+git HEAD 65b2422; config config/a10.json sha256 a15d45fed250de94b35dd07326673c1ba3a825ca0a5a219782811664d0145b55
+62f70daaf7b55773d65b07cc66a4dc1d4629abd8ed9d6c7f1bb7903929426bea  lka_steer
+f3e233b8c36f3e7714c69b50369bb8fbfdfb82ad3363f3dc9435f00008e37dc0  lka_steer_test
+886633c6601ebb2e3b3d4dca066864b2c1438814c4f807eaa2634d326bd1e15c  actuator_gw
+2be0c738cd6c4e811b1e884f9dd27f7d48abb507949247a0497d714812090ec6  vehicle_plant
+b9177a865b1672248f39e9fb96c30bd84e73ff3553f8b89c47096be6032e662b  vmode
+6aed66b29f2175eacdd2bf202e93d1040a754a98ec27ea712f59dacbae9f37f6  a8.params
+7081b2d8cd777d1a8abfff6169f4af2950636ce03907948e65bcb1331f3ea4b9  mirror_ctl
+88f6e930e1debb15dd597b813e2bffa90a14e32288a504a9013fb8bb49499cad  ballast_telemetry
+target copies verified (sha256)
+a10 harness run a10-Hnotele-20261204T180745 dur 30s telemetry 0; boot_id 78adaba9b696f958755590d880eef687
+started plant=2109466 gw=2109467 lka=2109468 mirror=2109470 telemetry=none
+--- readback at ~DUR/2
+     pid tid name               prio STATE          
+ 2109468   1 lka_steer           60f RUNNING        
+	Runmask     : 0x00000002
+	Inherit Mask: 0x00000002
+
+     pid tid name               prio STATE          
+ 2109467   1 actuator_gw         64f RECEIVE        
+	Runmask     : 0x00000004
+	Inherit Mask: 0x00000004
+
+     pid tid name               prio STATE          
+ 2109466   1 vehicle_plant       20f NANOSLEEP      
+	Runmask     : 0x00000004
+	Inherit Mask: 0x00000004
+
+     pid tid name               prio STATE          
+ 2109470   1 mirror_ctl          50f NANOSLEEP      
+	Runmask     : 0x00000008
+	Inherit Mask: 0x00000008
+
+lka_steer exit=0
+actuator_gw exit=0
+vehicle_plant exit=0
+mirror_ctl exit=0
+--- plant output
+vehicle_plant: rows=37168 drops=0 lag_events=0 csv=ok meta=ok
+--- gw output
+actuator_gw: rows=3000 fresh=3000 late=0 state=ACTIVE csv=ok meta=ok
+--- lka output
+lka_steer: rows=3000 cmd_lost=0 stale=0 pulse_errors=0 csv=ok meta=ok
+--- mirror output
+mirror_ctl: placement uid=0 cpu=3 prio=50 runmask_set=0(EOK) run=0x8 inherit=0x8 setsched=0(EOK) policy=FIFO prio=50 -> OK
+mirror_ctl: rows=600 late=0 warn=0 csv=ok meta=ok
+region and telemetry rings removed
+--- leftovers (listing 1)
+no processes
+no objects
+--- leftovers (listing 2)
+no processes
+--- outputs
+SHA2-256(/dev/shmem/ballast_run_a10-Hnotele-20261204T180745_actuator_gw.csv)= 4abd798d7720defdc94d1c65dbad182ab02e960fc4a091a85f09d6a7f8826ace
+SHA2-256(/dev/shmem/ballast_run_a10-Hnotele-20261204T180745_actuator_gw.meta)= 8527e895d4b677578fbac769bc242c4724b46b5df7d36691be56603fc9d515e7
+SHA2-256(/dev/shmem/ballast_run_a10-Hnotele-20261204T180745_lka_steer.csv)= 990a6a8db867b7d148a29276dc703b567986d7e52d1548d59e13bc2bfb1d2ee8
+SHA2-256(/dev/shmem/ballast_run_a10-Hnotele-20261204T180745_lka_steer.meta)= 432705aac14c6781b36d88c2e8927007f25e0c6f9e9a2162ed47d78f89738f6f
+SHA2-256(/dev/shmem/ballast_run_a10-Hnotele-20261204T180745_mirror_ctl.csv)= d262bb6e1f1ebcec707151229c167a9a921663c8528b76eeb72288a069c4009b
+SHA2-256(/dev/shmem/ballast_run_a10-Hnotele-20261204T180745_mirror_ctl.csv.meta)= cfe4076a7adb860c2b36abd73081903816d96542870f634507e1909e07836aab
+SHA2-256(/dev/shmem/ballast_run_a10-Hnotele-20261204T180745_vehicle_plant.csv)= 2013c66a43318f06819c54cff5243473a911636fd0ec0793c32957dcd25aa7e1
+SHA2-256(/dev/shmem/ballast_run_a10-Hnotele-20261204T180745_vehicle_plant.meta)= e4329e227d1f0212a33de4c38fdd07f63753cf21b5f47f9ca7c00371e77b0f6f
+target script exit 0
+fetched 8 output files (sha256 verified; target copies removed)
+check: processes:
+  none
+check: objects:
+  none
+run a10-Hnotele-20261204T180745 done; raw results/raw/a10/a10-Hnotele-20261204T180745; log results/logs/a10-run-a10-Hnotele-20261204T180745.txt

@@ -8,9 +8,9 @@ CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L
 HOSTDIR := build/host
 VCOMMON := vehicle/common
 VSRC := $(VCOMMON)/bv_params.c $(VCOMMON)/bv_model.c $(VCOMMON)/bv_shm.c $(VCOMMON)/bv_gw.c $(VCOMMON)/bv_lka.c \
-        $(VCOMMON)/bv_rec.c $(VCOMMON)/bv_mode.c
+        $(VCOMMON)/bv_rec.c $(VCOMMON)/bv_mode.c $(VCOMMON)/bv_tring.c vehicle/mirror_ctl/mc_logic.c vehicle/telemetry/tl_logic.c
 VHDR := $(wildcard $(VCOMMON)/*.h) tests/vehicle/bvtest.h tests/vehicle/bvparams_load.h
-TESTS := test_params test_model test_shm test_gw test_lka_rec_mode
+TESTS := test_params test_model test_shm test_gw test_lka_rec_mode test_tring test_mirror test_telemetry
 TESTBINS := $(addprefix $(HOSTDIR)/,$(TESTS))
 PARAMS := $(HOSTDIR)/a8.params
 

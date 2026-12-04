@@ -1,0 +1,15 @@
+config/manifests/telematics-1.5.0.json: OK
+config/manifests/telematics-1.5.0-rc2.comfort.json: OK
+config/manifests/telematics-1.5.0-rc2.steering.json: OK
+config/manifests/telematics-1.5.0-rc3.comfort.json: OK
+config/manifests/telematics-1.5.0-rc3.steering.json: OK
+build/a10/manifests/telematics-1.5.0.json telematics-agent-150-1.5.0.tar 959f19c268f134d0b566c58d58ccb0753b86af9546f93822d23d13c5e4972505 mask 0x8
+build/a10/manifests/telematics-1.5.0-rc2.comfort.json telematics-agent-150rc2-1.5.0-rc2.tar 91eb28a78f0896b15788045ac6e7891c90ca551dfd10d16654b623d5f6bcefe1 mask 0x8
+build/a10/manifests/telematics-1.5.0-rc2.steering.json telematics-agent-150rc2-1.5.0-rc2.tar 91eb28a78f0896b15788045ac6e7891c90ca551dfd10d16654b623d5f6bcefe1 mask 0x2
+build/a10/manifests/telematics-1.5.0-rc3.comfort.json telematics-agent-150rc3-1.5.0-rc3.tar 86e6ebca9bb6f15e4706ec78a77031549a5c400457fca7370190b05e1785c590 mask 0x8
+build/a10/manifests/telematics-1.5.0-rc3.steering.json telematics-agent-150rc3-1.5.0-rc3.tar 86e6ebca9bb6f15e4706ec78a77031549a5c400457fca7370190b05e1785c590 mask 0x2
+build/a10/manifests/telematics-1.5.0.json: OK
+build/a10/manifests/telematics-1.5.0-rc2.comfort.json: OK
+build/a10/manifests/telematics-1.5.0-rc2.steering.json: OK
+build/a10/manifests/telematics-1.5.0-rc3.comfort.json: OK
+build/a10/manifests/telematics-1.5.0-rc3.steering.json: OK

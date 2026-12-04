@@ -1,0 +1,82 @@
+# A10 Task 7.3 data-directory test datadir-20261204T181213 2026-12-04T18:12:13+05:30; boot 78adaba9b696f958755590d880eef687; pin verify (recorded): TIMING-READY
+## host view before
+ls: /data/ballast-cand/telematics/v1: No such file or directory
+total 16
+drwxr-xr-x  2 10   10   4096 2026-12-04 12:41 .
+drwxr-xr-x  3 root root 4096 2026-12-04 12:41 ..
+ls: /data/ballast-cand/telematics/v1/cache.dat: No such file or directory
+/data/ballast-cand/telematics/v1/cache.dat: No such file or directory
+01000000:error:80000002:system library:file_ctrl:No such file or directory:crypto/bio/bss_file.c:308:calling fopen(/data/ballast-cand/telematics/v1/cache.dat, r)
+01000000:error:10080002:BIO routines:file_ctrl:system lib:crypto/bio/bss_file.c:311:
+cat: /data/ballast-cand/telematics/v1/cache.dat: No such file or directory
+
+== step a-140: variant 140 (mask 0x8, data mount) 2026-12-04T18:12:14+05:30
+start exit=0
+state=Running
+pid=5103642 pod_ip=172.17.0.2
+health: 1.4.0 euid 10 cache {'path': '/telematics/v1/cache.dat', 'dir_created': 0, 'dir_existed': 0, 'file_created': 0, 'file_existed': 0, 'errno': 2, 'error': 'No such file or directory', 'where': 'mkdir telematics'}
+pidin uid:  5103642 telematics_agent           10         10
+## host view after step a-140
+ls: /data/ballast-cand/telematics/v1: No such file or directory
+total 16
+drwxr-xr-x  2 10   10   4096 2026-12-04 12:41 .
+drwxr-xr-x  3 root root 4096 2026-12-04 12:41 ..
+ls: /data/ballast-cand/telematics/v1/cache.dat: No such file or directory
+/data/ballast-cand/telematics/v1/cache.dat: No such file or directory
+01000000:error:80000002:system library:file_ctrl:No such file or directory:crypto/bio/bss_file.c:308:calling fopen(/data/ballast-cand/telematics/v1/cache.dat, r)
+01000000:error:10080002:BIO routines:file_ctrl:system lib:crypto/bio/bss_file.c:311:
+cat: /data/ballast-cand/telematics/v1/cache.dat: No such file or directory
+step a-140 done: stop exit=0 
+
+== step b-150: variant 150 (mask 0x8, data mount) 2026-12-04T18:12:19+05:30
+start exit=0
+state=Running
+pid=5885978 pod_ip=172.17.0.3
+health: 1.5.0 euid 10 cache {'path': '/telematics/v1/cache.dat', 'dir_created': 0, 'dir_existed': 0, 'file_created': 0, 'file_existed': 0, 'errno': 2, 'error': 'No such file or directory', 'where': 'mkdir telematics'}
+pidin uid:  5885978 telematics_agent           10         10
+## host view after step b-150
+ls: /data/ballast-cand/telematics/v1: No such file or directory
+total 16
+drwxr-xr-x  2 10   10   4096 2026-12-04 12:41 .
+drwxr-xr-x  3 root root 4096 2026-12-04 12:41 ..
+ls: /data/ballast-cand/telematics/v1/cache.dat: No such file or directory
+/data/ballast-cand/telematics/v1/cache.dat: No such file or directory
+01000000:error:80000002:system library:file_ctrl:No such file or directory:crypto/bio/bss_file.c:308:calling fopen(/data/ballast-cand/telematics/v1/cache.dat, r)
+01000000:error:10080002:BIO routines:file_ctrl:system lib:crypto/bio/bss_file.c:311:
+cat: /data/ballast-cand/telematics/v1/cache.dat: No such file or directory
+step b-150 done: stop exit=0 
+
+== step c-140-again: variant 140 (mask 0x8, data mount) 2026-12-04T18:12:23+05:30
+start exit=0
+state=Running
+pid=6668314 pod_ip=172.17.0.4
+health: 1.4.0 euid 10 cache {'path': '/telematics/v1/cache.dat', 'dir_created': 0, 'dir_existed': 0, 'file_created': 0, 'file_existed': 0, 'errno': 2, 'error': 'No such file or directory', 'where': 'mkdir telematics'}
+pidin uid:  6668314 telematics_agent           10         10
+## host view after step c-140-again
+ls: /data/ballast-cand/telematics/v1: No such file or directory
+total 16
+drwxr-xr-x  2 10   10   4096 2026-12-04 12:41 .
+drwxr-xr-x  3 root root 4096 2026-12-04 12:41 ..
+ls: /data/ballast-cand/telematics/v1/cache.dat: No such file or directory
+/data/ballast-cand/telematics/v1/cache.dat: No such file or directory
+01000000:error:80000002:system library:file_ctrl:No such file or directory:crypto/bio/bss_file.c:308:calling fopen(/data/ballast-cand/telematics/v1/cache.dat, r)
+01000000:error:10080002:BIO routines:file_ctrl:system lib:crypto/bio/bss_file.c:311:
+cat: /data/ballast-cand/telematics/v1/cache.dat: No such file or directory
+step c-140-again done: stop exit=0 
+
+## host view at the end
+ls: /data/ballast-cand/telematics/v1: No such file or directory
+total 16
+drwxr-xr-x  2 10   10   4096 2026-12-04 12:41 .
+drwxr-xr-x  3 root root 4096 2026-12-04 12:41 ..
+ls: /data/ballast-cand/telematics/v1/cache.dat: No such file or directory
+/data/ballast-cand/telematics/v1/cache.dat: No such file or directory
+01000000:error:80000002:system library:file_ctrl:No such file or directory:crypto/bio/bss_file.c:308:calling fopen(/data/ballast-cand/telematics/v1/cache.dat, r)
+01000000:error:10080002:BIO routines:file_ctrl:system lib:crypto/bio/bss_file.c:311:
+cat: /data/ballast-cand/telematics/v1/cache.dat: No such file or directory
+raw results/raw/a10/datadir-20261204T181213
+-- a7 cleanup: containers=() pods=() staged=6
+-- a7 leftovers (prefix ballast-a10-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+a10-datadir datadir-20261204T181213 done exit=0

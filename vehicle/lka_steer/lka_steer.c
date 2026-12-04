@@ -15,6 +15,7 @@
 #include "../common/bv_lka.h"
 #include "../common/bv_model.h"
 #include "../common/bv_qnx.h"
+#include "../common/bv_tring.h"
 #include "../common/bv_rec.h"
 
 enum { CODE_CMD = 1 };
@@ -31,6 +32,7 @@ static void spin(uint64_t n) {
 static int64_t clk(void *c) { (void)c; return bvq_now_us(); }
 
 int main(int argc, char **argv) {
+    int tele_on = bv_tele_flag(&argc, argv); /* P-A10-1: strips --no-tele-ring before the pair parser */
     const char *params_path = NULL, *run_id = NULL;
     int64_t duration_s = -1, inj_dup = -1, inj_dec = -1, inj_late = -1;
     for (int i = 1; i + 1 < argc; i += 2) {
@@ -45,7 +47,7 @@ int main(int argc, char **argv) {
         else { fprintf(stderr, "lka_steer: unknown argument %s\n", argv[i]); return 2; }
     }
     if (argc % 2 == 0 || !params_path || !run_id || duration_s < 1 || bv_run_id_valid(run_id)) {
-        fprintf(stderr, "usage: lka_steer --params FILE --run-id ID --duration-s N\n");
+        fprintf(stderr, "usage: lka_steer --params FILE --run-id ID --duration-s N [--no-tele-ring]\n");
         return 2;
     }
     bv_params P;
@@ -64,6 +66,11 @@ int main(int argc, char **argv) {
     bvq_pretouch(rows, (size_t)P.lka_rec_cap * sizeof *rows);
     bv_rec rec;
     bv_rec_init(&rec, rows, sizeof *rows, (size_t)P.lka_rec_cap);
+    /* P-A10-1 telemetry ring: created and mapped at startup only; failure is loud */
+    bv_tring *TR = NULL;
+    if (tele_on && bvq_tring_create("/ballast_tele_lka", BV_TRING_DEFAULT_CAP, BV_TSRC_LKA, 1, boot_id, run_id, &TR, err, sizeof err)) {
+        fprintf(stderr, "lka_steer: telemetry ring: %s\n", err); return 7;
+    }
 
     /* Calibrate the synthetic work under the run's own pattern (absolute wake every period, then spin):
      * 3 rounds x 10 periods, median duration per round, rescale. A back-to-back calibration predicted the
@@ -183,6 +190,12 @@ int main(int argc, char **argv) {
             r->ring_full = full;
             r->injected = injected;
         }
+        /* P-A10-1: publish AFTER the completion timestamp (finished), the command push and pulse, and the record store */
+        if (TR) {
+            bv_tele_fn tf = {.ts_us = woke, .cycle = c, .release_us = release, .compute_us = finished - release, .response_us = -1,
+                             .cmd_seq = cmd.cmd_seq, .fn = BV_TSRC_LKA, .late = -1, .warn = -1};
+            bv_tring_publish(TR, &tf, sizeof tf);
+        }
     }
     st.done = 1;
     bv_sec_write(&R->lka, &st, sizeof st);
@@ -208,7 +221,7 @@ int main(int argc, char **argv) {
                       "process=lka_steer\nrun_id=%s\nboot_id=%s\nconfig_sha256=%s\nplacement=%s\nmlockall=%s\nt0_us=%lld\ncycles_planned=%lld\n"
                       "rows=%zu\ndrops=%llu\ncomplete=%d\nformat_errors=%d\nwork_us=%lld\nwork_iters=%llu\ncalib_round_medians_us=%lld,%lld,%lld\ncmd_lost=%lld\n"
                       "pulse_errors=%lld\nstale_cycles=%lld\ninactive_cycles=%lld\ninject_dup_at=%lld\ninject_dec_at=%lld\ninject_late_at=%lld\n"
-                      "test_build=%d\nstopped_by_signal=%d\ncsv_write=%s\n",
+                      "test_build=%d\nstopped_by_signal=%d\ncsv_write=%s\ntele_ring=%d\n",
                       run_id, boot_id, sha, place_msg, mlock_rc ? strerror(mlock_rc) : "EOK", (long long)st.t0_us, (long long)ncycles, rec.n,
                       (unsigned long long)rec.drops, bv_rec_complete(&rec) && !fmt_err && (int64_t)rec.n == ncycles, fmt_err, (long long)P.work_us,
                       (unsigned long long)work_iters, (long long)calib_med[0], (long long)calib_med[1], (long long)best, (long long)st.cmd_lost, (long long)pulse_err, (long long)stale,
@@ -218,7 +231,7 @@ int main(int argc, char **argv) {
 #else
                       0,
 #endif
-                      stop ? 1 : 0, wrc ? strerror(wrc) : "EOK");
+                      stop ? 1 : 0, wrc ? strerror(wrc) : "EOK", tele_on);
     snprintf(path, sizeof path, "%s%s_lka_steer.meta", BV_CSV_PREFIX, run_id);
     int mrc = bvq_write_excl(path, meta, (size_t)mk);
     printf("lka_steer: rows=%zu cmd_lost=%lld stale=%lld pulse_errors=%lld csv=%s meta=%s\n", rec.n, (long long)st.cmd_lost, (long long)stale,
