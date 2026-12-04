@@ -1,0 +1,66 @@
+FAIL clean_core_passes
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL core_tests_may_use_stdio
+FAIL include_stdio.h_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL include_stdlib.h_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL include_time.h_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL include_unistd.h_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL include_sys_types.h_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL include_pthread.h_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL include_math.h_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL include_in_header_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL include_not_in_allowlist_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL float_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL double_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL call_malloc_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL call_calloc_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL call_realloc_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL call_free_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL call_printf_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL call_fopen_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL call_clock_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL call_clock_gettime_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL call_time_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL call_gettimeofday_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL call_nanosleep_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL snprintf_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL nonconst_global_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL nonconst_global_bss_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL static_global_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL static_local_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL pointer_to_const_global_fails
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL const_pointer_const_table_passes
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+FAIL compile_error_is_exit_2
+FAIL no_sources_is_exit_2
+FAIL repository_core_passes
+    | tests/scripts/test-check-core-purity.sh: line 30: ./scripts/check-core-purity.sh: No such file or directory
+tests/scripts/test-check-core-purity.sh: 34 checks, 34 failed

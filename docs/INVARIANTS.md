@@ -39,3 +39,19 @@ The classes must match `docs/SPEC.md` §13 and `docs/TRACE.md` ("B1 BI-n → cla
 
 - **Core scope.** A PASS from a CORE-EXECUTABLE invariant in B1 is evidence about the core on the host only (E-H). It is not evidence about the QNX adapters, the journal bytes or the proxy.
 - **Outside the core.** BI-7, BI-9, BI-10 and BI-12 are NOT_EVALUABLE in the core. They must be shown by the steps named above before any claim about them.
+
+## B1 implementation (E-H)
+
+`core/src/invariants.c` implements the predicates of SPEC §13; tests in `core/tests/test_core_invariants.c` (registered in `docs/TRACE.md`, "B1 core tests"). For each CORE-EXECUTABLE invariant a PASS case comes from a real step and a FAIL case from a forged snapshot; the summary over every step of the three SPEC §14 examples (129 steps) has `fail = 0`.
+
+NOT_EVALUABLE reasons returned by the core:
+
+| reason | when |
+|---|---|
+| `SPECIFIED_LATER` | BI-7, always (recovery: step C/D/E) |
+| `EXTERNAL` | BI-9, BI-10, BI-12, always |
+| `NO_WORLD` | BI-1, BI-11 without an observed world snapshot |
+| `NO_STEP` | a step invariant (BI-2, 3, 4, 5, 6, 8, 13) without the before/after states, event and output; BI-11 without the after state |
+| `BAD_ID` | an id outside 1…13 |
+
+Hence one snapshot gives at most 9 PASS (with an observed world) or 7 PASS (without), and `complete = 0`, `verified = 0` in B1.

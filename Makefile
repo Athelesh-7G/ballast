@@ -3,6 +3,9 @@
 #   make verify-host   build-host + run every host test (run before every commit)
 #   make host-artifacts  E-H outputs of the A8 host tools into results/host/a8/
 #   make build-qnx     cross-build the A8 processes for QNX (scripts/build-qnx.sh)
+#   make build-core    B1 portable core + its tests, strict gcc flags (docs/SPEC.md; plan §5.3, §12)
+#   make test-core     run the core tests; test-core-san: the same tests under ASan + UBSan
+#   make check-core-purity / check-spec-trace   core purity gate and SPEC/TRACE checker, each with its own tests
 CC ?= cc
 CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L
 HOSTDIR := build/host
@@ -14,7 +17,21 @@ TESTS := test_params test_model test_shm test_gw test_lka_rec_mode test_tring te
 TESTBINS := $(addprefix $(HOSTDIR)/,$(TESTS))
 PARAMS := $(HOSTDIR)/a8.params
 
-.PHONY: build-host verify-host host-artifacts build-qnx clean-host
+# ---- B1 portable core (docs/SPEC.md) ----
+CORE_CC ?= gcc
+CORE_WARN := -std=c11 -Wall -Wextra -Wpedantic -Werror -Wshadow -Wconversion
+CORE_CFLAGS := $(CORE_WARN) -O2
+CORE_SANFLAGS := $(CORE_WARN) -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all
+CORE_SRC := $(sort $(wildcard core/src/*.c))
+CORE_HDR := core/include/ballast_core.h $(wildcard core/src/*.h)
+CORE_TH := core/tests/th.c core/tests/th.h
+CORE_TESTS := test_core_rows_a test_core_rows_b test_core_evidence test_core_rollback test_core_misc \
+              test_core_golden test_core_invariants
+CORE_BINS := $(addprefix $(HOSTDIR)/core/,$(CORE_TESTS))
+CORE_SAN_BINS := $(addprefix $(HOSTDIR)/core-san/,$(CORE_TESTS))
+
+.PHONY: build-host verify-host host-artifacts build-qnx clean-host build-core test-core test-core-san \
+        check-core-purity check-spec-trace
 build-host: $(PARAMS) $(TESTBINS) $(HOSTDIR)/plant_errtab
 
 $(HOSTDIR):
@@ -29,8 +46,35 @@ $(HOSTDIR)/test_%: tests/vehicle/test_%.c $(VSRC) $(VHDR) | $(HOSTDIR)
 $(HOSTDIR)/plant_errtab: vehicle/tools/plant_errtab.c $(VSRC) $(VHDR) | $(HOSTDIR)
 	$(CC) $(CFLAGS) -o $@ $< $(VSRC) -lm
 
+$(HOSTDIR)/core $(HOSTDIR)/core-san:
+	mkdir -p $@
+
+$(HOSTDIR)/core/%: core/tests/%.c $(CORE_SRC) $(CORE_HDR) $(CORE_TH) | $(HOSTDIR)/core
+	$(CORE_CC) $(CORE_CFLAGS) -Icore/include -Icore/tests -o $@ $< core/tests/th.c $(CORE_SRC)
+
+$(HOSTDIR)/core-san/%: core/tests/%.c $(CORE_SRC) $(CORE_HDR) $(CORE_TH) | $(HOSTDIR)/core-san
+	$(CORE_CC) $(CORE_SANFLAGS) -Icore/include -Icore/tests -o $@ $< core/tests/th.c $(CORE_SRC)
+
+build-core: $(CORE_BINS)
+
+test-core: build-core
+	@set -e; for t in $(CORE_BINS); do echo "== $$t"; $$t; done; echo "test-core: all core tests passed"
+
+test-core-san: $(CORE_SAN_BINS)
+	@set -e; for t in $(CORE_SAN_BINS); do echo "== $$t"; $$t; done; echo "test-core-san: all core tests passed under ASan+UBSan"
+
+check-core-purity:
+	tests/scripts/test-check-core-purity.sh
+	scripts/check-core-purity.sh
+
+check-spec-trace:
+	python3 tests/scripts/test_check_spec_trace.py
+	python3 scripts/check-spec-trace.py
+
 verify-host: build-host
 	@set -e; for t in $(TESTBINS); do echo "== $$t"; $$t $(PARAMS); done; echo "verify-host: all host tests passed"
+	@$(MAKE) --no-print-directory test-core test-core-san check-core-purity check-spec-trace
+	@echo "verify-host: vehicle tests, core tests (strict and sanitized), purity and SPEC/TRACE checks passed"
 
 host-artifacts: build-host
 	mkdir -p results/host/a8

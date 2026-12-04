@@ -1,0 +1,254 @@
+/* core/src/invariants.c: BI-1 … BI-13 as classified in SPEC §13 and docs/INVARIANTS.md. Three-valued:
+ * PASS, FAIL, NOT_EVALUABLE (with a reason). A NOT_EVALUABLE result is never counted as a pass; the summary is
+ * complete only when nothing is NOT_EVALUABLE, so in B1 it is never complete (BI-7, BI-9, BI-10, BI-12). */
+#include "core_int.h"
+
+static const char *const CLASS_NAMES[14] = {"?",
+                                            "CORE-EXECUTABLE", "CORE-EXECUTABLE", "CORE-EXECUTABLE", "CORE-EXECUTABLE",
+                                            "CORE-EXECUTABLE", "CORE-EXECUTABLE", "SPECIFIED-LATER", "CORE-EXECUTABLE",
+                                            "EXTERNAL",        "EXTERNAL",        "CORE-EXECUTABLE", "EXTERNAL",
+                                            "CORE-EXECUTABLE"};
+
+const char *core_invariant_class(uint32_t bi) { return bi >= 1u && bi <= 13u ? CLASS_NAMES[bi] : "?"; }
+
+static uint32_t res(uint32_t v, uint32_t r, uint32_t *reason)
+{
+    if (reason)
+        *reason = r;
+    return v;
+}
+
+static int has_step(const core_snapshot_t *s)
+{
+    return s && s->before && s->after && s->event && s->output;
+}
+
+static const core_jrec_t *find_j(const core_output_t *o, uint32_t type, uint32_t name)
+{
+    uint32_t i;
+    for (i = 0; i < o->n_act && i < CORE_ACT_CAP_MAX; i++)
+        if (o->act[i].cls == CORE_ACT_J && o->act[i].j.type == type && o->act[i].j.name == name)
+            return &o->act[i].j;
+    return NULL;
+}
+
+static int has_eff(const core_output_t *o, uint32_t kind)
+{
+    uint32_t i;
+    for (i = 0; i < o->n_act && i < CORE_ACT_CAP_MAX; i++)
+        if (o->act[i].cls == CORE_ACT_EFF && o->act[i].eff.kind == kind)
+            return 1;
+    return 0;
+}
+
+/* BI-1: at most one authoritative; exactly one unless closed; a drain within its limit */
+static uint32_t bi1(const core_snapshot_t *s, uint32_t *r)
+{
+    const core_world_t *w = s ? s->world : NULL;
+    if (!w || !w->present)
+        return res(CORE_INV_NOT_EVALUABLE, CORE_IR_NO_WORLD, r);
+    if (w->authoritative_prev + w->authoritative_cand > 1u)
+        return res(CORE_INV_FAIL, CORE_IR_TWO_AUTHORITATIVE, r);
+    if (w->authoritative_prev + w->authoritative_cand == 0u && !w->proxy_closed)
+        return res(CORE_INV_FAIL, CORE_IR_NONE_AUTHORITATIVE, r);
+    if (w->old_backend_open_connections > 0u && w->drain_elapsed_us > w->drain_limit_us)
+        return res(CORE_INV_FAIL, CORE_IR_DRAIN_EXCEEDED, r);
+    return res(CORE_INV_PASS, CORE_IR_OK, r);
+}
+
+/* BI-2: a promotion has every member of P PASS at now and a satisfied hold-down */
+static uint32_t bi2(const core_snapshot_t *s, uint32_t *r)
+{
+    const core_state_t *a = s->after;
+    if (!find_j(s->output, CORE_J_DECISION, CORE_D_PROMOTE))
+        return res(CORE_INV_PASS, CORE_IR_OK, r);
+    if (core_set_status(a, CORE_SET_P, s->now_us) != CORE_PASS)
+        return res(CORE_INV_FAIL, CORE_IR_PROMOTE_NOT_ALL_PASS, r);
+    if (s->now_us - a->promote_hold_since_us < cx_s(a->man.hold_down_s))
+        return res(CORE_INV_FAIL, CORE_IR_PROMOTE_HOLD_SHORT, r);
+    return res(CORE_INV_PASS, CORE_IR_OK, r);
+}
+
+/* BI-3: UNKNOWN before and PASS after only through a sample of that signal */
+static uint32_t bi3(const core_snapshot_t *s, uint32_t *r)
+{
+    const core_state_t *b = s->before, *a = s->after;
+    const core_event_t *e = s->event;
+    uint32_t i, n = a->nfn < CORE_FN_MAX ? a->nfn : CORE_FN_MAX;
+    for (i = 0; i < CORE_NSIG_CAND + n; i++) {
+        uint32_t sig = i < CORE_NSIG_CAND ? i : CORE_SIG_FN, fn = i < CORE_NSIG_CAND ? 0u : i - CORE_NSIG_CAND;
+        const core_sig_t *gb = cx_sig_c(b, sig, fn), *ga = cx_sig_c(a, sig, fn);
+        if (!gb || !ga || !gb->subscribed || !ga->subscribed)
+            continue;
+        if (core_signal_status(b, sig, fn, s->now_us, NULL) == CORE_UNKNOWN &&
+            core_signal_status(a, sig, fn, s->now_us, NULL) == CORE_PASS &&
+            !(e->type == CORE_EV_SMP && e->sig == sig && (sig != CORE_SIG_FN || e->fn == fn)))
+            return res(CORE_INV_FAIL, CORE_IR_UNKNOWN_TO_PASS_WITHOUT_SAMPLE, r);
+    }
+    return res(CORE_INV_PASS, CORE_IR_OK, r);
+}
+
+/* BI-4: remove_previous only in COMMITTED with the commit record durable */
+static uint32_t bi4(const core_snapshot_t *s, uint32_t *r)
+{
+    const core_state_t *a = s->after;
+    if (!has_eff(s->output, CORE_K_REMOVE_PREVIOUS))
+        return res(CORE_INV_PASS, CORE_IR_OK, r);
+    if (a->state != CORE_COMMITTED || a->term_what != CORE_REP_COMMITTED || a->term_rec == 0u ||
+        a->durable_upto < a->term_rec)
+        return res(CORE_INV_FAIL, CORE_IR_REMOVE_BEFORE_COMMIT_DURABLE, r);
+    return res(CORE_INV_PASS, CORE_IR_OK, r);
+}
+
+/* BI-5: DONE route_switch ok only from a processed CAND confirmation; the promotion report only when durable */
+static uint32_t bi5(const core_snapshot_t *s, uint32_t *r)
+{
+    const core_output_t *o = s->output;
+    const core_event_t *e = s->event;
+    uint32_t i;
+    for (i = 0; i < o->n_act && i < CORE_ACT_CAP_MAX; i++) {
+        const core_action_t *x = &o->act[i];
+        if (x->cls == CORE_ACT_J && x->j.type == CORE_J_DONE && x->j.kind == CORE_K_ROUTE_SWITCH &&
+            x->j.result == CORE_RES_OK) {
+            const core_act_entry_t *ab = cx_act_find_c(s->before, x->j.aid);
+            if (e->type != CORE_EV_CMP || e->kind != CORE_K_ROUTE_SWITCH || e->aid != x->j.aid || e->out != 1u ||
+                e->backend != CORE_BACKEND_CAND || !ab || !ab->issued || ab->status != CORE_AS_OUTSTANDING)
+                return res(CORE_INV_FAIL, CORE_IR_SWITCH_OK_WITHOUT_CONFIRMATION, r);
+        }
+        if (x->cls == CORE_ACT_REPORT && x->rep.what == CORE_REP_PROMOTION_SUCCESSFUL &&
+            s->after->durable_upto < x->rep.rec)
+            return res(CORE_INV_FAIL, CORE_IR_PROMOTION_REPORTED_UNDURABLE, r);
+    }
+    return res(CORE_INV_PASS, CORE_IR_OK, r);
+}
+
+/* BI-6: every report is of a durable record and the journal is not broken */
+static uint32_t bi6(const core_snapshot_t *s, uint32_t *r)
+{
+    const core_output_t *o = s->output;
+    uint32_t i;
+    for (i = 0; i < o->n_act && i < CORE_ACT_CAP_MAX; i++)
+        if (o->act[i].cls == CORE_ACT_REPORT &&
+            (s->after->durable_upto < o->act[i].rep.rec || s->after->journal_broken))
+            return res(CORE_INV_FAIL, CORE_IR_REPORT_UNDURABLE, r);
+    return res(CORE_INV_PASS, CORE_IR_OK, r);
+}
+
+/* BI-8: a failed or uncertain step never promotes or commits */
+static uint32_t bi8(const core_snapshot_t *s, uint32_t *r)
+{
+    const core_state_t *b = s->before, *a = s->after;
+    const core_event_t *e = s->event;
+    const core_output_t *o = s->output;
+    uint32_t i;
+    int trig = 0;
+    for (i = 0; i < o->n_act && i < CORE_ACT_CAP_MAX; i++) {
+        const core_action_t *x = &o->act[i];
+        if (x->cls == CORE_ACT_J && x->j.type == CORE_J_DONE && x->j.kind <= CORE_K_REMOVE_PREVIOUS &&
+            x->j.result != CORE_RES_OK)
+            trig = 1; /* a failed or timed-out forward action */
+        if (x->cls == CORE_ACT_J && x->j.type == CORE_J_DONE && x->j.result == CORE_RES_TIMEOUT &&
+            e->type == CORE_EV_TICK)
+            trig = 1; /* a TICK that resolved a timeout */
+    }
+    if (e->type == CORE_EV_JF && a->journal_broken && !b->journal_broken)
+        trig = 1;
+    if (b->state == CORE_VALIDATE && core_set_status(b, CORE_SET_P, s->now_us) != CORE_PASS)
+        trig = 1;
+    if (!trig)
+        return res(CORE_INV_PASS, CORE_IR_OK, r);
+    if (find_j(o, CORE_J_DECISION, CORE_D_PROMOTE) || find_j(o, CORE_J_DECISION, CORE_D_COMMIT) ||
+        (a->state != b->state &&
+         (a->state == CORE_PROMOTE || a->state == CORE_WATCH || a->state == CORE_COMMITTED)))
+        return res(CORE_INV_FAIL, CORE_IR_FAILED_TRANSITION_ADVANCED, r);
+    return res(CORE_INV_PASS, CORE_IR_OK, r);
+}
+
+/* BI-11: the terminal outcome matches the observed world (rev 3 R6) */
+static uint32_t bi11(const core_snapshot_t *s, uint32_t *r)
+{
+    const core_world_t *w = s ? s->world : NULL;
+    const core_state_t *a;
+    if (!w || !w->present)
+        return res(CORE_INV_NOT_EVALUABLE, CORE_IR_NO_WORLD, r);
+    if (!s->after)
+        return res(CORE_INV_NOT_EVALUABLE, CORE_IR_NO_STEP, r);
+    a = s->after;
+    if (a->state == CORE_ROLLED_BACK) {
+        if (w->authoritative_prev != 1u || w->authoritative_cand != 0u || w->candidate_running != 0u)
+            return res(CORE_INV_FAIL, CORE_IR_ROLLED_BACK_WORLD_MISMATCH, r);
+    } else if (a->state == CORE_ATTENTION) {
+        core_rb_outcome_t o =
+            core_rollback_outcome(a->rb_contain, a->rb_route, a->rb_route_cause, a->rb_stop, a->rb_stop_cause);
+        int route_short = o.route_short != CORE_CAUSE_NONE, stop_short = o.stop_short != CORE_CAUSE_NONE;
+        if (route_short != (w->authoritative_prev != 1u) || stop_short != (w->candidate_running == 1u))
+            return res(CORE_INV_FAIL, CORE_IR_ATTENTION_SHORTFALL_MISMATCH, r);
+    }
+    return res(CORE_INV_PASS, CORE_IR_OK, r);
+}
+
+/* BI-13: no import, stage or start effect unless CHECK passed for this transaction and its record exists */
+static uint32_t bi13(const core_snapshot_t *s, uint32_t *r)
+{
+    const core_state_t *a = s->after;
+    const core_output_t *o = s->output;
+    uint32_t i;
+    for (i = 0; i < o->n_act && i < CORE_ACT_CAP_MAX; i++) {
+        const core_action_t *x = &o->act[i];
+        if (x->cls == CORE_ACT_EFF && x->eff.kind <= CORE_K_START &&
+            (!a->check_passed || a->check_passed_rec == 0u || a->check_passed_rec >= a->next_rec ||
+             x->eff.txid != a->txid))
+            return res(CORE_INV_FAIL, CORE_IR_EFFECT_WITHOUT_CHECK, r);
+    }
+    return res(CORE_INV_PASS, CORE_IR_OK, r);
+}
+
+uint32_t core_invariant(uint32_t bi, const core_snapshot_t *s, uint32_t *reason)
+{
+    switch (bi) {
+    case 1: return bi1(s, reason);
+    case 7: return res(CORE_INV_NOT_EVALUABLE, CORE_IR_SPECIFIED_LATER, reason);
+    case 9:
+    case 10:
+    case 12: return res(CORE_INV_NOT_EVALUABLE, CORE_IR_EXTERNAL, reason);
+    case 11: return bi11(s, reason);
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 8:
+    case 13:
+        if (!has_step(s))
+            return res(CORE_INV_NOT_EVALUABLE, CORE_IR_NO_STEP, reason);
+        return bi == 2 ? bi2(s, reason) : bi == 3 ? bi3(s, reason) : bi == 4 ? bi4(s, reason)
+               : bi == 5 ? bi5(s, reason) : bi == 6 ? bi6(s, reason) : bi == 8 ? bi8(s, reason) : bi13(s, reason);
+    default: return res(CORE_INV_NOT_EVALUABLE, CORE_IR_BAD_ID, reason);
+    }
+}
+
+void core_invariants_all(const core_snapshot_t *s, core_inv_summary_t *sum)
+{
+    uint32_t i;
+    if (!sum)
+        return;
+    {
+        core_inv_summary_t z = {{0}, {0}, 0, 0, 0, 0, 0};
+        *sum = z;
+    }
+    for (i = 1; i <= 13u; i++) {
+        uint32_t r = CORE_IR_OK, v = core_invariant(i, s, &r);
+        sum->result[i] = v;
+        sum->reason[i] = r;
+        if (v == CORE_INV_PASS)
+            sum->pass++;
+        else if (v == CORE_INV_FAIL)
+            sum->fail++;
+        else
+            sum->not_evaluable++;
+    }
+    sum->result[0] = CORE_INV_NOT_EVALUABLE;
+    sum->reason[0] = CORE_IR_BAD_ID;
+    sum->complete = sum->not_evaluable == 0u ? 1u : 0u;
+    sum->verified = sum->fail == 0u && sum->complete ? 1u : 0u;
+}

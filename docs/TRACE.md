@@ -128,3 +128,95 @@ Every row of plan §6.3, numbered in plan order; From is the plan's cell verbati
 | BI-11 | CORE-EXECUTABLE | `core/src/invariants.c` on the observed world |
 | BI-12 | EXTERNAL | explainer and console tests (steps D/G) |
 | BI-13 | CORE-EXECUTABLE | `core/src/invariants.c` step predicate |
+
+## B1 core tests (Task 3.2; tests written from `docs/SPEC.md` before the code)
+
+Tests in `core/tests/`, built with `-std=c11 -Wall -Wextra -Wpedantic -Werror -Wshadow -Wconversion` and again under ASan + UBSan, run by `make verify-host` (`test-core`, `test-core-san`). RED run (temporary stub core, not committed): `results/logs/b1-tests-red.txt`. Every T-row of SPEC §6 has a positive and a negative test. Five tests were added after the implementation, from the uncovered lines of a gcov run (`results/logs/b1-gcov.txt`): `T30_pos_promote_notes_precondition_restored`, `ev_route_unavailable_and_silent_after_rollback`, `tr_unknown_event_type_unexpected`, `num_profile_max_age_against_evidence_timeout`, `inv_bi8_failed_and_timed_out_forward`; they are not in the RED run.
+
+| requirement | positive test | negative / boundary test | evidence |
+|---|---|---|---|
+| SPEC §6 T-01 | `T01_pos_valid_start_enters_check` | `T01_neg_invalid_start_stays_idle` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-02 | `T02_pos_invalid_manifest_note` | `T02_neg_boundary_valid_manifest_no_note` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-03 | `T03_pos_checks_ok_mode_allowed` | `T03_neg_mode_not_allowed_no_check_passed` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-04 | `T04_pos_first_failing_check_rejects` | `T04_neg_all_checks_ok_not_rejected` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-05 | `T05_pos_mode_not_allowed_holds` | `T05_neg_mode_allowed_no_hold` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-06 | `T06_pos_hold_ends_when_mode_allowed` | `T06_neg_tick_mode_still_not_allowed` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-07 | `T07_pos_precondition_timeout_rejects` | `T07_neg_one_us_before_timeout` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-08 | `T08_pos_check_timeout_rejects` | `T08_neg_one_us_before_check_timeout` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-09 | `T09_pos_journal_failed_in_check_rejects` | `T09_neg_journal_durable_in_check_no_change` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-10 | `T10_pos_intent_durable_emits_effect` | `T10_neg_durable_below_intent_no_effect` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-11 | `T11_pos_start_recheck_mode_changed_holds` | `T11_neg_stage_not_in_recheck_effect_emitted` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-12 | `T12_pos_mode_restored_effect_emitted` | `T12_neg_mode_not_restored_no_effect` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-13 | `T13_pos_prehold_timeout_rolls_back` | `T13_neg_one_us_before_prehold_timeout` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-14 | `T14_pos_completion_ok_done` | `T14_neg_invalid_out_no_done` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-15 | `T15_pos_import_done_durable_to_stage` | `T15_neg_old_durable_does_not_advance` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-16 | `T16_pos_stage_done_durable_to_start` | `T16_neg_alive_not_subscribed_before_start` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-17 | `T17_pos_start_done_durable_to_validate` | `T17_neg_crashed_start_never_validates` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-18 | `T18_pos_import_failed_rolls_back` | `T18_neg_ok_completion_no_rollback` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-19 | `T19_pos_effect_deadline_rolls_back` | `T19_neg_one_us_before_effect_deadline` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-20 | `T20_pos_journal_timeout_and_failure` | `T20_neg_before_journal_deadline_and_in_rollback` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-21 | `T21_pos_any_fail_rolls_back` | `T21_neg_all_pass_no_rollback` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-22 | `T22_pos_colocated_reaction_rolls_back` | `T22_neg_one_us_before_reaction_holds` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-23 | `T23_pos_offcpu_evidence_timeout_rolls_back` | `T23_neg_offcpu_before_timeout_holds` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-24 | `T24_pos_readiness_timeout_rolls_back` | `T24_neg_before_readiness_timeout_holds` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-25 | `T25_pos_other_evidence_timeout_rolls_back` | `T25_neg_before_evidence_timeout_holds` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-26 | `T26_pos_unknown_holds_with_reason` | `T26_neg_same_key_no_repeat` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-27 | `T27_pos_hold_cleared_note` | `T27_neg_no_hold_no_note` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-28 | `T28_pos_first_all_pass_tick_sets_hold` | `T28_neg_not_all_pass_no_hold` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-29 | `T29_pos_non_pass_resets_hold` | `T29_neg_pass_event_keeps_hold` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-30 | `T30_pos_hold_down_elapsed_promotes`, `T30_pos_promote_notes_precondition_restored` | `T30_neg_one_us_short_of_hold_down` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-31 | `T31_pos_promote_boundary_mode_changed_holds` | `T31_neg_promote_not_in_recheck_promotes` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-32 | `T32_pos_mode_restored_note` | `T32_neg_mode_not_restored_no_note` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-33 | `T33_pos_precondition_timeout_rolls_back` | `T33_neg_one_us_before_precondition_timeout` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-34 | `T34_pos_switch_confirmed_done` | `T34_neg_backend_not_candidate_not_ok` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-35 | `T35_pos_done_durable_enters_watch_and_reports` | `T35_neg_done_not_durable_no_report` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-36 | `T36_pos_mode_changed_at_switch_rolls_back` | `T36_neg_sequence_changed_mode_allowed_confirms` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-37 | `T37_pos_switch_failed_holds_then_rolls_back` | `T37_neg_switch_ok_no_hold` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-38 | `T38_pos_switch_deadline_rolls_back` | `T38_neg_one_us_before_switch_deadline` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-39 | `T39_pos_validate_cause_in_promote_rolls_back` | `T39_neg_all_pass_in_promote_no_rollback` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-40 | `T40_pos_mode_left_after_switch_rolls_back` | `T40_neg_effect_wait_no_mode_rollback` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-41 | `T41_pos_watch_fail_rolls_back` | `T41_neg_offcpu_fail_in_watch_notes_only` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-42 | `T42_pos_watch_colocated_reaction_rolls_back` | `T42_neg_one_us_before_watch_reaction` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-43 | `T43_pos_watch_mode_left_rolls_back` | `T43_neg_watch_mode_still_allowed` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-44 | `T44_pos_watch_evidence_timeout_rolls_back` | `T44_neg_one_us_before_watch_evidence_timeout` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-45 | `T45_pos_offcpu_not_pass_note` | `T45_neg_noted_once_until_pass_again` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-46 | `T46_pos_window_elapsed_commits` | `T46_neg_one_us_short_of_window` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-47 | `T47_pos_remove_after_intent_durable` | `T47_neg_commit_durable_intent_not` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-48 | `T48_pos_remove_failure_noted` | `T48_neg_remove_ok_no_note` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-49 | `T49_pos_entry_abandons_and_acts_first` | `T49_neg_check_never_rolls_back` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-50 | `T50_pos_contain_resolutions` | `T50_neg_before_contain_deadline` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-51 | `T51_pos_restore_resolutions` | `T51_neg_before_restore_deadline` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-52 | `T52_pos_graceful_stop_done` | `T52_neg_still_running_not_done` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-53 | `T53_pos_graceful_failure_escalates_once` | `T53_neg_graceful_ok_no_forced` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-54 | `T54_pos_forced_stop_resolutions` | `T54_neg_no_second_forced_stop` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-55 | `T55_pos_all_resolved_rolled_back` | `T55_neg_route_failed_not_rolled_back` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-56 | `T56_pos_route_not_restored_attention` | `T56_neg_all_ok_not_attention` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-57 | `T57_pos_report_after_terminal_durable` | `T57_neg_no_report_before_durable_or_when_broken` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-58 | `T58_pos_report_blocked_note_once` | `T58_neg_before_journal_timeout` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-59 | `T59_pos_time_check` | `T59_neg_equal_and_max_now_accepted` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-60 | `T60_pos_sample_rejections` | `T60_neg_fresh_sample_accepted` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-61 | `T61_pos_wrong_txid_completion_ignored` | `T61_neg_matching_completion_processed` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-62 | `T62_pos_journal_event_rejections` | `T62_neg_valid_durable_accepted` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-63 | `T63_pos_unused_events_ignored` | `T63_neg_tick_never_ignored` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-64 | `T64_pos_containment_unavailable_recorded` | `T64_neg_without_report_contain_pending` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-65 | `T65_pos_journal_failed_in_rollback_noted` | `T65_neg_journal_failed_in_validate_rolls_back` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-66 | `T66_pos_capacity_exceeded_fails_closed` | `T66_neg_capacity_sufficient` | E-H `results/logs/b1-tests-green.txt` |
+| Evidence status, freshness, values (SPEC §9.1, §9.3; Q-1, Q-4, Q-5, Q-6) | `ev_status_pass_until_max_age_exclusive_q1`, `ev_unknown_observation_overrides_fresh`, `ev_fn_window_miss_boundary`, `ev_fn_warning_budget`, `ev_priority_cap_boundary`, `ev_route_expected_backend`, `ev_ready_and_alive_codes` | `ev_status_awaiting_then_never_published`, `ev_status_stale_seen_reason`, `ev_unknown_samples_never_restart_timer_q4`, `ev_late_pass_sample_is_stale`, `ev_sample_before_subscription_is_stale`, `ev_fn_incomplete_unknown_and_over_budget_fails_q5`, `ev_fn_invalid_counts_q6`, `ev_route_unavailable_and_silent_after_rollback` | E-H `results/logs/b1-tests-green.txt` |
+| Aggregation, sets P and C, hold-down reset (SPEC §10, T-28/T-29) | `ev_aggregation`, `ev_offcpu_blocks_promote_not_commit` | `ev_hold_down_restarts_after_reset` | E-H `results/logs/b1-tests-green.txt` |
+| UNKNOWN timer boundaries t−1 / t / t+1 and the 5 ms window (SPEC §9.2) | `ev_timer_colocated_validate`, `ev_timer_colocated_watch`, `ev_timer_offcpu_validate` | `ev_timer_readiness`, `ev_timer_other_evidence`, `ev_timer_watch_evidence`, `ev_timer_stale_threshold` | E-H `results/logs/b1-tests-green.txt` |
+| Rollback entry by state and history flags (SPEC §8.1; rev 3 R1, R2) | `rb_from_import_after_effect`, `rb_from_stage_after_effect`, `rb_from_start_after_effect`, `rb_from_validate`, `rb_from_promote_before_switch_effect`, `rb_from_promote_after_switch_effect`, `rb_from_watch` | `rb_from_import_before_effect`, `rb_from_start_before_effect` | E-H `results/logs/b1-tests-green.txt` |
+| Rollback progress and terminal decision (SPEC §8.2, §8.3; rev 3 R3, R4) | `rb_containment_unavailable_outcome_by_route_and_stop`, `rb_all_items_time_out` | `rb_duplicate_and_conflicting_confirmations` | E-H `results/logs/b1-tests-green.txt` |
+| rev 3 R6 (a)–(i) | `R6a_switch_without_completion_restores`, `R6b_failed_switch_still_restores`, `R6d_start_without_completion_contains_and_stops`, `R6f_terminal_waits_for_containment`, `R6g_not_applicable_not_emitted` | `R6c_switch_intent_only_no_restore`, `R6e_late_switch_completion_ignored`, `R6h_restore_backend_mismatch_attention`, `R6i_stop_observes_running_failed` | E-H `results/logs/b1-tests-green.txt` |
+| rev 3 R5 outcome table, every row (SPEC Appendix A; the pure outcome function on all 80 rows, `step` on every reachable row) | ROLLED_BACK rows: `R5_01`, `R5_04`, `R5_13`, `R5_16`, `R5_17`, `R5_20`, `R5_29`, `R5_32`, `R5_33`, `R5_36`, `R5_45`, `R5_48`, `R5_49`, `R5_52`, `R5_61`, `R5_64`, `R5_65`, `R5_68`, `R5_77`, `R5_80` | ATTENTION rows: `R5_02`, `R5_03`, `R5_05`, `R5_06`, `R5_07`, `R5_08`, `R5_09`, `R5_10`, `R5_11`, `R5_12`, `R5_14`, `R5_15`, `R5_18`, `R5_19`, `R5_21`, `R5_22`, `R5_23`, `R5_24`, `R5_25`, `R5_26`, `R5_27`, `R5_28`, `R5_30`, `R5_31`, `R5_34`, `R5_35`, `R5_37`, `R5_38`, `R5_39`, `R5_40`, `R5_41`, `R5_42`, `R5_43`, `R5_44`, `R5_46`, `R5_47`, `R5_50`, `R5_51`, `R5_53`, `R5_54`, `R5_55`, `R5_56`, `R5_57`, `R5_58`, `R5_59`, `R5_60`, `R5_62`, `R5_63`, `R5_66`, `R5_67`, `R5_69`, `R5_70`, `R5_71`, `R5_72`, `R5_73`, `R5_74`, `R5_75`, `R5_76`, `R5_78`, `R5_79` | E-H `results/logs/b1-tests-green.txt` |
+| Forward lifecycle, journal_failed and journal timeout (SPEC §12.2) | `lc_full_forward_lifecycle` | `lc_journal_failed_before_effect`, `lc_journal_failed_with_effect_pending`, `lc_journal_timeout_done_wait` | E-H `results/logs/b1-tests-green.txt` |
+| Completion-handling table rows 1–9 (SPEC §12.3) | `cmp_row9_processed` | `cmp_row1_wrong_txid`, `cmp_row2_never_issued_or_kind_differs`, `cmp_row3_invalid_values`, `cmp_row4_after_terminal`, `cmp_row5_abandoned`, `cmp_row6_resolved_by_timeout`, `cmp_row7_8_duplicate_and_conflicting` | E-H `results/logs/b1-tests-green.txt` |
+| Journal events (SPEC §12.5) | `jr_jd_prefix_semantics` | `jr_jd_after_jf`, `jr_jf_classes`, `jr_jf_in_idle_unknown` | E-H `results/logs/b1-tests-green.txt` |
+| BI-6 reporting gate (SPEC §12.6) | `bi6_rollback_actions_not_gated`, `bi6_late_durable_allows_report` | `bi6_no_report_before_durable` | E-H `results/logs/b1-tests-green.txt` |
+| Ignored-NOTE cap, capacity fails closed (SPEC §12.4, §12.7, T-66) | `cap_ignored_notes_suppressed` | `cap_rollback_step_exceeds_act_cap`, `cap_null_arguments` | E-H `results/logs/b1-tests-green.txt` |
+| Numeric boundaries (SPEC §2, §3.2–§3.4) | `num_large_times_no_overflow` | `num_config_bounds`, `num_profile_bounds`, `num_manifest_bounds`, `num_init_now_bounds`, `num_profile_max_age_against_evidence_timeout` | E-H `results/logs/b1-tests-green.txt` |
+| Determinism and canonical same-now order (SPEC §1, §7.5) | `det_same_inputs_identical_trace`, `canon_same_now_exact_trace` | `canon_cmp_order` | E-H `results/logs/b1-tests-green.txt` |
+| Evaluation order and tie-breaks (SPEC §7.2, §7.4; D1) | `ord_lowest_function_within_cause`, `ord_emission_order_and_record_ids` | `ord_check_timeout_wins_over_restored_mode`, `ord_evidence_fail_over_unknown_timer`, `ord_journal_timeout_first`, `ord_promote_prehold_rollback_before_restore_d1`, `ord_promote_prehold_evidence_over_precondition_timeout_d1`, `ord_promote_mode_left_before_readiness_d1` | E-H `results/logs/b1-tests-green.txt` |
+| PROMOTE check-act-recheck (T-11, T-12, T-36 in PROMOTE) | `pr_recheck_hold_and_restore_at_switch` | — (the hold/restore pair is in `T11_*`, `T12_*`) | E-H `results/logs/b1-tests-green.txt` |
+| Trace writer (SPEC §14.1; D3) | `tr_shortfall_text` | `tr_overflow_and_termination`, `tr_out_of_enumeration_values_decimal_d3`, `tr_unknown_event_type_unexpected` | E-H `results/logs/b1-tests-green.txt` |
+| Golden traces of SPEC §14.3–§14.5, byte for byte | `golden_example1_clean_rollout`, `golden_example2_validate_rollback_lka`, `golden_example3_watch_rollback_attention` | `golden_negative_changed_input_differs` | E-H `results/logs/b1-tests-green.txt` |
+| Invariant API (SPEC §13; PASS / FAIL / NOT_EVALUABLE, a stub never a pass, complete == 0 in B1) | `inv_classification_table`, `inv_examples_every_step_no_failure`, `inv_bi1_world`, `inv_bi2_promote`, `inv_bi3_unknown_to_pass`, `inv_bi4_remove_previous`, `inv_bi5_route_confirmation`, `inv_bi6_reports`, `inv_bi8_fail_closed`, `inv_bi11_world_terminal`, `inv_bi13_check_before_effect`, `inv_bi8_failed_and_timed_out_forward` | `inv_not_evaluable_in_core`, `inv_bad_id_and_missing_step`, `inv_summary_never_complete_in_b1` | E-H `results/logs/b1-tests-green.txt` |

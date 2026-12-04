@@ -1,0 +1,71 @@
+# B1 Task 3.4 line/branch coverage of core/src by the core tests (gcov, gcc 13.3.0, -O0 --coverage; all 7 test binaries accumulated)  date: 2026-12-04T23:06:22Z  evidence: E-H
+# command: gcov -b actions.o core.o evidence.o invariants.o profile.o rollback.o trace.o (objects built from core/src/*.c in a scratch directory)
+File 'core/src/actions.c'
+Lines executed:93.81% of 97
+Branches executed:100.00% of 45
+Taken at least once:84.44% of 45
+Calls executed:100.00% of 16
+File 'core/src/core.c'
+Lines executed:98.65% of 666
+Branches executed:100.00% of 481
+Taken at least once:92.52% of 481
+Calls executed:100.00% of 212
+File 'core/src/evidence.c'
+Lines executed:97.78% of 180
+Branches executed:100.00% of 171
+Taken at least once:90.06% of 171
+Calls executed:100.00% of 20
+File 'core/src/invariants.c'
+Lines executed:98.77% of 162
+Branches executed:100.00% of 250
+Taken at least once:84.80% of 250
+Calls executed:98.25% of 57
+File 'core/src/profile.c'
+Lines executed:96.36% of 55
+Branches executed:100.00% of 110
+Taken at least once:83.64% of 110
+Calls executed:100.00% of 24
+File 'core/src/rollback.c'
+Lines executed:100.00% of 142
+Branches executed:100.00% of 92
+Taken at least once:98.91% of 92
+Calls executed:100.00% of 26
+File 'core/src/trace.c'
+Lines executed:97.08% of 308
+Branches executed:100.00% of 153
+Taken at least once:73.20% of 153
+Calls executed:98.90% of 181
+Lines executed:98.01% of 1610
+# lines never executed (file:line: source)
+core/src/actions.c:18:        c->overflow = 1;
+core/src/actions.c:19:        a = &c->scratch;
+core/src/actions.c:85:        c->overflow = 1;
+core/src/actions.c:100:        c->overflow = 1;
+core/src/actions.c:101:        a = &s->actions[CORE_ACTION_MAX - 1]; /* never committed: the step fails with E_CAPACITY */
+core/src/actions.c:130:    return NULL;
+core/src/core.c:87:        return;
+core/src/core.c:553:            default:
+core/src/core.c:554:                break;
+core/src/core.c:823:            core_action_t t = c->eff[j];
+core/src/core.c:824:            c->eff[j] = c->eff[j - 1];
+core/src/core.c:825:            c->eff[j - 1] = t;
+core/src/core.c:912:    default: return 9;
+core/src/core.c:923:        return 0;
+core/src/core.c:937:    default: return 0;
+core/src/evidence.c:13:    return NULL;
+core/src/evidence.c:22:    return NULL;
+core/src/evidence.c:87:        return 0;
+core/src/evidence.c:97:        return CORE_UNKNOWN;
+core/src/invariants.c:175:        return res(CORE_INV_NOT_EVALUABLE, CORE_IR_NO_STEP, r);
+core/src/invariants.c:234:        return;
+core/src/profile.c:17:        return 0;
+core/src/profile.c:49:        return 0;
+core/src/trace.c:57:            l->bad = 1;
+core/src/trace.c:58:            return;
+core/src/trace.c:83:        put_s(l, "-");
+core/src/trace.c:84:        put_u(l, (uint64_t)(-(v + 1)) + 1u);
+core/src/trace.c:131:        return;
+core/src/trace.c:152:        return;
+core/src/trace.c:285:        return 0;
+core/src/trace.c:391:        return;
+core/src/trace.c:396:        return;
