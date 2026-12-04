@@ -32,7 +32,7 @@ enum { NSRC = 4, MAX_READ_PER_POLL = 8192 };
 static const char *SRC[NSRC] = {"lka", "gw", "plant", "mirror"};
 static const char *SHM[NSRC] = {"/ballast_tele_lka", "/ballast_tele_gw", "/ballast_tele_plant", "/ballast_tele_mirror"};
 
-typedef struct { const bv_tring *r; size_t bytes; bv_tcursor c; tl_srcstat st; char boot_id[41], run_id[49]; } src_t;
+typedef struct { const bv_tring *r; size_t bytes; bv_tcursor c; tl_srcstat st; char boot_id[41], run_id[49]; int64_t next_attach_us; } src_t;
 
 int main(int argc, char **argv) {
     tl_cfg C;
@@ -71,16 +71,24 @@ int main(int argc, char **argv) {
         for (int i = 0; i < NSRC; i++) {
             src_t *s = &S[i];
             if (!s->r) {
-                if (bvq_tring_open_ro(SHM[i], &s->r, &s->bytes, err, sizeof err) == 0) {
-                    bv_tcursor_init_oldest(&s->c, s->r);
-                    memcpy(s->boot_id, s->r->boot_id, 40); memcpy(s->run_id, s->r->run_id, 48);
-                    s->st.attached = 1;
-                } else continue;
+                /* A11: map read-only, then validate and attach (tl_attach); a rejected header is counted per source
+                 * (header_errors), unmapped, and retried no sooner than drops_interval_ms */
+                const void *m; size_t mb;
+                if (now < s->next_attach_us || bvq_tring_map_ro(SHM[i], &m, &mb, err, sizeof err)) continue;
+                int ar = tl_attach(m, mb, &s->c, &s->st);
+                if (ar != 0) {
+                    bvq_tring_unmap(m, mb);
+                    if (ar < 0) { s->next_attach_us = now + C.drops_interval_ms * 1000; printf("ballast_telemetry: header rejected src=%s rc=%d\n", SRC[i], ar); fflush(stdout); }
+                    continue;
+                }
+                s->r = m; s->bytes = mb;
+                memcpy(s->boot_id, s->r->boot_id, 40); memcpy(s->run_id, s->r->run_id, 48);
             }
             tl_ctx x = {SRC[i], s->boot_id, s->run_id, C.txid, C.candidate_version, C.placement_cpu};
             uint64_t ix;
             union { bv_tele_fn f; bv_tele_gw g; bv_tele_plant p; } u;
-            for (int k = 0; k < MAX_READ_PER_POLL && bv_tring_read(s->r, &s->c, &u, sizeof u, &ix) == 1; k++) {
+            int rr = 0;
+            for (int k = 0; k < MAX_READ_PER_POLL && (rr = bv_tring_read(s->r, &s->c, &u, sizeof u, &ix)) == 1; k++) {
                 int parts = i == 1 ? 2 : 1;
                 for (int part = 0; part < parts; part++) {
                     int n = i == 1 ? tl_frame_gw(line, sizeof line, &x, ix, &u.g, part) : i == 2 ? tl_frame_plant(line, sizeof line, &x, ix, &u.p)
@@ -89,6 +97,12 @@ int main(int argc, char **argv) {
                 }
             }
             s->st.emitted = s->c.emitted; s->st.dropped = s->c.dropped; s->st.lapped_events = s->c.lapped_events; s->st.torn = s->c.torn;
+            if (rr < 0) { /* header changed after attach: counted, detached, re-attached later (abnormal path: the cursor counters
+                           * restart after a re-attach; header_errors and this log line record that it happened) */
+                s->st.header_errors++;
+                printf("ballast_telemetry: header changed after attach src=%s: detached\n", SRC[i]); fflush(stdout);
+                bvq_tring_unmap(s->r, s->bytes); s->r = NULL; s->next_attach_us = now + C.drops_interval_ms * 1000;
+            }
         }
         /* 2. periodic drops record (and a last one at the end) */
         if (now >= next_drops || final) {
@@ -138,9 +152,10 @@ int main(int argc, char **argv) {
     printf("ballast_telemetry: done connects=%llu reconnects=%llu bytes_sent=%llu queue_left=%zu queue_dropped_lines=%llu\n", (unsigned long long)connects,
            (unsigned long long)reconnects, (unsigned long long)bytes_sent, Q.len, (unsigned long long)Q.dropped_lines);
     for (int i = 0; i < NSRC; i++)
-        printf("ballast_telemetry: src=%s attached=%llu emitted=%llu dropped=%llu lapped_events=%llu torn=%llu queue_drops=%llu head=%llu\n", SRC[i],
+        printf("ballast_telemetry: src=%s attached=%llu emitted=%llu dropped=%llu lapped_events=%llu torn=%llu queue_drops=%llu head=%llu header_errors=%llu\n", SRC[i],
                (unsigned long long)S[i].st.attached, (unsigned long long)S[i].st.emitted, (unsigned long long)S[i].st.dropped,
                (unsigned long long)S[i].st.lapped_events, (unsigned long long)S[i].st.torn, (unsigned long long)S[i].st.queue_drops,
-               S[i].r ? (unsigned long long)atomic_load_explicit(&S[i].r->head, memory_order_acquire) : 0ULL);
+               S[i].r ? (unsigned long long)atomic_load_explicit(&S[i].r->head, memory_order_acquire) : 0ULL,
+               (unsigned long long)S[i].st.header_errors);
     return 0;
 }

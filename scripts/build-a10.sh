@@ -15,7 +15,8 @@ source "${SDP_ENV}" > /dev/null
 set -u
 QCC=(qcc -V gcc_ntox86_64 -std=gnu11 -O2 -Wall -Wextra -Werror)
 COMMON=(vehicle/common/bv_params.c vehicle/common/bv_model.c vehicle/common/bv_shm.c vehicle/common/bv_gw.c
-        vehicle/common/bv_lka.c vehicle/common/bv_rec.c vehicle/common/bv_mode.c vehicle/common/bv_qnx.c vehicle/common/bv_tring.c vehicle/common/bv_tring_qnx.c)
+        vehicle/common/bv_lka.c vehicle/common/bv_rec.c vehicle/common/bv_mode.c vehicle/common/bv_qnx.c vehicle/common/bv_tring.c vehicle/common/bv_tring_qnx.c
+        vehicle/common/bv_status.c)
 "${QCC[@]}" -o "${OUT}/mirror_ctl.tmp" vehicle/mirror_ctl/mirror_ctl.c vehicle/mirror_ctl/mc_logic.c "${COMMON[@]}" -lm && mv "${OUT}/mirror_ctl.tmp" "${OUT}/mirror_ctl"
 "${QCC[@]}" -o "${OUT}/ballast_telemetry.tmp" vehicle/telemetry/telemetry.c vehicle/telemetry/tl_logic.c "${COMMON[@]}" -lm -lsocket && mv "${OUT}/ballast_telemetry.tmp" "${OUT}/ballast_telemetry"
 echo "qcc: $(qcc -V gcc_ntox86_64 --version 2>/dev/null | head -1)" > "${OUT}/BUILDINFO"

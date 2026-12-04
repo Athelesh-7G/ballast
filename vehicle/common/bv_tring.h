@@ -63,7 +63,8 @@ size_t bv_tring_bytes(uint32_t capacity);
 /* 0 ok; -1 if capacity is not a power of two >= 2 or bytes < bv_tring_bytes(capacity). Header set, every slot seq 0,
  * head 0. boot_id/run_id are copied truncated. */
 int bv_tring_init(void *mem, size_t bytes, uint32_t capacity, uint32_t src, uint32_t tele_on, const char *boot_id, const char *run_id);
-/* Header validation for a reader: 0 ok, else a negative code (-1 magic, -2 version, -3 slot size, -4 capacity, -5 size). */
+/* Header validation for a reader: 0 ok, else a negative code (-1 magic, -2 version, -3 slot size, -4 capacity, -5 size:
+ * the mapping is smaller than the header or than the slots the header claims). No field is read if bytes < header. */
 int bv_tring_check(const bv_tring *r, size_t bytes);
 /* Producer only. n <= 8*BV_TRING_WORDS bytes; never blocks. */
 void bv_tring_publish(bv_tring *r, const void *payload, size_t n);
@@ -71,10 +72,14 @@ void bv_tring_publish(bv_tring *r, const void *payload, size_t n);
 typedef struct {
     uint64_t next;     /* next record index to read (private) */
     uint64_t emitted, dropped, lapped_events, torn;
+    uint64_t cap;        /* capacity validated at attach; every slot index uses this, never the live header (A11) */
+    uint64_t hdr_errors; /* reads refused because the header changed after attach or the cursor was never initialised */
 } bv_tcursor;
 /* Start at the oldest record that is still safely readable (0 if nothing was ever overwritten). */
 void bv_tcursor_init_oldest(bv_tcursor *c, const bv_tring *r);
-/* 1: one record copied into out (n bytes) and *index_out set; 0: nothing new. Counts drops/torn in *c. Loads only. */
+/* 1: one record copied into out (n bytes) and *index_out set; 0: nothing new; -1: refused (cursor not initialised,
+ * or the header's magic/capacity differs from the attach-time values), counted in hdr_errors, nothing read past the
+ * header. Counts drops/torn in *c. Loads only. */
 int bv_tring_read(const bv_tring *r, bv_tcursor *c, void *out, size_t n, uint64_t *index_out);
 
 /* Strips "--no-tele-ring" from argv (in place, argc updated); returns 1 (publication ON) or 0 (OFF). */
@@ -85,7 +90,9 @@ int bv_tele_flag(int *argc, char **argv);
  * pre-touched); EEXIST -> refused (stale; the run script removes the objects). Startup only, never on the hot path. */
 int bvq_tring_create(const char *shm_name, uint32_t capacity, uint32_t src, uint32_t tele_on, const char *boot_id, const char *run_id,
                      struct bv_tring_s **out, char *err, size_t errn);
-/* Telemetry reader: opens O_RDONLY, maps PROT_READ, validates the header; *bytes receives the mapped size. */
-int bvq_tring_open_ro(const char *shm_name, const struct bv_tring_s **out, size_t *bytes, char *err, size_t errn);
+/* Telemetry reader: opens O_RDONLY and maps PROT_READ (no header check here: the caller validates and counts with
+ * tl_attach); *bytes receives the mapped size. -1 (not counted) if the object is absent or smaller than a header. */
+int bvq_tring_map_ro(const char *shm_name, const void **out, size_t *bytes, char *err, size_t errn);
+void bvq_tring_unmap(const void *map, size_t bytes);
 
 #endif

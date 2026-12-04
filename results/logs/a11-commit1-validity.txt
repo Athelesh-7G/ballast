@@ -1,0 +1,32 @@
+# A11 commit 1 validity review 2026-12-04T18:47:53+05:30
+$ make verify-host
+verify-host: all host tests passed
+$ scripts/verify-diag.sh
+verify-diag: all A8b, A8c, A8d, A8e, A8f, A9 and A8 host tests passed
+tests/scripts/test_a8e_logic.py: tests/scripts/test_a8e_logic.py: 65 checks, 0 failed
+tests/scripts/test_a9_parse.py: tests/scripts/test_a9_parse.py: 12 checks, 0 failed
+tests/scripts/test_analyze_noise.py: tests/scripts/test_analyze_noise.py: 42 checks, 0 failed
+tests/scripts/test_analyze_wake_a8d.py: tests/scripts/test_analyze_wake_a8d.py: 46 checks, 0 failed
+tests/scripts/test_analyze_wake.py: tests/scripts/test_analyze_wake.py: 30 checks, 0 failed
+tests/scripts/test_candidate_configs.py: tests/scripts/test_candidate_configs.py: 20 checks, 0 failed
+tests/scripts/test_e2e_stats.py: tests/scripts/test_e2e_stats.py: 10 checks, 0 failed
+tests/scripts/test_exactci.py: tests/scripts/test_exactci.py: 24 checks, 0 failed
+tests/scripts/test_host_idle_snapshot.py: tests/scripts/test_host_idle_snapshot.py: 36 checks, 0 failed
+tests/scripts/test_host_sampler.py: tests/scripts/test_host_sampler.py: 24 checks, 0 failed
+tests/scripts/test_late_cycles.py: tests/scripts/test_late_cycles.py: 7 checks, 0 failed
+tests/scripts/test_manifests.py: tests/scripts/test_manifests.py: 51 checks, 0 failed
+tests/scripts/test_runlevel.py: tests/scripts/test_runlevel.py: 14 checks, 0 failed
+tests/scripts/test_telerecv.py: tests/scripts/test_telerecv.py: 13 checks, 0 failed
+tests/scripts/test_vcpumap.py: tests/scripts/test_vcpumap.py: 11 checks, 0 failed
+tests/scripts/test_workdrift.py: tests/scripts/test_workdrift.py: 10 checks, 0 failed
+tests/scripts/test-calprobe-verbatim.sh: pass
+tests/scripts/test-latest-log-sigpipe.sh: pass
+tests/scripts/test-make-raw-manifest.sh: pass
+$ manifest templates against functions.json
+config/manifests/telematics-1.5.0.json: OK
+config/manifests/telematics-1.5.0-rc2.comfort.json: OK
+config/manifests/telematics-1.5.0-rc2.steering.json: OK
+config/manifests/telematics-1.5.0-rc3.comfort.json: OK
+config/manifests/telematics-1.5.0-rc3.steering.json: OK
+plan sha256 798d17dc960436023e765e4b78540bbbbc8ddc8956ef0b75ce93f6b9b8a437e1
+plan and gate unchanged

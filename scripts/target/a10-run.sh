@@ -27,7 +27,7 @@ case "${1:-}" in
     if procs | grep -q .; then echo "REFUSED: processes already running"; procs; exit 4; fi
     if objs | grep -q .; then echo "REFUSED: stale objects"; objs; exit 4; fi
     echo "a10 mirror run $RUN dur ${DUR}s cpu $CPU; boot_id $(cat /dev/shmem/ballast_boot_id 2>/dev/null || echo NONE)"
-    $D/mirror_ctl --cpu "$CPU" --run-id "$RUN" --duration-s "$DUR" > $D/$RUN.mirror.out 2>&1 &
+    $D/mirror_ctl --cpu "$CPU" --run-id "$RUN" --duration-s "$DUR" --status off > $D/$RUN.mirror.out 2>&1 &
     MP=$!
     sleep $((DUR / 2)); echo "--- readback at ~DUR/2"; readback $MP
     wait $MP; echo "mirror_ctl exit=$?"
@@ -54,7 +54,7 @@ case "${1:-}" in
     GP=$!
     $D/lka_steer --params $P --run-id $RUN --duration-s $DUR > $D/$RUN.lka.out 2>&1 &
     LP=$!
-    $D/mirror_ctl --cpu 3 --run-id $RUN --duration-s $DUR > $D/$RUN.mirror.out 2>&1 &
+    $D/mirror_ctl --cpu 3 --run-id $RUN --duration-s $DUR --params $P > $D/$RUN.mirror.out 2>&1 &
     MP=$!
     echo "started plant=$PP gw=$GP lka=$LP mirror=$MP telemetry=${TP:-none}"
     sleep $((DUR / 2)); echo "--- readback at ~DUR/2"; readback $LP $GP $PP $MP $TP

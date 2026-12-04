@@ -9,11 +9,15 @@ typedef struct {
     int cpu, prio;
     int64_t period_us, deadline_us, warn_us, work_us, start_lead_us, duration_s;
     const char *run_id, *out;
+    const char *params; /* A11: a8.params of the harness (region identity for the status section) */
+    int status;         /* A11: 1 = publish the timing + heartbeat status section (default), 0 = --status off */
 } mc_cfg;
 
 /* --cpu N (required, 0..31), --prio P (default 50), --period-us (default 50000), --deadline-us (default 40000),
  * --warn-us (default 30000), --work-us (default 1000), --start-lead-us (default 200000), --duration-s N (required,
- * 1..3600), --run-id ID (required, [A-Za-z0-9_-]{1,40}), --out PATH (default: none -> caller's default).
+ * 1..3600), --run-id ID (required, [A-Za-z0-9_-]{1,40}), --out PATH (default: none -> caller's default),
+ * --status on|off (default on: publish section 6 of the shared region; on requires --params FILE, the harness's
+ * a8.params, for the region identity check), --params FILE.
  * Requires warn_us <= deadline_us <= period_us and work_us < period_us. 0 ok, -1 with a message. */
 int mc_parse_args(int argc, char **argv, mc_cfg *c, char *err, size_t errlen);
 

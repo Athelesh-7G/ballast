@@ -6,6 +6,7 @@
 #define _GNU_SOURCE
 #include <fcntl.h>
 #include <pthread.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
@@ -139,6 +140,52 @@ TEST(tele_flag) {
     CHECK(bv_tele_flag(&d, w) == 1 && d == 3);
 }
 
+/* A11 Task 2.3: header validation. Every field a reader relies on is checked; a rejected header never leads to a slot read. */
+TEST(header_rejections) {
+    bv_tring *r = mk(8); size_t b = bv_tring_bytes(8);
+    CHECK(bv_tring_check(r, b) == 0);
+    r->version = BV_TRING_VERSION + 1; CHECK(bv_tring_check(r, b) == -2); r->version = BV_TRING_VERSION;
+    r->slot_size = 64; CHECK(bv_tring_check(r, b) == -3); r->slot_size = (uint32_t)sizeof(bv_tslot);
+    r->capacity = 6; CHECK(bv_tring_check(r, b) == -4);
+    r->capacity = 0; CHECK(bv_tring_check(r, b) == -4);
+    r->capacity = 1; CHECK(bv_tring_check(r, b) == -4);
+    r->capacity = 1u << 31; CHECK(bv_tring_check(r, b) == -5);   /* claims more slots than the mapping holds */
+    r->capacity = 16; CHECK(bv_tring_check(r, b) == -5);
+    r->capacity = 8; CHECK(bv_tring_check(r, b) == 0);
+    CHECK(bv_tring_check(r, sizeof(bv_tring) - 1) == -5);       /* mapping smaller than the header */
+    CHECK(bv_tring_check(r, 0) == -5);
+    free(r);
+}
+
+/* A ring that ends exactly at a PROT_NONE guard page: reading every slot never faults, and a header whose capacity
+ * changes after attach makes the reader fail (counted) instead of indexing past the mapping. */
+TEST(reader_never_reads_past_mapping) {
+    long pg = sysconf(_SC_PAGESIZE);
+    size_t b = bv_tring_bytes(8), span = ((b + (size_t)pg - 1) / (size_t)pg + 1) * (size_t)pg;
+    char *base = mmap(NULL, span + (size_t)pg, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    CHECK(base != MAP_FAILED);
+    CHECK(mprotect(base + span, (size_t)pg, PROT_NONE) == 0);
+    bv_tring *r = (bv_tring *)(base + span - b);                 /* last slot ends at the guard page */
+    CHECK(((uintptr_t)r & 7u) == 0);
+    CHECK(bv_tring_init(r, b, 8, BV_TSRC_LKA, 1, "b", "r") == 0 && bv_tring_check(r, b) == 0);
+    for (int v = 0; v < 20; v++) pub(r, v);
+    bv_tcursor c; bv_tele_fn f; uint64_t ix; int n = 0;
+    bv_tcursor_init_oldest(&c, r);
+    CHECK(c.cap == 8);
+    while (bv_tring_read(r, &c, &f, sizeof f, &ix) == 1) n++;
+    CHECK(n == 7 && c.hdr_errors == 0);                         /* head 20, cap 8: indices 13..19 */
+    pub(r, 20);
+    r->capacity = 1024;                                           /* header changed after attach */
+    atomic_store(&r->head, 1000);
+    CHECK(bv_tring_read(r, &c, &f, sizeof f, &ix) == -1 && c.hdr_errors == 1 && c.emitted == 7);
+    r->capacity = 8; r->magic = 0;
+    CHECK(bv_tring_read(r, &c, &f, sizeof f, &ix) == -1 && c.hdr_errors == 2);
+    bv_tcursor z; memset(&z, 0, sizeof z);                        /* never initialised: refused, nothing read */
+    r->magic = BV_TRING_MAGIC;
+    CHECK(bv_tring_read(r, &z, &f, sizeof f, &ix) == -1 && z.hdr_errors == 1);
+    munmap(base, span + (size_t)pg);
+}
+
 int main(void) {
     RUN(init_and_check);
     RUN(read_in_order_and_empty);
@@ -148,5 +195,7 @@ int main(void) {
     RUN(reader_through_readonly_mapping);
     RUN(concurrent_writer_reader_never_emits_inconsistent);
     RUN(tele_flag);
+    RUN(header_rejections);
+    RUN(reader_never_reads_past_mapping);
     DONE();
 }

@@ -1,0 +1,20 @@
+## containers
+NAME   CONTAINER ID   STATE   CREATED   
+## pods
+NAME   POD ID   STATE   CREATED   
+## processes (listing 1)
+## processes (listing 2)
+## shm
+ballast_boot_id
+## dirs
+drwxr-xr-x  3 0  0  4096 2026-12-04 12:41 /data/ballast-cand
+drwxr-xr-x  2 10 10 4096 2026-12-04 12:41 /data/ballast-cand/telematics
+total 16
+drwxr-xr-x  2 10   10   4096 2026-12-04 12:41 .
+drwxr-xr-x  3 root root 4096 2026-12-04 12:41 ..
+ls: /data/telematics: No such file or directory
+## boot
+78adaba9b696f958755590d880eef687
+## matcher control (expect qcmgr/qrunc)
+307220 system/bin/qrunc
+327701 system/bin/qcmgr

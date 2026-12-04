@@ -3,9 +3,12 @@
 
   mask(cpus)            placement.cpu_affinity (a LIST of CPU numbers) -> hex mask string ("0x8"); ValueError on an
                         empty list, a non-list, an unknown CPU (guest has CPUs 0..3) or a repeated CPU.
-  forbidden(cpus)       True if the list places a candidate on CPU 0 (system) or CPU 2 (supervisor/gateway).
-  check_template(d)     list of rule violations (empty = conforms): exact §3.4 key sets, single-CPU placement (§511:
-                        a multi-CPU list such as [1,3] -> 0xa is not a known cluster mask and is refused), no CPU 0/2,
+  allowed_cpus(path)    the system-level allowed candidate CPU set, read from config/functions.json: every function
+                        profile's allowed_candidate_cpus must exist and be equal (A11 decision: {1, 3}); ValueError else.
+  forbidden(cpus, allowed)  True if any CPU of the list is outside the allowed set.
+  check_template(d, allowed=None)  list of rule violations (empty = conforms): exact §3.4 key sets, single-CPU
+                        placement (§511: a multi-CPU list such as [1,3] -> 0xa is not a known cluster mask and is
+                        refused), every CPU in the allowed set (default: allowed_cpus() of config/functions.json),
                         priority_cap 1..60, run_as 10:10, package placeholders or a filled file/sha256.
   fill(d, file, sha)    copy of d with package.file and package.sha256 set (sha must be 64 lowercase hex).
 CLI: manifest_check.py fill TEMPLATE ARCHIVE OUT   (sha256 computed from ARCHIVE; OUT must not exist)
@@ -16,7 +19,7 @@ import copy, hashlib, json, os, re, sys
 PH_FILE = "@PACKAGE_FILE@"
 PH_SHA = "@PACKAGE_SHA256@"
 GUEST_CPUS = 4  # [PLATFORM] the QEMU guest has 4 vCPUs (gate; mkqnximage --cpu=4)
-FORBIDDEN = (0, 2)
+FUNCTIONS_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "config", "functions.json")
 KEYS = {"": {"update_id", "service", "version", "package", "target", "requires", "placement", "readiness", "policy"},
         "version": {"from", "to"}, "package": {"file", "sha256", "image_ref"},
         "target": {"ecu_id", "arch", "qnx", "baseline"}, "requires": {"running_version", "vehicle_mode"},
@@ -39,8 +42,23 @@ def mask(cpus):
     return hex(sum(1 << c for c in cpus))
 
 
-def forbidden(cpus):
-    return any(c in FORBIDDEN for c in cpus)
+def allowed_cpus(path=FUNCTIONS_JSON):
+    fns = json.load(open(path)).get("functions")
+    if not isinstance(fns, dict) or not fns:
+        raise ValueError(f"{path}: no function profiles")
+    sets = {}
+    for name, prof in fns.items():
+        v = prof.get("allowed_candidate_cpus") if isinstance(prof, dict) else None
+        if not isinstance(v, list) or not v or any(type(c) is not int or c < 0 for c in v):
+            raise ValueError(f"{path}: functions.{name}.allowed_candidate_cpus missing or not a list of CPU numbers")
+        sets[name] = frozenset(v)
+    if len(set(sets.values())) != 1:
+        raise ValueError(f"{path}: allowed_candidate_cpus differ between profiles: { {k: sorted(v) for k, v in sets.items()} }")
+    return next(iter(sets.values()))
+
+
+def forbidden(cpus, allowed):
+    return any(c not in allowed for c in cpus)
 
 
 def _keys(d, name, errs):
@@ -55,7 +73,9 @@ def _keys(d, name, errs):
     return True
 
 
-def check_template(d):
+def check_template(d, allowed=None):
+    if allowed is None:
+        allowed = allowed_cpus()
     errs = []
     if not _keys(d, "", errs):
         return errs
@@ -76,8 +96,8 @@ def check_template(d):
                 mask(cpus)
                 if len(cpus) != 1:
                     errs.append(f"cpu_affinity {cpus}: a single CPU is required (plan §511: a multi-CPU mask is not a known cluster mask)")
-                if forbidden(cpus):
-                    errs.append(f"cpu_affinity {cpus}: candidates never run on CPU 0 or 2")
+                if forbidden(cpus, allowed):
+                    errs.append(f"cpu_affinity {cpus}: not in the allowed candidate CPUs {sorted(allowed)} (config/functions.json)")
             except ValueError as e:
                 errs.append(str(e))
         pc = pl.get("priority_cap")

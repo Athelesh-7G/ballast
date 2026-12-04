@@ -1,0 +1,7 @@
+# A11 Task 2.4 layout check 2026-12-04T18:47:11+05:30: region offsets compiled from HEAD's bv_shm.h (v1) and the working tree (v2), same program (gcc -std=c11)
+v1: layout_version=1 sizeof(bv_region)=17216 lka=64 plant=208 act=352 mode=496 ring=640 sizeof(bv_sec)=144 sizeof(bv_lka_status)=56
+v2: layout_version=2 sizeof(bv_region)=17360 lka=64 plant=208 act=352 mode=496 ring=640 sizeof(bv_sec)=144 sizeof(bv_lka_status)=56
+$ git diff --stat -- vehicle/lka_steer/ vehicle/actuator_gw/ vehicle/vmode/ vehicle/common/bv_shm.c tests/vehicle/test_shm.c
+(empty = unchanged)
+$ bv_lka_status struct HEAD vs working tree: identical
+$ removed lines in bv_shm.h: 0

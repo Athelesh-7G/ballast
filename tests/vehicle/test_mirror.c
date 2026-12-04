@@ -9,13 +9,14 @@ static int P(mc_cfg *c, int n, char **a) { char e[160]; return mc_parse_args(n, 
 
 TEST(args_defaults_and_options) {
     mc_cfg c;
-    char *a[] = {"mirror_ctl", "--cpu", "3", "--run-id", "r1", "--duration-s", "30"};
-    CHECK(P(&c, 7, a) == 0);
+    char *a[] = {"mirror_ctl", "--cpu", "3", "--run-id", "r1", "--duration-s", "30", "--params", "a8.params"};
+    CHECK(P(&c, 9, a) == 0);
+    CHECK(c.status == 1 && !strcmp(c.params, "a8.params"));   /* A11: status section ON by default */
     CHECK(c.cpu == 3 && c.prio == 50 && c.period_us == 50000 && c.deadline_us == 40000 && c.warn_us == 30000 && c.work_us == 1000 && c.duration_s == 30);
     CHECK(c.out == NULL && !strcmp(c.run_id, "r1") && c.start_lead_us == 200000);
     char *b[] = {"mirror_ctl", "--cpu", "1", "--prio", "45", "--period-us", "20000", "--deadline-us", "15000", "--warn-us", "10000", "--work-us", "500",
-                 "--run-id", "x_y-2", "--duration-s", "5", "--out", "/tmp/m.csv", "--start-lead-us", "100000"};
-    CHECK(P(&c, 21, b) == 0 && c.cpu == 1 && c.prio == 45 && c.period_us == 20000 && c.deadline_us == 15000 && c.warn_us == 10000 && c.work_us == 500
+                 "--run-id", "x_y-2", "--duration-s", "5", "--out", "/tmp/m.csv", "--start-lead-us", "100000", "--status", "off"};
+    CHECK(P(&c, 23, b) == 0 && c.status == 0 && c.params == NULL && c.cpu == 1 && c.prio == 45 && c.period_us == 20000 && c.deadline_us == 15000 && c.warn_us == 10000 && c.work_us == 500
           && !strcmp(c.out, "/tmp/m.csv") && c.start_lead_us == 100000);
 }
 TEST(args_refused) {
@@ -32,6 +33,11 @@ TEST(args_refused) {
     char *n10[] = {"m", "--cpu", "3", "--run-id", "r", "--duration-s"};            CHECK(P(&c, 6, n10) == -1); /* missing value */
     char *n11[] = {"m", "--cpu", "3", "--run-id", "r", "--duration-s", "5", "--work-us", "50000"}; CHECK(P(&c, 9, n11) == -1);
     char *n12[] = {"m", "--cpu", "3", "--run-id", "r", "--duration-s", "5", "--prio", "0"}; CHECK(P(&c, 9, n12) == -1);
+    /* A11 Task 2.4: the status section needs the region parameters unless it is switched off explicitly */
+    char *n13[] = {"m", "--cpu", "3", "--run-id", "r", "--duration-s", "5"};       CHECK(P(&c, 7, n13) == -1); /* status on, no --params */
+    char *n14[] = {"m", "--cpu", "3", "--run-id", "r", "--duration-s", "5", "--status", "maybe"}; CHECK(P(&c, 9, n14) == -1);
+    char *n15[] = {"m", "--cpu", "3", "--run-id", "r", "--duration-s", "5", "--status", "on"}; CHECK(P(&c, 9, n15) == -1);
+    char *n16[] = {"m", "--cpu", "3", "--run-id", "r", "--duration-s", "5", "--params", ""}; CHECK(P(&c, 9, n16) == -1);
 }
 TEST(period_arithmetic) {
     CHECK(mc_t0(1000, 200000, 50000) == 250000);

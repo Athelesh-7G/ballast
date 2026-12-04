@@ -1,6 +1,7 @@
 /* vehicle/mirror_ctl/mirror_ctl.c: the comfort function (A10; plan §4A.1, §5.2, §5.3). Native root process.
  *   mirror_ctl --cpu N --run-id ID --duration-s S [--prio 50] [--period-us 50000] [--deadline-us 40000]
  *              [--warn-us 30000] [--work-us 1000] [--start-lead-us 200000] [--out PATH] [--no-tele-ring]
+ *              [--params a8.params | --status off]
  * Startup (fail loud, non-zero exit): SCHED_FIFO --prio and runmask of --cpu, both read back (bvq_place; exit 3 on any
  * mismatch, the readback line printed); memory locked; record array preallocated; telemetry ring /ballast_tele_mirror
  * created (P-A10-1; exit 7 on failure). The CPU always comes from --cpu (never hard-coded).
@@ -10,6 +11,10 @@
  * rescale to --work-us [ASSUMPTION ~1 ms]); the work never reads the clock. Per cycle (integer µs, §5.3):
  * compute_us = response_us = finished - release; work_us = finished - woke; late = response > deadline;
  * warn = response > warn; cmd_seq = cycle + 1. The row is stored first, then published to the ring.
+ * Status (A11; plan §5.1, §483; F-05b evidence source): unless --status off, mirror_ctl attaches the harness region
+ * (bvq_region_attach with --params; exit 4 on failure) and writes section 6 (bv_mirror_status: heartbeat +1 per
+ * cycle, last release/completion/response, cumulative late/warn, state) with the bv_sec seqlock, AFTER the completion
+ * stamp, the row store and the ring publish; alive 1 while running, DONE + alive 0 at the orderly end.
  * Output at the end: <out or /dev/shmem/ballast_run_<id>_mirror_ctl.csv> and <same>.meta (O_EXCL). */
 #define _QNX_SOURCE
 #include <errno.h>
@@ -19,6 +24,7 @@
 #include <time.h>
 #include "../common/bv_qnx.h"
 #include "../common/bv_rec.h"
+#include "../common/bv_status.h"
 #include "../common/bv_tring.h"
 #include "mc_logic.h"
 
@@ -36,7 +42,7 @@ int main(int argc, char **argv) {
     mc_cfg C;
     char err[256], place_msg[256];
     if (mc_parse_args(argc, argv, &C, err, sizeof err)) {
-        fprintf(stderr, "mirror_ctl: %s\nusage: mirror_ctl --cpu N --run-id ID --duration-s S [--prio P] [--period-us U] [--deadline-us U] [--warn-us U] [--work-us U] [--start-lead-us U] [--out PATH] [--no-tele-ring]\n", err);
+        fprintf(stderr, "mirror_ctl: %s\nusage: mirror_ctl --cpu N --run-id ID --duration-s S [--prio P] [--period-us U] [--deadline-us U] [--warn-us U] [--work-us U] [--start-lead-us U] [--out PATH] [--no-tele-ring] [--params a8.params | --status off]\n", err);
         return 2;
     }
     if (bvq_place(C.cpu, C.prio, place_msg, sizeof place_msg)) { fprintf(stderr, "mirror_ctl: placement %s: refused\n", place_msg); return 3; }
@@ -53,6 +59,13 @@ int main(int argc, char **argv) {
     bv_tring *TR = NULL;
     if (tele_on && bvq_tring_create("/ballast_tele_mirror", BV_TRING_DEFAULT_CAP, BV_TSRC_MIRROR, 1, boot_id, C.run_id, &TR, err, sizeof err)) {
         fprintf(stderr, "mirror_ctl: telemetry ring: %s\n", err); return 7;
+    }
+    bv_region *R = NULL; /* A11: status section 6 */
+    if (C.status) {
+        bv_params P;
+        char sha[80];
+        if (bvq_load_params(C.params, &P, sha, err, sizeof err)) { fprintf(stderr, "mirror_ctl: params: %s\n", err); return 2; }
+        if (bvq_region_attach(&R, (uint32_t)P.ring_capacity, P.region_attach_timeout_us, err, sizeof err)) { fprintf(stderr, "mirror_ctl: %s\n", err); return 4; }
     }
     bvq_install_stop_handler(&stop);
 
@@ -78,6 +91,9 @@ int main(int argc, char **argv) {
     mc_counters_init(&M, 20, 2);
     angle = 0.0;
     int64_t t0 = mc_t0(bvq_now_us(), C.start_lead_us, C.period_us);
+    bv_mirror_status MS;
+    bv_mirror_status_init(&MS, t0, C.period_us);
+    if (R) { bv_sec_set_alive(&R->mirror, 1); bv_sec_write(&R->mirror, &MS, sizeof MS); }
     for (int64_t k = 0; k < ncycles && !stop; k++) {
         int64_t release = mc_release(t0, C.period_us, k);
         if (bvq_sleep_until_us(release, &stop)) break;
@@ -100,7 +116,13 @@ int main(int argc, char **argv) {
                              .cmd_seq = (uint32_t)(k + 1), .fn = BV_TSRC_MIRROR, .late = late, .warn = warn};
             bv_tring_publish(TR, &tf, sizeof tf);
         }
+        /* A11: status section AFTER the completion stamp, the row store and the ring publish */
+        if (R) {
+            bv_mirror_status_update(&MS, k, release, finished, late, warn);
+            bv_sec_write(&R->mirror, &MS, sizeof MS);
+        }
     }
+    if (R) { bv_mirror_status_finish(&MS); bv_sec_write(&R->mirror, &MS, sizeof MS); bv_sec_set_alive(&R->mirror, 0); bvq_region_unmap(R); }
 
     /* after the run: CSV + meta (allocation and I/O allowed from here on) */
     size_t cap = rec.n * 256 + 512, off = 0;
@@ -122,12 +144,12 @@ int main(int argc, char **argv) {
     int mk = snprintf(meta, sizeof meta,
                       "process=mirror_ctl\nrun_id=%s\nboot_id=%s\nplacement=%s\nmlockall=%s\nt0_us=%lld\ncycles_planned=%lld\nrows=%zu\ndrops=%llu\n"
                       "complete=%d\nperiod_us=%lld\ndeadline_us=%lld\nwarn_us=%lld\nwork_us_target=%lld\nsubsteps=%llu\ncalib_round_medians_us=%lld,%lld,%lld\n"
-                      "late=%lld\nwarn=%lld\nwindows=%lld\nmax_late_per_window=%lld\nwindows_over_budget=%lld\nstopped_by_signal=%d\ncsv_write=%s\ntele_ring=%d\n",
+                      "late=%lld\nwarn=%lld\nwindows=%lld\nmax_late_per_window=%lld\nwindows_over_budget=%lld\nstopped_by_signal=%d\ncsv_write=%s\ntele_ring=%d\nstatus_section=%d\nstatus_heartbeat=%lld\n",
                       C.run_id, boot_id, place_msg, mlock_rc ? strerror(mlock_rc) : "EOK", (long long)t0, (long long)ncycles, rec.n,
                       (unsigned long long)rec.drops, bv_rec_complete(&rec) && (int64_t)rec.n == ncycles, (long long)C.period_us, (long long)C.deadline_us,
                       (long long)C.warn_us, (long long)C.work_us, (unsigned long long)substeps, (long long)med[0], (long long)med[1], (long long)med[2],
                       (long long)M.late, (long long)M.warn, (long long)M.windows, (long long)M.max_win_late, (long long)M.windows_over_budget, stop ? 1 : 0,
-                      wrc ? strerror(wrc) : "EOK", tele_on);
+                      wrc ? strerror(wrc) : "EOK", tele_on, C.status, (long long)MS.heartbeat);
     int mrc = bvq_write_excl(mpath, meta, (size_t)mk);
     printf("mirror_ctl: rows=%zu late=%lld warn=%lld csv=%s meta=%s\n", rec.n, (long long)M.late, (long long)M.warn, wrc ? strerror(wrc) : "ok", mrc ? strerror(mrc) : "ok");
     return (wrc || mrc) ? 5 : 0;

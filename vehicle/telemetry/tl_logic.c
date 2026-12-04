@@ -110,14 +110,25 @@ int tl_frame_drops(char *b, size_t n, const tl_ctx *x, int64_t ts_us, const tl_s
     if (m < 0 || (size_t)(k + m) >= n) return -1;
     k += m;
     for (int i = 0; i < ns; i++) {
-        m = snprintf(b + k, n - (size_t)k, "%s\"%s\":{\"emitted\":%llu,\"dropped\":%llu,\"lapped_events\":%llu,\"torn\":%llu,\"queue_drops\":%llu,\"attached\":%llu}",
+        m = snprintf(b + k, n - (size_t)k, "%s\"%s\":{\"emitted\":%llu,\"dropped\":%llu,\"lapped_events\":%llu,\"torn\":%llu,\"queue_drops\":%llu,\"attached\":%llu,\"header_errors\":%llu}",
                      i ? "," : "", s[i].src, (unsigned long long)s[i].emitted, (unsigned long long)s[i].dropped, (unsigned long long)s[i].lapped_events,
-                     (unsigned long long)s[i].torn, (unsigned long long)s[i].queue_drops, (unsigned long long)s[i].attached);
+                     (unsigned long long)s[i].torn, (unsigned long long)s[i].queue_drops, (unsigned long long)s[i].attached,
+                     (unsigned long long)s[i].header_errors);
         if (m < 0 || (size_t)(k + m) >= n) return -1;
         k += m;
     }
     m = snprintf(b + k, n - (size_t)k, "},\"reconnects\":%llu,\"queue_drops_total\":%llu}\n", (unsigned long long)reconnects, (unsigned long long)queue_drops_total);
     return finish(b, n, k, m);
+}
+
+int tl_attach(const void *map, size_t bytes, bv_tcursor *c, tl_srcstat *st) {
+    const bv_tring *r = map;
+    if (bytes >= sizeof(bv_tring) && r->magic == 0) return 1;
+    int rc = bv_tring_check(r, bytes);
+    if (rc) { st->header_errors++; return rc; }
+    bv_tcursor_init_oldest(c, r);
+    st->attached = 1;
+    return 0;
 }
 
 void tl_queue_init(tl_queue *q, char *buf, size_t cap) {

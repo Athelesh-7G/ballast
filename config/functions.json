@@ -13,7 +13,7 @@
       "budget": { "max_misses": 0, "max_warnings": 0, "samples": 100 },
       "max_age_ms": 30,
       "unknown_reaction_ms": 50,
-      "allowed_candidate_cpus": [3]
+      "allowed_candidate_cpus": [1, 3]
     },
     "mirror_ctl": {
       "process": "mirror_ctl",
@@ -27,7 +27,7 @@
       "max_age_ms": 150,
       "unknown_reaction_ms": 500,
       "allowed_candidate_cpus": [1, 3],
-      "note": "A10 (Prompt 16): plan §4A.1 (50/40 ms, warn 30 ms, comfort, at most 2 misses per 20 samples, response increase recorded) and the §4A.7 reaction table (150 ms = 3 periods, 500 ms = 10 periods); times in µs as Prompt 16 asks (the lka_steer profile keeps ms); allowed_candidate_cpus [1, 3] per Prompt 16 (CHECK rejects CPU 0 and 2 for normal manifests); not read by any code yet"
+      "note": "A10 (Prompt 16): plan §4A.1 (50/40 ms, warn 30 ms, comfort, at most 2 misses per 20 samples, response increase recorded) and the §4A.7 reaction table (150 ms = 3 periods, 500 ms = 10 periods); times in µs as Prompt 16 asks (the lka_steer profile keeps ms); allowed_candidate_cpus [1, 3]: the system-level allowed candidate CPU set (A10 review decision, Prompt 17), equal in every profile and read by scripts/lib/manifest_check.py (CHECK rejects CPU 0 and 2 for normal manifests)"
     }
   },
   "lka_steer": {

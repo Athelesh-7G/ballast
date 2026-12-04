@@ -26,7 +26,7 @@ static int run_id_ok(const char *s) {
 }
 
 int mc_parse_args(int argc, char **argv, mc_cfg *c, char *err, size_t errlen) {
-    mc_cfg d = {-1, 50, 50000, 40000, 30000, 1000, 200000, -1, NULL, NULL};
+    mc_cfg d = {-1, 50, 50000, 40000, 30000, 1000, 200000, -1, NULL, NULL, NULL, 1};
     int64_t v;
     for (int i = 1; i < argc; i += 2) {
         const char *k = argv[i];
@@ -42,6 +42,8 @@ int mc_parse_args(int argc, char **argv, mc_cfg *c, char *err, size_t errlen) {
         else if (!strcmp(k, "--duration-s")) { if (num(s, 1, 3600, &v)) goto bad; d.duration_s = v; }
         else if (!strcmp(k, "--run-id")) { if (!run_id_ok(s)) goto bad; d.run_id = s; }
         else if (!strcmp(k, "--out")) { d.out = s; }
+        else if (!strcmp(k, "--params")) { if (!*s) goto bad; d.params = s; }
+        else if (!strcmp(k, "--status")) { if (!strcmp(s, "on")) d.status = 1; else if (!strcmp(s, "off")) d.status = 0; else goto bad; }
         else { snprintf(err, errlen, "unknown option %s", k); return -1; }
         continue;
     bad:
@@ -53,6 +55,7 @@ int mc_parse_args(int argc, char **argv, mc_cfg *c, char *err, size_t errlen) {
     if (d.duration_s < 1) { snprintf(err, errlen, "--duration-s is required"); return -1; }
     if (!(d.warn_us <= d.deadline_us && d.deadline_us <= d.period_us)) { snprintf(err, errlen, "need warn <= deadline <= period"); return -1; }
     if (d.work_us >= d.period_us) { snprintf(err, errlen, "need work < period"); return -1; }
+    if (d.status && !d.params) { snprintf(err, errlen, "--params is required for the status section (or --status off)"); return -1; }
     *c = d;
     return 0;
 }

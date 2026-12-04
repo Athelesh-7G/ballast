@@ -17,7 +17,8 @@ source "${SDP_ENV}" > /dev/null
 set -u
 QCC=(qcc -V gcc_ntox86_64 -std=gnu11 -O2 -Wall -Wextra -Werror)
 COMMON=(vehicle/common/bv_params.c vehicle/common/bv_model.c vehicle/common/bv_shm.c vehicle/common/bv_gw.c
-        vehicle/common/bv_lka.c vehicle/common/bv_rec.c vehicle/common/bv_mode.c vehicle/common/bv_qnx.c vehicle/common/bv_tring.c vehicle/common/bv_tring_qnx.c)
+        vehicle/common/bv_lka.c vehicle/common/bv_rec.c vehicle/common/bv_mode.c vehicle/common/bv_qnx.c vehicle/common/bv_tring.c vehicle/common/bv_tring_qnx.c
+        vehicle/common/bv_status.c)
 build() { # name source [extra flags]
   local name="$1" src="$2"; shift 2
   "${QCC[@]}" "$@" -o "${OUT}/${name}.tmp" "${src}" "${COMMON[@]}" -lm
@@ -28,9 +29,10 @@ build lka_steer_test vehicle/lka_steer/lka_steer.c -DBV_TEST_BUILD
 build actuator_gw vehicle/actuator_gw/actuator_gw.c
 build vehicle_plant vehicle/vehicle_plant/vehicle_plant.c
 build vmode vehicle/vmode/vmode.c
+build vstatus vehicle/vstatus/vstatus.c
 python3 scripts/lib/a8-params.py render config/functions.json > "${OUT}/a8.params"
 echo "qcc: $(qcc -V gcc_ntox86_64 --version 2>/dev/null | head -1)" > "${OUT}/BUILDINFO"
 dirty="$(git status --porcelain -- vehicle config scripts/lib/a8-params.py | wc -l)"
 echo "repo HEAD: $(git rev-parse --short HEAD); uncommitted or untracked paths under vehicle/ config/ a8-params.py: ${dirty}" >> "${OUT}/BUILDINFO"
-(cd "${OUT}" && sha256sum lka_steer lka_steer_test actuator_gw vehicle_plant vmode a8.params > SHA256SUMS)
+(cd "${OUT}" && sha256sum lka_steer lka_steer_test actuator_gw vehicle_plant vmode vstatus a8.params > SHA256SUMS)
 cat "${OUT}/BUILDINFO" "${OUT}/SHA256SUMS"

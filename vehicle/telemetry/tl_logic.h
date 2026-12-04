@@ -31,7 +31,11 @@ int tl_frame_gw(char *buf, size_t n, const tl_ctx *x, uint64_t index, const bv_t
 int tl_frame_plant(char *buf, size_t n, const tl_ctx *x, uint64_t index, const bv_tele_plant *r);
 
 /* Drop counters of one source (private cursor + sender queue). */
-typedef struct { const char *src; uint64_t emitted, dropped, lapped_events, torn, queue_drops, attached; } tl_srcstat;
+typedef struct { const char *src; uint64_t emitted, dropped, lapped_events, torn, queue_drops, attached, header_errors; } tl_srcstat;
+/* Validate a freshly mapped ring and set up the private cursor. 0: attached (st->attached = 1); 1: not ready yet (magic
+ * still 0: the producer has not finished initialising; not counted); < 0: the bv_tring_check code, counted in
+ * st->header_errors, no cursor set. Loads only. */
+int tl_attach(const void *map, size_t bytes, bv_tcursor *c, tl_srcstat *st);
 int tl_frame_drops(char *buf, size_t n, const tl_ctx *x, int64_t ts_us, const tl_srcstat *s, int ns, uint64_t reconnects, uint64_t queue_drops_total);
 
 /* Bounded byte queue (no allocation after init): whole lines only; a line that does not fit is dropped (returns -1). */

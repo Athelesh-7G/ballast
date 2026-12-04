@@ -55,6 +55,15 @@ typedef struct { /* section 5, writer vmode */
     int64_t req_seq;
 } bv_mode_req;
 
+typedef struct { /* section 6, writer mirror_ctl (A11; plan §5.1, §483: timing + heartbeat; helpers in bv_status.h) */
+    int64_t t0_us, period_us;
+    int64_t cycle;          /* last completed cycle, -1 before the first */
+    int64_t heartbeat;      /* +1 per cycle */
+    int64_t release_us, completion_us, response_us; /* of the last cycle; -1 before the first */
+    int64_t late_total, warn_total;
+    int64_t state;          /* BV_MS_STARTING / RUNNING / DONE */
+} bv_mirror_status;
+
 /* ---- section 2: SPSC command ring (lka owns head, gw owns tail) ---- */
 enum { BV_CMDF_INACTIVE = 1u, BV_CMDF_STALE_PLANT = 2u, BV_CMDF_INJECTED = 4u };
 typedef struct {
@@ -103,6 +112,7 @@ typedef struct {
     bv_sec act;   /* section 4 */
     bv_sec mode;  /* section 5 */
     bv_ring ring; /* section 2 */
+    bv_sec mirror; /* section 6 (A11): appended after every v1 member, so no existing offset moves */
 } bv_region;
 
 enum {

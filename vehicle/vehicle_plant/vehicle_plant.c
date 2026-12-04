@@ -112,16 +112,17 @@ int main(int argc, char **argv) {
             r->act_read = arc;
             r->mode_read = mrc;
         }
-        /* P-A10-1: publish AFTER the state write and the record store (no row stored: the loop's own now) */
+        next += P.wake_us;
+        int64_t after = bvq_now_us();
+        while (next <= after) { next += P.wake_us; skipped_wakes++; } /* no catch-up burst: the integrator covers the gap */
+        /* P-A10-1: publish AFTER the state write, the record store and this iteration's skip decision (A11: publication
+         * cannot influence skipped_wakes); before the end-of-run check so the last iteration still publishes */
         if (TR) {
             bv_tele_plant tp = {.ts_us = r ? r->ts_us : now, .plant_ts_us = out.plant_ts_us, .e_y = out.e_y, .e_psi = out.e_psi, .s = out.s,
                                 .delta_applied = out.delta_applied, .tlc_ms = bv_tlc_ms(&P, out.e_y, out.e_y_dot), .plant_lag = (int32_t)pl.lag,
                                 .mode = (int32_t)ms.mode};
             bv_tring_publish(TR, &tp, sizeof tp);
         }
-        next += P.wake_us;
-        int64_t after = bvq_now_us();
-        while (next <= after) { next += P.wake_us; skipped_wakes++; } /* no catch-up burst: the integrator covers the gap */
         if (next >= end || stop) break;
         if (bvq_sleep_until_us(next, &stop)) break;
     }

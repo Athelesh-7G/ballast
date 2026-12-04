@@ -30,7 +30,7 @@ int bvq_tring_create(const char *shm_name, uint32_t capacity, uint32_t src, uint
     return 0;
 }
 
-int bvq_tring_open_ro(const char *shm_name, const struct bv_tring_s **out, size_t *bytes, char *err, size_t errn) {
+int bvq_tring_map_ro(const char *shm_name, const void **out, size_t *bytes, char *err, size_t errn) {
     int fd = shm_open(shm_name, O_RDONLY, 0);
     if (fd < 0) { snprintf(err, errn, "shm_open(%s, O_RDONLY): %s", shm_name, strerror(errno)); return -1; }
     struct stat st;
@@ -38,8 +38,8 @@ int bvq_tring_open_ro(const char *shm_name, const struct bv_tring_s **out, size_
     void *m = mmap(NULL, (size_t)st.st_size, PROT_READ, MAP_SHARED, fd, 0);
     close(fd);
     if (m == MAP_FAILED) { snprintf(err, errn, "mmap PROT_READ %s: %s", shm_name, strerror(errno)); return -1; }
-    int rc = bv_tring_check(m, (size_t)st.st_size);
-    if (rc) { snprintf(err, errn, "%s: header check %d", shm_name, rc); munmap(m, (size_t)st.st_size); return -1; }
     *out = m; *bytes = (size_t)st.st_size;
     return 0;
 }
+
+void bvq_tring_unmap(const void *map, size_t bytes) { munmap((void *)map, bytes); }

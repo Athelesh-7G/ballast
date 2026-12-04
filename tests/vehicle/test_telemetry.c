@@ -1,5 +1,6 @@
 /* Host tests of vehicle/telemetry/tl_logic.c (A10 Task 5): arguments (CPU 0/1/3 refused), JSON framing with every
  * contract field, the bounded queue (whole lines, drops counted, wrap), the backoff schedule and the drops record. */
+#include <stdlib.h>
 #include <string.h>
 #include "../../vehicle/telemetry/tl_logic.h"
 #include "bvtest.h"
@@ -75,10 +76,27 @@ TEST(backoff) {
 }
 TEST(drops_record) {
     tl_ctx x = {"telemetry", "b", "r", "none", "none", "none"};
-    tl_srcstat s[2] = {{"lka", 10, 3, 1, 1, 2, 1}, {"gw", 20, 0, 0, 0, 0, 1}};
+    tl_srcstat s[2] = {{"lka", 10, 3, 1, 1, 2, 1, 0}, {"gw", 20, 0, 0, 0, 0, 1, 0}};
     char b[1024];
     int n = tl_frame_drops(b, sizeof b, &x, 99, s, 2, 4, 2);
-    CHECK(n > 0 && strstr(b, "\"kind\":\"drops\"") && strstr(b, "\"ts_monotonic_us\":99") && strstr(b, "\"lka\":{\"emitted\":10,\"dropped\":3,\"lapped_events\":1,\"torn\":1,\"queue_drops\":2,\"attached\":1}")
+    CHECK(n > 0 && strstr(b, "\"kind\":\"drops\"") && strstr(b, "\"ts_monotonic_us\":99") && strstr(b, "\"lka\":{\"emitted\":10,\"dropped\":3,\"lapped_events\":1,\"torn\":1,\"queue_drops\":2,\"attached\":1,\"header_errors\":0}")
           && strstr(b, "\"reconnects\":4") && strstr(b, "\"queue_drops_total\":2") && strstr(b, "\"run_id\":\"r\""));
 }
-int main(void) { RUN(args); RUN(framing); RUN(queue); RUN(backoff); RUN(drops_record); DONE(); }
+/* A11 Task 2.3: attaching to a ring validates the header; a rejection is counted for that source and no cursor is set. */
+TEST(attach_counts_header_rejections) {
+    size_t b = bv_tring_bytes(8);
+    bv_tring *r = calloc(1, b); tl_srcstat st = {"lka", 0, 0, 0, 0, 0, 0, 0}; bv_tcursor c;
+    CHECK(tl_attach(r, b, &c, &st) == 1 && st.header_errors == 0 && st.attached == 0);   /* all zero: not ready, not counted */
+    CHECK(bv_tring_init(r, b, 8, BV_TSRC_LKA, 1, "boot", "run") == 0);
+    r->version = 99;
+    CHECK(tl_attach(r, b, &c, &st) == -2 && st.header_errors == 1 && st.attached == 0);
+    r->version = BV_TRING_VERSION; r->slot_size = 1;
+    CHECK(tl_attach(r, b, &c, &st) == -3 && st.header_errors == 2 && st.attached == 0);
+    r->slot_size = (uint32_t)sizeof(bv_tslot);
+    CHECK(tl_attach(r, b - 1, &c, &st) == -5 && st.header_errors == 3);
+    CHECK(tl_attach(r, b, &c, &st) == 0 && st.attached == 1 && st.header_errors == 3 && c.cap == 8);
+    tl_ctx x = {"telemetry", "b", "r", "none", "none", "none"}; char buf[1024];
+    CHECK(tl_frame_drops(buf, sizeof buf, &x, 1, &st, 1, 0, 0) > 0 && strstr(buf, "\"attached\":1,\"header_errors\":3}"));
+    free(r);
+}
+int main(void) { RUN(args); RUN(framing); RUN(queue); RUN(backoff); RUN(drops_record); RUN(attach_counts_header_rejections); DONE(); }

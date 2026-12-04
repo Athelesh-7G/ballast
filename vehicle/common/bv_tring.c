@@ -16,7 +16,6 @@ int bv_tring_init(void *mem, size_t bytes, uint32_t capacity, uint32_t src, uint
     if (!pow2(capacity) || bytes < bv_tring_bytes(capacity)) return -1;
     bv_tring *r = mem;
     memset(r, 0, sizeof *r);
-    r->magic = BV_TRING_MAGIC;
     r->version = BV_TRING_VERSION;
     r->slot_size = (uint32_t)sizeof(bv_tslot);
     r->capacity = capacity;
@@ -29,12 +28,15 @@ int bv_tring_init(void *mem, size_t bytes, uint32_t capacity, uint32_t src, uint
         for (int k = 0; k < BV_TRING_WORDS; k++) atomic_init(&r->slot[i].w[k], 0);
     }
     atomic_store_explicit(&r->head, 0, memory_order_release);
+    atomic_thread_fence(memory_order_release);
+    r->magic = BV_TRING_MAGIC; /* last (A11): a reader that sees the magic sees a complete header */
     return 0;
 }
 
 int bv_tring_check(const bv_tring *r, size_t bytes) {
     if (bytes < sizeof(bv_tring)) return -5;
     if (r->magic != BV_TRING_MAGIC) return -1;
+    atomic_thread_fence(memory_order_acquire);
     if (r->version != BV_TRING_VERSION) return -2;
     if (r->slot_size != sizeof(bv_tslot)) return -3;
     if (!pow2(r->capacity)) return -4;
@@ -58,11 +60,13 @@ void bv_tring_publish(bv_tring *r, const void *payload, size_t n) {
 void bv_tcursor_init_oldest(bv_tcursor *c, const bv_tring *r) {
     uint64_t h = atomic_load_explicit(&r->head, memory_order_acquire), cap = r->capacity;
     memset(c, 0, sizeof *c);
+    c->cap = cap;
     c->next = h > cap ? h - cap + 1 : 0;
 }
 
 int bv_tring_read(const bv_tring *r, bv_tcursor *c, void *out, size_t n, uint64_t *index_out) {
-    const uint64_t cap = r->capacity;
+    if (c->cap == 0 || r->magic != BV_TRING_MAGIC || r->capacity != c->cap) { c->hdr_errors++; return -1; }
+    const uint64_t cap = c->cap; /* validated against the mapping at attach */
     for (;;) {
         uint64_t h = atomic_load_explicit(&r->head, memory_order_acquire);
         if (c->next >= h) return 0;
