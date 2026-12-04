@@ -79,7 +79,12 @@ int main(void) {
     ta_cache_init(ro, "1.4.0", &cr);
     if (geteuid() == 0) { CHECK("cache_unwritable_records_errno (skipped as root)", 1); }
     else { CHECK("cache_unwritable_records_errno", cr.err == EACCES && cr.where[0] != '\0' && cr.dir_created == 0); }
-    snprintf(p, sizeof p, "rm -rf '%s'", base); chmod(ro, 0755); if (system(p) != 0) { /* temp dir cleanup only */ }
+    /* A11: explicit cleanup of the known temp layout (no recursive delete) */
+    chmod(ro, 0755); rmdir(ro);
+    snprintf(p, sizeof p, "%s/telematics/v1/cache.dat", base); unlink(p);
+    snprintf(p, sizeof p, "%s/telematics/v1", base); rmdir(p);
+    snprintf(p, sizeof p, "%s/telematics", base); rmdir(p);
+    rmdir(base);
     printf("tests/candidates/test_ta_logic.c: %d checks, %d failed\n", checks, fails);
     return fails ? 1 : 0;
 }

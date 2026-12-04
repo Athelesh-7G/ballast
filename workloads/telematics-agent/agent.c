@@ -13,7 +13,12 @@
  * boundary advances to the next one without bursting (ta_next_boundary). It never sets a CPU: it inherits the
  * runmask given by the container configuration (config.qnx.resources.cpu_affinity).
  * Cache: <TA_DATA_BASE or /data>/telematics/v1/cache.dat created if absent (ta_cache_init); a failure is logged
- * and reported in /health, never worked around. */
+ * and reported in /health, never worked around.
+ * A11 variant switches (docs/CANDIDATES.md):
+ *   TA_FAULT 1 (rc4): one fatal line, then abort() at startup, before the cache step and before any request.
+ *   TA_FAULT 2 (rc5): serves normally, but GET /health always answers 503 {"ready":false,"reason":"not_ready"}.
+ *   TA_DATA_VERSION 2 (2.0.0): no v1 cache step (never writes v1); ta_migrate v1 -> v2 at start; /health reports
+ *   "data" (data_version, migration state, errno). */
 #define _QNX_SOURCE
 #include <errno.h>
 #include <netinet/in.h>
@@ -39,10 +44,20 @@
 #ifndef TA_BUSY_DEFAULT_US
 #define TA_BUSY_DEFAULT_US 0
 #endif
+#ifndef TA_FAULT
+#define TA_FAULT TA_FAULT_NONE
+#endif
+#ifndef TA_DATA_VERSION
+#define TA_DATA_VERSION 1
+#endif
 
 static ta_cfg CFG;
 static int64_t T_START_US;
+#if TA_DATA_VERSION == 2
+static ta_migrate_result MIG;
+#else
 static ta_cache_result CACHE;
+#endif
 /* worker self-report (written by the worker, read by the HTTP thread) */
 static atomic_int W_STARTED, W_SETSCHED_RC = -1, W_POLICY = -1, W_PRIO = -1, W_RUNNING;
 static atomic_uint W_RUNMASK;
@@ -108,11 +123,19 @@ static void *selftest70(void *arg) {
 static void health_json(char *out, size_t cap) {
     int mrc; unsigned mm = own_runmask(&mrc);
     int64_t up = now_us() - T_START_US;
-    int n = snprintf(out, cap,
+    int n;
+#if TA_DATA_VERSION == 2
+    char mj[256];
+    if (ta_migration_json(mj, sizeof mj, &MIG) < 0) snprintf(mj, sizeof mj, "null");
+    n = snprintf(out, cap, "{\"version\":\"%s\",\"uptime_s\":%.3f,\"euid\":%d,\"uid\":%d,\"main_thread_runmask\":\"0x%x\",\"data\":%s,",
+                 TA_VERSION, up / 1e6, (int)geteuid(), (int)getuid(), mm, mj);
+#else
+    n = snprintf(out, cap,
         "{\"version\":\"%s\",\"uptime_s\":%.3f,\"euid\":%d,\"uid\":%d,\"main_thread_runmask\":\"0x%x\","
         "\"cache\":{\"path\":\"/telematics/v1/cache.dat\",\"dir_created\":%d,\"dir_existed\":%d,\"file_created\":%d,\"file_existed\":%d,\"errno\":%d,\"error\":\"%s\",\"where\":\"%s\"},",
         TA_VERSION, up / 1e6, (int)geteuid(), (int)getuid(), mm, CACHE.dir_created, CACHE.dir_existed, CACHE.file_created, CACHE.file_existed,
         CACHE.err, CACHE.err ? strerror(CACHE.err) : "", CACHE.where);
+#endif
     int st = atomic_load(&ST_RC);
     n += snprintf(out + n, cap > (size_t)n ? cap - n : 0, "\"selftest_prio70\":{\"run\":%s,\"rc\":%d,\"error\":\"%s\"},",
                   st == -2 ? "false" : "true", st, st > 0 ? strerror(st) : (st == 0 ? "EOK" : ""));
@@ -141,12 +164,23 @@ int main(int argc, char **argv) {
         fprintf(stderr, "telematics_agent %s: %s\n", TA_VERSION, err);
         return 2;
     }
+    if (ta_start_action(TA_FAULT) == TA_START_ABORT) { /* rc4: declared, deterministic test fault */
+        printf("%s version=%s\n", ta_fatal_line(), TA_VERSION);
+        fflush(stdout);
+        abort();
+    }
     const char *base = getenv("TA_DATA_BASE");
+    printf("ev=start version=%s euid=%d port=%d worker=%d prio=%d period_us=%ld busy_us=%ld selftest70=%d fault=%d data_version=%d\n", TA_VERSION,
+           (int)geteuid(), CFG.port, CFG.worker_on, CFG.worker_prio, CFG.period_us, CFG.busy_us, CFG.selftest_prio70, TA_FAULT, TA_DATA_VERSION);
+#if TA_DATA_VERSION == 2
+    ta_migrate(base && *base ? base : "/data", 0, &MIG);
+    printf("ev=migrate state=%s errno=%d (%s) where=%s v2_bytes=%ld dir_fsync_errno=%d\n", ta_mig_state_name(MIG.state), MIG.err,
+           MIG.err ? strerror(MIG.err) : "EOK", MIG.where, MIG.v2_bytes, MIG.dir_fsync_err);
+#else
     ta_cache_init(base && *base ? base : "/data", TA_VERSION, &CACHE);
-    printf("ev=start version=%s euid=%d port=%d worker=%d prio=%d period_us=%ld busy_us=%ld selftest70=%d\n", TA_VERSION, (int)geteuid(), CFG.port,
-           CFG.worker_on, CFG.worker_prio, CFG.period_us, CFG.busy_us, CFG.selftest_prio70);
     printf("ev=cache dir_created=%d dir_existed=%d file_created=%d file_existed=%d errno=%d (%s) where=%s\n", CACHE.dir_created, CACHE.dir_existed,
            CACHE.file_created, CACHE.file_existed, CACHE.err, CACHE.err ? strerror(CACHE.err) : "EOK", CACHE.where);
+#endif
     fflush(stdout);
     pthread_t th;
     if (CFG.selftest_prio70) {
@@ -180,7 +214,7 @@ int main(int argc, char **argv) {
             if (got >= 4 && memmem(req, got, "\r\n\r\n", 4)) break;
         }
         health_json(hj, sizeof hj);
-        ta_http_route(req, got, TA_VERSION, hj, out, sizeof out);
+        ta_http_route_ready(req, got, TA_VERSION, hj, TA_FAULT != TA_FAULT_NEVER_READY, out, sizeof out);
         size_t len = strlen(out), sent = 0;
         while (sent < len) { ssize_t w = send(c, out + sent, len - sent, 0); if (w <= 0) break; sent += (size_t)w; }
         close(c);

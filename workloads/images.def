@@ -22,3 +22,8 @@ telematics-agent-140     workloads/telematics-agent/variants/v140.c     telemati
 telematics-agent-150     workloads/telematics-agent/variants/v150.c     telematics_agent  /telematics_agent  1.5.0      dynamic-sdp  -lsocket
 telematics-agent-150rc2  workloads/telematics-agent/variants/v150rc2.c  telematics_agent  /telematics_agent  1.5.0-rc2  dynamic-sdp  -lsocket
 telematics-agent-150rc3  workloads/telematics-agent/variants/v150rc3.c  telematics_agent  /telematics_agent  1.5.0-rc3  dynamic-sdp  -lsocket
+# A11 (Prompt 17): declared faults rc4 (abort at start) and rc5 (never ready), and 2.0.0 (v1 -> v2 cache migration);
+# the variant files set TA_FAULT / TA_DATA_VERSION (docs/CANDIDATES.md).
+telematics-agent-150rc4  workloads/telematics-agent/variants/v150rc4.c  telematics_agent  /telematics_agent  1.5.0-rc4  dynamic-sdp  -lsocket
+telematics-agent-150rc5  workloads/telematics-agent/variants/v150rc5.c  telematics_agent  /telematics_agent  1.5.0-rc5  dynamic-sdp  -lsocket
+telematics-agent-200     workloads/telematics-agent/variants/v200.c     telematics_agent  /telematics_agent  2.0.0      dynamic-sdp  -lsocket
