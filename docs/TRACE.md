@@ -73,3 +73,9 @@ Requirement sources: Prompt 17 variable definitions (user), plan §3.4, §4A.4, 
 | `mirror_ctl` heartbeat readable by a read-only reader on the target; stops and ages when it stops | A11 Task 2 tests | — | `a11-vmode.sh run` S3/S4 |
 | Mode and sequence in the telemetry stream (Prompt 17) | — | — | not implemented: conflicts with plan §4A.6 (P-A11-1 OPEN); 0 plant records carry them |
 | Public-cleanup list (Task 9.2): read-only scan of tracked files for personal home paths; names and line counts only, never the matched text | `test-find-personal-paths.sh` `two_txt_counts_lines_not_occurrences`, `users_path_matched`, `binary_reported_separately`, `markdown_rows`, `cached_searches_index_not_worktree`, `default_searches_worktree` | `placeholders_not_matched`, `untracked_ignored`, `matched_text_never_printed`, `markdown_never_prints_match`, `repo_unchanged_read_only`, `non_repo_refused_exit_2`, `bad_option_exit_2`, `doc_exit_0_and_no_stderr` (no inventory), `doc_text_verbatim_backticks_not_executed` | — (host; output `docs/PUBLIC_CLEANUP.md`) |
+
+## B1 Task 1.2: builder prints repo-relative paths
+
+| requirement | positive test | negative / boundary test | QNX evidence |
+|---|---|---|---|
+| `scripts/build-container-image.sh` never prints an absolute personal path; its lock diff uses repo-relative labels (`scripts/lib/lock-diff.sh`) | `test-lock-diff.sh` `labels_repo_relative`, `body_shows_change`, `builder_uses_lock_diff` | `no_line_contains_fake_home_prefix`, `no_line_contains_temp_root`, `unchanged_lock_prints_nothing_exit_0`, `file_outside_repo_refused`; control `control_prefix_form_leaks` | — (host; the next image build log is the field check) |

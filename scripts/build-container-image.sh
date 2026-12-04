@@ -24,6 +24,7 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "${REPO}/scripts/lib/log.sh"
+source "${REPO}/scripts/lib/lock-diff.sh"
 ORIG_ARGS=("$@")
 DEF="${REPO}/workloads/images.def"
 LOCK="${REPO}/workloads/images.lock.json"
@@ -264,6 +265,6 @@ with open(p, "w") as f:
     f.write("\n")
 EOF
 echo "lock diff (workloads/images.lock.json):"
-diff -u "${ST}/lock.before.json" "${LOCK}" | sed 's/^/  /' || true
+lock_diff "${ST}/lock.before.json" "${LOCK}" "${REPO}"
 echo "docker tag created/updated on the host: ${REF} ($(docker image inspect "${REF}" --format '{{.Id}}'))"
 echo "BUILT ${NAME}: build/images/${ARCH} sha256 ${ARCHIVE_SHA256}; image_id ${IMAGE_ID}; log ${LOG#"${REPO}"/}"

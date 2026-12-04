@@ -1,0 +1,3 @@
+2026-12-05T03:21:11+05:30 B1 T0 preflight: HEAD 80ed608, plan sha 798d17dc OK, traces c0ab6603 e2d6fef4 78ac0e9f e9fe12ef, model Claude Opus 5.5; dirty = allowed list only
+2026-12-05T03:21:37+05:30 T1.1: A11 review decision written; P-A11-1 STOPPED (option (b) text differs from the prompt's meaning; matches (c)); P-A9-1 plan Z/F, rc2/rc3 stale, PUBLIC_CLEANUP
+2026-12-05T03:22:28+05:30 T1.2: test-lock-diff RED 5/8 (b1-lockdiff-red.txt), GREEN 8/0; builder uses lock_diff

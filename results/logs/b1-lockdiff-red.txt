@@ -1,0 +1,10 @@
+    | tests/scripts/test-lock-diff.sh: line 19: lock_diff: command not found
+ok   no_line_contains_fake_home_prefix
+ok   no_line_contains_temp_root
+FAIL labels_repo_relative
+FAIL body_shows_change
+FAIL unchanged_lock_prints_nothing_exit_0
+FAIL file_outside_repo_refused
+ok   control_prefix_form_leaks
+FAIL builder_uses_lock_diff
+tests/scripts/test-lock-diff.sh: 8 checks, 5 failed

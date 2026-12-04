@@ -26,3 +26,4 @@ COMMIT 1 DONE 2026-12-04T18:48:30+05:30 866469a (35 files)
 2026-12-05T02:56:13+05:30 T8 done earlier (results/logs/a11-task8-cleanup.txt; checkpoint added on resume). T9.1 docs/PLAN_REVISION_LIST.md written. T9.2 test-find-personal-paths RED 9/14 then 10/16 (script missing), GREEN 16/0
 2026-12-05T02:57:18+05:30 T9 done (9.1 PLAN_REVISION_LIST, 9.2 find-personal-paths GREEN 16/0, 9.3 inventory). Pin-log re-check 15/15 clean (a11-pinlog-recheck.txt); host regression all pass (a11-pre-commit2-tests.txt). T10 commit 2 start
 2026-12-05T02:58:33+05:30 T9.2 fix: --doc unquoted-heredoc backticks (executed as commands; usage-only builder call, no side effects verified) and silent exit 2 without the inventory; regression checks added, test 18/0; 7 A11 build-container logs unstaged (personal path in lock diff)
+2026-12-05T02:59:38+05:30 T10 commit 2 = 80ed608; range audit results/logs/a11-range-audit.txt (untracked: written after the commit). Report next.
