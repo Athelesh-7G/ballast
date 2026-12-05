@@ -1,0 +1,67 @@
+# PROMPT 21 R0 preflight 2026-12-06T04:24:54+05:30
+$ git status --short
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a12-r0-preflight-20261206T042454.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+$ git log --oneline -3
+52bea87 A13-3: scripted C0-C3 + R0 protocol runner, summarize.py with tests, pilot block 1 summary
+60034b5 A13-2: P-A9-1 persistent data outcome (variant Z / fallback F) and 2.0.0 migration test
+579786f A13-2a: optional rootfs extras in the container image builder (P-A9-1 probe variant 1)
+$ git log --oneline -1 origin/main
+52bea87 A13-3: scripted C0-C3 + R0 protocol runner, summarize.py with tests, pilot block 1 summary
+$ scripts/target.sh ssh root 'id'
+uid=0(root) gid=0(root) groups=0(root)
+exit=0
+$ scripts/pin-qemu.sh --verify
+kernel: Linux 7.0.0-44-generic x86_64
+cpu model: 12th Gen Intel(R) Core(TM) i5-12450H
+repo HEAD: 52bea87
+VERDICT: TIMING-READY
+exit=0
+$ cat /sys/devices/system/cpu/intel_pstate/no_turbo
+1
+$ cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver
+intel_pstate
+$ powerprofilesctl get
+performance
+$ idle scaling_cur_freq (kHz) cpus 0 2 4 6, 5 samples 1 s apart
+04:24:55 cpu0=475091 cpu2=1999979 cpu4=1007589 cpu6=1456901 
+04:24:56 cpu0=429546 cpu2=400000 cpu4=453073 cpu6=1157559 
+04:24:57 cpu0=1914580 cpu2=2000020 cpu4=716894 cpu6=1266950 
+04:24:58 cpu0=1031422 cpu2=1278952 cpu4=400513 cpu6=1841371 
+04:24:59 cpu0=1895660 cpu2=2000000 cpu4=2000330 cpu6=1395968 
+$ cat /sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq scaling_max_freq
+2000000
+2000000
+$ package temp
+/sys/class/thermal/thermal_zone6 49000

@@ -1,8 +1,19 @@
 #!/usr/bin/env bash
 # scripts/run-conditions.sh: the plan 10.2 protocol, one block per call (A13 Task 6; P-A12-1: PILOT scale).
 #   scripts/run-conditions.sh --seed S --block K --trials-per-condition N --conditions LIST [--tele on|off]
-#                             [--tag TAG] [--plan-only]
+#                             [--tag TAG] [--plan-only | --check-only]
 #   scripts/run-conditions.sh --thermal-idle [--tag TAG]     host thermal idle-delta check over one run length
+# Host turbo OFF (P-A12-2, PROMPT 21): every block is REFUSED (exit 3) unless intel_pstate/no_turbo reads 1
+# (scripts/host-turbo.py check; the USER sets it with sudo, it does not persist across reboots); it is re-checked
+# before every trial (REFUSED, exit 3) and read again after it (changed during the trial = INVALID). no_turbo, the
+# scaling driver and host CPU frequency samples before/after each trial go into trial.json as DIAGNOSTIC evidence only
+# (the frequency is not fixed with turbo off; validity is decided by the unchanged throttle rule). --check-only runs
+# the block preconditions (turbo, TIMING-READY, power profile) and exits 0/3 without touching the target.
+# INVALID-TRIAL POLICY (PROMPT 21): an INVALID trial is kept as evidence (valid=false), its slot is repeated AT MOST
+# ONCE (directory suffix -a2); the block STOPS (exit 1) when it has 3 INVALID trials or a slot is invalid twice
+# (decision: scripts/lib/trial_policy.py over <raw block>/attempts.jsonl). Pinning is re-verified after every trial
+# (lost = INVALID). Smoke-test hook: BALLAST_FORCE_INVALID=NN:A[,NN:A...] marks slot NN attempt A invalid before the
+# harness starts; honoured only with a --tag starting with "smoke" and recorded in trial.json.
 # Thermal gate (permanent, user decision 2026-12-06): before EVERY trial scripts/thermal-gate.py waits (poll, bounded)
 # until the host package temperature is <= config/a13.json thermal_gate.t_gate_c; a bound overrun ABORTS THE BLOCK
 # (exit 8) and prints the lowest temperature and the T_gate evidence. The throttle rule is unchanged. The gate result,
@@ -22,7 +33,7 @@
 # trial.json with the environment snapshot (QEMU, kernel, SDP, CPU model, git SHA, thermal before/after, telemetry).
 # A trial is INVALID if a thermal_throttle counter increased (A8f rule), the temperature limit was reached, a process
 # exited non-zero, a placement self-check is not OK, an output is missing, keep-hot failed or the candidate was not
-# as declared; trial.json then says valid=false with the reason and the runner STOPS (exit 1) at that first failure.
+# as declared; trial.json then says valid=false with the reason and the INVALID-TRIAL POLICY above applies.
 # Summaries: scripts/summarize.py --warn-us W results/raw/<block-run-id> ... Log: results/logs/<block-run-id>.txt.
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -37,10 +48,10 @@ source scripts/lib/keephot.sh
 source scripts/lib/a7ctr.sh
 A7_PREFIX="ballast-a13-"
 cfg() { python3 -c "import json; v=json.load(open('${CFG}'))$1; print(' '.join(map(str, v)) if isinstance(v, list) else v)"; }
-usage() { echo "usage: $0 --seed S --block K --trials-per-condition N --conditions LIST [--tele on|off] [--tag TAG] [--plan-only] | --thermal-idle [--tag TAG]" >&2; exit 2; }
+usage() { echo "usage: $0 --seed S --block K --trials-per-condition N --conditions LIST [--tele on|off] [--tag TAG] [--plan-only | --check-only] | --thermal-idle [--tag TAG]" >&2; exit 2; }
 tssh() { local s="$1"; shift; timeout "${s}" "${T}" ssh root "$@"; }
 
-SEED="" BLOCK="" NPER="" CONDS="" TELE_DEF="" TAG=a13 PLAN=0 IDLE=0
+SEED="" BLOCK="" NPER="" CONDS="" TELE_DEF="" TAG=a13 PLAN=0 IDLE=0 CHECK=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --seed) SEED="${2:-}"; shift 2 ;;
@@ -50,6 +61,7 @@ while [ $# -gt 0 ]; do
     --tele) TELE_DEF="${2:-}"; shift 2 ;;
     --tag) TAG="${2:-}"; shift 2 ;;
     --plan-only) PLAN=1; shift ;;
+    --check-only) CHECK=1; shift ;;
     --thermal-idle) IDLE=1; shift ;;
     *) usage ;;
   esac
@@ -63,8 +75,11 @@ if [ "${IDLE}" = 1 ]; then # thermal idle-delta check: no workload is started by
   LOG="results/logs/${RUNID}.txt"; exec > >(tee -a "${LOG}") 2>&1
   echo "# thermal idle-delta check ${RUNID} $(date -Iseconds): host snapshots ${DUR} s apart, no workload started (guest idle; QEMU running)"
   python3 "${IDLE_SNAP}" --out "${RAW}/idle.jsonl" --label start --cpus "${HCPUS}" --max-temp-c "${TLIM}"; echo "start snapshot exit=$?"
+  python3 scripts/host-turbo.py sample --cpus "${HCPUS}" --n 3 --interval-s 0.2 --label start --out "${RAW}/hostcpu.jsonl"
   sleep "${DUR}"
   python3 "${IDLE_SNAP}" --out "${RAW}/idle.jsonl" --label end --cpus "${HCPUS}" --max-temp-c "${TLIM}"; echo "end snapshot exit=$?"
+  python3 scripts/host-turbo.py sample --cpus "${HCPUS}" --n 3 --interval-s 0.2 --label end --out "${RAW}/hostcpu.jsonl"
+  echo "host turbo/frequency (diagnostic): $(tr '\n' ' ' < "${RAW}/hostcpu.jsonl" | cut -c1-600)"
   python3 "${IDLE_SNAP}" --throttle-check "${RAW}/idle.jsonl" --cpus "${HCPUS}"; rc=$?
   echo "throttle-check exit=${rc} ($([ "${rc}" = 0 ] && echo 'no thermal_throttle counter increased' || echo 'a counter INCREASED'))"
   python3 - "${RAW}/idle.jsonl" <<'PY'
@@ -96,6 +111,23 @@ print("\n".join(L))' "${SEED}" "${BLOCK}" "${NPER}" "${CONDS}")
 echo "# order (seed ${SEED}, block ${BLOCK}, random.Random(\"${SEED}:${BLOCK}\").shuffle): ${ORDER[*]}"
 [ "${PLAN}" = 1 ] && exit 0
 
+verify() { # prints "VERDICT LOGPATH"
+  local out v l
+  out="$(scripts/pin-qemu.sh --verify 2>&1 || true)"
+  v="$(printf '%s\n' "${out}" | sed -n 's/^VERDICT: //p' | tail -1)"
+  l="$(ls -t results/logs/pin-*-verify-*.txt 2> /dev/null | sed -n 1p)"
+  echo "${v%% *} ${l}"
+}
+TURBO="$(python3 scripts/host-turbo.py check 2> /dev/null)"; trb=$?
+echo "host turbo check: ${TURBO} (exit ${trb})"
+[ "${trb}" = 0 ] || { echo "REFUSED: host turbo is not disabled (P-A12-2). The user runs: echo 1 | sudo tee /sys/devices/system/cpu/intel_pstate/no_turbo"; exit 3; }
+if [ "${CHECK}" = 1 ]; then
+  read -r VB LB <<< "$(verify)"; PROF="$(powerprofilesctl get 2> /dev/null || echo unknown)"
+  echo "pin verify: ${VB} (${LB}); power profile: ${PROF}"
+  [ "${VB}" = TIMING-READY ] && [ "${PROF}" = performance ] || { echo "REFUSED: preconditions"; exit 3; }
+  echo "check-only: block preconditions met (turbo off, TIMING-READY, performance)"; exit 0
+fi
+
 STAMP="$(date +%Y%m%dT%H%M%S)"
 BRUN="${TAG}-b${BLOCK}-s${SEED}-${STAMP}"
 RAWB="results/raw/${BRUN}"; LOG="results/logs/${BRUN}.txt"
@@ -116,13 +148,7 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
-verify() { # prints "VERDICT LOGPATH"
-  local out v l
-  out="$(scripts/pin-qemu.sh --verify 2>&1 || true)"
-  v="$(printf '%s\n' "${out}" | sed -n 's/^VERDICT: //p' | tail -1)"
-  l="$(ls -t results/logs/pin-*-verify-*.txt 2> /dev/null | sed -n 1p)"
-  echo "${v%% *} ${l}"
-}
+echo "host turbo check before the block: ${TURBO}"
 read -r VB LB <<< "$(verify)"
 PROF="$(powerprofilesctl get 2> /dev/null || echo unknown)"
 echo "pin verify before the block: ${VB} (${LB}); power profile: ${PROF}"
@@ -160,9 +186,9 @@ fi
 QPID="$(cat qnx-vm/output/qemu.pid 2> /dev/null || echo 0)"
 ENVF="${RAWB}/environment.json"
 TENV="$(tssh 30 "sh ${TD}/cond-trial.sh env")"
-python3 - "${ENVF}" "${QPID}" "${LB}" "${VB}" "${PROF}" "${SPIN}" <<PY || { echo "STOP: environment snapshot failed"; exit 1; }
+python3 - "${ENVF}" "${QPID}" "${LB}" "${VB}" "${PROF}" "${SPIN}" "${TURBO}" <<PY || { echo "STOP: environment snapshot failed"; exit 1; }
 import json, os, subprocess, sys
-out, qpid, lb, vb, prof, spin = sys.argv[1:]
+out, qpid, lb, vb, prof, spin, turbo = sys.argv[1:]
 def sh(c):
     try: return subprocess.run(c, shell=True, capture_output=True, text=True, timeout=20).stdout.strip()
     except Exception as e: return f"error: {e}"
@@ -176,7 +202,8 @@ env = {"qemu_version": sh(f"{cmd[0]} --version | head -1") if cmd else "unknown"
        "build_a8_buildinfo": open("build/a8/BUILDINFO").read().strip().splitlines()[:2] if os.path.exists("build/a8/BUILDINFO") else None,
        "git_sha": sh("git rev-parse HEAD"), "git_dirty_paths": sh("git status --porcelain -- vehicle scripts config | wc -l"),
        "build_a8_sha256sums": sh("sha256sum build/a8/SHA256SUMS | cut -c1-64"), "build_a10_sha256sums": sh("sha256sum build/a10/SHA256SUMS | cut -c1-64"),
-       "spinhot_sha256": spin, "power_profile": prof, "timing_ready": vb, "timing_ready_log": lb}
+       "spinhot_sha256": spin, "power_profile": prof, "timing_ready": vb, "timing_ready_log": lb,
+       "host_turbo_check": json.loads(turbo), "host_tag": "host turbo OFF" if json.loads(turbo).get("ok") else "host turbo ON"}
 json.dump(env, open(out, "w"), indent=1)
 PY
 echo "environment: $(tr -d '\n' < "${ENVF}" | cut -c1-400)"
@@ -230,14 +257,20 @@ stop_cand() { # stop_cand <tdir>: logs, stop, gone check, remove container and p
   grep -q 'pid gone' "${d}/cand-stop.txt"
 }
 
-N=0
-for COND in "${ORDER[@]}"; do
-  N=$((N + 1)); NN="$(printf %02d "${N}")"
+FORCE=""
+if [ -n "${BALLAST_FORCE_INVALID:-}" ]; then
+  [[ "${TAG}" == smoke* ]] || { echo "REFUSED: BALLAST_FORCE_INVALID is a smoke-test hook (needs --tag smoke...)"; exit 2; }
+  FORCE=",${BALLAST_FORCE_INVALID},"; echo "SMOKE TEST HOOK: forced invalid attempts ${BALLAST_FORCE_INVALID}"
+fi
+N=1 ATT=1
+while [ "${N}" -le "${#ORDER[@]}" ]; do
+  COND="${ORDER[$((N - 1))]}"; NN="$(printf %02d "${N}")"
   BASE="${COND%%:*}"; TELE="${TELE_DEF}"; [[ "${COND}" == *:* ]] && TELE="${COND##*:}"
   CUR="${TAG}b${BLOCK}t${NN}-${BASE}-${TELE}-$(date +%H%M%S)"
-  TDIR="${RAWB}/t${NN}-${BASE}-${TELE}"; mkdir -p "${TDIR}"; KH_DIR="${TDIR}"
-  echo; echo "== trial ${NN}/${#ORDER[@]} ${COND} (telemetry ${TELE}) run ${CUR} $(date -Iseconds)"
-  REASON=""
+  SUF=""; [ "${ATT}" = 1 ] || SUF="-a${ATT}"
+  TDIR="${RAWB}/t${NN}-${BASE}-${TELE}${SUF}"; mkdir -p "${TDIR}"; KH_DIR="${TDIR}"
+  echo; echo "== trial ${NN}/${#ORDER[@]} attempt ${ATT} ${COND} (telemetry ${TELE}) run ${CUR} $(date -Iseconds)"
+  REASON="" FORCED=false
   fail() { [ -z "${REASON}" ] && REASON="$*"; echo "TRIAL FAILURE: $*"; }
   # permanent pre-trial thermal gate (user decision 2026-12-06): wait, bounded, until package <= T_gate; else abort the BLOCK
   python3 scripts/thermal-gate.py gate --t-gate-c "${TG}" --poll-s "${TGP}" --bound-s "${TGB}" --out "${TDIR}/gate.jsonl" > "${TDIR}/gate.txt" 2>&1; grc=$?
@@ -247,8 +280,11 @@ for COND in "${ORDER[@]}"; do
     exit 8
   fi
   [ "${grc}" = 0 ] || { echo "STOP: thermal gate error (exit ${grc})"; exit 1; }
+  python3 scripts/host-turbo.py check > "${TDIR}/turbo-check.txt" 2>&1 || { echo "REFUSED: host turbo is not disabled before trial ${NN} ($(head -1 "${TDIR}/turbo-check.txt")); the user runs: echo 1 | sudo tee /sys/devices/system/cpu/intel_pstate/no_turbo"; exit 3; }
+  python3 scripts/host-turbo.py sample --cpus "${HCPUS}" --n 3 --interval-s 0.2 --label start --out "${TDIR}/hostcpu.jsonl"
   python3 "${IDLE_SNAP}" --out "${TDIR}/idle.jsonl" --label start --cpus "${HCPUS}" --max-temp-c "${TLIM}" > "${TDIR}/idle-start.txt" 2>&1
   trc=$?; [ "${trc}" = 3 ] && fail "temperature limit at the start"; [ "${trc}" = 0 ] || [ "${trc}" = 3 ] || fail "start snapshot failed (${trc})"
+  if [ -n "${FORCE}" ] && [[ "${FORCE}" == *",${NN}:${ATT},"* ]]; then FORCED=true; fail "forced invalid (smoke-test hook BALLAST_FORCE_INVALID)"; fi
   CAND="" CN="" BUSY=""
   case "${BASE}" in
     C1) CAND="150 0x8" ;; C2 | C3) CAND="150rc2 0x2" ;; R0-cpu3) CAND="150rc2 0x8" ;; RC3-*) CAND="150rc3 0x2"; BUSY="${BASE#RC3-}" ;;
@@ -299,6 +335,10 @@ for COND in "${ORDER[@]}"; do
   trc=$?; [ "${trc}" = 3 ] && fail "temperature limit at the end"
   python3 "${IDLE_SNAP}" --throttle-check "${TDIR}/idle.jsonl" --cpus "${HCPUS}" > "${TDIR}/throttle-check.txt" 2>&1
   THR=$?; [ "${THR}" = 0 ] || fail "thermal_throttle counter increased (A8f rule: INVALID)"
+  python3 scripts/host-turbo.py sample --cpus "${HCPUS}" --n 3 --interval-s 0.2 --label end --out "${TDIR}/hostcpu.jsonl"
+  [ "$(python3 -c 'import json,sys; print(json.loads(open(sys.argv[1]).read().splitlines()[-1])["no_turbo"])' "${TDIR}/hostcpu.jsonl")" = 1 ] || fail "host no_turbo changed during the trial (P-A12-2)"
+  read -r VT LT <<< "$(verify)"
+  [ "${VT}" = TIMING-READY ] || fail "pinning lost: pin-qemu.sh --verify after the trial says ${VT} (${LT})"
   n=0
   for src in $(sed -n "s/^SHA2\{0,1\}-\{0,1\}256(\(\/dev\/shmem\/ballast_run_${CUR}_[^)]*\))= .*/\1/p" "${TDIR}/target.txt" 2> /dev/null); do
     dst="${TDIR}/$(basename "${src}")"
@@ -319,6 +359,7 @@ t = {"trial_id": "${BRUN}/t${NN}", "run_id": "${CUR}", "condition": "${BASE}", "
      "telemetry": "${TELE}", "block": ${BLOCK}, "seed": ${SEED}, "order_index": ${N}, "block_run_id": "${BRUN}",
      "candidate": "${CAND}" or None, "candidate_busy_us": "${BUSY}" or None, "valid": not """${REASON}""", "invalid_reason": """${REASON}""" or None,
      "timing_ready": "${VB}", "timing_ready_log": "${LB}", "throttle_check_exit": ${THR}, "duration_s": ${DUR},
+     "slot": ${N}, "attempt": ${ATT}, "forced_invalid_test_hook": ${FORCED^}, "timing_ready_after_trial": "${VT}", "timing_ready_after_trial_log": "${LT}",
      "thermal": "idle.jsonl (labels start/end) + throttle-check.txt", "environment": json.load(open(envf))}
 import os
 g = [json.loads(l) for l in open(d + "/gate.jsonl")] if os.path.exists(d + "/gate.jsonl") else []
@@ -329,14 +370,23 @@ for l in open(d + "/idle.jsonl"):
 pk = [float(l.split()[1]) for l in open(d + "/pkg-temp.txt")] if os.path.exists(d + "/pkg-temp.txt") else []
 t["environment"]["package_temp_c"] = {"before": sn.get("start", 0) / 1000 if sn.get("start") is not None else None,
     "after": sn.get("end", 0) / 1000 if sn.get("end") is not None else None, "peak_in_trial": max(pk) if pk else None, "in_trial_samples": len(pk)}
+hc = [json.loads(l) for l in open(d + "/hostcpu.jsonl")] if os.path.exists(d + "/hostcpu.jsonl") else []
+t["environment"]["host_cpu"] = {"diagnostic_only": True, "samples": hc}
+t["environment"]["host_tag"] = "host turbo OFF" if hc and all(x.get("no_turbo") == "1" for x in hc) else "host turbo NOT verified OFF"
 json.dump(t, open(d + "/trial.json", "w"), indent=1)
 PY
-  if [ -n "${REASON}" ]; then echo "STOP: trial ${NN} ${COND} INVALID: ${REASON} (raw ${TDIR})"; exit 1; fi
-  echo "trial ${NN} ${COND}: valid; raw ${TDIR}"
+  echo "{\"slot\": ${N}, \"attempt\": ${ATT}, \"valid\": $([ -z "${REASON}" ] && echo true || echo false), \"dir\": \"$(basename "${TDIR}")\"}" >> "${RAWB}/attempts.jsonl"
+  POL="$(python3 scripts/lib/trial_policy.py "${RAWB}/attempts.jsonl")" || { echo "STOP: trial policy error (${RAWB}/attempts.jsonl)"; exit 1; }
+  case "${POL%% *}" in
+    next) echo "trial ${NN} ${COND} attempt ${ATT}: valid; raw ${TDIR}"; N=$((N + 1)); ATT=1 ;;
+    repeat) echo "trial ${NN} ${COND} attempt ${ATT} INVALID (discarded, kept as evidence): ${REASON} (raw ${TDIR}); policy: ${POL}"; ATT=$((ATT + 1)) ;;
+    *) echo "STOP: trial ${NN} ${COND} attempt ${ATT} INVALID: ${REASON} (raw ${TDIR}); policy: ${POL}"; exit 1 ;;
+  esac
 done
 read -r VA LA <<< "$(verify)"
 echo "pin verify after the block: ${VA} (${LA})"
-echo "{\"block_run_id\": \"${BRUN}\", \"timing_before\": \"${VB}\", \"timing_before_log\": \"${LB}\", \"timing_after\": \"${VA}\", \"timing_after_log\": \"${LA}\", \"order\": \"${ORDER[*]}\"}" > "${RAWB}/block.json"
+NINV="$(grep -c '"valid": false' "${RAWB}/attempts.jsonl" || true)"
+echo "{\"block_run_id\": \"${BRUN}\", \"invalid_attempts_discarded\": ${NINV:-0}, \"host_tag\": \"host turbo OFF\", \"timing_before\": \"${VB}\", \"timing_before_log\": \"${LB}\", \"timing_after\": \"${VA}\", \"timing_after_log\": \"${LA}\", \"order\": \"${ORDER[*]}\"}" > "${RAWB}/block.json"
 [ "${VA}" = TIMING-READY ] || { echo "STOP: timing after the block is ${VA}"; exit 6; }
-echo "block ${BRUN} done: ${#ORDER[@]} trials valid; raw ${RAWB}; log ${LOG}"
+echo "block ${BRUN} done: ${#ORDER[@]} slots valid, ${NINV:-0} INVALID attempt(s) discarded (kept as evidence); host turbo OFF; raw ${RAWB}; log ${LOG}"
 echo "next block: scripts/run-conditions.sh --seed ${SEED} --block $((BLOCK + 1)) --trials-per-condition ${NPER} --conditions ${CONDS}"

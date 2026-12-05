@@ -1,0 +1,74 @@
+# A12-4 smoke tests 2026-12-06T04:28:48+05:30 (the real sysfs is never written; fake roots via BALLAST_SYSFS_CPU)
+$ scripts/run-conditions.sh --seed 1 --block 0 --trials-per-condition 1 --conditions C0 --check-only   (real sysfs, no_turbo=1)
+# order (seed 1, block 0, random.Random("1:0").shuffle): C0
+host turbo check: {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true} (exit 0)
+pin verify: TIMING-READY (results/logs/pin-20261206-042848-verify-19426.txt); power profile: performance
+check-only: block preconditions met (turbo off, TIMING-READY, performance)
+exit=0
+$ BALLAST_SYSFS_CPU=<fake no_turbo=1> scripts/run-conditions.sh ... --check-only
+# order (seed 1, block 0, random.Random("1:0").shuffle): C0
+host turbo check: {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true} (exit 0)
+pin verify: TIMING-READY (results/logs/pin-20261206-042849-verify-19546.txt); power profile: performance
+check-only: block preconditions met (turbo off, TIMING-READY, performance)
+exit=0
+$ BALLAST_SYSFS_CPU=<fake no_turbo=0> scripts/run-conditions.sh ... --check-only
+# order (seed 1, block 0, random.Random("1:0").shuffle): C0
+host turbo check: {"no_turbo": "0", "scaling_driver": "intel_pstate", "ok": false} (exit 5)
+REFUSED: host turbo is not disabled (P-A12-2). The user runs: echo 1 | sudo tee /sys/devices/system/cpu/intel_pstate/no_turbo
+exit=3
+$ BALLAST_SYSFS_CPU=<fake no_turbo=0> scripts/run-conditions.sh --seed 1 --block 0 --trials-per-condition 1 --conditions C0 --tag smoke   (a real block must be refused before any target access)
+# order (seed 1, block 0, random.Random("1:0").shuffle): C0
+host turbo check: {"no_turbo": "0", "scaling_driver": "intel_pstate", "ok": false} (exit 5)
+REFUSED: host turbo is not disabled (P-A12-2). The user runs: echo 1 | sudo tee /sys/devices/system/cpu/intel_pstate/no_turbo
+exit=3
+$ BALLAST_FORCE_INVALID=01:1 scripts/run-conditions.sh ... --tag a13   (hook without a smoke tag must be refused)
+host turbo check: {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true} (exit 0)
+REFUSED: BALLAST_FORCE_INVALID is a smoke-test hook (needs --tag smoke...)
+# exit 2
+exit=2
+$ (source scripts/lib/thermal-gate.sh; BALLAST_SYSFS_CPU=<fake no_turbo=1> tgate DIR)
+{"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 51.0, "temp_pass_c": 51.0, "lowest_c": 51.0, "samples": 1}
+exit=0
+$ (source scripts/lib/thermal-gate.sh; BALLAST_SYSFS_CPU=<fake no_turbo=0> tgate DIR)
+ABORT BLOCK: host turbo is not disabled (P-A12-2: host-turbo: intel_pstate/no_turbo is '0', not '1' (the user runs: echo 1 | sudo tee /sys/devices/system/cpu/intel_pstate/no_turbo)); the user runs: echo 1 | sudo tee /sys/devices/system/cpu/intel_pstate/no_turbo
+exit=8
+
+$ BALLAST_FORCE_INVALID=01:1,01:2 scripts/run-conditions.sh --seed 1 --block 0 --trials-per-condition 1 --conditions C0 --tag smoke   (simulated invalid trial: repeat once, then STOP)
+# order (seed 1, block 0, random.Random("1:0").shuffle): C0
+host turbo check: {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true} (exit 0)
+# run-conditions smoke-b0-s1-20261206T042902 2026-12-06T04:29:02+05:30: seed 1 block 0 trials/condition 1 conditions C0 telemetry default on
+# order: C0
+host turbo check before the block: {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true}
+pin verify before the block: TIMING-READY (results/logs/pin-20261206-042902-verify-20524.txt); power profile: performance
+target copies verified (sha256); spinhot 9a5fc9e99358edb6414bc9a78cbecb7b717cb026362dec47ab3800c4dad2fc29
+check: processes:
+  none
+check: objects:
+  none
+check: spinhot:
+  none
+environment: { "qemu_version": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)", "qemu_cmdline": "qemu-system-x86_64 -smp 4 --enable-kvm --cpu host -m 4G -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 -netdev bridge,br=br0,id=net0 -device virtio-net-pci,netdev=net0,mac=52:54:00:0b:c8:d5 -pidfile output/qemu.pid -nographic -kernel output/ifs.bin -serial mon:stdio -object rng-random,filename=/dev/
+thermal gate: T_gate 70 C, poll 10 s, bound 600 s (evidence: config/a13.json thermal_gate._evidence); in-trial package sampler every 5 s
+SMOKE TEST HOOK: forced invalid attempts 01:1,01:2
+
+== trial 01/1 attempt 1 C0 (telemetry on) run smokeb0t01-C0-on-042907 2026-12-06T04:29:07+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 51.0, "temp_pass_c": 51.0, "lowest_c": 51.0, "samples": 1}
+TRIAL FAILURE: forced invalid (smoke-test hook BALLAST_FORCE_INVALID)
+TRIAL FAILURE: fetched 0 of 8 output files
+TRIAL FAILURE: placement self-check not OK in lka_steer.meta
+TRIAL FAILURE: placement self-check not OK in actuator_gw.meta
+TRIAL FAILURE: placement self-check not OK in vehicle_plant.meta
+TRIAL FAILURE: placement self-check not OK in mirror_ctl.csv.meta
+trial 01 C0 attempt 1 INVALID (discarded, kept as evidence): forced invalid (smoke-test hook BALLAST_FORCE_INVALID) (raw results/raw/smoke-b0-s1-20261206T042902/t01-C0-on); policy: repeat slot 1 invalid once; repeated once (1 INVALID in the block so far)
+
+== trial 01/1 attempt 2 C0 (telemetry on) run smokeb0t01-C0-on-042909 2026-12-06T04:29:09+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 51.0, "temp_pass_c": 51.0, "lowest_c": 51.0, "samples": 1}
+TRIAL FAILURE: forced invalid (smoke-test hook BALLAST_FORCE_INVALID)
+TRIAL FAILURE: fetched 0 of 8 output files
+TRIAL FAILURE: placement self-check not OK in lka_steer.meta
+TRIAL FAILURE: placement self-check not OK in actuator_gw.meta
+TRIAL FAILURE: placement self-check not OK in vehicle_plant.meta
+TRIAL FAILURE: placement self-check not OK in mirror_ctl.csv.meta
+STOP: trial 01 C0 attempt 2 INVALID: forced invalid (smoke-test hook BALLAST_FORCE_INVALID) (raw results/raw/smoke-b0-s1-20261206T042902/t01-C0-on-a2); policy: stop slot 1 invalid twice
+# exit 1
+exit=1

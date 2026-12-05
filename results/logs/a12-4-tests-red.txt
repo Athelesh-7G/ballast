@@ -1,0 +1,11 @@
+# red run before the implementation 2026-12-06T04:26:19+05:30
+$ python3 tests/scripts/test_trial_policy.py
+  File "<frozen importlib._bootstrap_external>", line 1128, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1186, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/tests/scripts/../../scripts/lib/trial_policy.py'
+exit=1
+$ python3 tests/scripts/test_host_turbo.py
+  File "/usr/lib/python3.12/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+exit=1

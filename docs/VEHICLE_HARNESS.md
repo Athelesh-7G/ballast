@@ -1030,6 +1030,8 @@ The e2e statistics in §15.2–15.8 (and in the A8/A8b summaries) were computed 
 - **Rule:** a timing run is **INVALID** if any of these counters increased between its start and end snapshots (`throttle_increased()`; CLI `scripts/host-idle-snapshot.py --throttle-check FILE`, exit 1). CPUs whose counters cannot be read are reported as unreadable, never as "no increase". Operating condition: the laptop runs on AC power, on a hard surface, with the vents clear.
 - Scope: the rule applies to runs taken after A8f. A8d and A8e snapshots have no counters, so throttling during those runs cannot be checked afterwards [UNVERIFIED]; their analyses are not changed. The analysis of the next timing step (A12) adds the check to its run validity.
 - Sanity check (no load, no run): `results/logs/a8f-throttle-sanity.txt`.
+- **Host turbo OFF (P-A12-2, PROMPT 21):** every timing run from A12 on requires `intel_pstate/no_turbo` = 1 (`scripts/host-turbo.py check`; enforced by `scripts/run-conditions.sh` per block and per trial, and by `scripts/lib/thermal-gate.sh`). This is a controlled host operating-point change intended to address the A12 package throttling; it is not a proven root-cause fix and does not fix the clock. The throttle rule above is unchanged and alone decides validity of this kind. Host CPU frequency samples before and after each trial are diagnostic only. Results are tagged "host turbo OFF"; earlier absolute numbers and the plan §10.3 reference values are historical.
+- **INVALID-trial policy (PROMPT 21):** an INVALID trial is kept as evidence and its slot repeated at most once; a block stops at 3 INVALID trials or a slot invalid twice (`scripts/lib/trial_policy.py`).
 
 ## 17. Telemetry record rings and `mirror_ctl` (A10; P-A10-1 ACCEPTED)
 

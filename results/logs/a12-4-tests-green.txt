@@ -1,0 +1,61 @@
+# green run 2026-12-06T04:26:46+05:30
+$ python3 tests/scripts/test_trial_policy.py
+ok   valid_advances
+ok   first_invalid_repeats
+ok   repeat_valid_advances
+ok   slot_invalid_twice_stops
+ok   third_invalid_in_block_stops
+ok   two_invalid_other_slots_repeats
+ok   valid_after_two_invalid_advances
+ok   third_invalid_same_slot_twice_stops
+ok   many_valid_advance
+ok   empty_history_refused
+ok   slot_not_int_refused
+ok   valid_not_bool_refused
+ok   third_attempt_refused
+ok   slot_goes_back_refused
+ok   repeat_after_valid_refused
+ok   cli_repeat
+ok   cli_stop
+ok   cli_bad_input_exit2
+tests/scripts/test_trial_policy.py: 18 checks, 0 failed
+exit=0
+$ python3 tests/scripts/test_host_turbo.py
+ok   check_on_1_ok
+ok   check_off_0_refused
+ok   check_garbage_refused
+ok   check_empty_refused
+ok   check_missing_file_refused
+ok   env_hook_used
+ok   check_reports_driver
+ok   sample_line
+ok   sample_missing_cpu_null_not_crash
+ok   sample_records_off_and_exit0
+ok   sample_n0_usage_error
+tests/scripts/test_host_turbo.py: 11 checks, 0 failed
+exit=0
+
+# full pre-commit set 2026-12-06T04:29:53+05:30
+$ python3 tests/scripts/test_trial_policy.py
+tests/scripts/test_trial_policy.py: 18 checks, 0 failed
+exit=0
+$ python3 tests/scripts/test_host_turbo.py
+tests/scripts/test_host_turbo.py: 11 checks, 0 failed
+exit=0
+$ python3 tests/scripts/test_thermal_gate.py
+tests/scripts/test_thermal_gate.py: 10 checks, 0 failed
+exit=0
+$ python3 tests/scripts/test_summarize.py
+tests/scripts/test_summarize.py: 38 checks, 0 failed
+exit=0
+$ python3 tests/scripts/test_host_idle_snapshot.py
+tests/scripts/test_host_idle_snapshot.py: 36 checks, 0 failed
+exit=0
+$ python3 tests/scripts/test_candidate_configs.py
+tests/scripts/test_candidate_configs.py: 32 checks, 0 failed
+exit=0
+bash -n scripts/run-conditions.sh OK
+bash -n scripts/lib/thermal-gate.sh OK
+bash -n scripts/run-a8e.sh OK
+bash -n scripts/run-wake.sh OK
+bash -n scripts/a7-wlat.sh OK
