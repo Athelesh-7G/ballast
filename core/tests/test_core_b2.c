@@ -604,6 +604,217 @@ static void inv_full_bi2_bi8_evaluated(void)
     CK(core_invariant(8, &s, &r) == CORE_INV_PASS && r == CORE_IR_OK);
 }
 
+/* ---------------------------------------------------------------- Q-42: candidate evidence epoch (T-17, T-81) */
+/* Example 1 schedule to VALIDATE at 11000 (START entry 8000, start effect 9000, CMP 10000, JD 8 at 11000), with an
+ * optional sample delivered during START at 9500. */
+static void to_validate_inj(const core_manifest_t *m, const core_event_t *in_start)
+{
+    th_to_import(m);
+    S(3000, e_jd(3));
+    S(4000, e_cmp(1, CORE_K_IMPORT, 1, 0, 0, 0, 0));
+    S(5000, e_jd(4));
+    S(6000, e_jd(5));
+    S(7000, e_cmp(2, CORE_K_STAGE, 1, 0, 0, 0, 0));
+    S(8000, e_jd(6));
+    S(9000, e_jd(7));
+    if (in_start) {
+        S(9500, *in_start);
+        CK(T->st.state == CORE_START);
+    }
+    S(10000, e_cmp(3, CORE_K_START, 1, 0, 1, 0, 0));
+    S(11000, e_jd(T->st.next_rec - 1u)); /* the DONE start (a NOTE written in START shifts the record numbers) */
+    CK(T->st.state == CORE_VALIDATE);
+}
+static void feed_except(uint32_t missing, int64_t t0, int64_t t1);
+static int full_has(const char *needle) { return strstr(T->full, needle) != NULL; }
+static int last_has(const char *needle) { return strstr(T->last, needle) != NULL; }
+/* a "not yet" sample in START, then a tick right after VALIDATE entry, then a healthy candidate: no rollback, PROMOTE
+ * at 1020000 (hold-down from the first all-PASS tick at 20000) */
+static void healthy_after_not_yet(uint32_t policy, uint32_t sig, uint32_t a, uint32_t b)
+{
+    core_manifest_t m = th_m1();
+    core_event_t e = e_smp(sig, 0, 9500, a, b, 0);
+    init_mirror_p(policy);
+    to_validate_inj(&m, &e);
+    S(15000, e_tick()); /* before any post-entry sample: the START sample must not count */
+    CK(T->st.state == CORE_VALIDATE);
+    th_feed(20000, 20000);
+    S(20000, e_tick());
+    th_feed(120000, 1020000);
+    S(1020000, e_tick());
+    CK(T->st.state == CORE_PROMOTE);
+    CK(!full_has("name=rollback"));
+}
+static void T17_pos_epoch_alive_not_running_in_start_then_healthy(void)
+{
+    healthy_after_not_yet(CORE_POLICY_FULL, CORE_SIG_ALIVE, CORE_NOT_RUNNING, 0);
+}
+static void T17_pos_epoch_ready_not_ready_in_start_then_healthy(void)
+{
+    healthy_after_not_yet(CORE_POLICY_FULL, CORE_SIG_READY, CORE_NOT_READY, 0);
+}
+static void T17_pos_epoch_priority_unavailable_in_start_then_healthy(void)
+{
+    healthy_after_not_yet(CORE_POLICY_FULL, CORE_SIG_PRIORITY, CORE_SIG_UNAVAILABLE, 0);
+}
+static void T17_pos_epoch_readiness_only_alive_not_running_in_start_then_healthy(void)
+{
+    healthy_after_not_yet(CORE_POLICY_READINESS_ONLY, CORE_SIG_ALIVE, CORE_NOT_RUNNING, 0);
+    healthy_after_not_yet(CORE_POLICY_READINESS_ONLY, CORE_SIG_READY, CORE_NOT_READY, 0);
+    healthy_after_not_yet(CORE_POLICY_READINESS_ONLY, CORE_SIG_PRIORITY, CORE_SIG_UNAVAILABLE, 0);
+}
+/* the candidate is dead at VALIDATE entry: a counted NOT_RUNNING after entry rolls back (the epoch hides nothing) */
+static void dead_at_entry(uint32_t policy)
+{
+    core_manifest_t m = th_m1();
+    core_event_t e = e_smp(CORE_SIG_ALIVE, 0, 9500, CORE_NOT_RUNNING, 0, 0);
+    init_mirror_p(policy);
+    to_validate_inj(&m, &e);
+    feed_except(CORE_SIG_ALIVE, 20000, 20000);
+    S(20000, e_smp(CORE_SIG_ALIVE, 0, 20000, CORE_NOT_RUNNING, 0, 0)); /* counted: ts >= t_sub */
+    S(20000, e_tick());
+    CK(T->st.state == CORE_ROLLBACK);
+    CK(last_has("type=DECISION name=rollback reason=evidence_fail what=candidate_alive fn=- m1=2 "));
+}
+static void T17_neg_epoch_dead_at_entry_fail_counts(void) { dead_at_entry(CORE_POLICY_FULL); }
+static void T17_neg_epoch_readiness_only_dead_at_entry_fail_counts(void) { dead_at_entry(CORE_POLICY_READINESS_ONLY); }
+
+/* every candidate signal PASS at t except `missing`, and the function window every 100 ms, over [t0, t1] */
+static void feed_except(uint32_t missing, int64_t t0, int64_t t1)
+{
+    int64_t t;
+    for (t = t0; t <= t1; t += 100000) {
+        if ((t - t0) % 500000 == 0) {
+            if (missing != CORE_SIG_READY)
+                S(t, e_smp(CORE_SIG_READY, 0, t, CORE_READY, 0, 0));
+            if (missing != CORE_SIG_ALIVE)
+                S(t, e_smp(CORE_SIG_ALIVE, 0, t, CORE_RUNNING, 0, 0));
+            if (missing != CORE_SIG_PRIORITY)
+                S(t, e_smp(CORE_SIG_PRIORITY, 0, t, CORE_OBSERVED, 10, 0));
+            S(t, e_smp(CORE_SIG_ROUTE, 0, t, CORE_OBSERVED, CORE_BACKEND_PREV, 0));
+        }
+        S(t, e_smp(CORE_SIG_FN, 0, t, 20, 0, 0));
+    }
+}
+/* the signal never publishes after VALIDATE entry (t_sub = 11000): awaiting_first_sample until el < max_age (1 s),
+ * never_published from el >= max_age (inclusive, Q-1), and the timer outcome exactly at el >= 2 s (manifest timeouts
+ * shortened to 2 s) */
+static void never_published(uint32_t sig, const char *want)
+{
+    core_manifest_t m = th_m1();
+    uint32_t r = 0;
+    m.evidence_timeout_s = 2;
+    m.readiness_timeout_s = 2;
+    init_mirror_p(CORE_POLICY_FULL);
+    to_validate_inj(&m, NULL);
+    CK(T->st.sig[sig].t_sub_us == 11000);
+    feed_except(sig, 20000, 920000);
+    CK(core_signal_status(&T->st, sig, 0, 1010999, &r) == CORE_UNKNOWN && r == CORE_R_AWAITING_FIRST_SAMPLE);
+    CK(core_signal_status(&T->st, sig, 0, 1011000, &r) == CORE_UNKNOWN && r == CORE_R_NEVER_PUBLISHED);
+    feed_except(sig, 1020000, 1920000);
+    S(2010999, e_tick());
+    CK(T->st.state == CORE_VALIDATE);
+    S(2011000, e_tick());
+    CK(T->st.state == CORE_ROLLBACK);
+    CK(last_has(want));
+}
+static void T17_pos_epoch_alive_never_published_unknown_then_timeout(void)
+{
+    never_published(CORE_SIG_ALIVE, "reason=evidence_unavailable what=candidate_alive fn=- m1=2000000 m2=2000000 ");
+}
+static void T17_pos_epoch_priority_never_published_unknown_then_timeout(void)
+{
+    never_published(CORE_SIG_PRIORITY, "reason=evidence_unavailable what=candidate_priority fn=- m1=2000000 m2=2000000 ");
+}
+static void T17_pos_epoch_ready_never_published_unknown_then_timeout(void)
+{
+    never_published(CORE_SIG_READY, "reason=readiness_timeout what=candidate_ready fn=- m1=2000000 m2=2000000 ");
+}
+/* T-18 unchanged: a crash during START (completion running=0) rolls back with candidate_crash, whatever alive said */
+static void T17_neg_epoch_crash_in_start_still_candidate_crash(void)
+{
+    uint32_t pol;
+    for (pol = CORE_POLICY_FULL; pol <= CORE_POLICY_READINESS_ONLY; pol++) {
+        core_manifest_t m = th_m1();
+        init_mirror_p(pol);
+        th_to_start_effect(&m);
+        S(9500, e_smp(CORE_SIG_ALIVE, 0, 9500, CORE_NOT_RUNNING, 0, 0));
+        S(10000, e_cmp(3, CORE_K_START, 1, 0, 0, 0, 0));
+        CK(T->st.state == CORE_ROLLBACK);
+        CK(last_has("type=DONE name=start aid=3 result=failed cause=candidate_crash"));
+        CK(last_has("type=DECISION name=rollback reason=candidate_crash "));
+    }
+}
+/* protected-function evidence is continuous: a FAIL window received in START is still the function's evidence in
+ * VALIDATE (subscription and last fresh sample unchanged) and rolls back at the first VALIDATE tick */
+static void T17_neg_epoch_protected_evidence_not_restarted(void)
+{
+    core_manifest_t m = th_m1();
+    core_event_t e = e_smp(CORE_SIG_FN, 0, 9500, 20, 5, 0); /* 5 late > max_misses 2 */
+    init_mirror_p(CORE_POLICY_FULL);
+    to_validate_inj(&m, &e);
+    CK(T->st.fn[0].subscribed && T->st.fn[0].t_sub_us == 0);
+    CK(T->st.fn[0].has_fresh && T->st.fn[0].last_fresh_us == 9500 && T->st.fn[0].value == CORE_FAIL);
+    S(12000, e_tick());
+    CK(T->st.state == CORE_ROLLBACK);
+    CK(last_has("reason=evidence_fail what=fn fn=0 m1=5 "));
+}
+/* T-81: a candidate-scoped sample taken before VALIDATE entry (ts < t_sub) but delivered after it is ignored */
+static void T81_pos_pre_epoch_sample_delivered_after_entry_ignored(void)
+{
+    core_manifest_t m = th_m1();
+    uint32_t r = 0;
+    init_mirror_p(CORE_POLICY_FULL);
+    to_validate_inj(&m, NULL);
+    S(12000, e_smp(CORE_SIG_ALIVE, 0, 10500, CORE_NOT_RUNNING, 0, 0));
+    CK(last_has("type=NOTE name=stale_sample ref=1"));
+    CK(T->st.sig[CORE_SIG_ALIVE].has_fresh == 0 && T->st.sig[CORE_SIG_ALIVE].stale_seen == 1);
+    CK(core_signal_status(&T->st, CORE_SIG_ALIVE, 0, 12000, &r) == CORE_UNKNOWN && r == CORE_R_AWAITING_FIRST_SAMPLE);
+    S(12000, e_tick());
+    CK(T->st.state == CORE_VALIDATE);
+}
+static void T81_pos_pre_epoch_sample_each_candidate_signal_ignored(void)
+{
+    static const uint32_t sig[3] = {CORE_SIG_READY, CORE_SIG_ALIVE, CORE_SIG_PRIORITY};
+    static const uint32_t val[3] = {CORE_READY, CORE_RUNNING, CORE_OBSERVED};
+    uint32_t i, pol;
+    for (pol = CORE_POLICY_FULL; pol <= CORE_POLICY_READINESS_ONLY; pol++)
+        for (i = 0; i < 3; i++) {
+            core_manifest_t m = th_m1();
+            uint32_t r = 0;
+            init_mirror_p(pol);
+            to_validate_inj(&m, NULL);
+            S(12000, e_smp(sig[i], 0, 10999, val[i], 10, 0)); /* a PASS value taken 1 us before entry */
+            CK(T->st.sig[sig[i]].has_fresh == 0);
+            CK(core_signal_status(&T->st, sig[i], 0, 12000, &r) == CORE_UNKNOWN);
+        }
+}
+static void T81_neg_sample_at_t_sub_counts(void)
+{
+    core_manifest_t m = th_m1();
+    init_mirror_p(CORE_POLICY_FULL);
+    to_validate_inj(&m, NULL);
+    S(12000, e_smp(CORE_SIG_ALIVE, 0, 11000, CORE_RUNNING, 0, 0)); /* ts = t_sub counts */
+    CK(T->st.sig[CORE_SIG_ALIVE].has_fresh == 1 && T->st.sig[CORE_SIG_ALIVE].last_fresh_us == 11000);
+    CK(core_signal_status(&T->st, CORE_SIG_ALIVE, 0, 12000, NULL) == CORE_PASS);
+    init_mirror_p(CORE_POLICY_FULL);
+    to_validate_inj(&m, NULL);
+    S(12000, e_smp(CORE_SIG_ALIVE, 0, 11000, CORE_NOT_RUNNING, 0, 0));
+    S(12000, e_tick());
+    CK(T->st.state == CORE_ROLLBACK);
+    CK(last_has("reason=evidence_fail what=candidate_alive fn=- m1=2 "));
+}
+static void T81_neg_post_epoch_unavailable_counts(void)
+{
+    core_manifest_t m = th_m1();
+    uint32_t r = 0;
+    init_mirror_p(CORE_POLICY_FULL);
+    to_validate_inj(&m, NULL);
+    S(12000, e_smp(CORE_SIG_ALIVE, 0, 11500, CORE_SIG_UNAVAILABLE, 0, 0));
+    CK(T->st.sig[CORE_SIG_ALIVE].unk_obs == 1);
+    CK(core_signal_status(&T->st, CORE_SIG_ALIVE, 0, 12000, &r) == CORE_UNKNOWN && r == CORE_R_UNAVAILABLE);
+}
+
 static const th_case_t cases[] = {
     {"T36_pos_invalid_mode_changed_seq_rolls_back", T36_pos_invalid_mode_changed_seq_rolls_back},
     {"T36_neg_invalid_mode_same_seq_confirms", T36_neg_invalid_mode_same_seq_confirms},
@@ -644,6 +855,21 @@ static const th_case_t cases[] = {
     {"T80_neg_full_init_line_unchanged", T80_neg_full_init_line_unchanged},
     {"inv_ro_bi2_bi8_not_evaluable", inv_ro_bi2_bi8_not_evaluable},
     {"inv_full_bi2_bi8_evaluated", inv_full_bi2_bi8_evaluated},
+    {"T17_pos_epoch_alive_not_running_in_start_then_healthy", T17_pos_epoch_alive_not_running_in_start_then_healthy},
+    {"T17_pos_epoch_ready_not_ready_in_start_then_healthy", T17_pos_epoch_ready_not_ready_in_start_then_healthy},
+    {"T17_pos_epoch_priority_unavailable_in_start_then_healthy", T17_pos_epoch_priority_unavailable_in_start_then_healthy},
+    {"T17_pos_epoch_readiness_only_alive_not_running_in_start_then_healthy", T17_pos_epoch_readiness_only_alive_not_running_in_start_then_healthy},
+    {"T17_neg_epoch_dead_at_entry_fail_counts", T17_neg_epoch_dead_at_entry_fail_counts},
+    {"T17_neg_epoch_readiness_only_dead_at_entry_fail_counts", T17_neg_epoch_readiness_only_dead_at_entry_fail_counts},
+    {"T17_pos_epoch_alive_never_published_unknown_then_timeout", T17_pos_epoch_alive_never_published_unknown_then_timeout},
+    {"T17_pos_epoch_priority_never_published_unknown_then_timeout", T17_pos_epoch_priority_never_published_unknown_then_timeout},
+    {"T17_pos_epoch_ready_never_published_unknown_then_timeout", T17_pos_epoch_ready_never_published_unknown_then_timeout},
+    {"T17_neg_epoch_crash_in_start_still_candidate_crash", T17_neg_epoch_crash_in_start_still_candidate_crash},
+    {"T17_neg_epoch_protected_evidence_not_restarted", T17_neg_epoch_protected_evidence_not_restarted},
+    {"T81_pos_pre_epoch_sample_delivered_after_entry_ignored", T81_pos_pre_epoch_sample_delivered_after_entry_ignored},
+    {"T81_pos_pre_epoch_sample_each_candidate_signal_ignored", T81_pos_pre_epoch_sample_each_candidate_signal_ignored},
+    {"T81_neg_sample_at_t_sub_counts", T81_neg_sample_at_t_sub_counts},
+    {"T81_neg_post_epoch_unavailable_counts", T81_neg_post_epoch_unavailable_counts},
 };
 
 int main(void) { return th_run("test_core_b2", cases, sizeof cases / sizeof cases[0]); }

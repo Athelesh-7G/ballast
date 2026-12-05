@@ -1,0 +1,50 @@
+# B2 R2 (Q-42 candidate evidence epoch) GREEN, E-H host build; commands: make test-core, make test-core-san, make test-parse, make test-parse-san, scripts/check-core-purity.sh, python3 scripts/check-spec-trace.py
+## make test-core (strict: -std=c11 -Wall -Wextra -Wpedantic -Werror -Wshadow -Wconversion)
+test_core_rows_a: 67 tests, 0 failed (520 checks, 0 failed)
+test_core_rows_b: 66 tests, 0 failed (873 checks, 0 failed)
+test_core_evidence: 25 tests, 0 failed (489 checks, 0 failed)
+test_core_rollback: 101 tests, 0 failed (1157 checks, 0 failed)
+test_core_misc: 44 tests, 0 failed (545 checks, 0 failed)
+test_core_golden: 4 tests, 0 failed (367 checks, 0 failed)
+test_core_invariants: 15 tests, 0 failed (449 checks, 0 failed)
+test_core_b2: 54 tests, 0 failed (620 checks, 0 failed)
+## make test-core-san (ASan+UBSan)
+test_core_rows_a: 67 tests, 0 failed (520 checks, 0 failed)
+test_core_rows_b: 66 tests, 0 failed (873 checks, 0 failed)
+test_core_evidence: 25 tests, 0 failed (489 checks, 0 failed)
+test_core_rollback: 101 tests, 0 failed (1157 checks, 0 failed)
+test_core_misc: 44 tests, 0 failed (545 checks, 0 failed)
+test_core_golden: 4 tests, 0 failed (367 checks, 0 failed)
+test_core_invariants: 15 tests, 0 failed (449 checks, 0 failed)
+test_core_b2: 54 tests, 0 failed (620 checks, 0 failed)
+## total core tests strict: 376, failed: 0
+## Q-42 tests (test_core_b2, strict):
+ok   T17_pos_epoch_alive_not_running_in_start_then_healthy
+ok   T17_pos_epoch_ready_not_ready_in_start_then_healthy
+ok   T17_pos_epoch_priority_unavailable_in_start_then_healthy
+ok   T17_pos_epoch_readiness_only_alive_not_running_in_start_then_healthy
+ok   T17_neg_epoch_dead_at_entry_fail_counts
+ok   T17_neg_epoch_readiness_only_dead_at_entry_fail_counts
+ok   T17_pos_epoch_alive_never_published_unknown_then_timeout
+ok   T17_pos_epoch_priority_never_published_unknown_then_timeout
+ok   T17_pos_epoch_ready_never_published_unknown_then_timeout
+ok   T17_neg_epoch_crash_in_start_still_candidate_crash
+ok   T17_neg_epoch_protected_evidence_not_restarted
+ok   T81_pos_pre_epoch_sample_delivered_after_entry_ignored
+ok   T81_pos_pre_epoch_sample_each_candidate_signal_ignored
+ok   T81_neg_sample_at_t_sub_counts
+ok   T81_neg_post_epoch_unavailable_counts
+## R5 Appendix A rows ok (strict): 80
+## B1 golden traces (test file sha256 identical to HEAD: ec6a7472258c53c6):
+ok   golden_example1_clean_rollout
+ok   golden_example2_validate_rollback_lka
+ok   golden_example3_watch_rollback_attention
+ok   golden_negative_changed_input_differs
+## B1 test expectation changed by the documented epoch effect: test_core_evidence ev_timer_other_evidence, candidate_alive timer origin 8000 (T-16) -> 11000 (T-17 epoch); threshold, reason and tick window unchanged
+## parse (strict / san):
+test_manifest: 47 tests, 0 failed (249 checks, 0 failed)
+test_journal: 60 tests, 0 failed (437 checks, 0 failed)
+test_manifest: 47 tests, 0 failed (249 checks, 0 failed)
+test_journal: 60 tests, 0 failed (437 checks, 0 failed)
+## purity: OK: 7 sources, 2 headers: no forbidden include, type or call, no writable global or static
+## spec-trace: OK: 24 plan §6.3 rows mapped, 81 T-rows with plan_ref, 13 invariants classified, 81 T-rows with positive and negative tests, 187 named C tests registered; 23 MANIFEST_FORMAT rules with positive and negative tests (46 named, registered); 29 JOURNAL_FORMAT rules with positive and negative tests (58 named, registered)

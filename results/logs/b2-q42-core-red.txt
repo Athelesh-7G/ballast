@@ -1,0 +1,45 @@
+# B2 R2 (Q-42) core tests RED before the core change, E-H: build/host/core/test_core_b2 (strict flags)
+# summary: test_core_b2: 54 tests, 5 failed (620 checks, 18 failed)
+# failing: T17_pos_epoch_alive_not_running_in_start_then_healthy T17_pos_epoch_readiness_only_alive_not_running_in_start_then_healthy T17_pos_epoch_alive_never_published_unknown_then_timeout T81_pos_pre_epoch_sample_delivered_after_entry_ignored T81_pos_pre_epoch_sample_each_candidate_signal_ignored 
+# sha256 of full output: 652ae831371917400be82426253ed96a4856b6bfd4f6526580cc9e1b503d5ba2
+# first 40 lines:
+ok   T36_pos_invalid_mode_changed_seq_rolls_back
+ok   T36_neg_invalid_mode_same_seq_confirms
+ok   T67_pos_unknown_event_type_noted
+ok   T67_neg_known_event_types_not_unexpected
+ok   T68_pos_null_arguments_e_arg
+ok   T68_neg_valid_arguments_ok
+ok   T69_pos_validate_mode_timeout_rolls_back
+ok   T69_neg_one_us_before_mode_timeout
+ok   T70_pos_watch_mode_timeout_rolls_back
+ok   T70_neg_unrestricted_watch_no_mode_timeout
+ok   T71_pos_validate_stale_mode_holds_unknown
+ok   T71_neg_mode_one_us_before_stale_no_hold
+ok   T71_pos_member_unknown_when_mode_unknown
+ok   T72_pos_watch_stale_mode_blocks_commit
+ok   T72_neg_watch_fresh_mode_commits
+ok   T73_pos_check_stale_mode_holds_unavailable
+ok   T73_pos_start_stale_mode_holds
+ok   T73_pos_promote_stale_mode_holds
+ok   T73_neg_check_fresh_mode_passes
+ok   T74_pos_unrestricted_stale_mode_ignored
+ok   T74_neg_restricted_stale_mode_holds
+ok   T75_pos_bad_policy_or_mode_age_refused
+ok   T75_neg_valid_policy_values_accepted
+ok   T76_pos_mode_age_not_below_timeouts_invalid
+ok   T76_neg_unrestricted_any_mode_age_valid
+ok   T77_pos_readiness_only_promotes_despite_fn_fail
+ok   T77_neg_full_same_inputs_rolls_back
+ok   T78_pos_readiness_only_commits_despite_fn_unknown
+ok   T78_neg_full_same_inputs_rolls_back
+ok   T79_pos_readiness_only_alive_fail_rolls_back
+ok   T79_pos_readiness_only_crash_rolls_back
+ok   T79_pos_readiness_only_readiness_timeout
+ok   T79_pos_readiness_only_journal_failed
+ok   T79_pos_readiness_only_mode_precondition
+ok   T79_neg_readiness_only_alive_pass_no_rollback
+ok   T80_pos_init_line_names_readiness_only
+ok   T80_neg_full_init_line_unchanged
+ok   inv_ro_bi2_bi8_not_evaluable
+ok   inv_full_bi2_bi8_evaluated
+    check failed core/tests/test_core_b2.c:640: T->st.state == CORE_VALIDATE

@@ -393,8 +393,9 @@ static void setup_other_evidence(void)
         }
         S(t, e_smp(CORE_SIG_FN, 0, t, 20, 0, 0));
     }
-    /* candidate_alive is subscribed at START entry (T-16, 8000) and never sampled */
-    g_t0 = 8000; g_x = 2000000; g_reason = CORE_R_EVIDENCE_UNAVAILABLE; g_state = CORE_VALIDATE;
+    /* candidate_alive is never sampled; its timer origin is the candidate evidence epoch at VALIDATE entry (T-17,
+     * 11000; Q-42 decided, SPEC §9.2). B1 used the START subscription (T-16, 8000); only the origin moved. */
+    g_t0 = 11000; g_x = 2000000; g_reason = CORE_R_EVIDENCE_UNAVAILABLE; g_state = CORE_VALIDATE;
 }
 static void setup_watch_evidence(void)
 {

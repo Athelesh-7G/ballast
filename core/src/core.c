@@ -553,7 +553,9 @@ static void on_durable(cx_t *c)
                 fwd_begin(c, CORE_K_START);
                 cx_subscribe(s, CORE_SIG_ALIVE, c->now);
                 break;
-            case CORE_START: /* T-17 */
+            case CORE_START: /* T-17: the candidate evidence epoch (Q-42): candidate-scoped signals restart here, so a
+                              * sample taken during START no longer counts (T-81); protected functions do not */
+                cx_subscribe(s, CORE_SIG_ALIVE, c->now);
                 cx_subscribe(s, CORE_SIG_READY, c->now);
                 cx_subscribe(s, CORE_SIG_PRIORITY, c->now);
                 cx_subscribe(s, CORE_SIG_ROUTE, c->now);
