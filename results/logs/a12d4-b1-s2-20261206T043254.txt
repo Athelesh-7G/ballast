@@ -1,0 +1,28 @@
+# run-conditions a12d4-b1-s2-20261206T043254 2026-12-06T04:32:54+05:30: seed 2 block 1 trials/condition 1 conditions C0:on,C0:off telemetry default on
+# order: C0:on C0:off
+host turbo check before the block: {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true}
+pin verify before the block: TIMING-READY (results/logs/pin-20261206-043254-verify-26127.txt); power profile: performance
+target copies verified (sha256); spinhot 9a5fc9e99358edb6414bc9a78cbecb7b717cb026362dec47ab3800c4dad2fc29
+check: processes:
+  none
+check: objects:
+  none
+check: spinhot:
+  none
+environment: { "qemu_version": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)", "qemu_cmdline": "qemu-system-x86_64 -smp 4 --enable-kvm --cpu host -m 4G -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 -netdev bridge,br=br0,id=net0 -device virtio-net-pci,netdev=net0,mac=52:54:00:0b:c8:d5 -pidfile output/qemu.pid -nographic -kernel output/ifs.bin -serial mon:stdio -object rng-random,filename=/dev/
+thermal gate: T_gate 70 C, poll 10 s, bound 600 s (evidence: config/a13.json thermal_gate._evidence); in-trial package sampler every 5 s
+
+== trial 01/2 attempt 1 C0:on (telemetry on) run a12d4b1t01-C0-on-043300 2026-12-06T04:33:00+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 51.0, "temp_pass_c": 51.0, "lowest_c": 51.0, "samples": 1}
+in-trial package temperature: peak_c=54.0 samples=15
+receiver exit 0: {"boot_ids": ["0d3c1fd3347700ee4d22e1cceab94e72"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90362, "violations_total": 0}
+trial 01 C0:on attempt 1: valid; raw results/raw/a12d4-b1-s2-20261206T043254/t01-C0-on
+
+== trial 02/2 attempt 1 C0:off (telemetry off) run a12d4b1t02-C0-off-043424 2026-12-06T04:34:24+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 51.0, "temp_pass_c": 51.0, "lowest_c": 51.0, "samples": 1}
+in-trial package temperature: peak_c=54.0 samples=15
+trial 02 C0:off attempt 1: valid; raw results/raw/a12d4-b1-s2-20261206T043254/t02-C0-off
+pin verify after the block: TIMING-READY (results/logs/pin-20261206-043546-verify-29600.txt)
+block a12d4-b1-s2-20261206T043254 done: 2 slots valid, 0 INVALID attempt(s) discarded (kept as evidence); host turbo OFF; raw results/raw/a12d4-b1-s2-20261206T043254; log results/logs/a12d4-b1-s2-20261206T043254.txt
+next block: scripts/run-conditions.sh --seed 2 --block 2 --trials-per-condition 1 --conditions C0:on,C0:off
+# exit 0

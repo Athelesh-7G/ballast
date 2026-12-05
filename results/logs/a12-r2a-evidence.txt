@@ -1,0 +1,20 @@
+# R2(a) C0 validation trial evidence, host turbo OFF (2026-12-06T04:32:29+05:30)
+$ python3 scripts/host-idle-snapshot.py --throttle-check results/raw/a12val-b0-s1-20261206T043050/t01-C0-on/idle.jsonl --cpus 0-7
+throttle_increased False between 'start' and 'end'; per cpu {'0': {'core_throttle_count': 0, 'package_throttle_count': 0}, '1': {'core_throttle_count': 0, 'package_throttle_count': 0}, '2': {'core_throttle_count': 0, 'package_throttle_count': 0}, '3': {'core_throttle_count': 0, 'package_throttle_count': 0}, '4': {'core_throttle_count': 0, 'package_throttle_count': 0}, '5': {'core_throttle_count': 0, 'package_throttle_count': 0}, '6': {'core_throttle_count': 0, 'package_throttle_count': 0}, '7': {'core_throttle_count': 0, 'package_throttle_count': 0}}; unreadable []
+exit=0
+$ package_temp_mC of the start/end snapshots
+start 2026-12-06T04:30:56 package_temp_mC 49000
+end 2026-12-06T04:32:15 package_temp_mC 53000
+$ cat results/raw/a12val-b0-s1-20261206T043050/t01-C0-on/gate.jsonl
+{"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 51.0, "temp_pass_c": 51.0, "lowest_c": 51.0, "samples": 1}
+$ python3 scripts/thermal-gate.py peak results/raw/a12val-b0-s1-20261206T043050/t01-C0-on/pkg-temp.txt
+peak_c=54.0 samples=15
+$ in-trial package samples (C)
+52.0 51.0 52.0 51.0 52.0 51.0 53.0 52.0 51.0 52.0 53.0 54.0 54.0 54.0 53.0 
+$ host CPU frequency samples (kHz, DIAGNOSTIC only) results/raw/a12val-b0-s1-20261206T043050/t01-C0-on/hostcpu.jsonl
+start 2026-12-06T04:30:56+05:30 no_turbo 1 intel_pstate cpu0=[1408495, 1913871, 682761] cpu1=[1739619, 1331412, 906527] cpu2=[2000000, 1787959, 1758458] cpu3=[400000, 400000, 400000] cpu4=[1858758, 1751570, 1899333] cpu5=[1269337, 922455, 1605833] cpu6=[2000000, 1589686, 2000119] cpu7=[400000, 1456308, 1979588]
+end 2026-12-06T04:32:15+05:30 no_turbo 1 intel_pstate cpu0=[2000000, 1097768, 1945928] cpu1=[1995433, 1131757, 1057877] cpu2=[1689363, 2000020, 447092] cpu3=[400000, 400000, 400000] cpu4=[1734879, 1809821, 1819729] cpu5=[400000, 400000, 400000] cpu6=[1761941, 1310751, 1272793] cpu7=[400000, 400000, 400000]
+$ trial.json validity
+{'trial_id': 'a12val-b0-s1-20261206T043050/t01', 'valid': True, 'invalid_reason': None, 'throttle_check_exit': 0, 'timing_ready': 'TIMING-READY', 'timing_ready_log': 'results/logs/pin-20261206-043050-verify-23579.txt', 'timing_ready_after_trial': 'TIMING-READY'} host turbo OFF {'before': 49.0, 'after': 53.0, 'peak_in_trial': 54.0, 'in_trial_samples': 15}
+$ tail -1 results/raw/a12val-b0-s1-20261206T043050/t01-C0-on/recv-stdout.txt
+{"boot_ids": ["0d3c1fd3347700ee4d22e1cceab94e72"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90376, "violations_total": 0}

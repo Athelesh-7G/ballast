@@ -86,5 +86,6 @@
     "bound_s": 600,
     "sample_interval_s": 5,
     "_evidence": "user decision 2026-12-06 (PROMPT 20, after the first throttled A12 trial): T_gate = the highest host package temperature at the START of an earlier VALID timing trial (no thermal_throttle increase). Search of every results/raw/**/*.jsonl snapshot with throttle counters and start/end labels (2026-12-06): none before A12 (A8d/A8e snapshots have no counters, A9/A10 runs were functional, A8f only a no-run sanity check results/logs/a8f-throttle-sanity.txt), so T_gate = 70 C [ASSUMPTION] as instructed. Never raised by Claude; a bound overrun aborts the block."
-  }
+  },
+  "_telemetry_evidence": "D-4 decided ON (PROMPT 21 R2(b), host turbo OFF): max(ON) <= max(OFF) for plant skipped_wakes, misses and warnings over 3 ON + 3 OFF interleaved C0 trials; results/qnx/a12-d4.md"
 }
