@@ -244,10 +244,20 @@ that instant.
 | F-16 | `lka_steer` starved, supervisor still acts | QNX-only | a timing property of the real scheduler under load (R1/R2); a simulated clock cannot show it |
 | F-17 | journal tail torn | sim-injectable | `--crash … power` leaves a torn record; the reader discards it (BI-9) |
 | F-18 | `qcmctl` hangs | sim-injectable (decision) | `hang:<kind>` → `action_timeout`; the adapter's own kill of `qcmctl` is QNX step D |
-| F-19 | mode not allowed | sim-injectable | `mode:PARKED@` with a DRIVE-only manifest, or `mode:DRIVE@` with a PARKED-only one |
+| F-19 | mode not allowed | sim-injectable | plan definition (START or VALIDATE, HOLD at the next boundary, previous serving, ROLLBACK after `precondition_timeout_s`), PARKED-only 2.0.0 manifest: `F-19-start` (`mode:DRIVE` at START entry: SPEC T-11 HOLD, the start effect is never issued, T-13 rollback) and `F-19-validate` (`mode:DRIVE` 300 ms into VALIDATE: T-31 HOLD at the VALIDATE→PROMOTE boundary, T-33 rollback). Separate CHECK-hold case `F-19-check` (`mode:PARKED` at 2 s with DRIVE at CHECK: SPEC T-05 HOLD, T-06 `DECISION check_passed`, no `precondition_restored`) |
 | F-19b | mode change at the switch | sim-injectable | `mode_at_switch` → `mode_changed_at_switch`, route restored |
 | F-20 | guest reboot (cross-boot) | sim-injectable, partial | `--crash CP-8 power`: new `boot_id`, the recovery input flags cross-boot, proxy CLOSED then PREV; re-validation of the candidate is step C/D |
-| F-21 | a signal never publishes | sim-injectable | `never:<signal>` for `candidate_alive`, `candidate_priority` and `lka_steer`; S-34 |
+| F-21 | a signal never publishes | sim-injectable | `never:<signal>` for `candidate_alive`, `candidate_priority` and `lka_steer`; S-34. For the candidate signals `t_sub` is the VALIDATE entry (SPEC Q-42 epoch). For `lka_steer` the plan window is outside by design (S-38, SPEC_QUESTIONS Q-43) |
+
+- **S-38** Reaction-window analysis `[R5 of PROMPT 19-B]`: the TICK period is a setup parameter (`--tick-us`, default
+  `SIM_TICK_US`; any other value is for this analysis only) and the plan window width is fixed at 5 ms
+  (`SIM_WINDOW_US`), never derived from the tick. `tests/scripts/sim_windows.py` runs the S-34 window scenarios over
+  TICK periods and seeds (`results/logs/b2-sim-f21-analysis.txt`). The core decides evidence outcomes only on TICK
+  (SPEC §9.2), so the windows are met for every phase iff `P − 1 µs ≤ 5000 µs`. **Requirement for step D** (not a
+  measurement): `(P − 1 µs) + J + C ≤ 5000 µs` with `P` the supervisor's evaluation period, `J` the worst tick release
+  lateness on QNX and `C` the worst tick-to-DECISION processing time; measured on QNX at step D. F-21 for a protected
+  heartbeat is outside by design (its `t_sub` is `core_init`, and no protected-evidence decision exists before
+  VALIDATE): SPEC_QUESTIONS Q-43, proposal P-B2-1.
 
 ## 10. Golden traces
 

@@ -1,0 +1,113 @@
+# b2-sim-f21-analysis: plan §9.2 reaction windows (F-05a, F-05b, F-06, F-21) vs the supervisor TICK period
+# Evidence class E-H. Every time below is on the SIMULATED CLOCK, not a QNX measurement.
+# Producer: python3 tests/scripts/sim_windows.py --seeds 1..50 (script and the simulator's --tick-us option are added
+#   with the simulator in commit B2-6a; output below pasted unedited).
+# Decision informed: can the core plus a tick-driven driver meet the plan §9.2 windows, and at which TICK period?
+# SPEC basis: evidence outcomes are decided only on TICK (SPEC §9.2 "observed at the first TICK at or after the
+#   threshold"; rows T-21..T-25, T-41..T-46 all have event TICK); SMP events only update evidence state (§9.3) and
+#   decide nothing. So the decision instant is the first tick at or after the threshold.
+# Arithmetic (SUPPORTED INFERENCE): with ticks every P us, the first tick at or after a threshold comes at most P - 1 us
+#   after it, so a +5000 us window is met for every phase iff P - 1 <= 5000. The rows below agree: the largest tested
+#   tick_us meeting every window is printed at the end; tick_us=5500 already misses.
+# DERIVED REQUIREMENT for step D (a requirement, NOT a measurement; measured on QNX at step D):
+#   (P - 1 us) + J + C <= 5000 us, where P = supervisor evaluation (TICK) period, J = worst release lateness of a
+#   tick on QNX (timer resolution and tick alignment, see P-A8-10), C = worst time from the tick's release to the
+#   DECISION record emitted by core_step (durability of the record is separate, journal_timeout_ms). With J = C = 0
+#   (this simulator) that is P <= 5001 us; a 5 ms tick leaves no budget for J + C at the worst phase, so the
+#   supervisor needs P well below 5 ms (e.g. P = 1 ms leaves J + C <= 4001 us) [ASSUMPTION: P = 1 ms proposed].
+# F-21 for a protected heartbeat (F-21-lka) is outside by design: see SPEC_QUESTIONS Q-43 and proposal P-B2-1.
+# sim_windows: plan §9.2 reaction windows vs TICK period; seeds 1..50; E-H, simulated clock, not a QNX measurement
+# columns: tick_us scenario runs pass outside missing worst_unknown_late_us worst_decision_late_us (lateness = observed - window lower bound; the window allows 0..5000)
+tick_us=1000 F-05a         runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=970 worst_decision_late_us=970
+tick_us=1000 F-05a-watch   runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=970 worst_decision_late_us=970
+tick_us=1000 F-05b         runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=970 worst_decision_late_us=970
+tick_us=1000 F-05b-watch   runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=970 worst_decision_late_us=970
+tick_us=1000 F-06          runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=971 worst_decision_late_us=988
+tick_us=1000 F-06-mirror   runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=988 worst_decision_late_us=988
+tick_us=1000 F-21-alive    runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=988 worst_decision_late_us=988
+tick_us=1000 F-21-priority runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=988 worst_decision_late_us=988
+tick_us=1000 F-21-lka      runs=50 pass=0 outside=50 missing=0 worst_unknown_late_us=0 worst_decision_late_us=387000
+tick_us=2000 F-05a         runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=1917 worst_decision_late_us=1917
+tick_us=2000 F-05a-watch   runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=1917 worst_decision_late_us=1917
+tick_us=2000 F-05b         runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=1917 worst_decision_late_us=1917
+tick_us=2000 F-05b-watch   runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=1917 worst_decision_late_us=1917
+tick_us=2000 F-06          runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=1831 worst_decision_late_us=1927
+tick_us=2000 F-06-mirror   runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=1927 worst_decision_late_us=1927
+tick_us=2000 F-21-alive    runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=1927 worst_decision_late_us=1927
+tick_us=2000 F-21-priority runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=1927 worst_decision_late_us=1927
+tick_us=2000 F-21-lka      runs=50 pass=0 outside=50 missing=0 worst_unknown_late_us=0 worst_decision_late_us=388000
+tick_us=4000 F-05a         runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=3869 worst_decision_late_us=3869
+tick_us=4000 F-05a-watch   runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=3876 worst_decision_late_us=3876
+tick_us=4000 F-05b         runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=3869 worst_decision_late_us=3917
+tick_us=4000 F-05b-watch   runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=3888 worst_decision_late_us=3917
+tick_us=4000 F-06          runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=3831 worst_decision_late_us=3848
+tick_us=4000 F-06-mirror   runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=3848 worst_decision_late_us=3927
+tick_us=4000 F-21-alive    runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=3927 worst_decision_late_us=3927
+tick_us=4000 F-21-priority runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=3927 worst_decision_late_us=3927
+tick_us=4000 F-21-lka      runs=50 pass=0 outside=50 missing=0 worst_unknown_late_us=2000 worst_decision_late_us=390000
+tick_us=5000 F-05a         runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=4970 worst_decision_late_us=4970
+tick_us=5000 F-05a-watch   runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=4970 worst_decision_late_us=4970
+tick_us=5000 F-05b         runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=4970 worst_decision_late_us=4970
+tick_us=5000 F-05b-watch   runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=4970 worst_decision_late_us=4970
+tick_us=5000 F-06          runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=4727 worst_decision_late_us=4988
+tick_us=5000 F-06-mirror   runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=4988 worst_decision_late_us=4988
+tick_us=5000 F-21-alive    runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=4988 worst_decision_late_us=4988
+tick_us=5000 F-21-priority runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=4988 worst_decision_late_us=4988
+tick_us=5000 F-21-lka      runs=50 pass=0 outside=50 missing=0 worst_unknown_late_us=0 worst_decision_late_us=390000
+tick_us=5001 F-05a         runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=4942 worst_decision_late_us=4946
+tick_us=5001 F-05a-watch   runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=4818 worst_decision_late_us=4822
+tick_us=5001 F-05b         runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=4958 worst_decision_late_us=4983
+tick_us=5001 F-05b-watch   runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=4834 worst_decision_late_us=4904
+tick_us=5001 F-06          runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=4838 worst_decision_late_us=4933
+tick_us=5001 F-06-mirror   runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=4953 worst_decision_late_us=4964
+tick_us=5001 F-21-alive    runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=4985 worst_decision_late_us=4945
+tick_us=5001 F-21-priority runs=50 pass=50 outside=0 missing=0 worst_unknown_late_us=4985 worst_decision_late_us=4945
+tick_us=5001 F-21-lka      runs=50 pass=0 outside=50 missing=0 worst_unknown_late_us=6 worst_decision_late_us=390088
+tick_us=5500 F-05a         runs=50 pass=41 outside=9 missing=0 worst_unknown_late_us=5376 worst_decision_late_us=5402
+tick_us=5500 F-05a-watch   runs=50 pass=42 outside=8 missing=0 worst_unknown_late_us=5470 worst_decision_late_us=5388
+tick_us=5500 F-05b         runs=50 pass=47 outside=3 missing=0 worst_unknown_late_us=5493 worst_decision_late_us=5210
+tick_us=5500 F-05b-watch   runs=50 pass=39 outside=11 missing=0 worst_unknown_late_us=5382 worst_decision_late_us=5388
+tick_us=5500 F-06          runs=50 pass=40 outside=10 missing=0 worst_unknown_late_us=5323 worst_decision_late_us=5481
+tick_us=5500 F-06-mirror   runs=50 pass=42 outside=8 missing=0 worst_unknown_late_us=5171 worst_decision_late_us=5467
+tick_us=5500 F-21-alive    runs=50 pass=42 outside=8 missing=0 worst_unknown_late_us=5471 worst_decision_late_us=5479
+tick_us=5500 F-21-priority runs=50 pass=42 outside=8 missing=0 worst_unknown_late_us=5471 worst_decision_late_us=5479
+tick_us=5500 F-21-lka      runs=50 pass=0 outside=50 missing=0 worst_unknown_late_us=3000 worst_decision_late_us=390000
+tick_us=6000 F-05a         runs=50 pass=32 outside=18 missing=0 worst_unknown_late_us=5917 worst_decision_late_us=5888
+tick_us=6000 F-05a-watch   runs=50 pass=26 outside=24 missing=0 worst_unknown_late_us=5869 worst_decision_late_us=5917
+tick_us=6000 F-05b         runs=50 pass=33 outside=17 missing=0 worst_unknown_late_us=5853 worst_decision_late_us=5917
+tick_us=6000 F-05b-watch   runs=50 pass=32 outside=18 missing=0 worst_unknown_late_us=5917 worst_decision_late_us=5869
+tick_us=6000 F-06          runs=50 pass=38 outside=12 missing=0 worst_unknown_late_us=5206 worst_decision_late_us=5848
+tick_us=6000 F-06-mirror   runs=50 pass=33 outside=17 missing=0 worst_unknown_late_us=5785 worst_decision_late_us=5848
+tick_us=6000 F-21-alive    runs=50 pass=31 outside=19 missing=0 worst_unknown_late_us=5831 worst_decision_late_us=5848
+tick_us=6000 F-21-priority runs=50 pass=31 outside=19 missing=0 worst_unknown_late_us=5831 worst_decision_late_us=5848
+tick_us=6000 F-21-lka      runs=50 pass=0 outside=50 missing=0 worst_unknown_late_us=0 worst_decision_late_us=388000
+tick_us=8000 F-05a         runs=50 pass=12 outside=38 missing=0 worst_unknown_late_us=7869 worst_decision_late_us=7838
+tick_us=8000 F-05a-watch   runs=50 pass=9 outside=41 missing=0 worst_unknown_late_us=7917 worst_decision_late_us=7876
+tick_us=8000 F-05b         runs=50 pass=21 outside=29 missing=0 worst_unknown_late_us=7869 worst_decision_late_us=7551
+tick_us=8000 F-05b-watch   runs=50 pass=14 outside=36 missing=0 worst_unknown_late_us=7888 worst_decision_late_us=7876
+tick_us=8000 F-06          runs=50 pass=27 outside=23 missing=0 worst_unknown_late_us=6971 worst_decision_late_us=7579
+tick_us=8000 F-06-mirror   runs=50 pass=22 outside=28 missing=0 worst_unknown_late_us=7848 worst_decision_late_us=7927
+tick_us=8000 F-21-alive    runs=50 pass=32 outside=18 missing=0 worst_unknown_late_us=7927 worst_decision_late_us=7927
+tick_us=8000 F-21-priority runs=50 pass=32 outside=18 missing=0 worst_unknown_late_us=7927 worst_decision_late_us=7927
+tick_us=8000 F-21-lka      runs=50 pass=0 outside=50 missing=0 worst_unknown_late_us=2000 worst_decision_late_us=390000
+tick_us=10000 F-05a         runs=50 pass=21 outside=29 missing=0 worst_unknown_late_us=9869 worst_decision_late_us=9869
+tick_us=10000 F-05a-watch   runs=50 pass=21 outside=29 missing=0 worst_unknown_late_us=9869 worst_decision_late_us=9869
+tick_us=10000 F-05b         runs=50 pass=21 outside=29 missing=0 worst_unknown_late_us=9869 worst_decision_late_us=9869
+tick_us=10000 F-05b-watch   runs=50 pass=21 outside=29 missing=0 worst_unknown_late_us=9869 worst_decision_late_us=9869
+tick_us=10000 F-06          runs=50 pass=26 outside=24 missing=0 worst_unknown_late_us=7573 worst_decision_late_us=9848
+tick_us=10000 F-06-mirror   runs=50 pass=26 outside=24 missing=0 worst_unknown_late_us=9848 worst_decision_late_us=9848
+tick_us=10000 F-21-alive    runs=50 pass=26 outside=24 missing=0 worst_unknown_late_us=9848 worst_decision_late_us=9848
+tick_us=10000 F-21-priority runs=50 pass=26 outside=24 missing=0 worst_unknown_late_us=9848 worst_decision_late_us=9848
+tick_us=10000 F-21-lka      runs=50 pass=0 outside=50 missing=0 worst_unknown_late_us=0 worst_decision_late_us=390000
+# every window met (all scenarios except F-21-lka, see below) for tick_us in: [1000, 2000, 4000, 5000, 5001]
+# largest tested tick_us meeting every window: 5001
+# F-21-lka (protected heartbeat that never publishes; t0 = t_sub = core_init): reported separately, see SPEC_QUESTIONS Q-43
+F-21-lka tick_us=1000 worst (decision_at - VALIDATE entry) us=988
+F-21-lka tick_us=2000 worst (decision_at - VALIDATE entry) us=1927
+F-21-lka tick_us=4000 worst (decision_at - VALIDATE entry) us=3927
+F-21-lka tick_us=5000 worst (decision_at - VALIDATE entry) us=4988
+F-21-lka tick_us=5001 worst (decision_at - VALIDATE entry) us=4903
+F-21-lka tick_us=5500 worst (decision_at - VALIDATE entry) us=5331
+F-21-lka tick_us=6000 worst (decision_at - VALIDATE entry) us=5848
+F-21-lka tick_us=8000 worst (decision_at - VALIDATE entry) us=7927
+F-21-lka tick_us=10000 worst (decision_at - VALIDATE entry) us=9848
