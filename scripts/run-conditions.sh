@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # scripts/run-conditions.sh: the plan 10.2 protocol, one block per call (A13 Task 6; P-A12-1: PILOT scale).
 #   scripts/run-conditions.sh --seed S --block K --trials-per-condition N --conditions LIST [--tele on|off]
-#                             [--tag TAG] [--plan-only | --check-only]
+#                             [--tag TAG] [--plan-only | --check-only] [--no-repeat]
 #   scripts/run-conditions.sh --thermal-idle [--tag TAG]     host thermal idle-delta check over one run length
 # Host turbo OFF (P-A12-2, PROMPT 21): every block is REFUSED (exit 3) unless intel_pstate/no_turbo reads 1
 # (scripts/host-turbo.py check; the USER sets it with sudo, it does not persist across reboots); it is re-checked
@@ -13,7 +13,8 @@
 # ONCE (directory suffix -a2); the block STOPS (exit 1) when it has 3 INVALID trials or a slot is invalid twice
 # (decision: scripts/lib/trial_policy.py over <raw block>/attempts.jsonl). Pinning is re-verified after every trial
 # (lost = INVALID). Smoke-test hook: BALLAST_FORCE_INVALID=NN:A[,NN:A...] marks slot NN attempt A invalid before the
-# harness starts; honoured only with a --tag starting with "smoke" and recorded in trial.json.
+# harness starts; honoured only with a --tag starting with "smoke" and recorded in trial.json. --no-repeat: an INVALID
+# trial STOPS the block at once (no repeat; used for the C0 validation trial, PROMPT 21 addendum).
 # Thermal gate (permanent, user decision 2026-12-06): before EVERY trial scripts/thermal-gate.py waits (poll, bounded)
 # until the host package temperature is <= config/a13.json thermal_gate.t_gate_c; a bound overrun ABORTS THE BLOCK
 # (exit 8) and prints the lowest temperature and the T_gate evidence. The throttle rule is unchanged. The gate result,
@@ -48,10 +49,10 @@ source scripts/lib/keephot.sh
 source scripts/lib/a7ctr.sh
 A7_PREFIX="ballast-a13-"
 cfg() { python3 -c "import json; v=json.load(open('${CFG}'))$1; print(' '.join(map(str, v)) if isinstance(v, list) else v)"; }
-usage() { echo "usage: $0 --seed S --block K --trials-per-condition N --conditions LIST [--tele on|off] [--tag TAG] [--plan-only | --check-only] | --thermal-idle [--tag TAG]" >&2; exit 2; }
+usage() { echo "usage: $0 --seed S --block K --trials-per-condition N --conditions LIST [--tele on|off] [--tag TAG] [--plan-only | --check-only] [--no-repeat] | --thermal-idle [--tag TAG]" >&2; exit 2; }
 tssh() { local s="$1"; shift; timeout "${s}" "${T}" ssh root "$@"; }
 
-SEED="" BLOCK="" NPER="" CONDS="" TELE_DEF="" TAG=a13 PLAN=0 IDLE=0 CHECK=0
+SEED="" BLOCK="" NPER="" CONDS="" TELE_DEF="" TAG=a13 PLAN=0 IDLE=0 CHECK=0 NOREP=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --seed) SEED="${2:-}"; shift 2 ;;
@@ -62,6 +63,7 @@ while [ $# -gt 0 ]; do
     --tag) TAG="${2:-}"; shift 2 ;;
     --plan-only) PLAN=1; shift ;;
     --check-only) CHECK=1; shift ;;
+    --no-repeat) NOREP=1; shift ;;
     --thermal-idle) IDLE=1; shift ;;
     *) usage ;;
   esac
@@ -377,6 +379,7 @@ json.dump(t, open(d + "/trial.json", "w"), indent=1)
 PY
   echo "{\"slot\": ${N}, \"attempt\": ${ATT}, \"valid\": $([ -z "${REASON}" ] && echo true || echo false), \"dir\": \"$(basename "${TDIR}")\"}" >> "${RAWB}/attempts.jsonl"
   POL="$(python3 scripts/lib/trial_policy.py "${RAWB}/attempts.jsonl")" || { echo "STOP: trial policy error (${RAWB}/attempts.jsonl)"; exit 1; }
+  [ "${NOREP}" = 1 ] && [ "${POL%% *}" = repeat ] && POL="stop --no-repeat: an INVALID trial stops the block (policy would have said: ${POL})"
   case "${POL%% *}" in
     next) echo "trial ${NN} ${COND} attempt ${ATT}: valid; raw ${TDIR}"; N=$((N + 1)); ATT=1 ;;
     repeat) echo "trial ${NN} ${COND} attempt ${ATT} INVALID (discarded, kept as evidence): ${REASON} (raw ${TDIR}); policy: ${POL}"; ATT=$((ATT + 1)) ;;
