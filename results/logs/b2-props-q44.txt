@@ -1,0 +1,55 @@
+# b2-props-q44: PROMPT 19-D S4, property tests after B2-11 (HEAD 64bd18f). Evidence class E-H (host, simulated clock, not a QNX measurement).
+## /usr/bin/time make --no-print-directory props   (test_props 1..100 strict, 1..20 ASan+UBSan)
+build/host/sim/test_props 1..100
+test_props: seeds 1..100 (E-H, simulated clock, not a QNX measurement)
+  runs: campaign seeds=1..100 plain (A0) and adversarial (A) + named scenarios x first 10 seeds (B), x 2 policies: runs=1380 crashed=90 steps=2868275 time_limit=0
+  failing runs per property: P-1=0 P-1_pass_with_unknown=31 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0
+  ends: COMMITTED=316 REJECTED=144 ROLLED_BACK=799 ATTENTION=31
+  oracle checks: promote=636 commit=316 fail_closed=223 forward_effects=4252 reports=1675
+  adversarial injections: dup=784 late=540 stale=28537 delayed=228239 mode_flip=1011 unknown=2121 null_steps=70410 jd_dup=2514 null_calls=211230
+  P-7 runs=400 prefix_identical=400 journal_prefix=400 recovery_input_pure=400 fail_closed=228 terminal_same=172 commit_lost_by_design=52 bad=0
+  P-9 sweep runs=800 committed=800
+test_props: 19 tests, 0 failed (46 checks, 0 failed)
+build/host/sim-san/test_props 1..20
+test_props: seeds 1..20 (E-H, simulated clock, not a QNX measurement)
+  runs: campaign seeds=1..20 plain (A0) and adversarial (A) + named scenarios x first 10 seeds (B), x 2 policies: runs=1060 crashed=80 steps=2493370 time_limit=0
+  failing runs per property: P-1=0 P-1_pass_with_unknown=31 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0
+  ends: COMMITTED=267 REJECTED=76 ROLLED_BACK=606 ATTENTION=31
+  oracle checks: promote=542 commit=267 fail_closed=193 forward_effects=3477 reports=1354
+  adversarial injections: dup=657 late=469 stale=22418 delayed=178915 mode_flip=833 unknown=1788 null_steps=58182 jd_dup=2161 null_calls=174546
+  P-7 runs=80 prefix_identical=80 journal_prefix=80 recovery_input_pure=80 fail_closed=46 terminal_same=34 commit_lost_by_design=13 bad=0
+  P-9 sweep runs=160 committed=160
+test_props: 19 tests, 0 failed (46 checks, 0 failed)
+wall=39.41s
+
+## /usr/bin/time make --no-print-directory props-long   (props-p8, then test_props 1..2000 strict)
+tests/scripts/props_p8_hashes.sh
+core B1 (55538aa): golden examples failed=0; test_core_golden.c sha256 ec6a7472258c53c6
+core B2-pre-Q42 (8582807): golden examples failed=0; test_core_golden.c sha256 ec6a7472258c53c6
+core HEAD (64bd18f): golden examples failed=0; test_core_golden.c sha256 ec6a7472258c53c6
+example | B1 | B2-pre-Q42 | HEAD | identical
+SPEC §14 example 1 | 3aaf5599350d4cad | 3aaf5599350d4cad | 3aaf5599350d4cad | yes
+SPEC §14 example 2 | 7df239d38a005b4c | 7df239d38a005b4c | 7df239d38a005b4c | yes
+SPEC §14 example 3 | 7061d8f4647e6b50 | 7061d8f4647e6b50 | 7061d8f4647e6b50 | yes
+# props-p8: PASS (no Q-42 exception needed: the B1 examples deliver their first candidate samples after the VALIDATE entry)
+build/host/sim/test_props 1..2000
+test_props: seeds 1..2000 (E-H, simulated clock, not a QNX measurement)
+  runs: campaign seeds=1..2000 plain (A0) and adversarial (A) + named scenarios x first 10 seeds (B), x 2 policies: runs=8980 crashed=573 steps=14527819 time_limit=0
+  failing runs per property: P-1=0 P-1_pass_with_unknown=170 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0
+  ends: COMMITTED=1144 REJECTED=2000 ROLLED_BACK=5093 ATTENTION=170
+  oracle checks: promote=2530 commit=1155 fail_closed=1113 forward_effects=20966 reports=9109
+  adversarial injections: dup=3582 late=1961 stale=190482 delayed=1534789 mode_flip=5792 unknown=11156 null_steps=399053 jd_dup=10230 null_calls=1197159
+  P-7 runs=8000 prefix_identical=8000 journal_prefix=8000 recovery_input_pure=8000 fail_closed=4166 terminal_same=3834 commit_lost_by_design=865 bad=0
+  P-9 sweep runs=16000 committed=16000
+test_props: 19 tests, 0 failed (46 checks, 0 failed)
+wall=59.14s
+
+## build/host/sim/test_props 1..20 and 21..100 (strict): where the 31 PASS_WITH_UNKNOWN runs of 1..100 come from
+test_props: seeds 1..20 (E-H, simulated clock, not a QNX measurement)
+  runs: campaign seeds=1..20 plain (A0) and adversarial (A) + named scenarios x first 10 seeds (B), x 2 policies: runs=1060 crashed=80 steps=2493370 time_limit=0
+  failing runs per property: P-1=0 P-1_pass_with_unknown=31 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0
+test_props: 19 tests, 0 failed (46 checks, 0 failed)
+test_props: seeds 21..100 (E-H, simulated clock, not a QNX measurement)
+  runs: campaign seeds=21..100 plain (A0) and adversarial (A) + named scenarios x first 10 seeds (B), x 2 policies: runs=1300 crashed=86 steps=2795714 time_limit=0
+  failing runs per property: P-1=0 P-1_pass_with_unknown=35 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0
+test_props: 19 tests, 0 failed (46 checks, 0 failed)

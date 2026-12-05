@@ -1,0 +1,40 @@
+# b2-verify-host-q44: PROMPT 19-D S4, make verify-host on a clean build after B2-11 (Q-44). Evidence class E-H (host, simulated clock).
+# Method (as B2 Task 10): git clone of the local repository at 64bd18f into a scratch directory (no build/ directory, no copied or uncommitted file);
+# there: /usr/bin/time -f '# wall-clock (time): %e s' make --no-print-directory verify-host. Full runner output:
+# verify-host: step 1 purity: PASS (5.2 s)
+# verify-host: step 2 spec-trace: PASS (0.9 s)
+# verify-host: step 3 lock-diff: PASS (0.1 s)
+# verify-host: step 4 personal-paths: PASS (0.1 s)
+# verify-host: step 5 unit-tests: PASS (81.2 s)
+# verify-host: step 6 parser-differential: PASS (10.6 s)
+# verify-host: step 7 journal: PASS (4.7 s)
+# verify-host: step 8 fuzz-quick: PASS (9.8 s)
+# verify-host: step 9 sim-determinism: PASS (5.1 s)
+# verify-host: step 10 scenarios: PASS (56.0 s)
+# verify-host: step 11 props: PASS (45.1 s)
+#   props seeds 1..100: failing runs per property: P-1=0 P-1_pass_with_unknown=31 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0
+#   props seeds 1..20: failing runs per property: P-1=0 P-1_pass_with_unknown=31 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0
+# verify-host: step 12 coverage: PASS (73.4 s)
+# verify-host: wall 292.2 s
+# verify-host: PASS
+# wall-clock (time): 292.20 s
+
+## step 12 coverage summary (build/host/verify/step12-coverage.log of that run)
+File 'core/src/actions.c' Lines executed:93.81% of 97
+File 'core/src/core.c' Lines executed:99.13% of 686
+File 'core/src/evidence.c' Lines executed:98.97% of 194
+File 'core/src/invariants.c' Lines executed:100.00% of 173
+File 'core/src/profile.c' Lines executed:100.00% of 59
+File 'core/src/rollback.c' Lines executed:100.00% of 142
+File 'core/src/trace.c' Lines executed:98.75% of 319
+File 'parse/src/journal.c' Lines executed:99.72% of 721
+File 'parse/src/manifest.c' Lines executed:98.70% of 385
+File 'sim/src/prng.c' Lines executed:100.00% of 29
+File 'sim/src/sim.c' Lines executed:96.70% of 1153
+module core: lines executed 1652 of 1670 (98.92%)
+module parse: lines executed 1099 of 1106 (99.37%)
+module sim: lines executed 1144 of 1182 (96.79%)
+# lines never executed: 63
+
+## the 38 never-executed sim/src/sim.c lines (scripts/coverage.sh, full listing, same clone; line numbers at 64bd18f)
+10 55 56 96 97 500 557 666 684 685 686 687 688 689 892 893 938 939 1030 1031 1292 1293 1294 1295 1296 1297 1298 1299 1313 1314 1407 1408 1540 1541 1558 1559 1594 1641 

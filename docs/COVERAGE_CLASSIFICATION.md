@@ -175,3 +175,38 @@ Line coverage shows that a line ran, not that its result was checked. The oracle
 named test. The counts are for the host build at `-O0`. They say nothing about the QNX build, about other optimisation
 levels, or about branch coverage, which is not reported here. Two public inputs have no specified result and are
 deliberately untested (SPEC_QUESTIONS Q-45).
+
+## 5. After Q-44 (B2-11, PROMPT 19-D)
+
+Step 12 of the clean `make verify-host` run after B2-11 (`results/logs/b2-verify-host-q44.txt`), pasted:
+
+```
+File 'core/src/actions.c' Lines executed:93.81% of 97
+File 'core/src/core.c' Lines executed:99.13% of 686
+File 'core/src/evidence.c' Lines executed:98.97% of 194
+File 'core/src/invariants.c' Lines executed:100.00% of 173
+File 'core/src/profile.c' Lines executed:100.00% of 59
+File 'core/src/rollback.c' Lines executed:100.00% of 142
+File 'core/src/trace.c' Lines executed:98.75% of 319
+File 'parse/src/journal.c' Lines executed:99.72% of 721
+File 'parse/src/manifest.c' Lines executed:98.70% of 385
+File 'sim/src/prng.c' Lines executed:100.00% of 29
+File 'sim/src/sim.c' Lines executed:96.70% of 1153
+module core: lines executed 1652 of 1670 (98.92%)
+module parse: lines executed 1099 of 1106 (99.37%)
+module sim: lines executed 1144 of 1182 (96.79%)
+# lines never executed: 63
+```
+
+`test_props 1..100` now exits 0 (P-1 FAIL = 0), so the §3 note that it exits 1 no longer applies. The core and parse
+lists of §1 are unchanged (the same 18 and 7 lines; `invariants.c` grew to 173 lines, all executed by the BI-11 tests
+of B2-11). `sim/src/sim.c` has 10 more lines never executed: 38 instead of 28. The 28 lines of §1 are still the only
+other ones. B2-11 shifted their numbers, and the full list at 64bd18f is in `results/logs/b2-verify-host-q44.txt`.
+The 10 lines were executed before B2-11 only by the output of the P-1 failures that Q-44 removed. Line numbers are
+those at 64bd18f.
+
+| File | Line | Code (function: snippet) | Class | Reason | Test |
+|---|---|---|---|---|---|
+| sim/src/sim.c | 1292–1299 | `invariants`: the `I <step> BI-<k> FAIL <reason>` trace line | DEFENSIVE | The report of the S-33 detector. It is reached only when an invariant FAILs, which is a core or SPEC defect. Before B2-11 the Q-44 BI-11 over-reports reached it. The detection itself is checked by `P1_neg_invariant_fail_or_null_violation_detected` and by `inv_bi11_world_terminal`, `BI11_neg_*` (core). | — |
+| sim/src/sim.c | 96, 97 | `sim_err_name`, `sim_model_name` | MISSING-TEST (open) | These are public name lookups (sim.h) with a specified result. Their only callers are the CLI and the failure printouts of `test_props` and `test_sim_scenarios`, and no run reaches those now. No test was added in PROMPT 19-D, a proportionality decision; the test is a proposal. | — (proposal: `API_pos_name_lookups`) |
+

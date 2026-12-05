@@ -233,10 +233,10 @@ Evidence class of everything in B2: **E-H (host)**. Every time in the simulator 
 - `scripts/coverage.sh` with `docs/COVERAGE_CLASSIFICATION.md`, and the B2 section of `docs/COVERAGE.md`.
 - `scripts/verify-host.sh`, with `docs/VERIFY.md` and `tests/scripts/test_verify_host.sh`. `make verify-host` runs the 12 ordered steps and stops at the first failure.
 
-**Result:** `make verify-host` on a clean build gives `# verify-host: FAIL 11 props` after steps 1–10 PASS. The cause is P-1 (BI-11), the open serious issue Q-44. The run is recorded in `results/logs/b2-verify-host.txt` and `docs/VERIFY.md`.
+**Result:** after the Q-44 decision and B2-11 (BI-11 observation-based, PASS_WITH_UNKNOWN reported apart), `make verify-host` on a clean build (a fresh clone at 64bd18f) gives `# verify-host: PASS`. All 12 steps pass. P-1 shows `P-1=0 P-1_pass_with_unknown=31` (seeds 1..100). The run is recorded in `results/logs/b2-verify-host-q44.txt` and `docs/VERIFY.md`. The earlier run (`# verify-host: FAIL 11 props`, before the decision) is in `results/logs/b2-verify-host.txt`.
 
 **Open after B2:**
-- Q-44 was decided in PROMPT 19-D (BI-11 observation-based; `docs/INVARIANTS.md`); the evaluator change and the re-run follow in the next commits.
+- Q-44 was decided in PROMPT 19-D (BI-11 observation-based; `docs/INVARIANTS.md`). B2-11 contains the evaluator and the reporting, and B2-12 the coverage and verify docs. A PASS_WITH_UNKNOWN is not a pass: BI-11 does not show that an UNCONFIRMED rollback item was resolved, and BI-11 does not judge the image or the container left behind (a proposal).
 - Deferred by decision: recovery (Q-39, step C), the vehicle-mode publisher (Q-40, step D), late confirmations journaled or a follow-up record (Q-41, Q-46 options (b), (c), step D), the CHECK precondition (P-B2-1 (b), step D), Q-45.
 - BI-7, BI-9, BI-10 and BI-12 stay NOT_EVALUABLE in the core (steps C, D, G).
 - Step D requirement from the window analysis: `(P − 1 µs) + J + C ≤ 5000 µs` for the supervisor's evaluation period (`docs/SIM_SPEC.md` S-38; `docs/PLAN_CHANGE_PROPOSALS.md`). It has to be measured on QNX.

@@ -42,6 +42,29 @@ Output before and after the Task 9 tests: `results/logs/b2-coverage.txt`. Branch
 | module parse | 1099 of 1106 (99.37%) | 7 |
 | module sim | 1149 of 1177 (97.62%) | 28 |
 
+After Q-44 (B2-11; step 12 of the clean `make verify-host` run, `results/logs/b2-verify-host-q44.txt`):
+
+| file | lines executed | lines never executed |
+|---|---|---|
+| `core/src/actions.c` | 93.81% of 97 | 6 |
+| `core/src/core.c` | 99.13% of 686 | 6 |
+| `core/src/evidence.c` | 98.97% of 194 | 2 |
+| `core/src/invariants.c` | 100.00% of 173 | 0 |
+| `core/src/profile.c` | 100.00% of 59 | 0 |
+| `core/src/rollback.c` | 100.00% of 142 | 0 |
+| `core/src/trace.c` | 98.75% of 319 | 4 |
+| `parse/src/journal.c` | 99.72% of 721 | 2 |
+| `parse/src/manifest.c` | 98.70% of 385 | 5 |
+| `sim/src/prng.c` | 100.00% of 29 | 0 |
+| `sim/src/sim.c` | 96.70% of 1153 | 38 |
+| module core | 1652 of 1670 (98.92%) | 18 |
+| module parse | 1099 of 1106 (99.37%) | 7 |
+| module sim | 1144 of 1182 (96.79%) | 38 |
+
+There are 10 more sim lines than in the table above. Before B2-11 only the output of the Q-44 P-1 failures executed
+them. 8 are DEFENSIVE (the invariant-FAIL trace line). 2 are MISSING-TEST, still open (`sim_err_name`,
+`sim_model_name`; a proposal). Both are classified in `docs/COVERAGE_CLASSIFICATION.md` §5.
+
 Every line never executed, including every line of the B1 list above, is classified in
 `docs/COVERAGE_CLASSIFICATION.md` as UNREACHABLE-BY-CONSTRUCTION (with a one-sentence argument), DEFENSIVE (kept), or
 MISSING-TEST. The 54 MISSING-TEST lines got their tests in Task 9 and are now executed. Two public inputs without a
