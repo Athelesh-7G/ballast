@@ -134,6 +134,62 @@ static void T68_neg_valid_arguments_ok(void)
     CK(core_step(&st, &e, 1, &o) == CORE_OK && st.step_count == 1);
     CK(core_config_valid(&c) == 1 && core_profiles_valid(1, &p) == 1 && core_manifest_valid(&st, &m) == 1);
 }
+/* Task 9 coverage (docs/COVERAGE_CLASSIFICATION.md): the remaining public paths of §12.8 */
+static void T68_pos_more_public_null_and_invalid_paths(void)
+{
+    core_trace_t t;
+    char buf[64];
+    uint32_t r = 0xFFu;
+    core_snapshot_t s;
+    core_world_t w;
+    CK(th_init_mirror() == CORE_OK);
+    /* a signal or function id outside the subscribed ones is an unsubscribed signal: UNKNOWN, never_published */
+    CK(core_signal_status(&T->st, CORE_SIG_FN, T->st.nfn, 1, &r) == CORE_UNKNOWN && r == CORE_R_NEVER_PUBLISHED);
+    r = 0xFFu;
+    CK(core_signal_status(&T->st, 1000u, 0, 1, &r) == CORE_UNKNOWN && r == CORE_R_NEVER_PUBLISHED);
+    /* a trace with no buffer (or no trace object) writes nothing and does not fault */
+    core_trace_begin(NULL, buf, sizeof buf);
+    core_trace_begin(&t, NULL, 0);
+    core_trace_init_line(&t, 0, 7, 1);
+    CK(t.len == 0);
+    /* the shortfall text with no buffer: length written 0 */
+    CK(core_shortfall_text(CORE_CAUSE_TIMEOUT, CORE_CAUSE_NONE, NULL, 0) == 0);
+    CK(core_shortfall_text(CORE_CAUSE_TIMEOUT, CORE_CAUSE_NONE, buf, 0) == 0);
+    /* BI-11 with an observed world but no state after the step: NOT_EVALUABLE, NO_STEP (§12.8 last row, §13) */
+    memset(&s, 0, sizeof s);
+    memset(&w, 0, sizeof w);
+    w.present = 1;
+    w.authoritative_prev = 1;
+    s.world = &w;
+    CK(core_invariant(11, &s, &r) == CORE_INV_NOT_EVALUABLE && r == CORE_IR_NO_STEP);
+    core_invariants_all(&s, NULL); /* no summary: nothing written, no fault */
+}
+static void T68_neg_in_range_signal_and_buffers_written(void)
+{
+    core_trace_t t;
+    char buf[64];
+    uint32_t r = 0xFFu;
+    core_snapshot_t s;
+    core_world_t w;
+    core_inv_summary_t sum;
+    CK(th_init_mirror() == CORE_OK);
+    CK(core_signal_status(&T->st, CORE_SIG_FN, 0, 1, &r) == CORE_UNKNOWN); /* in range: the normal evaluation */
+    core_trace_begin(&t, buf, sizeof buf);
+    core_trace_init_line(&t, 0, 7, 1);
+    CK(t.len > 0 && strncmp(buf, "EV 0 0 INIT tx=7 nfn=1", 22) == 0);
+    CK(core_shortfall_text(CORE_CAUSE_TIMEOUT, CORE_CAUSE_NONE, buf, sizeof buf) == strlen(buf) &&
+       strcmp(buf, "route_not_restored:timeout") == 0);
+    memset(&s, 0, sizeof s);
+    memset(&w, 0, sizeof w);
+    w.present = 1;
+    w.authoritative_prev = 1;
+    s.world = &w;
+    s.after = &T->st; /* IDLE: neither ROLLED_BACK nor ATTENTION, so BI-11 holds */
+    CK(core_invariant(11, &s, &r) == CORE_INV_PASS);
+    memset(&sum, 0xA5, sizeof sum);
+    core_invariants_all(&s, &sum);
+    CK(sum.result[11] == CORE_INV_PASS && sum.pass + sum.fail + sum.not_evaluable == 13u);
+}
 
 /* ---------------------------------------------------------------- D8: T-69 … T-76 */
 static void T69_pos_validate_mode_timeout_rolls_back(void)
@@ -821,6 +877,8 @@ static const th_case_t cases[] = {
     {"T67_pos_unknown_event_type_noted", T67_pos_unknown_event_type_noted},
     {"T67_neg_known_event_types_not_unexpected", T67_neg_known_event_types_not_unexpected},
     {"T68_pos_null_arguments_e_arg", T68_pos_null_arguments_e_arg},
+    {"T68_pos_more_public_null_and_invalid_paths", T68_pos_more_public_null_and_invalid_paths},
+    {"T68_neg_in_range_signal_and_buffers_written", T68_neg_in_range_signal_and_buffers_written},
     {"T68_neg_valid_arguments_ok", T68_neg_valid_arguments_ok},
     {"T69_pos_validate_mode_timeout_rolls_back", T69_pos_validate_mode_timeout_rolls_back},
     {"T69_neg_one_us_before_mode_timeout", T69_neg_one_us_before_mode_timeout},

@@ -513,6 +513,58 @@ static void M23_neg_tampered_struct_refused(void)
     CK(mf_recheck(&t, CPUS13) == MF_E_MODE);
     CK(mf_recheck(NULL, CPUS13) == MF_E_ARG);
 }
+/* ---- Task 9 coverage (docs/COVERAGE_CLASSIFICATION.md) ---- */
+/* M-5 / M-9 inside the cpu_affinity list: a leading zero, a fraction and a number above uint32 */
+static void M9_neg_cpu_list_number_errors(void)
+{
+    sub("[3]", "[03]");
+    ERR(MF_E_NUM, at("[03]") + 2);
+    sub("[3]", "[3.0]");
+    ERR(MF_E_NUM, at("[3.0]") + 2);
+    sub("[3]", "[4294967296]");
+    ERR(MF_E_NUM_RANGE, at("4294967296"));
+}
+/* M-22: a NULL output is refused */
+static void M22_neg_null_output(void)
+{
+    base();
+    CK(parse() == MF_OK);
+    CK(mf_to_core(&M, IDS, 3, NULL) == MF_E_ARG);
+}
+/* M-23: every string rule and every relation rule (M-15, M-4, M-5, M-16, M-19 … M-21) is re-checked */
+static void M23_neg_string_and_relation_rules_rechecked(void)
+{
+    mf_manifest_t t;
+    base();
+    CK(parse() == MF_OK);
+    t = M;
+    t.service[0] = '\0';
+    CK(mf_recheck(&t, CPUS13) == MF_E_EMPTY_STR);
+    t = M;
+    t.service[1] = (char)0xC3;
+    CK(mf_recheck(&t, CPUS13) == MF_E_NON_ASCII);
+    t = M;
+    t.service[1] = '\x01';
+    CK(mf_recheck(&t, CPUS13) == MF_E_CTRL);
+    t = M;
+    t.service[1] = '\\';
+    CK(mf_recheck(&t, CPUS13) == MF_E_ESCAPE);
+    t = M;
+    t.service[1] = '"';
+    CK(mf_recheck(&t, CPUS13) == MF_E_SYNTAX);
+    t = M;
+    t.path[0] = 'h';
+    CK(mf_recheck(&t, CPUS13) == MF_E_PATH);
+    t = M;
+    t.recheck_mask = 4u;
+    CK(mf_recheck(&t, CPUS13) == MF_E_RECHECK);
+    t = M;
+    strcpy(t.pkg_file, "x.tar"); /* a filled file with the sha256 placeholder */
+    CK(mf_recheck(&t, CPUS13) == MF_E_PACKAGE);
+    t = M;
+    strcpy(t.version_to, "2.0.0"); /* a migration release with both vehicle modes */
+    CK(mf_recheck(&t, CPUS13) == MF_E_MIGRATION);
+}
 static void names_and_classes(void)
 {
     CK(strcmp(mf_err_name(MF_OK), "MF_OK") == 0 && strcmp(mf_err_class(MF_OK), "accept") == 0);
@@ -568,6 +620,9 @@ static const th_case_t cases[] = {
     {"M22_neg_unknown_id_refused", M22_neg_unknown_id_refused},
     {"M23_pos_parsed_manifest_rechecks", M23_pos_parsed_manifest_rechecks},
     {"M23_neg_tampered_struct_refused", M23_neg_tampered_struct_refused},
+    {"M9_neg_cpu_list_number_errors", M9_neg_cpu_list_number_errors},
+    {"M22_neg_null_output", M22_neg_null_output},
+    {"M23_neg_string_and_relation_rules_rechecked", M23_neg_string_and_relation_rules_rechecked},
     {"names_and_classes", names_and_classes},
 };
 

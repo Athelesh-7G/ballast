@@ -1,0 +1,281 @@
+# b2-coverage: PROMPT 19 Task 9 line coverage (E-H, host gcc/gcov 13.3.0 -O0 --coverage); 2026-12-05T13:28:32Z
+# command: scripts/coverage.sh (make coverage); classification: docs/COVERAGE_CLASSIFICATION.md
+
+## BEFORE the Task 9 tests (same sources; scripts/coverage.sh output, sha256 a7dadaf5b69e4691)
+# coverage: gcov 13.3.0, gcc -O0 --coverage; counters accumulated over the runs above
+File 'core/src/actions.c' Lines executed:93.81% of 97
+File 'core/src/core.c' Lines executed:99.13% of 686
+File 'core/src/evidence.c' Lines executed:98.45% of 194
+File 'core/src/invariants.c' Lines executed:98.78% of 164
+File 'core/src/profile.c' Lines executed:100.00% of 59
+File 'core/src/rollback.c' Lines executed:100.00% of 142
+File 'core/src/trace.c' Lines executed:97.81% of 319
+File 'parse/src/journal.c' Lines executed:97.92% of 721
+File 'parse/src/manifest.c' Lines executed:95.84% of 385
+File 'sim/src/prng.c' Lines executed:100.00% of 29
+File 'sim/src/sim.c' Lines executed:95.47% of 1148
+module core: lines executed 1637 of 1661 (98.56%)
+module parse: lines executed 1075 of 1106 (97.20%)
+module sim: lines executed 1125 of 1177 (95.58%)
+# lines never executed: 107
+core/src/actions.c:18:        c->overflow = 1;
+core/src/actions.c:19:        a = &c->scratch;
+core/src/actions.c:85:        c->overflow = 1;
+core/src/actions.c:100:        c->overflow = 1;
+core/src/actions.c:101:        a = &s->actions[CORE_ACTION_MAX - 1]; /* never committed: the step fails with E_CAPACITY */
+core/src/actions.c:130:    return NULL;
+core/src/core.c:87:        return;
+core/src/core.c:576:            default:
+core/src/core.c:577:                break;
+core/src/core.c:846:            core_action_t t = c->eff[j];
+core/src/core.c:847:            c->eff[j] = c->eff[j - 1];
+core/src/core.c:848:            c->eff[j - 1] = t;
+core/src/evidence.c:13:    return NULL;
+core/src/evidence.c:22:    return NULL;
+core/src/evidence.c:87:        return 0;
+core/src/invariants.c:175:        return res(CORE_INV_NOT_EVALUABLE, CORE_IR_NO_STEP, r);
+core/src/invariants.c:236:        return;
+core/src/trace.c:57:            l->bad = 1;
+core/src/trace.c:58:            return;
+core/src/trace.c:83:        put_s(l, "-");
+core/src/trace.c:84:        put_u(l, (uint64_t)(-(v + 1)) + 1u);
+core/src/trace.c:131:        return;
+core/src/trace.c:152:        return;
+core/src/trace.c:300:        return 0;
+parse/src/journal.c:57:        return 0u;
+parse/src/journal.c:71:        return h;
+parse/src/journal.c:416:        return J_E_ARG;
+parse/src/journal.c:442:        return J_E_HEADER;
+parse/src/journal.c:490:        return J_E_ARG;
+parse/src/journal.c:492:        return J_E_DUP_HEADER; /* J-7 */
+parse/src/journal.c:495:        return e;
+parse/src/journal.c:516:        return J_E_ARG;
+parse/src/journal.c:518:        return J_E_NO_HEADER; /* J-6 */
+parse/src/journal.c:526:        return J_E_SEQ; /* J-15: 2^32 records; seq would repeat */
+parse/src/journal.c:529:        return e;
+parse/src/journal.c:545:        return;
+parse/src/journal.c:853:                out->open_overflow = 1;
+parse/src/journal.c:861:                    out->open[i] = out->open[i + 1u];
+parse/src/journal.c:898:        return J_E_ENUM; /* no aid left for a new action */
+parse/src/manifest.c:184:        return 0;
+parse/src/manifest.c:263:        return 0;
+parse/src/manifest.c:270:                return 0;
+parse/src/manifest.c:301:                    return 0;
+parse/src/manifest.c:346:        return 0;
+parse/src/manifest.c:422:                return 0;
+parse/src/manifest.c:499:        return MF_E_EMPTY_STR;
+parse/src/manifest.c:503:            return MF_E_NON_ASCII;
+parse/src/manifest.c:505:            return MF_E_CTRL;
+parse/src/manifest.c:507:            return MF_E_ESCAPE;
+parse/src/manifest.c:509:            return MF_E_SYNTAX;
+parse/src/manifest.c:528:                    return MF_E_PATH;
+parse/src/manifest.c:538:        return MF_E_RECHECK;
+parse/src/manifest.c:542:        return MF_E_PACKAGE;
+parse/src/manifest.c:544:        return MF_E_MIGRATION;
+parse/src/manifest.c:564:        return MF_E_ARG;
+sim/src/sim.c:10:        return 0;
+sim/src/sim.c:55:        ls(l, "-");
+sim/src/sim.c:56:        lu(l, (uint64_t)(-(v + 1)) + 1u);
+sim/src/sim.c:119:        return MF_E_ARG;
+sim/src/sim.c:318:        return 0;
+sim/src/sim.c:333:        c.point = SIM_CP_8;
+sim/src/sim.c:339:                return 0;
+sim/src/sim.c:359:        return;
+sim/src/sim.c:483:        t->overflow = 1;
+sim/src/sim.c:484:        return;
+sim/src/sim.c:491:static void fail(sim_t *s, uint32_t err)
+sim/src/sim.c:493:    if (s->res.err == SIM_OK)
+sim/src/sim.c:494:        s->res.err = err;
+sim/src/sim.c:495:}
+sim/src/sim.c:500:        fail(s, SIM_E_QUEUE);
+sim/src/sim.c:557:    default: ls(l, "?"); break;
+sim/src/sim.c:666:            return 0;
+sim/src/sim.c:684:        s->res.null_bad += bad;
+sim/src/sim.c:685:        l.n = 0;
+sim/src/sim.c:686:        ls(&l, "I ");
+sim/src/sim.c:687:        lu(&l, s->steps + 1u);
+sim/src/sim.c:688:        ls(&l, " NULL-ARG FAIL");
+sim/src/sim.c:689:        emit(s, &l);
+sim/src/sim.c:892:    default:
+sim/src/sim.c:893:        break;
+sim/src/sim.c:938:        fail(s, SIM_E_QUEUE);
+sim/src/sim.c:939:        return;
+sim/src/sim.c:1030:        fail(s, SIM_E_JOURNAL);
+sim/src/sim.c:1031:        return;
+sim/src/sim.c:1069:        return 0;
+sim/src/sim.c:1119:                end = J_HDR_LEN; /* the header itself was not synced */
+sim/src/sim.c:1313:        fail(s, SIM_E_CORE);
+sim/src/sim.c:1314:        return;
+sim/src/sim.c:1407:    default:
+sim/src/sim.c:1408:        break;
+sim/src/sim.c:1497:        if (res)
+sim/src/sim.c:1498:            res->err = SIM_E_ARG;
+sim/src/sim.c:1499:        if (trace && cap)
+sim/src/sim.c:1500:            trace[0] = '\0';
+sim/src/sim.c:1501:        return SIM_E_ARG;
+sim/src/sim.c:1536:        fail(s, SIM_E_CONFIG);
+sim/src/sim.c:1537:        goto out;
+sim/src/sim.c:1554:        fail(s, SIM_E_JOURNAL);
+sim/src/sim.c:1555:        goto out;
+sim/src/sim.c:1586:            fail(s, SIM_E_TRACE);
+sim/src/sim.c:1587:            break;
+sim/src/sim.c:1590:            break;
+sim/src/sim.c:1594:            if (!su->expect_limit)
+sim/src/sim.c:1595:                fail(s, SIM_E_LIMIT);
+sim/src/sim.c:1596:            break;
+sim/src/sim.c:1636:            fail(s, SIM_E_JCHECK);
+sim/src/sim.c:1646:        fail(s, SIM_E_TRACE);
+# coverage: done
+
+## AFTER the Task 9 tests (scripts/coverage.sh, exit 0)
+run test_core_b2: exit 0
+run test_core_evidence: exit 0
+run test_core_golden: exit 0
+run test_core_invariants: exit 0
+run test_core_misc: exit 0
+run test_core_rollback: exit 0
+run test_core_rows_a: exit 0
+run test_core_rows_b: exit 0
+run test_journal: exit 0
+run test_manifest: exit 0
+run test_prng: exit 0
+run test_props 1..100: exit 1
+run test_sim: exit 0
+run test_sim_scenarios: exit 0
+run fuzz-quick inputs: exit 0
+run manifest-differential: exit 0
+# coverage: gcov 13.3.0, gcc -O0 --coverage; counters accumulated over the runs above
+File 'core/src/actions.c' Lines executed:93.81% of 97
+File 'core/src/core.c' Lines executed:99.13% of 686
+File 'core/src/evidence.c' Lines executed:98.97% of 194
+File 'core/src/invariants.c' Lines executed:100.00% of 164
+File 'core/src/profile.c' Lines executed:100.00% of 59
+File 'core/src/rollback.c' Lines executed:100.00% of 142
+File 'core/src/trace.c' Lines executed:98.75% of 319
+File 'parse/src/journal.c' Lines executed:99.72% of 721
+File 'parse/src/manifest.c' Lines executed:98.70% of 385
+File 'sim/src/prng.c' Lines executed:100.00% of 29
+File 'sim/src/sim.c' Lines executed:97.56% of 1148
+module core: lines executed 1643 of 1661 (98.92%)
+module parse: lines executed 1099 of 1106 (99.37%)
+module sim: lines executed 1149 of 1177 (97.62%)
+# lines never executed: 53
+core/src/actions.c:18:        c->overflow = 1;
+core/src/actions.c:19:        a = &c->scratch;
+core/src/actions.c:85:        c->overflow = 1;
+core/src/actions.c:100:        c->overflow = 1;
+core/src/actions.c:101:        a = &s->actions[CORE_ACTION_MAX - 1]; /* never committed: the step fails with E_CAPACITY */
+core/src/actions.c:130:    return NULL;
+core/src/core.c:87:        return;
+core/src/core.c:576:            default:
+core/src/core.c:577:                break;
+core/src/core.c:846:            core_action_t t = c->eff[j];
+core/src/core.c:847:            c->eff[j] = c->eff[j - 1];
+core/src/core.c:848:            c->eff[j - 1] = t;
+core/src/evidence.c:22:    return NULL;
+core/src/evidence.c:87:        return 0;
+core/src/trace.c:57:            l->bad = 1;
+core/src/trace.c:58:            return;
+core/src/trace.c:83:        put_s(l, "-");
+core/src/trace.c:84:        put_u(l, (uint64_t)(-(v + 1)) + 1u);
+parse/src/journal.c:57:        return 0u;
+parse/src/journal.c:71:        return h;
+parse/src/manifest.c:184:        return 0;
+parse/src/manifest.c:263:        return 0;
+parse/src/manifest.c:270:                return 0;
+parse/src/manifest.c:346:        return 0;
+parse/src/manifest.c:422:                return 0;
+sim/src/sim.c:10:        return 0;
+sim/src/sim.c:55:        ls(l, "-");
+sim/src/sim.c:56:        lu(l, (uint64_t)(-(v + 1)) + 1u);
+sim/src/sim.c:500:        fail(s, SIM_E_QUEUE);
+sim/src/sim.c:557:    default: ls(l, "?"); break;
+sim/src/sim.c:666:            return 0;
+sim/src/sim.c:684:        s->res.null_bad += bad;
+sim/src/sim.c:685:        l.n = 0;
+sim/src/sim.c:686:        ls(&l, "I ");
+sim/src/sim.c:687:        lu(&l, s->steps + 1u);
+sim/src/sim.c:688:        ls(&l, " NULL-ARG FAIL");
+sim/src/sim.c:689:        emit(s, &l);
+sim/src/sim.c:892:    default:
+sim/src/sim.c:893:        break;
+sim/src/sim.c:938:        fail(s, SIM_E_QUEUE);
+sim/src/sim.c:939:        return;
+sim/src/sim.c:1030:        fail(s, SIM_E_JOURNAL);
+sim/src/sim.c:1031:        return;
+sim/src/sim.c:1313:        fail(s, SIM_E_CORE);
+sim/src/sim.c:1314:        return;
+sim/src/sim.c:1407:    default:
+sim/src/sim.c:1408:        break;
+sim/src/sim.c:1536:        fail(s, SIM_E_CONFIG);
+sim/src/sim.c:1537:        goto out;
+sim/src/sim.c:1554:        fail(s, SIM_E_JOURNAL);
+sim/src/sim.c:1555:        goto out;
+sim/src/sim.c:1590:            break;
+sim/src/sim.c:1636:            fail(s, SIM_E_JCHECK);
+# coverage: done
+
+real	0m45.992s
+user	0m45.444s
+sys	0m0.630s
+
+## strict and ASan+UBSan unit tests after adding the tests (make test-core test-parse test-sim; make test-core-san test-parse-san test-sim-san)
+san: test_core_rows_a: 67 tests, 0 failed (520 checks, 0 failed)
+san: test_core_rows_b: 66 tests, 0 failed (873 checks, 0 failed)
+san: test_core_evidence: 25 tests, 0 failed (489 checks, 0 failed)
+san: test_core_rollback: 101 tests, 0 failed (1157 checks, 0 failed)
+san: test_core_misc: 44 tests, 0 failed (545 checks, 0 failed)
+san: test_core_golden: 4 tests, 0 failed (367 checks, 0 failed)
+san: test_core_invariants: 15 tests, 0 failed (449 checks, 0 failed)
+san: test_core_b2: 56 tests, 0 failed (635 checks, 0 failed)
+san: test_manifest: 50 tests, 0 failed (270 checks, 0 failed)
+san: test_journal: 67 tests, 0 failed (463 checks, 0 failed)
+san: test_prng: 6 tests, 0 failed (47 checks, 0 failed)
+san: test_sim: 51 tests, 0 failed (10346 checks, 0 failed)
+san: test_sim_scenarios: 54 tests, 0 failed (35100 checks, 0 failed)
+strict: test_core_rows_a: 67 tests, 0 failed (520 checks, 0 failed)
+strict: test_core_rows_b: 66 tests, 0 failed (873 checks, 0 failed)
+strict: test_core_evidence: 25 tests, 0 failed (489 checks, 0 failed)
+strict: test_core_rollback: 101 tests, 0 failed (1157 checks, 0 failed)
+strict: test_core_misc: 44 tests, 0 failed (545 checks, 0 failed)
+strict: test_core_golden: 4 tests, 0 failed (367 checks, 0 failed)
+strict: test_core_invariants: 15 tests, 0 failed (449 checks, 0 failed)
+strict: test_core_b2: 56 tests, 0 failed (635 checks, 0 failed)
+strict: test_manifest: 50 tests, 0 failed (270 checks, 0 failed)
+strict: test_journal: 67 tests, 0 failed (463 checks, 0 failed)
+strict: test_prng: 6 tests, 0 failed (47 checks, 0 failed)
+strict: test_sim: 51 tests, 0 failed (10349 checks, 0 failed)
+strict: test_sim_scenarios: 54 tests, 0 failed (35100 checks, 0 failed)
+
+## longest line of the golden traces (classification of trace.c:57-58)
+max line length 175 sim/golden/sc10-seed1-full.trace
+
+## per-binary attribution of the B1 rows (counters cleared, one binary run alone; gcov -t count per line)
+test_core_b2 core/src/core.c:935 #####
+test_core_b2 core/src/core.c:946 2
+test_core_b2 core/src/core.c:960 #####
+test_core_b2 core/src/evidence.c:13 2
+test_core_b2 core/src/evidence.c:97 1
+test_core_b2 core/src/invariants.c:175 1
+test_core_b2 core/src/invariants.c:236 1
+test_core_b2 core/src/profile.c:17 1
+test_core_b2 core/src/profile.c:50 2
+test_core_b2 core/src/trace.c:131 1
+test_core_b2 core/src/trace.c:152 1
+test_core_b2 core/src/trace.c:300 2
+test_core_b2 core/src/trace.c:406 3
+test_core_b2 core/src/trace.c:411 1
+test_sim core/src/core.c:935 39
+test_sim core/src/core.c:946 #####
+test_sim core/src/core.c:960 130816
+test_sim core/src/evidence.c:13 #####
+test_sim core/src/evidence.c:97 #####
+test_sim core/src/invariants.c:175 #####
+test_sim core/src/invariants.c:236 #####
+test_sim core/src/profile.c:17 #####
+test_sim core/src/profile.c:50 #####
+test_sim core/src/trace.c:131 #####
+test_sim core/src/trace.c:152 #####
+test_sim core/src/trace.c:300 #####
+test_sim core/src/trace.c:406 #####
+test_sim core/src/trace.c:411 #####

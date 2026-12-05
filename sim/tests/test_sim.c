@@ -551,6 +551,128 @@ static void S29_neg_unknown_scenario_id(void)
     CK(sim_scenario(NULL, &su) == 0);
 }
 
+/* ---------------------------------------------------------------- Task 9 coverage (docs/COVERAGE_CLASSIFICATION.md) */
+/* sim_run refuses a NULL or invalid argument with SIM_E_ARG and an empty trace (sim.h SIM_E_ARG) */
+static void API_neg_null_or_invalid_run_arguments_refused(void)
+{
+    sim_setup_t su, bad;
+    CK(load_manifests() && sim_scenario("1", &su));
+    TR[0] = 'x';
+    R.err = SIM_OK;
+    CK(sim_run(NULL, "1", &su, MAN, 1, CORE_POLICY_FULL, TR, sizeof TR, &R) == SIM_E_ARG);
+    CK(R.err == SIM_E_ARG && TR[0] == '\0');
+    CK(sim_run(&SIM, NULL, &su, MAN, 1, CORE_POLICY_FULL, TR, sizeof TR, &R) == SIM_E_ARG);
+    CK(sim_run(&SIM, "1", NULL, MAN, 1, CORE_POLICY_FULL, TR, sizeof TR, &R) == SIM_E_ARG);
+    CK(sim_run(&SIM, "1", &su, NULL, 1, CORE_POLICY_FULL, TR, sizeof TR, &R) == SIM_E_ARG);
+    CK(sim_run(&SIM, "1", &su, MAN, 1, CORE_POLICY_FULL, NULL, sizeof TR, &R) == SIM_E_ARG);
+    CK(sim_run(&SIM, "1", &su, MAN, 1, CORE_POLICY_FULL, TR, 1, &R) == SIM_E_ARG);
+    CK(sim_run(&SIM, "1", &su, MAN, 1, CORE_POLICY_FULL, TR, sizeof TR, NULL) == SIM_E_ARG);
+    CK(sim_run(&SIM, "1", &su, MAN, 1, CORE_POLICY_READINESS_ONLY + 1u, TR, sizeof TR, &R) == SIM_E_ARG);
+    bad = su;
+    bad.pset = SIM_PS_COUNT;
+    CK(sim_run(&SIM, "1", &bad, MAN, 1, CORE_POLICY_FULL, TR, sizeof TR, &R) == SIM_E_ARG);
+    bad = su;
+    bad.nfault = SIM_FAULT_MAX + 1u;
+    CK(sim_run(&SIM, "1", &bad, MAN, 1, CORE_POLICY_FULL, TR, sizeof TR, &R) == SIM_E_ARG);
+    bad = su;
+    bad.adv = SIM_ADV_ALL + 1u;
+    CK(sim_run(&SIM, "1", &bad, MAN, 1, CORE_POLICY_FULL, TR, sizeof TR, &R) == SIM_E_ARG);
+    CK(sim_load_manifest((const uint8_t *)"{}", 2, NULL) == MF_E_ARG);
+    CK(sim_crash_parse(NULL, "kill", &su.crash) == 0 && sim_crash_parse("CP-6", NULL, &su.crash) == 0 &&
+       sim_crash_parse("CP-6", "kill", NULL) == 0);
+    sim_campaign_setup(1, 0, NULL); /* no setup: nothing written, no fault */
+    {
+        uint32_t st = 99, nrec = 99;
+        static const core_jrec_t jr0;
+        static const uint32_t js0;
+        CK(sim_journal_check(NULL, 0, &jr0, &js0, 0, 1, 0, &st, &nrec) == 0 && st == J_ST_WALKING && nrec == 0);
+        CK(sim_journal_check((const uint8_t *)"x", 1, NULL, &js0, 0, 1, 0, &st, &nrec) == 0);
+        CK(sim_journal_check((const uint8_t *)"x", 1, &jr0, NULL, 0, 1, 0, &st, &nrec) == 0);
+    }
+}
+static void API_pos_valid_run_arguments_accepted(void)
+{
+    CK(run("1", 1, CORE_POLICY_FULL, TR, &R) && R.err == SIM_OK && TR[0] == '#');
+}
+/* S-30: reaching the time or step limit is an error unless the setup expects it */
+static void S30_neg_limit_is_an_error_unless_expected(void)
+{
+    sim_setup_t su;
+    CK(sim_scenario("1", &su));
+    su.limit_us = 100000; /* 100 ms: before any terminal state */
+    CK(load_manifests() && sim_run(&SIM, "1", &su, MAN, 1, CORE_POLICY_FULL, TR, sizeof TR, &R) == SIM_E_LIMIT);
+    CK(R.err == SIM_E_LIMIT);
+    CK(sim_scenario("1", &su));
+    su.max_steps = 5;
+    CK(sim_run(&SIM, "1", &su, MAN, 1, CORE_POLICY_FULL, TR, sizeof TR, &R) == SIM_E_LIMIT && R.steps == 5u);
+}
+static void S30_pos_expected_limit_ends_the_run_ok(void)
+{
+    sim_setup_t su;
+    CK(sim_scenario("1", &su));
+    su.limit_us = 100000;
+    su.expect_limit = 1;
+    CK(run_setup("1", &su, 1, TR, &R) && R.err == SIM_OK && R.now_us <= 100000);
+    CK(R.state != CORE_COMMITTED && R.state != CORE_ROLLED_BACK && R.state != CORE_ATTENTION);
+}
+/* sim.h SIM_E_TRACE: a trace buffer that is too small stops the run with an error, the buffer NUL-terminated */
+static void API_neg_trace_buffer_too_small_is_an_error(void)
+{
+    sim_setup_t su;
+    size_t full;
+    CK(run("1", 1, CORE_POLICY_FULL, TR, &R));
+    full = strlen(TR);
+    CK(sim_scenario("1", &su));
+    CK(sim_run(&SIM, "1", &su, MAN, 1, CORE_POLICY_FULL, TR2, 256, &R2) == SIM_E_TRACE && R2.err == SIM_E_TRACE);
+    CK(strlen(TR2) < 256u);
+    /* one byte short of the full trace and its NUL: only the last footer line is lost */
+    CK(sim_run(&SIM, "1", &su, MAN, 1, CORE_POLICY_FULL, TR2, full, &R2) == SIM_E_TRACE);
+    CK(strlen(TR2) < full && strncmp(TR, TR2, strlen(TR2)) == 0);
+}
+static void API_pos_exact_trace_buffer_is_enough(void)
+{
+    sim_setup_t su;
+    size_t full;
+    CK(run("1", 1, CORE_POLICY_FULL, TR, &R));
+    full = strlen(TR);
+    CK(sim_scenario("1", &su));
+    CK(sim_run(&SIM, "1", &su, MAN, 1, CORE_POLICY_FULL, TR2, full + 1u, &R2) == SIM_OK && strcmp(TR, TR2) == 0);
+}
+/* S-31: CP-8 is a crash point; a step number with a non-digit or one too large is refused */
+static void S31_pos_cp8_and_large_step(void)
+{
+    sim_crash_t c;
+    CK(sim_crash_parse("CP-8", "power", &c) == 1 && c.point == SIM_CP_8 && c.power == 1);
+    CK(sim_crash_parse("step:100000000000", "kill", &c) == 1 && c.step == UINT64_C(100000000000));
+}
+static void S31_neg_malformed_step_refused(void)
+{
+    sim_crash_t c;
+    CK(sim_crash_parse("step:12a", "kill", &c) == 0);
+    CK(sim_crash_parse("step:-1", "kill", &c) == 0);
+    CK(sim_crash_parse("step:1000000000000000", "kill", &c) == 0);
+}
+/* S-20: a power loss at every early step (before and while the journal header is synced) still reads back as a
+ * prefix of the run's records (the S-19 check with power = 1 passes; SIM_E_JCHECK otherwise) */
+static void S20_pos_early_power_crash_reads_back_as_a_prefix(void)
+{
+    sim_setup_t su;
+    uint64_t seed;
+    uint32_t st, ok = 0, n = 0;
+    char p[32];
+    for (seed = 1; seed <= 20; seed++)
+        for (st = 2; st <= 8; st++) {
+            CK(sim_scenario("1", &su));
+            snprintf(p, sizeof p, "step:%u", st);
+            CK(sim_crash_parse(p, "power", &su.crash));
+            n++;
+            ok += run_setup("1", &su, seed, TR, &R) && R.crashed == 1 &&
+                  (R.jstatus == J_ST_TORN || R.jstatus == J_ST_CLEAN || R.jstatus == J_ST_EMPTY ||
+                   R.jstatus == J_ST_NO_HEADER);
+        }
+    CK(ok == n);
+}
+
 /* ---------------------------------------------------------------- S-37 sweep mode, S-38 tick parameter */
 static long long st_step(const char *tr, const char *from_to)
 {
@@ -792,6 +914,15 @@ static const th_case_t cases[] = {
     {"S29_neg_a_bad_manifest_is_refused", S29_neg_a_bad_manifest_is_refused},
     {"S29_pos_scenario_ids_known", S29_pos_scenario_ids_known},
     {"S29_neg_unknown_scenario_id", S29_neg_unknown_scenario_id},
+    {"API_neg_null_or_invalid_run_arguments_refused", API_neg_null_or_invalid_run_arguments_refused},
+    {"API_pos_valid_run_arguments_accepted", API_pos_valid_run_arguments_accepted},
+    {"S30_neg_limit_is_an_error_unless_expected", S30_neg_limit_is_an_error_unless_expected},
+    {"S30_pos_expected_limit_ends_the_run_ok", S30_pos_expected_limit_ends_the_run_ok},
+    {"API_neg_trace_buffer_too_small_is_an_error", API_neg_trace_buffer_too_small_is_an_error},
+    {"API_pos_exact_trace_buffer_is_enough", API_pos_exact_trace_buffer_is_enough},
+    {"S31_pos_cp8_and_large_step", S31_pos_cp8_and_large_step},
+    {"S31_neg_malformed_step_refused", S31_neg_malformed_step_refused},
+    {"S20_pos_early_power_crash_reads_back_as_a_prefix", S20_pos_early_power_crash_reads_back_as_a_prefix},
 };
 
 int main(void) { return th_run("test_sim", cases, sizeof cases / sizeof cases[0]); }

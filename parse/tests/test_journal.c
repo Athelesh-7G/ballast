@@ -1292,6 +1292,140 @@ static void J29_neg_q39_no_action_when_terminal_or_no_tx(void)
     CK(j_q39_default(NULL, &q) == J_E_ARG && j_q39_default(&v, NULL) == J_E_ARG);
 }
 
+/* ================= Task 9 coverage (docs/COVERAGE_CLASSIFICATION.md): writer refusals, open list, aid space ===== */
+static int wr_same(const j_writer_t *a, const j_writer_t *b)
+{
+    return a->started == b->started && a->nfn == b->nfn && a->next_seq == b->next_seq && a->prev_crc == b->prev_crc &&
+           a->last_txid == b->last_txid && a->last_rec == b->last_rec && a->nrec == b->nrec &&
+           a->last_ts == b->last_ts && memcmp(a->last_boot, b->last_boot, J_BOOT_ID_LEN) == 0;
+}
+static j_header_t hdr1(void)
+{
+    j_header_t h;
+    memset(&h, 0, sizeof h);
+    h.policy_mode = CORE_POLICY_FULL;
+    h.nfn = 1;
+    h.config_digest = UINT64_C(0x1122334455667788);
+    return h;
+}
+/* J-6 on the writer side: an entry before the header is refused, nothing written, the writer unchanged */
+static void J6_neg_writer_refuses_entry_before_header(void)
+{
+    j_writer_t w, keep;
+    uint8_t out[256];
+    size_t n = 7;
+    core_jrec_t j = j_intent(CORE_K_IMPORT, 1);
+    j.txid = 7;
+    j.rec = 1;
+    j_writer_init(&w);
+    keep = w;
+    CK(j_writer_entry(&w, &j, CORE_IMPORT, BA, 10, out, sizeof out, &n) == J_E_NO_HEADER && n == 0);
+    CK(wr_same(&w, &keep));
+}
+/* J-7 on the writer side: a second header is refused, nothing written, the writer unchanged */
+static void J7_neg_writer_refuses_second_header(void)
+{
+    j_header_t h = hdr1();
+    j_writer_t keep;
+    uint8_t out[256];
+    size_t n = 7;
+    jb_hdr(&XJ, CORE_POLICY_FULL, 1, BA, 100);
+    NEED(XJ.ok);
+    keep = XJ.w;
+    CK(j_writer_header(&XJ.w, &h, BA, 200, out, sizeof out, &n) == J_E_DUP_HEADER && n == 0);
+    CK(wr_same(&XJ.w, &keep));
+}
+/* J-15 on the writer side: after 2^32 - 1 entries the sequence number would repeat; the writer refuses */
+static void J15_neg_writer_refuses_seq_wrap(void)
+{
+    core_jrec_t j = j_done(CORE_K_IMPORT, 1, CORE_RES_OK, 0);
+    j_writer_t keep;
+    uint8_t out[256];
+    size_t n = 7;
+    jb_hdr(&XJ, CORE_POLICY_FULL, 1, BA, 100);
+    NEED(XJ.ok);
+    XJ.w.next_seq = 0xFFFFFFFFu; /* the public writer state after 2^32 - 2 entries */
+    jb_add(&XJ, j_intent(CORE_K_IMPORT, 1), CORE_IMPORT, BA, 200);
+    NEED(XJ.ok);
+    CK(XJ.w.next_seq == 0u);
+    j.txid = 7;
+    j.rec = 2;
+    keep = XJ.w;
+    CK(j_writer_entry(&XJ.w, &j, CORE_STAGE, BA, 300, out, sizeof out, &n) == J_E_SEQ && n == 0);
+    CK(wr_same(&XJ.w, &keep));
+}
+/* J-25: NULL arguments and encoder refusals pass through the writer; nothing written, the writer unchanged */
+static void J25_neg_null_arguments_and_encoder_refusals(void)
+{
+    j_header_t h = hdr1();
+    j_writer_t w, keep;
+    uint8_t out[256];
+    size_t n = 7;
+    uint32_t c = 0, seq;
+    core_jrec_t j = j_intent(CORE_K_IMPORT, 1);
+    j.txid = 7;
+    j.rec = 1;
+    CK(j_encode_header(NULL, BA, 0, out, sizeof out, &n, &c) == J_E_ARG && n == 0);
+    CK(j_encode_header(&h, NULL, 0, out, sizeof out, &n, &c) == J_E_ARG);
+    CK(j_encode_header(&h, BA, 0, NULL, sizeof out, &n, &c) == J_E_ARG);
+    CK(j_encode_header(&h, BA, 0, out, sizeof out, NULL, &c) == J_E_ARG);
+    n = 7;
+    CK(j_encode_entry(&j, CORE_IMPORT, CORE_FN_MAX + 1u, 1, 0, BA, 0, out, sizeof out, &n, &c) == J_E_HEADER && n == 0);
+    j_writer_init(&w);
+    n = 7;
+    CK(j_writer_header(NULL, &h, BA, 0, out, sizeof out, &n) == J_E_ARG && n == 0);
+    keep = w;
+    CK(j_writer_header(&w, &h, BA, -1, out, sizeof out, &n) == J_E_TS && n == 0 && wr_same(&w, &keep));
+    CK(j_writer_header(&w, &h, BA, 0, out, sizeof out, &n) == J_OK && n == J_HDR_LEN && w.started);
+    CK(j_writer_entry(NULL, &j, CORE_IMPORT, BA, 10, out, sizeof out, &n) == J_E_ARG && n == 0);
+    CK(j_writer_entry(&w, NULL, CORE_IMPORT, BA, 10, out, sizeof out, &n) == J_E_ARG);
+    CK(j_writer_entry(&w, &j, CORE_IMPORT, NULL, 10, out, sizeof out, &n) == J_E_ARG);
+    keep = w;
+    seq = w.next_seq;
+    CK(j_writer_entry(&w, &j, CORE_IMPORT, BA, 10, out, 8, &n) == J_E_CAP && n == 0 && wr_same(&w, &keep));
+    CK(j_writer_entry(&w, &j, CORE_IMPORT, BA, 10, out, sizeof out, &n) == J_OK && n >= J_REC_MIN &&
+       w.next_seq == seq + 1u);
+    j_reader_init(NULL, out, n); /* no reader: nothing written, no fault */
+}
+/* J-28: a DONE closes its own INTENT wherever it is in the open list; more than J_OPEN_MAX open sets the flag */
+static void J28_pos_open_list_closes_any_entry_and_reports_overflow(void)
+{
+    j_recovery_t v;
+    uint32_t k;
+    jb_hdr(&XJ, CORE_POLICY_FULL, 1, BA, 100);
+    jb_add(&XJ, j_intent(CORE_K_IMPORT, 1), CORE_IMPORT, BA, 200);
+    jb_add(&XJ, j_intent(CORE_K_STAGE, 2), CORE_STAGE, BA, 300);
+    jb_add(&XJ, j_done(CORE_K_IMPORT, 1, CORE_RES_OK, 0), CORE_STAGE, BA, 400); /* closes the first entry */
+    NEED(XJ.ok);
+    CK(j_recovery_input(XJ.b, XJ.len, BA, &v) == J_OK && v.n_open == 1 && !v.open_overflow);
+    CK(v.open[0].kind == CORE_K_STAGE && v.open[0].aid == 2);
+    for (k = 0; k < J_OPEN_MAX; k++)
+        jb_add(&XJ, j_intent(CORE_K_START, 10 + k), CORE_START, BA, 500 + k);
+    NEED(XJ.ok);
+    CK(j_recovery_input(XJ.b, XJ.len, BA, &v) == J_OK && v.n_open == J_OPEN_MAX && v.open_overflow == 1);
+    CK(v.open[0].kind == CORE_K_STAGE && v.open[J_OPEN_MAX - 1].aid == 10 + J_OPEN_MAX - 2);
+}
+static void J28_neg_exactly_j_open_max_open_no_overflow(void)
+{
+    j_recovery_t v;
+    uint32_t k;
+    jb_hdr(&XJ, CORE_POLICY_FULL, 1, BA, 100);
+    for (k = 0; k < J_OPEN_MAX; k++)
+        jb_add(&XJ, j_intent(CORE_K_START, 10 + k), CORE_START, BA, 500 + k);
+    NEED(XJ.ok);
+    CK(j_recovery_input(XJ.b, XJ.len, BA, &v) == J_OK && v.n_open == J_OPEN_MAX && v.open_overflow == 0);
+}
+/* J-29: no aid is left for a new action when the journal already used 0xFFFFFFFF */
+static void J29_neg_q39_no_aid_left(void)
+{
+    j_recovery_t v;
+    j_q39_t q;
+    rec_journal(&XJ, 0);
+    NEED(XJ.ok && j_recovery_input(XJ.b, XJ.len, BA, &v) == J_OK);
+    v.max_aid = 0xFFFFFFFFu;
+    CK(j_q39_default(&v, &q) == J_E_ENUM && !q.act && !q.restore && !q.stop);
+}
+
 /* ================= extra: every slot layout round-trips; names complete ================= */
 static void round_trip_every_layout(void)
 {
@@ -1411,6 +1545,13 @@ static const th_case_t cases[] = {
     {"J29_neg_q39_no_action_when_terminal_or_no_tx", J29_neg_q39_no_action_when_terminal_or_no_tx},
     {"round_trip_every_layout", round_trip_every_layout},
     {"names_complete", names_complete},
+    {"J6_neg_writer_refuses_entry_before_header", J6_neg_writer_refuses_entry_before_header},
+    {"J7_neg_writer_refuses_second_header", J7_neg_writer_refuses_second_header},
+    {"J15_neg_writer_refuses_seq_wrap", J15_neg_writer_refuses_seq_wrap},
+    {"J25_neg_null_arguments_and_encoder_refusals", J25_neg_null_arguments_and_encoder_refusals},
+    {"J28_pos_open_list_closes_any_entry_and_reports_overflow", J28_pos_open_list_closes_any_entry_and_reports_overflow},
+    {"J28_neg_exactly_j_open_max_open_no_overflow", J28_neg_exactly_j_open_max_open_no_overflow},
+    {"J29_neg_q39_no_aid_left", J29_neg_q39_no_aid_left},
 };
 
 int main(void) { return th_run("test_journal", cases, sizeof cases / sizeof cases[0]); }

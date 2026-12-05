@@ -57,7 +57,7 @@ FUZZ_LINK := $(SIM_SRC) $(PARSE_SRC) $(CORE_SRC)
 
 .PHONY: build-host verify-host host-artifacts build-qnx clean-host build-core test-core test-core-san \
         check-core-purity check-spec-trace build-parse test-parse test-parse-san build-sim test-sim test-sim-san \
-        build-fuzz fuzz-quick fuzz-long sim-manifests-check sim-determinism sim-sweep sim-golden props props-long props-p8
+        build-fuzz fuzz-quick fuzz-long sim-manifests-check sim-determinism sim-sweep sim-golden props props-long props-p8 coverage
 build-host: $(PARAMS) $(TESTBINS) $(HOSTDIR)/plant_errtab
 
 $(HOSTDIR):
@@ -158,6 +158,11 @@ props-p8:
 
 props-long: $(PROPS) props-p8
 	$(PROPS) 1..2000
+
+# line coverage of core/, parse/ and sim/ by every host test (PROMPT 19 Task 9; docs/COVERAGE_CLASSIFICATION.md);
+# objects in build/host/cov (ignored); prints per-file and per-module coverage and every line never executed
+coverage:
+	scripts/coverage.sh
 
 $(HOSTDIR)/fuzz $(HOSTDIR)/fuzz-san:
 	mkdir -p $@
