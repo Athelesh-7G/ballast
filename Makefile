@@ -57,7 +57,7 @@ FUZZ_LINK := $(SIM_SRC) $(PARSE_SRC) $(CORE_SRC)
 
 .PHONY: build-host verify-host host-artifacts build-qnx clean-host build-core test-core test-core-san \
         check-core-purity check-spec-trace build-parse test-parse test-parse-san build-sim test-sim test-sim-san \
-        build-fuzz fuzz-quick fuzz-long sim-manifests-check sim-determinism sim-sweep
+        build-fuzz fuzz-quick fuzz-long sim-manifests-check sim-determinism sim-sweep sim-golden
 build-host: $(PARAMS) $(TESTBINS) $(HOSTDIR)/plant_errtab
 
 $(HOSTDIR):
@@ -140,6 +140,11 @@ sim-determinism: build-sim
 sim-sweep: build-sim
 	python3 tests/scripts/sim_sweep.py --seeds 1..200
 
+# golden traces (SIM_SPEC S-35; never written by the test) and the side-by-side script (S-36)
+sim-golden: build-sim
+	tests/scripts/test_sim_golden.sh
+	tests/scripts/test_sim_side_by_side.sh
+
 $(HOSTDIR)/fuzz $(HOSTDIR)/fuzz-san:
 	mkdir -p $@
 
@@ -184,7 +189,7 @@ check-spec-trace:
 verify-host: build-host
 	@set -e; for t in $(TESTBINS); do echo "== $$t"; $$t $(PARAMS); done; echo "verify-host: all host tests passed"
 	@$(MAKE) --no-print-directory test-core test-core-san test-parse test-parse-san sim-manifests-check test-sim \
-	    test-sim-san sim-determinism sim-sweep check-core-purity check-spec-trace fuzz-quick
+	    test-sim-san sim-determinism sim-sweep sim-golden check-core-purity check-spec-trace fuzz-quick
 	@echo "verify-host: vehicle tests, core, parser and simulator tests (strict and sanitized), purity and SPEC/TRACE checks and fuzz-quick passed"
 
 host-artifacts: build-host

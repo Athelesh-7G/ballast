@@ -286,4 +286,5 @@ that instant. Exception: the S-37 sweep mode.
   scenario 10 (both policies) and scenario 12 (both placements), each with seed 1. A test regenerates each and fails on
   any byte difference. A golden changes only together with a reviewed SPEC or simulator change.
 - **S-36** `scripts/sim-side-by-side.py A B` prints two traces in two columns, aligned by step number, and marks the first
-  step whose `EV`, `ST` or `AC` lines differ (scenario 10: the policy difference).
+  step whose `EV`, `ST` or `AC` lines differ (scenario 10: the policy difference). `--from N` searches only steps ≥ N
+  (scenario 10: step 0 differs only by the policy named in `INIT`; `--from 1` finds the first behavioural divergence).

@@ -1,0 +1,53 @@
+# b2-sim-golden: SIM_SPEC S-35 golden traces and S-36 side-by-side script (PROMPT 19 Task 7, commit 6b). E-H, simulated clock.
+## RED 1 (before the goldens and the script existed): test_sim_golden.sh, test_sim_side_by_side.sh
+### red-golden.txt sha256 ea02910093fcc94a28fd41011c635dbe644694b84bae6257ab3cdb915ac81a9f
+FAIL missing golden sim/golden/sc8-cp7-kill-seed1-full.trace
+# sim-golden: FAIL
+### red-sbs.txt sha256 8fc6440a2dc0e7a9e3c960133082c7d9652368d9c1dc71d6fd866947c854d7ae
+FAIL missing scripts/sim-side-by-side.py
+# sim-side-by-side: FAIL
+## RED 2 (--from test added before the option): test_sim_side_by_side.sh
+### red-sbs-from.txt sha256 d26fb2b687df9ba90332b7c4559977d73b4d490d2faf7687537dec2df44097df
+ok   scenario 10 full vs readiness_only: first diverging step 0 marked (1 marked lines)
+usage: sim-side-by-side.py [-h] [--width WIDTH] [--around AROUND] a b
+sim-side-by-side.py: error: unrecognized arguments: --from <tmp>/b.trace
+FAIL script exit status with --from 1
+# sim-side-by-side: FAIL
+## golden files (sha256, bytes)
+470f93ffec275ffd2d1ad45a10574127355a4ac098f85b0848f13f3cdcd1d26f 10940 sim/golden/sc10-seed1-full.trace
+08454a5cacf34a147bf92aac1e5942e474281529563aa862b4fe60229d17075c 38372 sim/golden/sc10-seed1-readiness_only.trace
+e0dd847f2c9d271d74c90c5bb0eee70590ef3b360af2966eb4efc20d23aafe44 11326 sim/golden/sc12-cpu1-seed1-full.trace
+4005ccbb7c9d05f7ff8cc702b18d5df5f17a7f120b64ad364ed50468041e23b6 41387 sim/golden/sc12-cpu3-seed1-full.trace
+7c047a6d77754358e75b09a2232ea14099e129056278eb22ab09b106551c8909 13245 sim/golden/sc8-cp7-kill-seed1-full.trace
+## GREEN: make sim-golden
+tests/scripts/test_sim_golden.sh
+ok   sc8-cp7-kill-seed1-full.trace sha256 7c047a6d77754358 (sim --scenario 8 --seed 1 --policy full --crash CP-7 kill)
+ok   sc10-seed1-full.trace sha256 470f93ffec275ffd (sim --scenario 10 --seed 1 --policy full)
+ok   sc10-seed1-readiness_only.trace sha256 08454a5cacf34a14 (sim --scenario 10 --seed 1 --policy readiness_only)
+ok   sc12-cpu3-seed1-full.trace sha256 4005ccbb7c9d05f7 (sim --scenario 12-cpu3 --seed 1 --policy full)
+ok   sc12-cpu1-seed1-full.trace sha256 e0dd847f2c9d271d (sim --scenario 12-cpu1 --seed 1 --policy full)
+ok   negative: one changed byte in sc8-cp7-kill-seed1-full.trace is detected
+# sim-golden: PASS goldens=5
+tests/scripts/test_sim_side_by_side.sh
+ok   scenario 10 full vs readiness_only: first diverging step 0 marked (1 marked lines)
+ok   --from 1: first behavioural divergence at step 127 marked
+ok   negative: identical traces give 'no difference' and no mark
+# sim-side-by-side: PASS
+## scenario 10 seed 1, full (left) vs readiness_only (right): scripts/sim-side-by-side.py --from 1 --around 1 --width 70 (body excerpt)
+# first diverging step: 127
+         | # ballast-sim trace 1                                                  | # ballast-sim trace 1
+         | # spec=SPEC-B2-D10                                                     | # spec=SPEC-B2-D10
+         | # scenario=10 seed=1 policy=full                                       | # scenario=10 seed=1 policy=readiness_only
+         | # config_digest=7645655a0b8b97e6                                       | # config_digest=54f4e868877988d7
+         | # manifest=telematics-1.5.0-rc2.steering.json profiles=lka_steer       | # manifest=telematics-1.5.0-rc2.steering.json profiles=lka_steer
+     126 | EV 126 374169 JD rec=8                                                 | EV 126 374169 JD rec=8
+     126 | ST 126 START VALIDATE                                                  | ST 126 START VALIDATE
+>>   127 | EV 127 375000 TICK                                                     | EV 127 375000 TICK
+>>   127 | ST 127 VALIDATE ROLLBACK                                               | AC 127 0 J rec=9 tx=7 type=HOLD name=unknown what=candidate_ready fn=~
+>>   127 | AC 127 0 J rec=9 tx=7 type=DECISION name=rollback reason=evidence_fai~ | 
+>>   127 | AC 127 1 EFF kind=contain tx=7 aid=4 deadline=425000 arg=0             | 
+>>   127 | AC 127 2 EFF kind=stop_graceful tx=7 aid=5 deadline=575000 arg=0       | 
+>>   127 | W 377943 candidate_contained=1                                         | 
+     128 | EV 128 377943 CMP tx=7 aid=4 kind=contain out=1 backend=1 running=1 m~ | EV 128 380000 TICK
+     128 | AC 128 0 J rec=10 tx=7 type=DONE name=contain aid=4 result=ok cause=-  | 
+         | # end steps=354 now=1483148 state=ROLLED_BACK reported=1               | # end steps=1132 now=3835000 state=COMMITTED reported=1
