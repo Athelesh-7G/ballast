@@ -200,3 +200,44 @@ Evidence class of everything in B1: **E-H (host)**. Nothing in this section was 
 - The DECISION NEEDED items of `docs/SPEC_QUESTIONS.md`.
 - BI-7, BI-9, BI-10 and BI-12 are NOT_EVALUABLE in the core (steps C, D, G).
 - The gcov list of never-executed lines still has to be classified in `docs/COVERAGE.md` (test to write, or unreachable defensive code).
+
+## Step B status (B2, Prompt 19 rev 2 + 19-B)
+
+Evidence class of everything in B2: **E-H (host)**. Every time in the simulator is simulated. Nothing in this section was run on the target.
+
+**B2 added** (commits 45d6ed1 … this commit, `git log --oneline 55538aa..HEAD`):
+- `docs/SPEC.md`:
+  - rows T-67 … T-80 for D7 (undeclared behaviours), D8 (mode max age) and D9 (`policy_mode`);
+  - SPEC fix D10;
+  - row T-81 and the T-17 text for the Q-42 candidate evidence epoch.
+- `docs/SPEC_QUESTIONS.md`: Q-33 … Q-45. Q-44 is open as a serious issue with no default; Q-45 is open with low priority.
+- `core/`: D7/D8/D9 and the Q-42 epoch. Their tests are in `core/tests/test_core_b2.c`. B2 changed two B1 test files: `th.c` gained the D8 config field `mode_max_age_ms` and writes the D9 INIT line, and one expected value in `test_core_evidence.c` moved from 8000 to 11000, the timer origin of `candidate_alive`, which is the decided Q-42 epoch (b3de30a). The SPEC §14 golden traces are byte-identical (P-8).
+- Formats:
+  - `docs/MANIFEST_FORMAT.md` (M-1 … M-23);
+  - `docs/JOURNAL_FORMAT.md` (J-1 … J-29);
+  - `docs/SIM_SPEC.md` (S-1 … S-40, scenarios, faults, the §12 properties);
+  - `docs/FUZZ.md`.
+- `parse/`:
+  - the manifest parser and the `mfcheck` tool;
+  - the journal codec, reader, writer, durability gate and recovery input;
+  - tests `parse/tests/test_manifest.c` and `test_journal.c`;
+  - the differential against `scripts/lib/manifest_check.py` (`scripts/manifest-differential.py`).
+- `tests/fuzz/fuzz.c` and the regression corpus `tests/corpus/` (26 journal and 27 manifest inputs), with `make fuzz-quick` and `make fuzz-long`.
+- `sim/`, the seeded deterministic simulator. It includes:
+  - the PRNG and the simulator library, with the CLI `sim/cli/sim_main.c`;
+  - 9 derived manifests and 5 golden traces;
+  - `scripts/sim-side-by-side.py`, `tests/scripts/sim_sweep.py` (Q-42 sweep) and `tests/scripts/sim_windows.py` (F-21/F-05 window analysis);
+  - tests `test_prng`, `test_sim` and `test_sim_scenarios` (plan §15 scenarios and §9.2 sim-injectable faults, 50 seeds each);
+  - the property tests `test_props` (P-0 … P-9, adversarial mode S-39);
+  - `tests/scripts/props_p8_hashes.sh`.
+- `scripts/coverage.sh` with `docs/COVERAGE_CLASSIFICATION.md`, and the B2 section of `docs/COVERAGE.md`.
+- `scripts/verify-host.sh`, with `docs/VERIFY.md` and `tests/scripts/test_verify_host.sh`. `make verify-host` runs the 12 ordered steps and stops at the first failure.
+
+**Result:** `make verify-host` on a clean build gives `# verify-host: FAIL 11 props` after steps 1–10 PASS. The cause is P-1 (BI-11), the open serious issue Q-44. The run is recorded in `results/logs/b2-verify-host.txt` and `docs/VERIFY.md`.
+
+**Open after B2:**
+- Q-44 (serious): BI-11 compared with the §8 shortfall rule. It needs a decision; until then P-1, `make props` and verify-host step 11 fail.
+- The open SPEC_QUESTIONS entries whose defaults were applied (Q-33 … Q-41, Q-43), and Q-45.
+- BI-7, BI-9, BI-10 and BI-12 stay NOT_EVALUABLE in the core (steps C, D, G).
+- Step D requirement from the window analysis: `(P − 1 µs) + J + C ≤ 5000 µs` for the supervisor's evaluation period (`docs/SIM_SPEC.md` S-38; `docs/PLAN_CHANGE_PROPOSALS.md`). It has to be measured on QNX.
+- The QNX-only rows of plan §9.2. The recovery specification (D7, BI-7; Q-39 is a simulator-only default).

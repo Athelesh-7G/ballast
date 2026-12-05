@@ -55,7 +55,7 @@ SIM_DEPS := $(SIM_SRC) $(SIM_HDR) $(PARSE_DEPS)
 FUZZ_DEPS := tests/fuzz/fuzz.c $(SIM_DEPS)
 FUZZ_LINK := $(SIM_SRC) $(PARSE_SRC) $(CORE_SRC)
 
-.PHONY: build-host verify-host host-artifacts build-qnx clean-host build-core test-core test-core-san \
+.PHONY: build-host verify-host test-vehicle host-artifacts build-qnx clean-host build-core test-core test-core-san \
         check-core-purity check-spec-trace build-parse test-parse test-parse-san build-sim test-sim test-sim-san \
         build-fuzz fuzz-quick fuzz-long sim-manifests-check sim-determinism sim-sweep sim-golden props props-long props-p8 coverage
 build-host: $(PARAMS) $(TESTBINS) $(HOSTDIR)/plant_errtab
@@ -205,11 +205,14 @@ check-spec-trace:
 	python3 tests/scripts/test_check_spec_trace.py
 	python3 scripts/check-spec-trace.py
 
-verify-host: build-host
-	@set -e; for t in $(TESTBINS); do echo "== $$t"; $$t $(PARAMS); done; echo "verify-host: all host tests passed"
-	@$(MAKE) --no-print-directory test-core test-core-san test-parse test-parse-san sim-manifests-check test-sim \
-	    test-sim-san sim-determinism sim-sweep sim-golden check-core-purity check-spec-trace fuzz-quick
-	@echo "verify-host: vehicle tests, core, parser and simulator tests (strict and sanitized), purity and SPEC/TRACE checks and fuzz-quick passed"
+# the vehicle host tests (A8 harness logic) with the rendered parameters
+test-vehicle: build-host
+	@set -e; for t in $(TESTBINS); do echo "== $$t"; $$t $(PARAMS); done; echo "test-vehicle: all vehicle host tests passed"
+
+# the complete host verification, 12 ordered steps, stop at the first failure (PROMPT 19 Task 10; docs/VERIFY.md);
+# last line "# verify-host: PASS" or "# verify-host: FAIL <step> <name>", exit code to match
+verify-host:
+	@scripts/verify-host.sh
 
 host-artifacts: build-host
 	mkdir -p results/host/a8

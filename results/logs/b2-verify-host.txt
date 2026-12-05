@@ -1,0 +1,202 @@
+# b2-verify-host: PROMPT 19 Task 10, make verify-host from a clean build (E-H)
+# clean build: fresh 'git clone' of the repository at a19bb0a into a temporary directory (no build/ directory), the uncommitted
+# Task 10 files (Makefile, scripts/verify-host.sh, tests/scripts/test_verify_host.sh, results/logs/b2-verify-host-red.txt) copied in
+# (git diff --no-index: identical to the working tree); 'make clean' does not exist and 'make clean-host' runs rm -rf (not used).
+# command: /usr/bin/time -f '# wall-clock (time): %e s' make verify-host
+
+## full output
+2026-12-05T13:32:40Z
+# verify-host: step 1 purity: PASS (3.2 s)
+# verify-host: step 2 spec-trace: PASS (0.6 s)
+# verify-host: step 3 lock-diff: PASS (0.0 s)
+# verify-host: step 4 personal-paths: PASS (0.1 s)
+# verify-host: step 5 unit-tests: PASS (49.0 s)
+# verify-host: step 6 parser-differential: PASS (6.5 s)
+# verify-host: step 7 journal: PASS (2.9 s)
+# verify-host: step 8 fuzz-quick: PASS (5.9 s)
+# verify-host: step 9 sim-determinism: PASS (3.3 s)
+# verify-host: step 10 scenarios: PASS (33.6 s)
+# verify-host: step 11 props: FAIL (10.3 s, exit 2; log build/host/verify/step11-props.log)
+    |   adversarial injections: dup=784 late=540 stale=28537 delayed=228239 mode_flip=1011 unknown=2121 null_steps=70410 jd_dup=2514 null_calls=211230
+    | ok   P0_every_adversarial_class_exercised
+    |     check failed sim/tests/test_props.c:596: TALLY.runs > 0 && TALLY.bad[P1] == 0
+    | FAIL P1_invariants_hold_for_all_seeds
+    | ok   P1_neg_invariant_fail_or_null_violation_detected
+    | ok   P2_deterministic_per_seed
+    | ok   P2_neg_one_changed_byte_detected
+    | ok   P3_no_effect_or_report_before_durable
+    | ok   P3_neg_effect_before_intent_durable_detected
+    | ok   P3_neg_report_before_terminal_durable_detected
+    | ok   P4_promote_and_commit_only_after_hold
+    | ok   P4_neg_promote_with_short_hold_detected
+    | ok   P4_neg_promote_with_member_not_pass_detected
+    | ok   P5_fail_closed_unknown_beyond_timeout
+    | ok   P5_neg_unknown_beyond_timeout_without_rollback_detected
+    | ok   P6_terminal_or_attention_never_silent
+    | ok   P6_neg_stall_and_wrong_shortfall_detected
+    |   P-7 runs=400 prefix_identical=400 journal_prefix=400 recovery_input_pure=400 fail_closed=228 terminal_same=172 commit_lost_by_design=52 bad=0
+    | ok   P7_crash_recovery_equivalence
+    | ok   P7_neg_changed_prefix_detected
+    |   P-9 sweep runs=800 committed=800
+    | ok   P9_healthy_candidate_commits
+    | ok   P9_neg_crashing_candidate_never_commits
+    | test_props: 19 tests, 1 failed (46 checks, 1 failed)
+    | make[1]: *** [Makefile:153: props] Error 1
+# verify-host: wall 115.4 s
+# verify-host: FAIL 11 props
+make: *** [Makefile:215: verify-host] Error 1
+Command exited with non-zero status 2
+# wall-clock (time): 115.40 s
+# make exit: 2
+
+## decisive lines of the step logs (build/host/verify/stepNN-*.log of the clone)
+--- step01-purity.log
+OK: 7 sources, 2 headers: no forbidden include, type or call, no writable global or static
+OK: parse: 2 sources, 2 headers: no forbidden include, type or call, no writable global or static
+OK: sim: 2 sources, 2 headers: no forbidden include, type or call, no writable global or static
+tests/scripts/test-check-core-purity.sh: 42 checks, 0 failed
+--- step02-spec-trace.log
+tests/scripts/test_check_spec_trace.py: 25 checks, 0 failed
+OK: 24 plan §6.3 rows mapped, 81 T-rows with plan_ref, 13 invariants classified, 81 T-rows with positive and negative tests, 187 named C tests registered; 23 MANIFEST_FORMAT rules with positive and negative tests (46 named, registered); 29 JOURNAL_FORMAT rule
+--- step03-lock-diff.log
+tests/scripts/test-lock-diff.sh: 8 checks, 0 failed
+--- step04-personal-paths.log
+tracked files changed in 55538aa..HEAD or in the working tree: 153
+files with a personal path: none
+--- step05-unit-tests.log
+tests/vehicle/test_params.c: 32 checks, 0 failed
+tests/vehicle/test_model.c: 50 checks, 0 failed
+tests/vehicle/test_shm.c: 71 checks, 0 failed
+tests/vehicle/test_gw.c: 113 checks, 0 failed
+tests/vehicle/test_lka_rec_mode.c: 44 checks, 0 failed
+tests/vehicle/test_tring.c: 67 checks, 0 failed
+tests/vehicle/test_mirror.c: 42 checks, 0 failed
+tests/vehicle/test_telemetry.c: 52 checks, 0 failed
+tests/vehicle/test_status.c: 25 checks, 0 failed
+test-vehicle: all vehicle host tests passed
+test_core_rows_a: 67 tests, 0 failed (520 checks, 0 failed)
+test_core_rows_b: 66 tests, 0 failed (873 checks, 0 failed)
+test_core_evidence: 25 tests, 0 failed (489 checks, 0 failed)
+test_core_rollback: 101 tests, 0 failed (1157 checks, 0 failed)
+ok   det_same_inputs_identical_trace
+test_core_misc: 44 tests, 0 failed (545 checks, 0 failed)
+test_core_golden: 4 tests, 0 failed (367 checks, 0 failed)
+test_core_invariants: 15 tests, 0 failed (449 checks, 0 failed)
+test_core_b2: 56 tests, 0 failed (635 checks, 0 failed)
+test-core: all core tests passed
+test_core_rows_a: 67 tests, 0 failed (520 checks, 0 failed)
+test_core_rows_b: 66 tests, 0 failed (873 checks, 0 failed)
+test_core_evidence: 25 tests, 0 failed (489 checks, 0 failed)
+test_core_rollback: 101 tests, 0 failed (1157 checks, 0 failed)
+ok   det_same_inputs_identical_trace
+test_core_misc: 44 tests, 0 failed (545 checks, 0 failed)
+test_core_golden: 4 tests, 0 failed (367 checks, 0 failed)
+test_core_invariants: 15 tests, 0 failed (449 checks, 0 failed)
+test_core_b2: 56 tests, 0 failed (635 checks, 0 failed)
+test-core-san: all core tests passed under ASan+UBSan
+test_prng: 6 tests, 0 failed (47 checks, 0 failed)
+test_sim: 51 tests, 0 failed (10349 checks, 0 failed)
+test_prng: 6 tests, 0 failed (47 checks, 0 failed)
+test_sim: 51 tests, 0 failed (10349 checks, 0 failed)
+KAT: 42 values of tests/scripts/prng_kat.py found in sim/tests/test_prng.c: yes
+# test-verify-host: PASS
+--- step06-parser-differential.log
+test_manifest: 50 tests, 0 failed (270 checks, 0 failed)
+test_manifest: 50 tests, 0 failed (270 checks, 0 failed)
+extra corpus tests/corpus/manifest: 27 inputs
+Unexplained C-reject / Python-accept inputs: 0
+C-accept / Python-reject inputs (must be 0): 0
+# manifest-differential: PASS (28775 inputs)
+--- step07-journal.log
+test_journal: 67 tests, 0 failed (463 checks, 0 failed)
+test_journal: 67 tests, 0 failed (463 checks, 0 failed)
+KAT: 6 values of tests/scripts/journal_digest_kat.py found in parse/tests/test_journal.c: yes
+--- step08-fuzz-quick.log
+tests/scripts/test_fuzz.sh: 6 checks, 0 failed
+# fuzz: seeds=1..4 iters=5000 manifest inputs=20027 accepted=254 replayed=27 | journal inputs=20026 clean=478 replayed=26 | digest=0xacd415f25a69ae12
+# fuzz: seeds=1..4 iters=5000 manifest inputs=20027 accepted=254 replayed=27 | journal inputs=20026 clean=478 replayed=26 | digest=0xacd415f25a69ae12
+fuzz-quick: harness tests, corpus replay and fixed seeds passed (strict and ASan+UBSan)
+--- step09-sim-determinism.log
+policy=full seed=1 scenarios=49 identical(strict x2, asan+ubsan x1)=49
+policy=readiness_only seed=1 scenarios=49 identical(strict x2, asan+ubsan x1)=49
+campaign seeds=1..20 steps=20000 policy=full: two runs identical, sha256 bf7f24f9850ccac5
+# sim-determinism: PASS
+--- step10-scenarios.log
+test_sim_scenarios: 54 tests, 0 failed (35100 checks, 0 failed)
+test_sim_scenarios: 54 tests, 0 failed (35100 checks, 0 failed)
+# sim-golden: PASS goldens=5
+ok   negative: identical traces give 'no difference' and no mark
+# sim-side-by-side: PASS
+# sim_sweep: PASS runs=1600 unexpected_rollbacks_of_healthy_candidates=0
+--- step11-props.log
+example | B1 | B2-pre-Q42 | HEAD | identical
+SPEC §14 example 1 | 3aaf5599350d4cad | 3aaf5599350d4cad | 3aaf5599350d4cad | yes
+SPEC §14 example 2 | 7df239d38a005b4c | 7df239d38a005b4c | 7df239d38a005b4c | yes
+SPEC §14 example 3 | 7061d8f4647e6b50 | 7061d8f4647e6b50 | 7061d8f4647e6b50 | yes
+# props-p8: PASS (no Q-42 exception needed: the B1 examples deliver their first candidate samples after the VALIDATE entry)
+  P-1 run FAIL part=B scenario=9 seed=7 full adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=204 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout left
+  P-1 run FAIL part=B scenario=9 seed=7 readiness_only adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=204 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:ti
+  P-1 run FAIL part=B scenario=F-05b seed=9 readiness_only adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=209 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restore
+  P-1 run FAIL part=B scenario=F-05b-watch seed=7 full adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=206 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:ti
+  P-1 run FAIL part=B scenario=F-06b seed=1 full adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=205 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout 
+  P-1 run FAIL part=B scenario=F-06b seed=1 readiness_only adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=205 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restore
+  P-1 run FAIL part=B scenario=F-11 seed=7 full adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=204 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout l
+  P-1 run FAIL part=B scenario=F-11 seed=7 readiness_only adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=204 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored
+  P-1 run FAIL part=B scenario=F-13 seed=5 full adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=203 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=not_needed stop=timeout shortfall=candidate_not_stopped:timeout l
+  P-1 run FAIL part=B scenario=F-19b seed=9 full adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=204 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout 
+  P-1 run FAIL part=B scenario=F-19b seed=9 readiness_only adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=204 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restore
+  runs: campaign seeds=1..100 plain (A0) and adversarial (A) + named scenarios x first 10 seeds (B), x 2 policies: runs=1380 crashed=90 steps=2868275 time_limit=0
+  failing runs per property: P-1=11 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0
+  P-7 runs=400 prefix_identical=400 journal_prefix=400 recovery_input_pure=400 fail_closed=228 terminal_same=172 commit_lost_by_design=52 bad=0
+  P-9 sweep runs=800 committed=800
+test_props: 19 tests, 1 failed (46 checks, 1 failed)
+make[1]: *** [Makefile:153: props] Error 1
+
+## step 12 command run separately in the same clone after the verify-host run (NOT part of the verdict: the runner stopped at step 11)
+# command: scripts/coverage.sh --summary
+run test_core_b2: exit 0
+run test_core_evidence: exit 0
+run test_core_golden: exit 0
+run test_core_invariants: exit 0
+run test_core_misc: exit 0
+run test_core_rollback: exit 0
+run test_core_rows_a: exit 0
+run test_core_rows_b: exit 0
+run test_journal: exit 0
+run test_manifest: exit 0
+run test_prng: exit 0
+run test_props 1..100: exit 1
+run test_sim: exit 0
+run test_sim_scenarios: exit 0
+run fuzz-quick inputs: exit 0
+run manifest-differential: exit 0
+# coverage: gcov 13.3.0, gcc -O0 --coverage; counters accumulated over the runs above
+File 'core/src/actions.c' Lines executed:93.81% of 97
+File 'core/src/core.c' Lines executed:99.13% of 686
+File 'core/src/evidence.c' Lines executed:98.97% of 194
+File 'core/src/invariants.c' Lines executed:100.00% of 164
+File 'core/src/profile.c' Lines executed:100.00% of 59
+File 'core/src/rollback.c' Lines executed:100.00% of 142
+File 'core/src/trace.c' Lines executed:98.75% of 319
+File 'parse/src/journal.c' Lines executed:99.72% of 721
+File 'parse/src/manifest.c' Lines executed:98.70% of 385
+File 'sim/src/prng.c' Lines executed:100.00% of 29
+File 'sim/src/sim.c' Lines executed:97.56% of 1148
+module core: lines executed 1643 of 1661 (98.92%)
+module parse: lines executed 1099 of 1106 (99.37%)
+module sim: lines executed 1149 of 1177 (97.62%)
+# lines never executed: 53
+# coverage: done
+
+real	0m46.112s
+user	0m45.559s
+sys	0m0.570s
+
+## re-run of steps 2 and 4 on the final working tree before COMMIT 9 (documentation written after the clean run)
+# step 2: make --no-print-directory check-spec-trace
+python3 scripts/check-spec-trace.py
+OK: 24 plan §6.3 rows mapped, 81 T-rows with plan_ref, 13 invariants classified, 81 T-rows with positive and negative tests, 187 named C tests registered; 23 MANIFEST_FORMAT rules with positive and negative tests (46 named, registered); 29 JOURNAL_FORMAT rules with positive and negative tests (58 named, registered)
+exit 0
+# step 4: scripts/find-personal-paths.sh over tracked files changed in 55538aa..HEAD or the working tree, plus the same pattern over the new (untracked) Task 10 files
+tracked files checked: 155; files with a personal path: none
+new files with the pattern: 

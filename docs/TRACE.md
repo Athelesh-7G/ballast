@@ -379,3 +379,9 @@ Rules without a dedicated test of their own (covered only through the scenario r
 | SIM_SPEC S-30 (time / step limit: an error unless expected) | `S30_pos_expected_limit_ends_the_run_ok` | `S30_neg_limit_is_an_error_unless_expected` | E-H `results/logs/b2-coverage.txt` |
 | SIM_SPEC S-31 (CP-8, step number forms) | `S31_pos_cp8_and_large_step` | `S31_neg_malformed_step_refused` | E-H `results/logs/b2-coverage.txt` |
 | SIM_SPEC S-20 (power loss before the header is synced) | `S20_pos_early_power_crash_reads_back_as_a_prefix` | `S19_neg_a_changed_byte_or_record_is_detected` (the S-19 check it relies on) | E-H `results/logs/b2-coverage.txt` |
+
+## B2 host verification (Prompt 19 Task 10; `docs/VERIFY.md`)
+
+| Requirement | Positive test | Negative test | Evidence |
+|---|---|---|---|
+| `make verify-host`: the 12 steps in order, stop at the first failure, last line `# verify-host: PASS` / `# verify-host: FAIL <step>`, exit code to match | `tests/scripts/test_verify_host.sh` "all steps pass: 12 steps in order, '# verify-host: PASS', exit 0" | `tests/scripts/test_verify_host.sh` "step 1/5/12 fails: stops there, '# verify-host: FAIL N name', exit 1"; "invalid arguments are a usage error (exit 2), no step started" | E-H `results/logs/b2-verify-host-red.txt`, `results/logs/b2-verify-host.txt` |

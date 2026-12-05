@@ -1,0 +1,15 @@
+# b2-verify-host-red: tests/scripts/test_verify_host.sh run before scripts/verify-host.sh existed (PROMPT 19 Task 10, tests first)
+# summary: exit 1, 'FAIL missing or not executable: scripts/verify-host.sh'
+# sha256 of the full output: 832d783f9abce57b9a9e8cd78ebd81cd7e5cbd18ee23167f1b053ffdc257b282
+# first 40 lines:
+FAIL missing or not executable: scripts/verify-host.sh
+# test-verify-host: FAIL
+
+# GREEN after writing scripts/verify-host.sh:
+ok   all steps pass: 12 steps in order, '# verify-host: PASS', exit 0
+ok   step 1 fails: stops there, '# verify-host: FAIL 1 purity', exit 1
+ok   step 5 fails: stops there, '# verify-host: FAIL 5 unit-tests', exit 1
+ok   step 12 fails: stops there, '# verify-host: FAIL 12 coverage', exit 1
+ok   negative: invalid arguments are a usage error (exit 2), no step started
+# test-verify-host: PASS
+exit 0
