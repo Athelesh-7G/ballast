@@ -264,6 +264,8 @@ All proposals below are from A6 (27 Nov 2026). None is applied; each awaits appr
 - **Options (none applied):** (a) add `mode` and `mode_seq` to the plant record (§4A.6 change; `bv_tele_plant` gains `mode_seq`; framer, receiver contract and tests change; repeated at the plant record rate); (b) a separate `vehicle_mode` record that `ballast-telemetry` emits when it reads a new `mode_seq` from the plant section (read-only; low volume; the contract gains one kind); (c) no stream change: take the mode trace from the supervisor journal's rollout events (mirrored into the stream per §4A.6), sampled only when the supervisor reads it.
 - **Recommendation `[ASSUMPTION]`:** (b).
 - **Status:** OPEN (Claude Code, 2026-12-05).
+- **Decision (user, 2026-12-05, PROMPT 20 Rev 2 D-1): ACCEPTED, option (b) as written above.** `ballast-telemetry` emits a separate `vehicle_mode` record when it reads a new `mode_seq` from the plant section of the harness region; read-only access, low volume, exactly one new record kind in the contract. The plant record (§4A.6) is unchanged. Implemented in A12 Task 2.
+- **Status:** ACCEPTED (b) (user, 2026-12-05; supersedes OPEN above).
 
 ## A11 review decision (user, 2026-12-05, Prompt 18 rev 2 Task 1.1)
 
@@ -280,3 +282,11 @@ All proposals below are from A6 (27 Nov 2026). None is applied; each awaits appr
 - **Recommendation `[ASSUMPTION]`:** (a) now, and decide (b) separately as a safety improvement.
 - **Related requirement (not a plan change):** the reaction windows need the supervisor's evaluation period `P` with `(P − 1 µs) + J + C ≤ 5000 µs` (S-38 of `docs/SIM_SPEC.md`), measured on QNX at step D (see P-A8-10, tick alignment).
 - **Status:** (a) ACCEPTED by the user (PROMPT 19-D, 2026-12-05): the F-21 window for a protected heartbeat that never publishes reads [max(`t_sub` + reaction limit, VALIDATE entry), +5 ms]; a timing and specification clarification only, no core behaviour change (`docs/PLAN_REVISION_LIST.md` row 24, SPEC_QUESTIONS Q-43). (b) DEFERRED to step D: a CHECK precondition is a core behaviour change, to be validated with a real evidence producer. (c) stays excluded (Q-42).
+
+## P-A12-1: the full §10.2 protocol is automated but executed at pilot scale in Step A (plan §10.2 measurement protocol; §13 Step A exit "C0–C3 runs automated per §10.2 with raw data")
+
+- **Evidence:** the hackathon deadline is 15 Dec 2026 14:00 EST; a 30-trial campaign of 5 conditions with 6200 cycles per trial (≈ 62 s of measurement plus start, warm-up and stop per trial) does not fit into Step A together with A12–A15 `[ASSUMPTION]` (time estimate, not measured).
+- **Change:** `scripts/run-conditions.sh` automates the whole §10.2 protocol (fresh start per trial, 200 warm-up + 6000 measured cycles, deterministic randomised order from a recorded seed, environment snapshot, thermal before/after, TIMING-READY reference per block, raw series kept). In Step A it is EXECUTED at PILOT scale: 3 blocks × 2 trials per condition; conditions C0, C1, C2, C3 and R0-cpu3. R0-cpu1 is the same configuration as C2 (rc2 unsafe on CPU 1) and reuses its trials; every report says so.
+- **Consequences:** every result of these runs is labelled PILOT; no confidence interval is reported for pilot data (the trial-level cluster bootstrap is implemented and unit-tested in `scripts/summarize.py`, but not applied). The 30-trial campaign moves to Step F, before any headline number. This changes the reading of the Step A exit gate: "C0–C3 runs automated per §10.2" is met by the automation plus the pilot-scale execution, not by the 30-trial campaign.
+- **Decision (user, 2026-12-05, PROMPT 20 Rev 2 D-2): ACCEPTED.** Recorded in `docs/PLAN_REVISION_LIST.md` (row 26).
+- **Status:** ACCEPTED (user, 2026-12-05).
