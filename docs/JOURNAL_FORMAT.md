@@ -164,7 +164,12 @@ The reader is a pure function over a caller-provided byte buffer.
   `buf[0 … len−1]`; work is bounded by `O(len)`: it visits each record once, each record costs at most
   `J_REC_MAX` CRC steps, and it advances by at least `J_REC_MIN` bytes per returned record. It is the same
   purity contract as the core (SPEC §1) and is checked by `scripts/check-core-purity.sh`.
-- **J-20** Prefix rule: the reader walks from offset 0 and validates each record against J-3 … J-18 in order. It
+- **J-20** Prefix rule: the reader walks from offset 0 and validates each record against J-3 … J-18: every field of
+  the fixed part and of the entry head is checked as soon as all of its bytes are present, in byte order (magic,
+  `rec_len` bounds, `fmt`, `kind` and its position, `seq`, `prev_crc`, `ts_us` and its order, `txid`, then `rec`,
+  `type`, `name`, `state`, `nslots` and the exact `rec_len`); the slot values (J-9 … J-11) and the record's own CRC
+  (J-12) are checked once the record is complete, the CRC last. The error code is therefore the first failing
+  field in byte order. It
   returns the records before the **first** invalid or incomplete record and **never reads past it**: that record
   and everything after it is the **tail**, which is discarded and never trusted, even if later bytes would form
   CRC-valid records (BI-9: "invalid tail discarded, not trusted"; plan §7.1, §7.5 FM-2). The reader reports the
@@ -172,7 +177,9 @@ The reader is a pure function over a caller-provided byte buffer.
   the walk stopped.
 - **J-21** Stop status, one of: `CLEAN` (the buffer ends exactly at a record boundary), `EMPTY` (`len = 0`: no journal
   yet), `TORN` (the buffer ends inside a record: fewer bytes remain than the 44-byte fixed part, or fewer than its
-  declared `rec_len`, and every byte that is present is consistent so far), `CORRUPT` (a complete record, or a fixed
+  declared `rec_len`, and every byte that is present is consistent so far: each magic byte present matches, and
+  every fixed-part and entry-head field whose bytes are all present passes its rule; slot values and the CRC cannot
+  be checked before the record is complete), `CORRUPT` (a complete record, or a fixed
   part, fails J-3 … J-18; the error code names the rule and the offset is the record's start), `NO_HEADER` (J-6),
   `DUP_HEADER` (J-7). `TORN` is the expected result of a write interrupted by a crash; `CORRUPT` is reported
   separately because it is not explained by an interrupted append.
@@ -195,7 +202,10 @@ The reader is a pure function over a caller-provided byte buffer.
   and never assumes durability. The shell appends the record and calls `fsync()`; only after that call has
   **returned successfully in this process** does it deliver `JD rec` (prefix semantics: the record and every lower
   record id of the transaction are durable). A failed or short `write()`, or a failed `fsync()`, is delivered as `JF
-  rec`; a missing `JD` is resolved by the core's own `journal_timeout_ms` (SPEC §12.2). A record found readable in a
+  rec`; a missing `JD` is resolved by the core's own `journal_timeout_ms` (SPEC §12.2). Because the core accepts one
+  `JF` only (SPEC §12.5: a second is a `duplicate_event`), the shell delivers exactly one `JF`, for the lowest record
+  not yet durable, and after it delivers neither `JD` nor `JF` again (fail closed); the pure gate `j_sync_*` in
+  `parse/` implements this rule `[ASSUMPTION]`. A record found readable in a
   file after a restart is **not** durable until the recovering process has `fsync()`ed it (plan §7.4 journal-tail
   states). In the simulator `fsync()` is a modelled latency with injected failures (`docs/SIM_SPEC.md`).
 - **J-27** The record id `rec` in `JD` / `JF` is the core's `rec` (SPEC §5.1), not the journal `seq`.
@@ -206,13 +216,18 @@ The SPEC defines no recovery function (D7: `core_recover` is not declared; recov
 SPEC §15). B2 therefore provides only a pure **recovery-input builder** over the reader's output; it decides nothing.
 
 - **J-28** For the last transaction in the trusted prefix it reports: `txid`, the last `state`, the highest `rec`, the
-  forward actions with an `INTENT` and no `DONE` (kind, aid), whether `DONE route_switch` with result ok exists,
+  forward actions with an `INTENT` and no `DONE` (kind, aid), the set of forward kinds with an `INTENT` (with or
+  without `DONE`) and the highest `aid` in an `INTENT` or `DONE` (both needed by the Q-39 default, `docs/SIM_SPEC.md`
+  S-21), whether `DONE route_switch` with result ok exists,
   whether a `DECISION rollback` exists (with its reason), whether a terminal record exists (`DECISION reject`,
   `commit` or `terminal`), the `boot_id` and `ts_us` of the last record, whether that `boot_id` differs from the
   current one (plan §7.3 step 5 cross-boot), the header's policy and digest, and the reader's stop status and tail.
 - **J-29** The mapping from this input to a recovery action is not specified (SPEC D7). The default that B2 uses in
   the simulator, and only there, is `SPEC_QUESTIONS.md` Q-39 (the safest default, fail closed toward last-known-good);
-  it is labelled as that default wherever it appears and is replaced by the step C/D recovery specification.
+  it is labelled as that default wherever it appears and is replaced by the step C/D recovery specification. It is
+  the pure function `j_q39_default` in `parse/` (named and documented "simulator only"): no transaction or a terminal
+  record → no action; otherwise a `route_switch` INTENT → route restore to PREV and a `start` INTENT → stop the
+  candidate, the new actions numbered from the highest `aid` + 1 in R4 order (restore, then stop).
 
 ## 12. Rule index
 

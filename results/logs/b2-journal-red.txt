@@ -1,0 +1,48 @@
+# B2 Task 5 RED evidence (E-H host): parse/tests/test_journal.c run before the codec existed; full outputs not committed
+# what was run: the 60 tests against parse/src/journal.c replaced by a RED stub in which every entry point refuses
+#   (encoders, writer, sync gate, recovery input and Q-39 return J_E_ARG and write nothing; the reader ends at once with
+#   status CORRUPT; j_crc32c returns 0; j_config_digest 0; j_nslots 0; names "?")
+# summary (strict): test_journal: 60 tests, 60 failed (233 checks, 185 failed)
+# summary (ASan/UBSan): test_journal: 60 tests, 60 failed (233 checks, 185 failed); sanitizer reports: 0
+# full output: 20524 bytes, sha256 d06de28e2c3f879a3791f7c67d25fe3ff580b072a14bb37af32977e396f8629e
+# first 40 lines:
+    check failed parse/tests/test_journal.c:262: j_encode_header(&h, BA, INT64_C(0x0102030405060708), b, sizeof b, &n, &crc) == J_OK
+    check failed parse/tests/test_journal.c:263: n == J_HDR_LEN && memcmp(b, want, sizeof want) == 0
+FAIL J1_pos_little_endian_layout
+    check failed parse/tests/test_journal.c:272: j_encode_header(&h, BA, 0, b, sizeof b, &n, &crc) == J_OK
+    walk: 0 records (want 0), status ? (want ?), err ? (want ?), off 0
+    check failed parse/tests/test_journal.c:275: stops(b, sizeof b, 0, J_ST_NO_HEADER, J_E_LEN)
+    check failed parse/tests/test_journal.c:276: NEED sample()
+FAIL J1_neg_big_endian_fields_refused
+    check failed parse/tests/test_journal.c:287: NEED sample()
+FAIL J2_pos_records_back_to_back
+    check failed parse/tests/test_journal.c:295: NEED sample()
+FAIL J2_neg_byte_between_records
+    check failed parse/tests/test_journal.c:307: NEED sample()
+FAIL J3_pos_magic_version_kind
+    check failed parse/tests/test_journal.c:321: NEED sample()
+FAIL J3_neg_bad_magic_fmt_kind
+    check failed parse/tests/test_journal.c:342: XJ.ok && stops(XJ.b, XJ.len, 3, J_ST_CLEAN, J_OK)
+    check failed parse/tests/test_journal.c:343: RR[1].len == J_REC_MAX && RR[2].len == J_REC_MIN && RR[0].len == J_HDR_LEN
+FAIL J4_pos_min_and_max_length
+    check failed parse/tests/test_journal.c:350: NEED sample()
+FAIL J4_neg_length_out_of_bounds_or_inconsistent
+    check failed parse/tests/test_journal.c:372: XJ.ok && stops(XJ.b, XJ.len, 2, J_ST_CLEAN, J_OK)
+    check failed parse/tests/test_journal.c:373: RR[0].ts_us == 0 && RR[1].ts_us == J_TS_MAX
+FAIL J5_pos_time_range_bounds
+    check failed parse/tests/test_journal.c:384: j_encode_entry(&j, CORE_IDLE, 1, 1, 0, BA, -1, b, sizeof b, &n, &crc) == J_E_TS && n == 0
+    check failed parse/tests/test_journal.c:385: j_encode_entry(&j, CORE_IDLE, 1, 1, 0, BA, J_TS_MAX + 1, b, sizeof b, &n, &crc) == J_E_TS && n == 0
+    check failed parse/tests/test_journal.c:386: j_encode_header(&h, BA, -1, b, sizeof b, &n, &crc) == J_E_TS && n == 0
+    check failed parse/tests/test_journal.c:387: NEED sample()
+FAIL J5_neg_time_out_of_range
+    check failed parse/tests/test_journal.c:402: NEED sample()
+FAIL J6_pos_header_first_fields
+    check failed parse/tests/test_journal.c:414: NEED sample()
+FAIL J6_neg_headerless
+    check failed parse/tests/test_journal.c:432: NEED sample()
+FAIL J7_pos_single_header
+    check failed parse/tests/test_journal.c:440: NEED sample()
+FAIL J7_neg_second_header
+    check failed parse/tests/test_journal.c:453: XJ.ok && stops(XJ.b, XJ.len, 1, J_ST_CLEAN, J_OK) && RR[0].hdr.policy_mode == CORE_POLICY_READINESS_ONLY
+    check failed parse/tests/test_journal.c:454: g32(XJ.b + 44) == CORE_POLICY_READINESS_ONLY && R.hdr.nfn == 2
+    check failed parse/tests/test_journal.c:456: XJ.ok && XJ.len == J_HDR_LEN && g32(XJ.b + 44) == CORE_POLICY_FULL

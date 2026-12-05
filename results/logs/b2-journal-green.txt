@@ -1,0 +1,103 @@
+# B2 Task 5 GREEN: journal codec, reader, durability gate, recovery input and Q-39 default (E-H, host only)
+# date: 2026-12-05T08:56:13Z   base HEAD: b5910e6
+
+## Commands
+make -B build-parse; build/host/parse/test_journal; make -B test-parse-san; make check-core-purity; make check-spec-trace;
+tests/scripts/test_check_spec_trace.py; tests/scripts/journal_digest_kat.py; make verify-host (rc=0)
+
+## Results
+strict:      test_journal: 60 tests, 0 failed (437 checks, 0 failed)
+ASan/UBSan:  test_manifest: 47 tests, 0 failed (249 checks, 0 failed)
+ASan/UBSan:  test_journal: 60 tests, 0 failed (437 checks, 0 failed)
+purity:      OK: 7 sources, 2 headers: no forbidden include, type or call, no writable global or static
+purity:      OK: parse: 2 sources, 2 headers: no forbidden include, type or call, no writable global or static
+spec-trace:  OK: 24 plan §6.3 rows mapped, 80 T-rows with plan_ref, 13 invariants classified, 80 T-rows with positive and negative tests, 172 named C tests registered; 23 MANIFEST_FORMAT rules with positive and negative tests (46 named, registered); 29 JOURNAL_FORMAT rules with positive and negative tests (58 named, registered)
+gate tests:  tests/scripts/test_check_spec_trace.py: 25 checks, 0 failed
+verify-host: test-parse: all parser tests passed
+test-parse-san: all parser tests passed under ASan+UBSan
+verify-host: vehicle tests, core and parser tests (strict and sanitized), purity and SPEC/TRACE checks passed
+
+## Known-answer values (tests/scripts/journal_digest_kat.py, independent Python; asserted in J12_pos / J14_pos)
+th_cfg: 15 fields set, defaulted to 0 by memset: ['policy_mode']
+th_mirror: 13 fields set, defaulted to 0 by memset: none
+th_lka: 13 fields set, defaulted to 0 by memset: none
+crc32c('123456789') = 0xE3069283
+fnv1a64('') = 0xcbf29ce484222325
+fnv1a64('a') = 0xaf63dc4c8601ec8c
+digest(th_cfg, nfn 0) = 0xfd11245e45bcba68
+digest(th_cfg, [th_mirror]) = 0x9d7a24d1d1e538cc
+digest(th_cfg, [th_lka, th_mirror]) = 0xb1895a531cd601d8
+
+## test_journal (strict) per-test lines
+ok   J1_pos_little_endian_layout
+ok   J1_neg_big_endian_fields_refused
+ok   J2_pos_records_back_to_back
+ok   J2_neg_byte_between_records
+ok   J3_pos_magic_version_kind
+ok   J3_neg_bad_magic_fmt_kind
+ok   J4_pos_min_and_max_length
+ok   J4_neg_length_out_of_bounds_or_inconsistent
+ok   J5_pos_time_range_bounds
+ok   J5_neg_time_out_of_range
+ok   J6_pos_header_first_fields
+ok   J6_neg_headerless
+ok   J7_pos_single_header
+ok   J7_neg_second_header
+ok   J8_pos_policy_in_header
+ok   J8_neg_policy_or_nfn_out_of_range
+ok   J9_pos_slot_counts
+ok   J9_neg_slot_count_mismatch
+ok   J10_pos_enum_boundaries
+ok   J10_neg_enum_out_of_range
+ok   J11_pos_name_equals_kind
+ok   J11_neg_name_differs_from_kind
+ok   J12_pos_crc32c_check_value
+ok   J12_neg_crc_mismatch_refused
+ok   J13_pos_chain_links
+ok   J13_neg_chain_break_every_position
+ok   J14_pos_config_digest_known_answers
+ok   J14_neg_every_field_changes_digest
+ok   J15_pos_seq_strictly_increasing
+ok   J15_neg_seq_gap_repeat_decrease
+ok   J16_pos_txid_non_decreasing
+ok   J16_neg_txid_decrease_or_zero
+ok   J17_pos_rec_contiguous_within_txid
+ok   J17_neg_rec_gap_repeat_decrease
+ok   J18_pos_time_order
+ok   J18_neg_time_decrease_same_boot
+ok   J19_pos_bounded_work_exact_buffer
+ok   J19_neg_work_stops_at_first_bad_record
+ok   J20_pos_trusted_prefix_and_tail
+ok   J20_neg_valid_records_after_bad_one_not_returned
+ok   J21_pos_clean_empty_torn
+ok   J21_neg_corrupt_is_not_torn
+ok   J22_pos_truncation_every_offset
+ok   J22_neg_bit_flip_every_bit
+ok   J23_pos_iterator_in_order
+ok   J23_neg_null_arguments
+ok   J24_pos_append_after_truncating_tail
+ok   J24_neg_append_behind_torn_tail_hidden
+    23 core records journalled and read back
+ok   J25_pos_real_core_output_round_trip
+ok   J25_neg_invalid_record_refused_nothing_written
+ok   J26_pos_jd_only_after_fsync
+ok   J26_neg_no_jd_without_fsync_or_after_failure
+ok   J27_pos_jd_carries_core_rec
+ok   J27_neg_rec_zero_or_not_increasing_refused
+ok   J28_pos_recovery_input_fields
+ok   J28_neg_tail_and_earlier_tx_not_counted
+ok   J29_pos_q39_restores_prev_and_stops_candidate
+ok   J29_neg_q39_no_action_when_terminal_or_no_tx
+    265 records in 5 journals
+ok   round_trip_every_layout
+ok   names_complete
+test_journal: 60 tests, 0 failed (437 checks, 0 failed)
+
+## Mutation spot-check (each line: one deliberate weakening of a scratch copy of parse/src/journal.c, then the tests that fail)
+no_chain_check: J13_neg_chain_break_every_position 
+no_time_check: J18_neg_time_decrease_same_boot 
+no_crc_check: J6_neg_headerless J12_neg_crc_mismatch_refused J21_neg_corrupt_is_not_torn J22_neg_bit_flip_every_bit 
+torn_without_field_checks: J1_neg_big_endian_fields_refused J2_pos_records_back_to_back J3_pos_magic_version_kind J4_pos_min_and_max_length J4_neg_length_out_of_bounds_or_inconsistent J5_pos_time_range_bounds J7_pos_single_header J7_neg_second_header J8_pos_policy_in_header J9_neg_slot_count_mismatch J10_pos_enum_boundaries J11_pos_name_equals_kind J12_pos_crc32c_check_value J13_pos_chain_links J13_neg_chain_break_every_position J15_pos_seq_strictly_increasing J16_pos_txid_non_decreasing J17_pos_rec_contiguous_within_txid J18_pos_time_order J19_pos_bounded_work_exact_buffer J20_pos_trusted_prefix_and_tail J21_pos_clean_empty_torn J21_neg_corrupt_is_not_torn J22_pos_truncation_every_offset J23_pos_iterator_in_order J24_pos_append_after_truncating_tail J24_neg_append_behind_torn_tail_hidden J25_pos_real_core_output_round_trip J27_pos_jd_carries_core_rec J28_pos_recovery_input_fields J28_neg_tail_and_earlier_tx_not_counted J29_neg_q39_no_action_when_terminal_or_no_tx round_trip_every_layout 
+no_rec_check: J17_neg_rec_gap_repeat_decrease 
+no_enum_check: J10_neg_enum_out_of_range 
+jd_without_fsync: J26_pos_jd_only_after_fsync J26_neg_no_jd_without_fsync_or_after_failure 

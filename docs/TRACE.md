@@ -274,3 +274,39 @@ Tests in `parse/tests/test_manifest.c`, built strict and with ASan/UBSan (`make 
 | MANIFEST_FORMAT M-21 | `M21_pos_migration_rules_met` | `M21_neg_migration_rules_broken` | E-H `results/logs/b2-parse-green.txt` |
 | MANIFEST_FORMAT M-22 | `M22_pos_conversion_to_core` | `M22_neg_unknown_id_refused` | E-H `results/logs/b2-parse-green.txt` |
 | MANIFEST_FORMAT M-23 | `M23_pos_parsed_manifest_rechecks` | `M23_neg_tampered_struct_refused` | E-H `results/logs/b2-parse-green.txt` |
+
+## B2 journal codec and reader tests (Prompt 19 Task 5: rules J-1..J-29 of `docs/JOURNAL_FORMAT.md`; tests written before the code)
+
+Tests in `parse/tests/test_journal.c`, built strict and with ASan/UBSan (`make test-parse test-parse-san`). `scripts/check-spec-trace.py --rules` checks that every rule **J-n** has a row here with a positive and a negative test registered in `parse/tests/`. The sweeps of Task 5 are rows J-13 (chain break at every position), J-22 (truncation at every byte offset; bit flip at every bit); round trip of every slot layout: `round_trip_every_layout`; real core output: J-25. Known-answer values: `tests/scripts/journal_digest_kat.py` (independent Python).
+
+| requirement | positive test | negative / boundary test | evidence |
+|---|---|---|---|
+| JOURNAL_FORMAT J-1 | `J1_pos_little_endian_layout` | `J1_neg_big_endian_fields_refused` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-2 | `J2_pos_records_back_to_back` | `J2_neg_byte_between_records` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-3 | `J3_pos_magic_version_kind` | `J3_neg_bad_magic_fmt_kind` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-4 | `J4_pos_min_and_max_length` | `J4_neg_length_out_of_bounds_or_inconsistent` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-5 | `J5_pos_time_range_bounds` | `J5_neg_time_out_of_range` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-6 | `J6_pos_header_first_fields` | `J6_neg_headerless` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-7 | `J7_pos_single_header` | `J7_neg_second_header` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-8 | `J8_pos_policy_in_header` | `J8_neg_policy_or_nfn_out_of_range` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-9 | `J9_pos_slot_counts` | `J9_neg_slot_count_mismatch` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-10 | `J10_pos_enum_boundaries` | `J10_neg_enum_out_of_range` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-11 | `J11_pos_name_equals_kind` | `J11_neg_name_differs_from_kind` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-12 | `J12_pos_crc32c_check_value` | `J12_neg_crc_mismatch_refused` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-13 | `J13_pos_chain_links` | `J13_neg_chain_break_every_position` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-14 | `J14_pos_config_digest_known_answers` | `J14_neg_every_field_changes_digest` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-15 | `J15_pos_seq_strictly_increasing` | `J15_neg_seq_gap_repeat_decrease` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-16 | `J16_pos_txid_non_decreasing` | `J16_neg_txid_decrease_or_zero` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-17 | `J17_pos_rec_contiguous_within_txid` | `J17_neg_rec_gap_repeat_decrease` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-18 | `J18_pos_time_order` | `J18_neg_time_decrease_same_boot` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-19 | `J19_pos_bounded_work_exact_buffer` | `J19_neg_work_stops_at_first_bad_record` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-20 | `J20_pos_trusted_prefix_and_tail` | `J20_neg_valid_records_after_bad_one_not_returned` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-21 | `J21_pos_clean_empty_torn` | `J21_neg_corrupt_is_not_torn` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-22 | `J22_pos_truncation_every_offset` | `J22_neg_bit_flip_every_bit` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-23 | `J23_pos_iterator_in_order` | `J23_neg_null_arguments` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-24 | `J24_pos_append_after_truncating_tail` | `J24_neg_append_behind_torn_tail_hidden` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-25 | `J25_pos_real_core_output_round_trip` | `J25_neg_invalid_record_refused_nothing_written` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-26 | `J26_pos_jd_only_after_fsync` | `J26_neg_no_jd_without_fsync_or_after_failure` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-27 | `J27_pos_jd_carries_core_rec` | `J27_neg_rec_zero_or_not_increasing_refused` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-28 | `J28_pos_recovery_input_fields` | `J28_neg_tail_and_earlier_tx_not_counted` | E-H `results/logs/b2-journal-green.txt` |
+| JOURNAL_FORMAT J-29 | `J29_pos_q39_restores_prev_and_stops_candidate` | `J29_neg_q39_no_action_when_terminal_or_no_tx` | E-H `results/logs/b2-journal-green.txt` |

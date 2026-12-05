@@ -35,7 +35,7 @@ CORE_SAN_BINS := $(addprefix $(HOSTDIR)/core-san/,$(CORE_TESTS))
 # ---- B2 parsers (parse/: pure C11 like the core; tests reuse core/tests/th.c) ----
 PARSE_SRC := $(sort $(wildcard parse/src/*.c))
 PARSE_HDR := $(wildcard parse/include/*.h) $(wildcard parse/src/*.h)
-PARSE_TESTS := test_manifest
+PARSE_TESTS := test_manifest test_journal
 PARSE_BINS := $(addprefix $(HOSTDIR)/parse/,$(PARSE_TESTS))
 PARSE_SAN_BINS := $(addprefix $(HOSTDIR)/parse-san/,$(PARSE_TESTS))
 PARSE_INC := -Icore/include -Icore/tests -Iparse/include

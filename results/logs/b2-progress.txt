@@ -4,3 +4,4 @@ T1 | SPEC-first: D7/D8/D9 rows T-67..T-80, Q decisions, Q-33..Q-38, TRACE planne
 T1b | SPEC fix D10: core_signal_status(NULL) reason never_published (§12.8), D10 table in SPEC_QUESTIONS | PASS | dee5d80
 T2 | D7/D8/D9 tests RED (17 of 38 failing) then core GREEN: 39 B2 tests + 322 B1 unchanged (80 R5, 3 golden), strict+san, purity, spec-trace | PASS | fb66e6e
 T3 | format docs JOURNAL_FORMAT (J-1..29), MANIFEST_FORMAT (M-1..23, mutation set 28704), SIM_SPEC (S-1..36), Q-39..Q-41; personal paths 0 | PASS | 3253682
+T4 | manifest parser parse/ (M-1..M-23, 47 tests strict+san), templates 9/9, differential part 1 PASS 28748 inputs, check-spec-trace --rules | PASS | b5910e6

@@ -2,7 +2,8 @@
 """scripts/check-spec-trace.py: SPEC/TRACE self-review checker (B1 Task 2).
 
   scripts/check-spec-trace.py [--plan PROJECT_PLAN.md] [--spec docs/SPEC.md] [--trace docs/TRACE.md] [--tests core/tests]
-                              [--rules DOC:PREFIX:TESTDIR ...]   (default docs/MANIFEST_FORMAT.md:M:parse/tests)
+                              [--rules DOC:PREFIX:TESTDIR ...]
+                              (default docs/MANIFEST_FORMAT.md:M:parse/tests and docs/JOURNAL_FORMAT.md:J:parse/tests)
 
 Fails (exit 1, one line per problem) if
   - a SPEC transition row (table whose header starts "| T-id |") has an empty plan_ref (last cell) or a duplicate T-id;
@@ -62,7 +63,8 @@ def main():
     ap.add_argument("--rules", action="append", metavar="DOC:PREFIX:TESTDIR")
     a = ap.parse_args()
     if a.rules is None:
-        a.rules = [os.path.join(REPO, "docs/MANIFEST_FORMAT.md") + ":M:" + os.path.join(REPO, "parse/tests")]
+        a.rules = [os.path.join(REPO, f"docs/{doc}.md") + f":{pfx}:" + os.path.join(REPO, "parse/tests")
+                   for doc, pfx in (("MANIFEST_FORMAT", "M"), ("JOURNAL_FORMAT", "J"))]
     plan, spec, trace = (open(p, encoding="utf-8").read() for p in (a.plan, a.spec, a.trace))
     errs = []
     prow = plan_rows(plan)
