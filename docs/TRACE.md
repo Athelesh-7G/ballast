@@ -92,7 +92,7 @@ Every row of plan §6.3, numbered in plan order; From is the plan's cell verbati
 | P63-04 | CHECK | vehicle mode not allowed | T-05, T-06, T-07 |
 | P63-05 | IMPORT | imported | T-10, T-14, T-15 |
 | P63-06 | IMPORT/STAGE/START | failure or timeout | T-18, T-19, T-49 |
-| P63-07 | START | candidate running | T-17 |
+| P63-07 | START | candidate running | T-17, T-81 |
 | P63-08 | START, VALIDATE→PROMOTE boundary | vehicle mode now outside `requires.vehicle_mode` (rechecked at each stage in `precondition_recheck`) | T-11, T-12, T-13, T-31, T-32, T-33 |
 | P63-09 | PROMOTE | mode read (value + sequence counter) immediately before the route switch; the switch is performed; the mode… | T-34, T-36 |
 | P63-10 | WATCH | vehicle mode leaves the allowed set (mode is sampled every evidence cycle) | T-40, T-43 |
@@ -151,7 +151,8 @@ Tests in `core/tests/`, built with `-std=c11 -Wall -Wextra -Wpedantic -Werror -W
 | SPEC §6 T-14 | `T14_pos_completion_ok_done` | `T14_neg_invalid_out_no_done` | E-H `results/logs/b1-tests-green.txt` |
 | SPEC §6 T-15 | `T15_pos_import_done_durable_to_stage` | `T15_neg_old_durable_does_not_advance` | E-H `results/logs/b1-tests-green.txt` |
 | SPEC §6 T-16 | `T16_pos_stage_done_durable_to_start` | `T16_neg_alive_not_subscribed_before_start` | E-H `results/logs/b1-tests-green.txt` |
-| SPEC §6 T-17 | `T17_pos_start_done_durable_to_validate` | `T17_neg_crashed_start_never_validates` | E-H `results/logs/b1-tests-green.txt` |
+| SPEC §6 T-17 | `T17_pos_start_done_durable_to_validate`, `T17_pos_epoch_alive_not_running_in_start_then_healthy`, `T17_pos_epoch_ready_not_ready_in_start_then_healthy`, `T17_pos_epoch_priority_unavailable_in_start_then_healthy`, `T17_pos_epoch_alive_never_published_unknown_then_timeout`, `T17_pos_epoch_priority_never_published_unknown_then_timeout`, `T17_pos_epoch_ready_never_published_unknown_then_timeout`, `T17_pos_epoch_readiness_only_alive_not_running_in_start_then_healthy` | `T17_neg_crashed_start_never_validates`, `T17_neg_epoch_dead_at_entry_fail_counts`, `T17_neg_epoch_crash_in_start_still_candidate_crash`, `T17_neg_epoch_protected_evidence_not_restarted`, `T17_neg_epoch_readiness_only_dead_at_entry_fail_counts` | E-H `results/logs/b1-tests-green.txt`; Q-42 tests `results/logs/b2-q42-green.txt` |
+| SPEC §6 T-81 | `T81_pos_pre_epoch_sample_delivered_after_entry_ignored`, `T81_pos_pre_epoch_sample_each_candidate_signal_ignored` | `T81_neg_sample_at_t_sub_counts`, `T81_neg_post_epoch_unavailable_counts` | E-H `results/logs/b2-q42-green.txt` |
 | SPEC §6 T-18 | `T18_pos_import_failed_rolls_back` | `T18_neg_ok_completion_no_rollback` | E-H `results/logs/b1-tests-green.txt` |
 | SPEC §6 T-19 | `T19_pos_effect_deadline_rolls_back` | `T19_neg_one_us_before_effect_deadline` | E-H `results/logs/b1-tests-green.txt` |
 | SPEC §6 T-20 | `T20_pos_journal_timeout_and_failure` | `T20_neg_before_journal_deadline_and_in_rollback` | E-H `results/logs/b1-tests-green.txt` |

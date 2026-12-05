@@ -1,0 +1,18 @@
+# b2-sim-alive-race: evidence E-H (host simulator), simulated clock, not a QNX measurement
+# git HEAD 0e76a7d + uncommitted Task 7 simulator; sim sha256 4add92ec512a316a
+scenario=1 policy=full seeds=1..200 runs=200 rollback_evidence_fail_candidate_alive=58 first_seed=9
+scenario=8 policy=full seeds=1..200 runs=200 rollback_evidence_fail_candidate_alive=64 first_seed=4
+scenario=1 policy=readiness_only seeds=1..200 runs=200 rollback_evidence_fail_candidate_alive=58 first_seed=9
+scenario=8 policy=readiness_only seeds=1..200 runs=200 rollback_evidence_fail_candidate_alive=64 first_seed=4
+# mechanism, scenario 1 seed 9 policy full (state lines, alive samples, start, rollback):
+9:ST 2 IDLE CHECK
+18:ST 9 CHECK IMPORT
+50:ST 35 IMPORT STAGE
+74:ST 54 STAGE START
+75:AC 54 0 J rec=7 tx=7 type=INTENT name=start aid=3
+107:EV 85 226304 SMP sig=candidate_alive fn=- ts=226304 a=2 b=0 c=0
+114:AC 90 0 J rec=8 tx=7 type=DONE name=start aid=3 result=ok cause=-
+119:ST 94 START VALIDATE
+121:ST 95 VALIDATE ROLLBACK
+122:AC 95 0 J rec=9 tx=7 type=DECISION name=rollback reason=evidence_fail what=candidate_alive fn=- m1=2 m2=0 m3=0 contain=pending route=not_needed stop=pending
+152:ST 119 ROLLBACK ROLLED_BACK

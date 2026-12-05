@@ -1,0 +1,19 @@
+# B2 R1 (Q-42) check-spec-trace RED, E-H: new T-17/T-81 tests named in TRACE before they exist (expected RED)
+# command: python3 scripts/check-spec-trace.py ; exit=1 ; problem lines: 15
+# sha256 of full output (repo path replaced by ./): 9686550879c22e3137bf6b1b6bc3ddf25b5e500c4456eccd300184bcfccefe73
+# first 40 lines:
+TRACE: test T17_pos_epoch_alive_not_running_in_start_then_healthy (SPEC §6 T-17) is not registered in ./core/tests
+TRACE: test T17_pos_epoch_ready_not_ready_in_start_then_healthy (SPEC §6 T-17) is not registered in ./core/tests
+TRACE: test T17_pos_epoch_priority_unavailable_in_start_then_healthy (SPEC §6 T-17) is not registered in ./core/tests
+TRACE: test T17_pos_epoch_alive_never_published_unknown_then_timeout (SPEC §6 T-17) is not registered in ./core/tests
+TRACE: test T17_pos_epoch_priority_never_published_unknown_then_timeout (SPEC §6 T-17) is not registered in ./core/tests
+TRACE: test T17_pos_epoch_ready_never_published_unknown_then_timeout (SPEC §6 T-17) is not registered in ./core/tests
+TRACE: test T17_pos_epoch_readiness_only_alive_not_running_in_start_then_healthy (SPEC §6 T-17) is not registered in ./core/tests
+TRACE: test T17_neg_epoch_dead_at_entry_fail_counts (SPEC §6 T-17) is not registered in ./core/tests
+TRACE: test T17_neg_epoch_crash_in_start_still_candidate_crash (SPEC §6 T-17) is not registered in ./core/tests
+TRACE: test T17_neg_epoch_protected_evidence_not_restarted (SPEC §6 T-17) is not registered in ./core/tests
+TRACE: test T17_neg_epoch_readiness_only_dead_at_entry_fail_counts (SPEC §6 T-17) is not registered in ./core/tests
+TRACE: test T81_pos_pre_epoch_sample_delivered_after_entry_ignored (SPEC §6 T-81) is not registered in ./core/tests
+TRACE: test T81_pos_pre_epoch_sample_each_candidate_signal_ignored (SPEC §6 T-81) is not registered in ./core/tests
+TRACE: test T81_neg_sample_at_t_sub_counts (SPEC §6 T-81) is not registered in ./core/tests
+TRACE: test T81_neg_post_epoch_unavailable_counts (SPEC §6 T-81) is not registered in ./core/tests

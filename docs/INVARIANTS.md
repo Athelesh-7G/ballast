@@ -61,6 +61,7 @@ Hence one snapshot gives at most 9 PASS (with an observed world) or 7 PASS (with
 
 - **D9 (`policy_mode`):** under `readiness_only` BI-2 and BI-8 return NOT_EVALUABLE with reason `POLICY_READINESS_ONLY` (table above). The other invariants are evaluated as under `full`.
 - **D8 (`vehicle_mode` member):** for a restricted manifest BI-2 and BI-8 include the `vehicle_mode` member of P (SPEC §10, §13).
+- **Q-42 (candidate evidence epoch, SPEC T-17, T-81):** re-subscribing `candidate_ready`, `candidate_alive` and `candidate_priority` at VALIDATE entry can only turn a candidate signal from PASS into UNKNOWN (`awaiting_first_sample`), never UNKNOWN into PASS, so BI-3 is unaffected; BI-2 and BI-8 judge P and C with the epoch's evidence only (a sample taken before VALIDATE entry is stale). No invariant predicate changes.
 - **D7:** no recovery function is declared, so BI-7 stays SPECIFIED-LATER.
 - **BI-9 (EXTERNAL):** the B2 journal codec and reader (`docs/JOURNAL_FORMAT.md`, rules J-n) check append-only order, monotonic sequence and the CRC chain on journal bytes, on the host. This is evidence for the codec, not for the `/data` journal on QNX (step D).
 - **BI-1, BI-11:** the B2 simulator provides an observed world (`docs/SIM_SPEC.md`), so these are evaluable in simulator runs. In the core's own tests without a world they stay NOT_EVALUABLE (`NO_WORLD`).

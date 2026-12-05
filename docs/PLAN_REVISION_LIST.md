@@ -34,6 +34,7 @@ Every deviation and proposal that the user has ACCEPTED since plan v13.9 (sha256
 | 20 | rc5 definition | §4A.4 (rc5 "never ready") | the process runs and listens, `GET /version` works, `GET /health` always returns 503 with `{"ready":false,"reason":"not_ready"}`; it never becomes ready | user, Prompt 17 |
 | 21 | 2.0.0 definition | §4A.4, §384 | reads `/data/telematics/v1/` (read-only use); if `/data/telematics/v2/` is absent, writes the converted cache to `v2.tmp/`, fsyncs it, renames it to `v2` (an interruption never leaves a partial v2; a restart redoes it); if v2 exists it does nothing; deterministic documented format (v1 records with a format header and per-record checksum, `docs/CANDIDATES.md`); never writes to or deletes anything under v1; `/health` reports the data version and migration state (none / migrated / already_present / failed with errno) | user, Prompt 17 |
 | 22 | v1 cache content | §4A.4 | 1.4.0 and 1.5.x write a non-trivial deterministic v1 cache (fixed seed, a few KiB, documented) so a checksum comparison is meaningful | user, Prompt 17 |
+| 23 | Q-42 candidate evidence epoch | §6.3 P63-07 | SPEC T-16/T-17 clarify plan 6.3 P63-07: candidate evidence collection starts at VALIDATE entry (epoch); a candidate-scoped sample counts only if taken at or after VALIDATE entry (SPEC T-81, §9.2) | user, PROMPT 19-B (Q-42 decided: A + timestamp guard) |
 
 ## Open (not yet for the revision)
 
