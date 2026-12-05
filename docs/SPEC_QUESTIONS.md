@@ -65,3 +65,9 @@ Ambiguities, contradictions and gaps found between plan sections while writing `
 | Q-36 | D9 lists what `readiness_only` does not consult and what still applies; `route_confirmed` and placement are in neither list. | `route_confirmed` stays in `P_R` and `C_R` (more checks, the safer reading); the manifest's `cpu_affinity` check (§3.3) applies under both policies (input validation, not evidence); samples are still processed and recorded identically. | D9 | open (default applied) |
 | Q-37 | D9: which invariants "talk about protected functions"? | BI-2 and BI-8 (their predicates name the promote set P, which contains every protected function): NOT_EVALUABLE `POLICY_READINESS_ONLY` in a `readiness_only` state, as a whole. Alternative not taken: evaluate BI-8's failed-transition triggers and report only the P trigger as NOT_EVALUABLE. | D9, SPEC §13 | open (default applied) |
 | Q-38 | D9: does `DECISION promote` under `readiness_only` list the function windows? | Yes, unchanged format (the measured cost is journaled; plan §15 scenario 12 "measured cost journaled"). | D9 | open (default applied) |
+
+## SPEC defects fixed during B2 Task 2 (each in a separate SPEC commit before the code)
+
+| D | Defect | Fix in SPEC | Section |
+|---|---|---|---|
+| D10 | The B2-1 text of §12.8 gave `core_signal_status(NULL, …)` the reason `CORE_R_NONE`; B1 returns `never_published` (the reason of an unsubscribed signal), and D7 asks the SPEC to describe the B1 behaviour. Found while writing `T68_pos_null_arguments_e_arg`. | §12.8 says `never_published`. | §12.8 |

@@ -516,7 +516,7 @@ NOTE `ref` values: completions `aid`; journal events `rec`; samples the signal i
 | `core_init` | `st`, `prof` or `cfg` | `E_ARG`; nothing written |
 | `core_step` | `st`, `ev` or `out` | `E_ARG`; nothing written, `step_count` unchanged |
 | `core_config_valid`, `core_profiles_valid`, `core_manifest_valid` | any pointer | 0 (invalid) |
-| `core_signal_status`, `core_set_status` | `st` | UNKNOWN (`reason`, if not NULL, `CORE_R_NONE`) |
+| `core_signal_status`, `core_set_status` | `st` | UNKNOWN (`core_signal_status`: `reason`, if not NULL, is `never_published`, as for an unsubscribed signal) |
 | `core_event_canon_cmp` | `a` or `b` | 0 |
 | `core_trace_step` | `t` or `ev` | nothing written; `out` NULL: only the `EV` line |
 | `core_invariant`, `core_invariants_all` | snapshot members | NOT_EVALUABLE with `NO_STEP` / `NO_WORLD` (§13) |
