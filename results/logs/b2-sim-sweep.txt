@@ -1,0 +1,14 @@
+# sim_sweep: healthy-rollout sweep, sweep mode (S-37), seeds 1..200; E-H, simulated clock, not a QNX measurement
+scenario=1 policy=full seeds=1..200 runs=200 committed=200 unexpected_rollbacks=0  (clean rollout, E-BOTH, model good)
+scenario=1 policy=readiness_only seeds=1..200 runs=200 committed=200 unexpected_rollbacks=0  (clean rollout, E-BOTH, model good)
+scenario=8 policy=full seeds=1..200 runs=200 committed=200 unexpected_rollbacks=0  (clean rollout, E-MIRROR, model good (no crash point))
+scenario=8 policy=readiness_only seeds=1..200 runs=200 committed=200 unexpected_rollbacks=0  (clean rollout, E-MIRROR, model good (no crash point))
+scenario=12-cpu3 policy=full seeds=1..200 runs=200 committed=200 unexpected_rollbacks=0  (rc2 on CPU 3: within mirror_ctl's budget)
+scenario=12-cpu3 policy=readiness_only seeds=1..200 runs=200 committed=200 unexpected_rollbacks=0  (rc2 on CPU 3: within mirror_ctl's budget)
+scenario=10 policy=readiness_only seeds=1..200 runs=200 committed=200 unexpected_rollbacks=0  (rc2 on CPU 1 under readiness_only: readiness evidence healthy (plan scenario 10))
+scenario=12-cpu1 policy=readiness_only seeds=1..200 runs=200 committed=200 unexpected_rollbacks=0  (rc2 on CPU 1 under readiness_only: readiness evidence healthy)
+exercised: samples taken in START: candidate_ready=19969 candidate_alive=19969 candidate_priority=19969
+exercised: taken before VALIDATE entry, delivered after it (each answered by NOTE stale_sample, or counted in `suppressed` past the SPEC §12.4 NOTE cap): candidate_ready=83 candidate_alive=64 candidate_priority=64 (of which NOTE suppressed by the cap: 126)
+exercised: start duration (EFF start -> CMP start) min=8552 us max=4964244 us
+# sim_sweep: PASS runs=1600 unexpected_rollbacks_of_healthy_candidates=0
+wall=7.50s

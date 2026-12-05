@@ -1,0 +1,81 @@
+# B2 Task 7 simulator GREEN (after PROMPT 19-B R2-R5), E-H host; simulated clock, not a QNX measurement
+## make test-sim (strict) wall=3.78s
+test_prng: 6 tests, 0 failed (47 checks, 0 failed)
+test_sim: 38 tests, 0 failed (9904 checks, 0 failed)
+test_sim_scenarios: 54 tests, 0 failed (35100 checks, 0 failed)
+## make test-sim-san (ASan+UBSan) wall=32.56s
+test_prng: 6 tests, 0 failed (47 checks, 0 failed)
+test_sim: 38 tests, 0 failed (9904 checks, 0 failed)
+test_sim_scenarios: 54 tests, 0 failed (35100 checks, 0 failed)
+## scenario rows (seeds 1..50 each):
+ok   SC_1_clean_rollout
+ok   SC_2_candidate_crash_at_start
+ok   SC_3_readiness_fails
+ok   SC_4_declared_interference
+ok   SC_5_automatic_rollback
+ok   SC_6_recovery_within_budget_in_tail
+ok   SC_7_unknown_blocks_promotion
+ok   SC_8_clean_without_crash
+ok   SC_8_crash_cp6_kill
+ok   SC_8_crash_cp7_kill
+ok   SC_9_post_promotion_failure
+ok   SC_10_full_rolls_back
+ok   SC_10_readiness_only_commits
+ok   SC_11_tampered_digest_rejected
+ok   SC_11_wrong_target_rejected
+ok   SC_11_wrong_running_version_rejected
+ok   SC_12_cpu3_promoted_with_cost
+ok   SC_12_cpu1_rolled_back
+ok   SC_13_mode_changes_in_validate
+ok   F01_import_fails
+ok   F02_stage_fails
+ok   F03_crash_on_start
+ok   F04_readiness_never
+ok   F05a_lka_heartbeat_stops_validate
+ok   F05a_lka_heartbeat_stops_watch
+ok   F05b_mirror_heartbeat_stops_validate
+ok   F05b_mirror_heartbeat_stops_watch
+ok   F06_frozen_timestamps_lka
+ok   F06_frozen_timestamps_mirror
+ok   F06b_alive_stops_in_watch
+ok   F06c_offcpu_silent_validate
+ok   F06c_offcpu_silent_watch_note_only
+ok   F07_warning_crossing
+ok   F08_deadline_misses
+ok   F09_route_switch_fails
+ok   F10_killed_cp6
+ok   F10_killed_cp5
+ok   F10_killed_cp7
+ok   F11_fails_after_promotion
+ok   F12_killed_cp8
+ok   F13_ignores_stop
+ok   F14_route_restore_fails
+ok   F17_torn_tail
+ok   F18_qcmctl_hangs
+ok   F19_check_hold_ends_with_check_passed
+ok   F19_start_mode_not_allowed_holds_then_times_out
+ok   F19_validate_mode_not_allowed_holds_then_times_out
+ok   F19b_mode_change_at_switch
+ok   F20_guest_reboot_cross_boot
+ok   F21_never_alive
+ok   F21_never_priority
+ok   F21_never_lka_window_outside
+ok   J_write_fails
+ok   J_sync_stalls
+## make sim-manifests-check sim-determinism sim-sweep:
+make-sim-manifests: 9 templates, 0 problems
+policy=full seed=1 scenarios=49 identical(strict x2, asan+ubsan x1)=49
+policy=readiness_only seed=1 scenarios=49 identical(strict x2, asan+ubsan x1)=49
+campaign seeds=1..20 steps=20000 policy=full: two runs identical, sha256 bf7f24f9850ccac5
+# sim-determinism: PASS
+# sim_sweep: PASS runs=1600 unexpected_rollbacks_of_healthy_candidates=0
+## campaigns (sim --campaign --seeds 1..200 --steps 20000):
+# campaign seeds=1..200 steps=20000 policy=full runs=200 runs_with_fail=0 errors=0
+# campaign seeds=1..200 steps=20000 policy=readiness_only runs=200 runs_with_fail=0 errors=0
+## mutation spot-check of the S-37/S-38 tests (tests written after the code; each mutation must make a test fail):
+M1-no-start-publish: caught=yes failing=S37_pos_sweep_publishes_candidate_signals_in_start
+M2-no-delay: caught=yes failing=S37_pos_sweep_publishes_candidate_signals_in_start
+M3-start-table: caught=yes failing=S37_pos_start_duration_below_the_start_timeout
+M4-tick-ignored: caught=yes failing=S38_pos_tick_period_is_a_parameter
+M5-window-follows-tick: caught=yes failing=S38_neg_window_width_does_not_follow_the_tick
+## purity: OK: sim: 2 sources, 2 headers: no forbidden include, type or call, no writable global or static

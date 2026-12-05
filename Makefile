@@ -46,7 +46,7 @@ PARSE_DEPS := $(PARSE_SRC) $(PARSE_HDR) $(CORE_SRC) $(CORE_HDR) $(CORE_TH)
 # ---- B2 simulator library (sim/src: pure C11; links the parsers and the core) ----
 SIM_SRC := $(sort $(wildcard sim/src/*.c))
 SIM_HDR := $(wildcard sim/include/*.h) $(wildcard sim/src/*.h)
-SIM_TESTS := test_prng
+SIM_TESTS := test_prng test_sim test_sim_scenarios
 SIM_BINS := $(addprefix $(HOSTDIR)/sim/,$(SIM_TESTS))
 SIM_SAN_BINS := $(addprefix $(HOSTDIR)/sim-san/,$(SIM_TESTS))
 SIM_INC := $(PARSE_INC) -Isim/include
@@ -57,7 +57,7 @@ FUZZ_LINK := $(SIM_SRC) $(PARSE_SRC) $(CORE_SRC)
 
 .PHONY: build-host verify-host host-artifacts build-qnx clean-host build-core test-core test-core-san \
         check-core-purity check-spec-trace build-parse test-parse test-parse-san build-sim test-sim test-sim-san \
-        build-fuzz fuzz-quick fuzz-long
+        build-fuzz fuzz-quick fuzz-long sim-manifests-check sim-determinism sim-sweep
 build-host: $(PARAMS) $(TESTBINS) $(HOSTDIR)/plant_errtab
 
 $(HOSTDIR):
@@ -112,13 +112,33 @@ $(HOSTDIR)/sim/test_%: sim/tests/test_%.c $(SIM_DEPS) | $(HOSTDIR)/sim
 $(HOSTDIR)/sim-san/test_%: sim/tests/test_%.c $(SIM_DEPS) | $(HOSTDIR)/sim-san
 	$(CORE_CC) $(CORE_SANFLAGS) $(SIM_INC) -o $@ $< core/tests/th.c $(SIM_SRC) $(PARSE_SRC) $(CORE_SRC)
 
-build-sim: $(SIM_BINS)
+# the simulator command line (sim/cli: a host tool with file I/O, not part of the pure library)
+SIM_CLI := $(HOSTDIR)/sim/sim
+SIM_CLI_SAN := $(HOSTDIR)/sim-san/sim
+$(SIM_CLI): sim/cli/sim_main.c $(SIM_DEPS) | $(HOSTDIR)/sim
+	$(CORE_CC) $(CORE_CFLAGS) $(SIM_INC) -o $@ sim/cli/sim_main.c $(SIM_SRC) $(PARSE_SRC) $(CORE_SRC)
+
+$(SIM_CLI_SAN): sim/cli/sim_main.c $(SIM_DEPS) | $(HOSTDIR)/sim-san
+	$(CORE_CC) $(CORE_SANFLAGS) $(SIM_INC) -o $@ sim/cli/sim_main.c $(SIM_SRC) $(PARSE_SRC) $(CORE_SRC)
+
+build-sim: $(SIM_BINS) $(SIM_CLI) $(SIM_CLI_SAN)
 
 test-sim: build-sim
 	@set -e; for t in $(SIM_BINS); do echo "== $$t"; $$t; done; echo "test-sim: all simulator tests passed"
 
 test-sim-san: $(SIM_SAN_BINS)
 	@set -e; for t in $(SIM_SAN_BINS); do echo "== $$t"; $$t; done; echo "test-sim-san: all simulator tests passed under ASan+UBSan"
+
+# simulator checks (PROMPT 19 Task 7, PROMPT 19-B R3): derived manifests unchanged, determinism (strict x2 + san),
+# healthy-rollout sweep (Q-42; bounded: 1600 runs)
+sim-manifests-check:
+	scripts/make-sim-manifests.py --check
+
+sim-determinism: build-sim
+	tests/scripts/test_sim_determinism.sh
+
+sim-sweep: build-sim
+	python3 tests/scripts/sim_sweep.py --seeds 1..200
 
 $(HOSTDIR)/fuzz $(HOSTDIR)/fuzz-san:
 	mkdir -p $@
@@ -163,8 +183,8 @@ check-spec-trace:
 
 verify-host: build-host
 	@set -e; for t in $(TESTBINS); do echo "== $$t"; $$t $(PARAMS); done; echo "verify-host: all host tests passed"
-	@$(MAKE) --no-print-directory test-core test-core-san test-parse test-parse-san test-sim test-sim-san \
-	    check-core-purity check-spec-trace fuzz-quick
+	@$(MAKE) --no-print-directory test-core test-core-san test-parse test-parse-san sim-manifests-check test-sim \
+	    test-sim-san sim-determinism sim-sweep check-core-purity check-spec-trace fuzz-quick
 	@echo "verify-host: vehicle tests, core, parser and simulator tests (strict and sanitized), purity and SPEC/TRACE checks and fuzz-quick passed"
 
 host-artifacts: build-host

@@ -1,0 +1,87 @@
+# B2 Task 7 simulator RED (tests written before the simulator), E-H. The library was a stub whose every entry point refused (sim_run -> SIM_E_ARG, sim_q_push -> SIM_E_QUEUE, manifest load -> MF_E_ARG). Test sets as they were then (33 machinery, 52 scenario rows over seeds 1-3); later rows (F-19 split, S-37/S-38) were added in PROMPT 19-B.
+## red-test_sim: test_sim: 33 tests, 30 failed (1212 checks, 1166 failed)
+## sha256 of full output: 91d735826b4b68f274ba9e6317462ac383dc468837b4309b8b423d5a4d6c8df2
+## first 40 lines:
+    check failed sim/tests/test_sim.c:118: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:120: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:122: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:125: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:128: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:131: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:134: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:138: i == 7
+    check failed sim/tests/test_sim.c:139: got[0] == 177u
+    check failed sim/tests/test_sim.c:140: got[1] == CORE_EV_JD * 10u
+    check failed sim/tests/test_sim.c:141: got[2] == CORE_EV_CMP * 10u + 2u && got[3] == CORE_EV_CMP * 10u + 3u
+    check failed sim/tests/test_sim.c:142: got[4] == CORE_EV_TICK * 10u && got[5] == CORE_EV_START * 10u
+    check failed sim/tests/test_sim.c:143: got[6] == CORE_EV_TICK * 10u
+FAIL S5_pos_time_then_internal_then_canonical_then_insertion
+    check failed sim/tests/test_sim.c:156: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:156: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:156: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:156: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:156: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:159: sim_q_pop(&q, &o) && o.ia == k
+    check failed sim/tests/test_sim.c:159: sim_q_pop(&q, &o) && o.ia == k
+    check failed sim/tests/test_sim.c:159: sim_q_pop(&q, &o) && o.ia == k
+    check failed sim/tests/test_sim.c:159: sim_q_pop(&q, &o) && o.ia == k
+    check failed sim/tests/test_sim.c:159: sim_q_pop(&q, &o) && o.ia == k
+FAIL S5_pos_equal_items_keep_insertion_order
+    check failed sim/tests/test_sim.c:169: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:169: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:169: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:169: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:169: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:169: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:169: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:169: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:169: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:169: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:169: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:169: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:169: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:169: sim_q_push(&q, &it) == SIM_OK
+    check failed sim/tests/test_sim.c:169: sim_q_push(&q, &it) == SIM_OK
+## red-test_sim_scenarios: test_sim_scenarios: 52 tests, 52 failed (2016 checks, 1464 failed)
+## sha256 of full output: 65acfc272d7a5bf82f6349af91c5ddc425990aaf14298459e75659be983693b0
+## first 40 lines:
+    check failed sim/tests/test_sim_scenarios.c:133: load_manifests()
+    check failed sim/tests/test_sim_scenarios.c:134: sim_scenario(w->id, &su)
+    1 seed 1: ?
+    check failed sim/tests/test_sim_scenarios.c:140: rc == SIM_OK
+    check failed sim/tests/test_sim_scenarios.c:145: R.state == w->state
+    check failed sim/tests/test_sim_scenarios.c:148: R.reported == 1u
+    check failed sim/tests/test_sim_scenarios.c:151: strstr(TR, w->need[k]) != NULL
+    check failed sim/tests/test_sim_scenarios.c:151: strstr(TR, w->need[k]) != NULL
+    check failed sim/tests/test_sim_scenarios.c:163: R.jstatus == w->jstatus
+    check failed sim/tests/test_sim_scenarios.c:133: load_manifests()
+    check failed sim/tests/test_sim_scenarios.c:134: sim_scenario(w->id, &su)
+    1 seed 2: ?
+    check failed sim/tests/test_sim_scenarios.c:140: rc == SIM_OK
+    check failed sim/tests/test_sim_scenarios.c:145: R.state == w->state
+    check failed sim/tests/test_sim_scenarios.c:148: R.reported == 1u
+    check failed sim/tests/test_sim_scenarios.c:151: strstr(TR, w->need[k]) != NULL
+    check failed sim/tests/test_sim_scenarios.c:151: strstr(TR, w->need[k]) != NULL
+    check failed sim/tests/test_sim_scenarios.c:163: R.jstatus == w->jstatus
+    check failed sim/tests/test_sim_scenarios.c:133: load_manifests()
+    check failed sim/tests/test_sim_scenarios.c:134: sim_scenario(w->id, &su)
+    1 seed 3: ?
+    check failed sim/tests/test_sim_scenarios.c:140: rc == SIM_OK
+    check failed sim/tests/test_sim_scenarios.c:145: R.state == w->state
+    check failed sim/tests/test_sim_scenarios.c:148: R.reported == 1u
+    check failed sim/tests/test_sim_scenarios.c:151: strstr(TR, w->need[k]) != NULL
+    check failed sim/tests/test_sim_scenarios.c:151: strstr(TR, w->need[k]) != NULL
+    check failed sim/tests/test_sim_scenarios.c:163: R.jstatus == w->jstatus
+FAIL SC_1_clean_rollout
+    check failed sim/tests/test_sim_scenarios.c:133: load_manifests()
+    check failed sim/tests/test_sim_scenarios.c:134: sim_scenario(w->id, &su)
+    2 seed 1: ?
+    check failed sim/tests/test_sim_scenarios.c:140: rc == SIM_OK
+    check failed sim/tests/test_sim_scenarios.c:145: R.state == w->state
+    check failed sim/tests/test_sim_scenarios.c:148: R.reported == 1u
+    check failed sim/tests/test_sim_scenarios.c:151: strstr(TR, w->need[k]) != NULL
+    check failed sim/tests/test_sim_scenarios.c:151: strstr(TR, w->need[k]) != NULL
+    check failed sim/tests/test_sim_scenarios.c:162: R.end_backend == SIM_BE_PREV && R.end_running == 0u
+    check failed sim/tests/test_sim_scenarios.c:163: R.jstatus == w->jstatus
+    check failed sim/tests/test_sim_scenarios.c:133: load_manifests()
+    check failed sim/tests/test_sim_scenarios.c:134: sim_scenario(w->id, &su)

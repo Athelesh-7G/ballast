@@ -4,7 +4,8 @@
 #
 # Scans ROOT/NAME/include/**/*.h and ROOT/NAME/src/*.{c,h} (NAME defaults to core; ROOT defaults to the repository;
 # NAME/tests is not scanned and may use stdio). NAME is one directory name (no "/"); a missing ROOT/NAME/src is exit 2.
-# Sources of a module other than core are compiled with ROOT/core/include on the include path as well. Comments are removed with the compiler's own preprocessor and string literals are
+# Sources of a module other than core are compiled with ROOT/core/include and ROOT/parse/include (the pure parsers, which
+# the simulator links; B2 Task 7) on the include path as well. Comments are removed with the compiler's own preprocessor and string literals are
 # blanked before the token checks, so a comment or a message text that mentions a word is not a violation.
 #   - include: <stdio.h> <stdlib.h> <time.h> <unistd.h> <sys/...> <pthread.h> <math.h> are forbidden, and any other
 #     <...> header outside the freestanding allowlist {stdint.h, stdbool.h, stddef.h, limits.h}; a "..." include
@@ -70,7 +71,7 @@ done
 
 for f in "${SRCS[@]}"; do
     r="$(rel "${f}")"
-    if ! "${CCP}" -std=c11 -O0 -fno-common -fno-pic -fno-pie -I"${ROOT}/core/include" -I"${ROOT}/${MOD}/include" -I"${ROOT}/${MOD}/src" -c "${f}" -o "${W}/o.o" 2> "${W}/err"; then
+    if ! "${CCP}" -std=c11 -O0 -fno-common -fno-pic -fno-pie -I"${ROOT}/core/include" -I"${ROOT}/parse/include" -I"${ROOT}/${MOD}/include" -I"${ROOT}/${MOD}/src" -c "${f}" -o "${W}/o.o" 2> "${W}/err"; then
         echo "error: ${r}: does not compile for the storage check"; sed "s|${ROOT}/||g; s/^/  /" "${W}/err"; exit 2
     fi
     nm "${W}/o.o" > "${W}/nm.txt" || { echo "error: nm failed on ${r}"; exit 2; }

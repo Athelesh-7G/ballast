@@ -34,7 +34,7 @@ and a scheduler around the same `core_step` that the step D supervisor will call
   `mode_seq`, `TICK`, `START`), implemented by `core_event_canon_cmp`; then insertion order. This is the order of
   Task 3c (journal events, completions by action id, samples, mode, tick, commands) with SPEC §7.5's `CHECK` and
   `CUNAV` placed as the SPEC binds them.
-- **S-6** `TICK` every 5000 µs at `t = 5000 k` (plan §4A.8: the supervisor ticks every 5 ms).
+- **S-6** `TICK` every 5000 µs at `t = 5000 k` (plan §4A.8: the supervisor ticks every 5 ms); another period only in the S-38 window analysis.
 
 ## 3. World models
 
@@ -64,7 +64,9 @@ and a scheduler around the same `core_step` that the step D supervisor will call
   `route_restore` to PREV, or a recovery restore, §6) reaches the proxy after `uniform(1000, 5000)` µs and is applied
   **only if its `aid` is greater than `last_aid`** (then `last_aid := aid`); an operation with a lower or equal `aid`
   is rejected and changes nothing (SPEC §5.3 route-operation ordering contract, rev 3 R4, Q-18: "the proxy applies the
-  highest action_id"). The completion reports the backend observed after the attempt.
+  highest action_id"). The completion reports the backend observed after the attempt. A refused operation (fault
+  `switch_fail` / `restore_fail`, S-27) completes with `out = 2` and the unchanged backend `[ASSUMPTION]`: the adapter
+  reports a proxy that answered with an error (SPEC §5.3: `out = 2` failed/error).
 - **S-10** World snapshot for the invariants (SPEC §3.11, `core_world_t`): `present = 1`;
   `authoritative_prev = (backend = PREV)`, `authoritative_cand = (backend = CAND)`, `proxy_closed = (backend =
   CLOSED)`; `candidate_running` from S-7. Connections are not modelled: `old_backend_open_connections = 0`, so the
@@ -74,7 +76,7 @@ and a scheduler around the same `core_step` that the step D supervisor will call
 
 A generator publishes a signal only while the core has it subscribed and the core is not in ROLLBACK or a terminal
 state (an adapter probes what the core asks for). Each sample's `ts` is its publication instant and it is delivered at
-that instant.
+that instant. Exception: the S-37 sweep mode.
 
 - **S-11** Protected function `i` (profile `period_us`): one `SMP fn=i` every period, starting at a phase
   `uniform(0, period − 1)` (component 2). It carries a complete window: `a = budget_samples`, `b` = late, `c` =
@@ -98,8 +100,9 @@ that instant.
   publication, so the mode stays fresh under D8 (`mode_max_age_ms`). SPEC §9.3 ignores a sample whose `mode_seq` is
   not newer, so a publisher that increased `mode_seq` only on a change would let a restricted manifest's mode go
   stale; whether the real `vmode` increases it on every publication is `[VERIFY]` at step D (SPEC_QUESTIONS Q-40).
-  The scenario sets the mode at chosen instants (scenario 13, F-19, F-19b). The `CHECK` result carries the current
-  mode, its `mode_seq` and `ts`.
+  The first sample is published at `t = 0`, then every 500 ms, and immediately when the scenario changes the mode
+  (a mode fault, S-27). The scenario sets the mode at chosen instants (scenario 13, F-19-start, F-19-validate,
+  F-19-check, F-19b). The `CHECK` result carries the current mode, its `mode_seq` and `ts`.
 
 ### 3.5 Journal
 
@@ -108,9 +111,11 @@ that instant.
   digest of J-14 and a `boot_id` from component 6). Every `J` action of a step is encoded with the real codec
   (J-25) using the core state after the step and `ts = now`, and appended.
 - **S-18** Sync: records are synced in append order; each sync takes `uniform(1000, 9000)` µs `[ASSUMPTION]` after the
-  previous one finished; when the sync covering record `rec` finishes, `JD rec` is queued (J-26). Faults: a sync that
-  fails queues `JF rec` and no later `JD`; a sync that stalls never finishes (the core's `journal_timeout_ms`
-  resolves it).
+  previous one finished; when the sync covering record `rec` finishes, `JD rec` is queued (J-26). One I/O thread
+  (J-26's sequential model): appended records are handed to the sync only while no sync is running; a sync covers
+  every record handed to it, and its `JD` names the highest of them (a record appended during a sync waits for the
+  next one). Faults: a sync that fails queues `JF rec` and no later `JD`; a sync that stalls never finishes (the core's
+  `journal_timeout_ms` resolves it). Scenario ids `jfail` and `jstall` inject them at record 3.
 - **S-19** At the end of every run the simulator reads its own journal with the real reader and checks that the
   trusted prefix decodes to exactly the `J` actions of the run, in order (rendered with the SPEC §14 printer and
   compared byte for byte), and that the reader's status is `CLEAN` (or the injected tail status).
@@ -118,9 +123,13 @@ that instant.
 ### 3.6 Crash and restart
 
 - **S-20** `--crash <point>` kills the driver at a named point (§6 table): the core state and the pending events are
-  discarded, the world keeps its state. `kill` keeps every appended record (a supervisor kill keeps the page cache,
-  plan §7.5 FM-1); `power` keeps only the records whose sync had finished and may leave a torn record of
-  `uniform(1, rec_len − 1)` bytes (FM-4 style, guest-side loss only).
+  discarded, the world keeps its state. The discarded queue includes the world operations in flight (pending
+  runtime and proxy completions), so none completes after the crash `[ASSUMPTION]`: B2 checks the journal, the
+  recovery input and the Q-39 default only, and the reconciliation of an operation that completes after a supervisor
+  kill is step C/D. `kill` keeps every appended record (a supervisor kill keeps the page cache, plan §7.5 FM-1);
+  `power` keeps only the records whose sync had finished and may leave a torn record of `uniform(1, rec_len − 1)`
+  bytes (component 4; FM-4 style, guest-side loss only); a power loss also stops every guest process (candidate
+  running := 0 `[ASSUMPTION]`) and resets the proxy (CLOSED, `last_aid = 0`, a new process).
 - **S-21** Restart: the simulator reads the journal with the reader (J-20), builds the recovery input (J-28) and
   applies the **Q-39 default** (JOURNAL_FORMAT J-29), labelled as such in the trace, directly to the world models: no
   core step runs during recovery, because the SPEC defines no recovery (D7). The Q-39 default: if the last transaction
@@ -132,7 +141,8 @@ that instant.
 ## 4. Trace
 
 - **S-22** Header, one `#` line each, in this order:
-  `# ballast-sim trace 1`, `# spec=SPEC-B2-D10`, `# scenario=<id> seed=<n> policy=<full|readiness_only>`,
+  `# ballast-sim trace 1`, `# spec=SPEC-B2-D10`, `# scenario=<id> seed=<n> policy=<full|readiness_only>` (followed by
+  ` crash=<point>:<kill|power>` when a crash point is set),
   `# config_digest=<16 lowercase hex>` (J-14), `# manifest=<file> profiles=<names>`.
   The policy is always named (Q-33: the simulator header is explicit for both policies).
 - **S-23** Body: the core's canonical decision trace (SPEC §14.1) unchanged: the `INIT` line, then for every step its
@@ -173,11 +183,12 @@ that instant.
   keep traces small, `[ASSUMPTION]` test values) and the package placeholders. Version and update strings map to
   numeric ids through a fixed table in `sim/` (M-22).
 - **S-30** The run starts with `core_init` at `now = 0` (`txid = 7`), `START` at 1000 µs, and the `CHECK` result after
-  `uniform(5000, 50000)` µs (`target_ok`, `version_ok` and `digest_ok` from the scenario; scenario 11 sets one to 0).
+  `uniform(5000, 50000)` µs (component 0) (`target_ok`, `version_ok` and `digest_ok` from the scenario; scenario 11 sets one to 0).
   A run ends when the core is terminal and its `REPORT` (or `NOTE report_blocked`) has been emitted, plus a 1 s tail
   in which the world and the evidence keep running (scenario 6 checks the protected function in that tail); or at the
   scenario's time limit, which is a test failure unless the scenario expects it.
-- **S-31** Crash points (`--crash`): `CP-6` after `JD` of `INTENT route_switch` was delivered and the core emitted the
+- **S-31** Crash points (`--crash`): `CP-5` after `DECISION promote` was appended, before `INTENT route_switch` (plan
+  §8; the record is not synced yet, so a `power` crash shows a torn tail, F-17); `CP-6` after `JD` of `INTENT route_switch` was delivered and the core emitted the
   switch `EFF`, before the proxy received it (the request is lost with the process); `CP-7` after the proxy applied
   the switch, before its completion was delivered; `CP-8` in WATCH, 200 ms after `DONE route_switch` was durable;
   `step:<n>` before delivering step `n` (property tests, §8).
@@ -196,10 +207,20 @@ that instant.
   (they are NOT_EVALUABLE `NO_WORLD` in B1). BI-7, BI-9, BI-10 and BI-12 stay NOT_EVALUABLE in the core by design
   (SPECIFIED_LATER / EXTERNAL); BI-9 is checked separately by S-19 and the reader tests; under `readiness_only`,
   BI-2 and BI-8 are NOT_EVALUABLE `POLICY_READINESS_ONLY` (D9).
-- **S-34** Reaction windows (F-05a, F-05b, F-06, F-21): the simulator records `t₀` (the last fresh sample, or `t_sub`),
-  the first TICK at which `core_signal_status` of that signal is UNKNOWN, and the step of the `DECISION rollback`, and
-  checks them against plan §9.2 (`[t₀ + max_age, t₀ + max_age + 5 ms]` and `[t₀ + reaction, t₀ + reaction + 5 ms]`).
-  The `M` line says `simulated clock, not a QNX measurement`.
+- **S-34** Reaction windows (F-05a, F-05b, F-06, F-21; scenarios with the `window` flag): the simulator records `t₀`
+  (the last fresh sample, or `t_sub` for a `never` fault: for a candidate signal the Q-42 epoch, i.e. the VALIDATE
+  entry), the first TICK, while the core is live and the signal subscribed, at which `core_signal_status` of that
+  signal is UNKNOWN with reason `missing_heartbeat`, `stale_sample` or `never_published` (the "missing" UNKNOWN of the
+  plan; `awaiting_first_sample` does not count), and the time of the `DECISION rollback`, and checks them against plan
+  §9.2 (`[t₀ + max_age, t₀ + max_age + 5 ms]` and `[t₀ + reaction, t₀ + reaction + 5 ms]`, where the reaction limit is
+  the one of the state in which the decision is taken). The `M` line says `simulated clock, not a QNX measurement`.
+- **S-37** Sweep mode (`--sweep`, setup flag `sweep`; PROMPT 19-B R3, Q-42): the start effect completes after
+  `uniform(0, start_timeout_ms − 1 µs)` (component 0) instead of the S-8 table; the candidate signals `candidate_ready`,
+  `candidate_alive`, `candidate_priority` are also published in START (unsubscribed there; the readings stay truthful,
+  S-13/S-14); every candidate sample is delivered `uniform(0, SIM_SWEEP_DELAY_US = 20000)` µs `[ASSUMPTION]` after it
+  was taken (component 2), so samples taken before the VALIDATE entry can arrive after it.
+  `tests/scripts/sim_sweep.py` runs the healthy scenarios (1, 8, 12-cpu3 under both policies; 10 and 12-cpu1 under
+  `readiness_only`) in this mode and requires COMMITTED with no `DECISION rollback`.
 
 ## 8. Coverage of plan §15 scenarios
 

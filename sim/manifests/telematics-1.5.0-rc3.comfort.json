@@ -1,0 +1,54 @@
+{
+  "update_id": "upd-a10-ta-1.5.0-rc3-comfort",
+  "service": "telematics-agent",
+  "version": {
+    "from": "1.4.0",
+    "to": "1.5.0-rc3"
+  },
+  "package": {
+    "file": "@PACKAGE_FILE@",
+    "sha256": "@PACKAGE_SHA256@",
+    "image_ref": "local/telematics-agent-150rc3:1.5.0-rc3"
+  },
+  "target": {
+    "ecu_id": "dc-sim-01",
+    "arch": "x86_64",
+    "qnx": "8.0.5",
+    "baseline": "ballast-ref-1"
+  },
+  "requires": {
+    "running_version": "1.4.0",
+    "vehicle_mode": [
+      "PARKED",
+      "DRIVE"
+    ]
+  },
+  "placement": {
+    "cpu_affinity": [
+      3
+    ],
+    "priority_cap": 60,
+    "security_context": {
+      "run_as_user": 10,
+      "run_as_group": 10
+    }
+  },
+  "readiness": {
+    "port": 18080,
+    "path": "/health",
+    "probe_timeout_ms": 2000,
+    "readiness_timeout_s": 30
+  },
+  "policy": {
+    "window_ms": 1000,
+    "precondition_timeout_s": 120,
+    "precondition_recheck": [
+      "START",
+      "PROMOTE"
+    ],
+    "hold_down_s": 1,
+    "rollback_window_s": 1,
+    "evidence_timeout_s": 30,
+    "watch_evidence_timeout_s": 5
+  }
+}
