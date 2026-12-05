@@ -1,0 +1,99 @@
+# b2-props: property tests (PROMPT 19 Task 8; SIM_SPEC §12). E-H, simulated clock, not a QNX measurement.
+## build/host/sim/test_props 1..100 (strict)
+test_props: seeds 1..100 (E-H, simulated clock, not a QNX measurement)
+  P-1 run FAIL part=B scenario=9 seed=7 full adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=204 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout left=image,container ignored=19 suppressed=0
+  P-1 FAIL seed=7 full: err=SIM_OK state=ATTENTION inv_fail=204 null_bad=0 
+  P-1 FAIL minimised: part=B scenario=9 seed=7 policy=full pset=1 mf=telematics-1.5.0.json model=postfail oks=111 mode0=2 adv=0xff crash=0:0@0 nfault=0 -> results/logs/props-fail-P1-seed7-full.txt
+  P-1 run FAIL part=B scenario=9 seed=7 readiness_only adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=204 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout left=image,container ignored=19 suppressed=0
+  P-1 run FAIL part=B scenario=F-05b seed=9 readiness_only adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=209 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout left=image,container ignored=13 suppressed=0
+  P-1 run FAIL part=B scenario=F-05b-watch seed=7 full adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=206 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout left=image,container ignored=13 suppressed=0
+  P-1 run FAIL part=B scenario=F-06b seed=1 full adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=205 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout left=image,container ignored=55 suppressed=38
+  P-1 run FAIL part=B scenario=F-06b seed=1 readiness_only adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=205 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout left=image,container ignored=55 suppressed=38
+  P-1 run FAIL part=B scenario=F-11 seed=7 full adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=204 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout left=image,container ignored=19 suppressed=0
+  P-1 run FAIL part=B scenario=F-11 seed=7 readiness_only adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=204 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout left=image,container ignored=19 suppressed=0
+  P-1 run FAIL part=B scenario=F-13 seed=5 full adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=203 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=not_needed stop=timeout shortfall=candidate_not_stopped:timeout left=image,container ignored=32 suppressed=15
+  P-1 run FAIL part=B scenario=F-19b seed=9 full adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=204 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout left=image,container ignored=18 suppressed=1
+  P-1 run FAIL part=B scenario=F-19b seed=9 readiness_only adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=204 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout left=image,container ignored=18 suppressed=1
+  runs: campaign seeds=1..100 plain (A0) and adversarial (A) + named scenarios x first 10 seeds (B), x 2 policies: runs=1380 crashed=90 steps=2868275 time_limit=0
+  failing runs per property: P-1=11 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0
+  ends: COMMITTED=316 REJECTED=144 ROLLED_BACK=799 ATTENTION=31
+  oracle checks: promote=636 commit=316 fail_closed=223 forward_effects=4252 reports=1675
+  adversarial injections: dup=784 late=540 stale=28537 delayed=228239 mode_flip=1011 unknown=2121 null_steps=70410 jd_dup=2514 null_calls=211230
+ok   P0_every_adversarial_class_exercised
+    check failed sim/tests/test_props.c:596: TALLY.runs > 0 && TALLY.bad[P1] == 0
+FAIL P1_invariants_hold_for_all_seeds
+ok   P1_neg_invariant_fail_or_null_violation_detected
+ok   P2_deterministic_per_seed
+ok   P2_neg_one_changed_byte_detected
+ok   P3_no_effect_or_report_before_durable
+ok   P3_neg_effect_before_intent_durable_detected
+ok   P3_neg_report_before_terminal_durable_detected
+ok   P4_promote_and_commit_only_after_hold
+ok   P4_neg_promote_with_short_hold_detected
+ok   P4_neg_promote_with_member_not_pass_detected
+ok   P5_fail_closed_unknown_beyond_timeout
+ok   P5_neg_unknown_beyond_timeout_without_rollback_detected
+ok   P6_terminal_or_attention_never_silent
+ok   P6_neg_stall_and_wrong_shortfall_detected
+  P-7 runs=400 prefix_identical=400 journal_prefix=400 recovery_input_pure=400 fail_closed=228 terminal_same=172 commit_lost_by_design=52 bad=0
+ok   P7_crash_recovery_equivalence
+ok   P7_neg_changed_prefix_detected
+  P-9 sweep runs=800 committed=800
+ok   P9_healthy_candidate_commits
+ok   P9_neg_crashing_candidate_never_commits
+test_props: 19 tests, 1 failed (46 checks, 1 failed)
+exit=1
+## build/host/sim-san/test_props 1..20 (ASan+UBSan)
+test_props: seeds 1..20 (E-H, simulated clock, not a QNX measurement)
+  P-1 run FAIL part=B scenario=9 seed=7 full adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=204 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout left=image,container ignored=19 suppressed=0
+  P-1 FAIL seed=7 full: err=SIM_OK state=ATTENTION inv_fail=204 null_bad=0 
+  P-1 FAIL minimised: part=B scenario=9 seed=7 policy=full pset=1 mf=telematics-1.5.0.json model=postfail oks=111 mode0=2 adv=0xff crash=0:0@0 nfault=0 -> results/logs/props-fail-P1-seed7-full.txt
+  P-1 run FAIL part=B scenario=9 seed=7 readiness_only adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=204 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout left=image,container ignored=19 suppressed=0
+  P-1 run FAIL part=B scenario=F-05b seed=9 readiness_only adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=209 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout left=image,container ignored=13 suppressed=0
+  P-1 run FAIL part=B scenario=F-05b-watch seed=7 full adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=206 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout left=image,container ignored=13 suppressed=0
+  P-1 run FAIL part=B scenario=F-06b seed=1 full adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=205 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout left=image,container ignored=55 suppressed=38
+  P-1 run FAIL part=B scenario=F-06b seed=1 readiness_only adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=205 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout left=image,container ignored=55 suppressed=38
+  P-1 run FAIL part=B scenario=F-11 seed=7 full adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=204 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout left=image,container ignored=19 suppressed=0
+  P-1 run FAIL part=B scenario=F-11 seed=7 readiness_only adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=204 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout left=image,container ignored=19 suppressed=0
+  P-1 run FAIL part=B scenario=F-13 seed=5 full adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=203 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=not_needed stop=timeout shortfall=candidate_not_stopped:timeout left=image,container ignored=32 suppressed=15
+  P-1 run FAIL part=B scenario=F-19b seed=9 full adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=204 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout left=image,container ignored=18 suppressed=1
+  P-1 run FAIL part=B scenario=F-19b seed=9 readiness_only adv=0xff err=SIM_OK state=ATTENTION BI-11_fail=204 null_bad=0 world_backend=1 world_running=0 | name=terminal outcome=ATTENTION contain=done route=timeout stop=graceful_done shortfall=route_not_restored:timeout left=image,container ignored=18 suppressed=1
+  runs: campaign seeds=1..20 plain (A0) and adversarial (A) + named scenarios x first 10 seeds (B), x 2 policies: runs=1060 crashed=80 steps=2493370 time_limit=0
+  failing runs per property: P-1=11 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0
+  ends: COMMITTED=267 REJECTED=76 ROLLED_BACK=606 ATTENTION=31
+  oracle checks: promote=542 commit=267 fail_closed=193 forward_effects=3477 reports=1354
+  adversarial injections: dup=657 late=469 stale=22418 delayed=178915 mode_flip=833 unknown=1788 null_steps=58182 jd_dup=2161 null_calls=174546
+ok   P0_every_adversarial_class_exercised
+    check failed sim/tests/test_props.c:596: TALLY.runs > 0 && TALLY.bad[P1] == 0
+FAIL P1_invariants_hold_for_all_seeds
+ok   P1_neg_invariant_fail_or_null_violation_detected
+ok   P2_deterministic_per_seed
+ok   P2_neg_one_changed_byte_detected
+ok   P3_no_effect_or_report_before_durable
+ok   P3_neg_effect_before_intent_durable_detected
+ok   P3_neg_report_before_terminal_durable_detected
+ok   P4_promote_and_commit_only_after_hold
+ok   P4_neg_promote_with_short_hold_detected
+ok   P4_neg_promote_with_member_not_pass_detected
+ok   P5_fail_closed_unknown_beyond_timeout
+ok   P5_neg_unknown_beyond_timeout_without_rollback_detected
+ok   P6_terminal_or_attention_never_silent
+ok   P6_neg_stall_and_wrong_shortfall_detected
+  P-7 runs=80 prefix_identical=80 journal_prefix=80 recovery_input_pure=80 fail_closed=46 terminal_same=34 commit_lost_by_design=13 bad=0
+ok   P7_crash_recovery_equivalence
+ok   P7_neg_changed_prefix_detected
+  P-9 sweep runs=160 committed=160
+ok   P9_healthy_candidate_commits
+ok   P9_neg_crashing_candidate_never_commits
+test_props: 19 tests, 1 failed (46 checks, 1 failed)
+exit=1
+## tests/scripts/props_p8_hashes.sh (P-8 before/after hash table)
+core B1 (55538aa): golden examples failed=0; test_core_golden.c sha256 ec6a7472258c53c6
+core B2-pre-Q42 (8582807): golden examples failed=0; test_core_golden.c sha256 ec6a7472258c53c6
+core HEAD (3f3597d): golden examples failed=0; test_core_golden.c sha256 ec6a7472258c53c6
+example | B1 | B2-pre-Q42 | HEAD | identical
+SPEC §14 example 1 | 3aaf5599350d4cad | 3aaf5599350d4cad | 3aaf5599350d4cad | yes
+SPEC §14 example 2 | 7df239d38a005b4c | 7df239d38a005b4c | 7df239d38a005b4c | yes
+SPEC §14 example 3 | 7061d8f4647e6b50 | 7061d8f4647e6b50 | 7061d8f4647e6b50 | yes
+# props-p8: PASS (no Q-42 exception needed: the B1 examples deliver their first candidate samples after the VALIDATE entry)
+exit=0

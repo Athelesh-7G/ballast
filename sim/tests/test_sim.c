@@ -675,6 +675,80 @@ static void S38_neg_window_width_does_not_follow_the_tick(void)
     }
 }
 
+/* S-39 adversarial mode: each class is injected (counted) and leaves visible traces; with adv = 0 nothing changes */
+static void S39_pos_each_adversarial_class_injected(void)
+{
+    sim_setup_t su;
+    uint32_t seed, k;
+    uint64_t n[8] = {0}, calls = 0;
+    int unk_ev = 0, unk_sig = 0, dup = 0, stale = 0, jd = 0;
+    for (seed = 1; seed <= 20; seed++) {
+        CK(load_manifests() && sim_scenario("1", &su));
+        su.adv = SIM_ADV_ALL;
+        su.limit_us = INT64_C(400000000);
+        (void)run_setup("1", &su, seed, TR, &R);
+        CK(R.err == SIM_OK && R.inv_fail == 0 && R.null_bad == 0);
+        for (k = 0; k < 8; k++)
+            n[k] += R.adv_n[k];
+        calls += R.null_calls;
+        unk_ev += has(TR, "type=NOTE name=unexpected_event");
+        unk_sig += has(TR, "type=NOTE name=invalid_sample");
+        dup += has(TR, "type=NOTE name=duplicate_completion") || has(TR, "type=NOTE name=late_completion") ||
+               has(TR, "type=NOTE name=obsolete_completion");
+        stale += has(TR, "type=NOTE name=stale_sample");
+        jd += has(TR, "type=NOTE name=duplicate_durable");
+    }
+    for (k = 0; k < 8; k++)
+        CK(n[k] > 0);
+    CK(calls >= 3u * n[6]); /* three NULL calls per S-39 null step */
+    CK(unk_ev > 0 && unk_sig > 0 && dup > 0 && stale > 0 && jd > 0);
+}
+static void S39_neg_adv_off_changes_nothing(void)
+{
+    sim_setup_t su;
+    uint32_t seed, k;
+    for (seed = 1; seed <= 5; seed++) {
+        CK(load_manifests() && sim_scenario("10", &su));
+        CK(run_setup("10", &su, seed, TR, &R));
+        for (k = 0; k < 8; k++)
+            CK(R.adv_n[k] == 0);
+        CK(R.null_calls == 0);
+        su.adv = SIM_ADV_DUP; /* one class on: the trace differs from the plain run */
+        CK(run_setup("10", &su, seed, TR2, &R2) || R2.err == SIM_OK);
+        CK(strcmp(TR, TR2) != 0 || R2.adv_n[0] == 0);
+    }
+}
+/* S-40 observer: called once per core step, after the step, with the event of that step */
+static uint64_t OBS_N, OBS_BAD;
+static void obs_count(void *ctx, const sim_t *s, const core_event_t *ev)
+{
+    (void)ctx;
+    OBS_N++;
+    if (ev == NULL || s->steps != OBS_N || s->st.step_count != s->before.step_count + 1u)
+        OBS_BAD++;
+}
+static void S40_pos_observer_called_after_every_step(void)
+{
+    sim_setup_t su;
+    CK(load_manifests() && sim_scenario("1", &su));
+    OBS_N = OBS_BAD = 0;
+    su.observe = obs_count;
+    CK(run_setup("1", &su, 1, TR, &R));
+    CK(OBS_N == R.steps && OBS_BAD == 0 && R.steps > 0);
+    /* the observer does not change the run */
+    su.observe = NULL;
+    CK(run_setup("1", &su, 1, TR2, &R2));
+    CK(strcmp(TR, TR2) == 0);
+}
+static void S40_neg_no_observer_no_call(void)
+{
+    sim_setup_t su;
+    CK(load_manifests() && sim_scenario("1", &su));
+    OBS_N = 0;
+    CK(run_setup("1", &su, 1, TR, &R));
+    CK(OBS_N == 0);
+}
+
 static const th_case_t cases[] = {
     {"S5_pos_time_then_internal_then_canonical_then_insertion", S5_pos_time_then_internal_then_canonical_then_insertion},
     {"S5_pos_equal_items_keep_insertion_order", S5_pos_equal_items_keep_insertion_order},
@@ -685,6 +759,10 @@ static const th_case_t cases[] = {
     {"S37_pos_start_duration_below_the_start_timeout", S37_pos_start_duration_below_the_start_timeout},
     {"S38_pos_tick_period_is_a_parameter", S38_pos_tick_period_is_a_parameter},
     {"S38_neg_window_width_does_not_follow_the_tick", S38_neg_window_width_does_not_follow_the_tick},
+    {"S39_pos_each_adversarial_class_injected", S39_pos_each_adversarial_class_injected},
+    {"S39_neg_adv_off_changes_nothing", S39_neg_adv_off_changes_nothing},
+    {"S40_pos_observer_called_after_every_step", S40_pos_observer_called_after_every_step},
+    {"S40_neg_no_observer_no_call", S40_neg_no_observer_no_call},
     {"S6_neg_no_tick_off_the_grid", S6_neg_no_tick_off_the_grid},
     {"S8_pos_completion_latency_inside_the_table", S8_pos_completion_latency_inside_the_table},
     {"S9_pos_proxy_applies_a_higher_aid", S9_pos_proxy_applies_a_higher_aid},

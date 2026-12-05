@@ -57,7 +57,7 @@ FUZZ_LINK := $(SIM_SRC) $(PARSE_SRC) $(CORE_SRC)
 
 .PHONY: build-host verify-host host-artifacts build-qnx clean-host build-core test-core test-core-san \
         check-core-purity check-spec-trace build-parse test-parse test-parse-san build-sim test-sim test-sim-san \
-        build-fuzz fuzz-quick fuzz-long sim-manifests-check sim-determinism sim-sweep sim-golden
+        build-fuzz fuzz-quick fuzz-long sim-manifests-check sim-determinism sim-sweep sim-golden props props-long props-p8
 build-host: $(PARAMS) $(TESTBINS) $(HOSTDIR)/plant_errtab
 
 $(HOSTDIR):
@@ -144,6 +144,20 @@ sim-sweep: build-sim
 sim-golden: build-sim
 	tests/scripts/test_sim_golden.sh
 	tests/scripts/test_sim_side_by_side.sh
+
+# property tests P-0 ... P-9 (SIM_SPEC §12; PROMPT 19 Task 8): bounded (seeds 1..100 strict, 1..20 under ASan+UBSan)
+# and long (P-8 before/after hash table, then seeds 1..2000). A failure is minimised into results/logs/props-fail-*.
+PROPS := $(HOSTDIR)/sim/test_props
+PROPS_SAN := $(HOSTDIR)/sim-san/test_props
+props: $(PROPS) $(PROPS_SAN)
+	$(PROPS) 1..100
+	$(PROPS_SAN) 1..20
+
+props-p8:
+	tests/scripts/props_p8_hashes.sh
+
+props-long: $(PROPS) props-p8
+	$(PROPS) 1..2000
 
 $(HOSTDIR)/fuzz $(HOSTDIR)/fuzz-san:
 	mkdir -p $@

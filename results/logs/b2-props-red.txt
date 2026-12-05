@@ -1,0 +1,83 @@
+# b2-props-red: property tests written before the S-39 adversarial mode and S-40 observer existed (PROMPT 19 Task 8). E-H.
+## red-props.txt: 18 compile errors; sha256 673cfad153920518b00eeef958b3c6d4ef1ae157921009fd2eb10d52ac157626; first 40 lines
+sim/tests/test_props.c: In function ‘campaign’:
+sim/tests/test_props.c:345:10: error: ‘sim_setup_t’ has no member named ‘adv’
+  345 |     r->su.adv = SIM_ADV_ALL;
+      |          ^
+sim/tests/test_props.c:345:17: error: ‘SIM_ADV_ALL’ undeclared (first use in this function)
+  345 |     r->su.adv = SIM_ADV_ALL;
+      |                 ^~~~~~~~~~~
+sim/tests/test_props.c:345:17: note: each undeclared identifier is reported only once for each function it appears in
+sim/tests/test_props.c: In function ‘do_run’:
+sim/tests/test_props.c:352:7: error: ‘sim_setup_t’ has no member named ‘observe’
+  352 |     su.observe = observe;
+      |       ^
+sim/tests/test_props.c:353:7: error: ‘sim_setup_t’ has no member named ‘observe_ctx’
+  353 |     su.observe_ctx = o;
+      |       ^
+sim/tests/test_props.c: In function ‘p1_ok’:
+sim/tests/test_props.c:360:96: error: ‘sim_result_t’ has no member named ‘null_bad’
+  360 | static int p1_ok(const sim_result_t *x) { return x->inv_fail == 0 && !internal_err(x->err) && x->null_bad == 0; }
+      |                                                                                                ^~
+sim/tests/test_props.c: In function ‘setup_text’:
+sim/tests/test_props.c:394:80: error: ‘sim_setup_t’ has no member named ‘adv’
+  394 |                          u->target_ok, u->version_ok, u->digest_ok, u->mode0, u->adv, u->crash.point, u->crash.power,
+      |                                                                                ^~
+sim/tests/test_props.c: In function ‘minimise_and_save’:
+sim/tests/test_props.c:426:26: error: ‘SIM_ADV_ALL’ undeclared (first use in this function)
+  426 |     for (bit = 1; bit <= SIM_ADV_ALL; bit <<= 1)
+      |                          ^~~~~~~~~~~
+sim/tests/test_props.c:427:17: error: ‘sim_setup_t’ has no member named ‘adv’
+  427 |         if (r.su.adv & bit) {
+      |                 ^
+sim/tests/test_props.c:429:17: error: ‘sim_setup_t’ has no member named ‘adv’
+  429 |             t.su.adv &= ~bit;
+      |                 ^
+sim/tests/test_props.c:443:68: error: ‘sim_result_t’ has no member named ‘null_bad’
+  443 |                 core_state_name(x.state), x.reported, x.inv_fail, x.null_bad, x.crashed);
+      |                                                                    ^
+sim/tests/test_props.c: In function ‘campaign_all’:
+sim/tests/test_props.c:486:32: error: ‘sim_result_t’ has no member named ‘null_calls’
+  486 |             T_->null_calls += x.null_calls;
+      |                                ^
+## red-sim39.txt: 12 compile errors; sha256 2628048ebb4ee8e6ceb910b7075b63a1475d5871be4e6214be3f768dcca731a6; first 40 lines
+sim/tests/test_sim.c: In function ‘S39_pos_each_adversarial_class_injected’:
+sim/tests/test_sim.c:687:11: error: ‘sim_setup_t’ has no member named ‘adv’
+  687 |         su.adv = SIM_ADV_ALL;
+      |           ^
+sim/tests/test_sim.c:687:18: error: ‘SIM_ADV_ALL’ undeclared (first use in this function)
+  687 |         su.adv = SIM_ADV_ALL;
+      |                  ^~~~~~~~~~~
+sim/tests/test_sim.c:687:18: note: each undeclared identifier is reported only once for each function it appears in
+In file included from sim/tests/test_sim.c:12:
+sim/tests/test_sim.c:690:51: error: ‘sim_result_t’ has no member named ‘null_bad’
+  690 |         CK(R.err == SIM_OK && R.inv_fail == 0 && R.null_bad == 0);
+      |                                                   ^
+core/tests/th.h:30:22: note: in definition of macro ‘CK’
+   30 | #define CK(c) th_ck((c) ? 1 : 0, __FILE__, __LINE__, #c)
+      |                      ^
+sim/tests/test_sim.c:692:22: error: ‘sim_result_t’ has no member named ‘adv_n’
+  692 |             n[k] += R.adv_n[k];
+      |                      ^
+sim/tests/test_sim.c:693:19: error: ‘sim_result_t’ has no member named ‘null_calls’
+  693 |         calls += R.null_calls;
+      |                   ^
+sim/tests/test_sim.c: In function ‘S39_neg_adv_off_changes_nothing’:
+sim/tests/test_sim.c:714:17: error: ‘sim_result_t’ has no member named ‘adv_n’
+  714 |             CK(R.adv_n[k] == 0);
+      |                 ^
+core/tests/th.h:30:22: note: in definition of macro ‘CK’
+   30 | #define CK(c) th_ck((c) ? 1 : 0, __FILE__, __LINE__, #c)
+      |                      ^
+sim/tests/test_sim.c:715:13: error: ‘sim_result_t’ has no member named ‘null_calls’
+  715 |         CK(R.null_calls == 0);
+      |             ^
+core/tests/th.h:30:22: note: in definition of macro ‘CK’
+   30 | #define CK(c) th_ck((c) ? 1 : 0, __FILE__, __LINE__, #c)
+      |                      ^
+sim/tests/test_sim.c:716:11: error: ‘sim_setup_t’ has no member named ‘adv’
+  716 |         su.adv = SIM_ADV_DUP; /* one class on: the trace differs from the plain run */
+      |           ^
+sim/tests/test_sim.c:716:18: error: ‘SIM_ADV_DUP’ undeclared (first use in this function)
+  716 |         su.adv = SIM_ADV_DUP; /* one class on: the trace differs from the plain run */
+      |                  ^~~~~~~~~~~

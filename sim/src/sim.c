@@ -1,4 +1,4 @@
-/* sim/src/sim.c: the seeded deterministic simulator (docs/SIM_SPEC.md S-1 … S-36): the driver around the pure core.
+/* sim/src/sim.c: the seeded deterministic simulator (docs/SIM_SPEC.md S-1 … S-40): the driver around the pure core.
  * Pure C11 (checked by scripts/check-core-purity.sh --module sim): no clock, I/O, allocation, string.h, static
  * mutable state or floating point; the caller owns sim_t and the trace buffer. Every time is the simulated clock. */
 #include "sim.h"
@@ -606,6 +606,90 @@ static int64_t draw(sim_t *s, uint32_t comp, int64_t lo, int64_t hi)
     return (int64_t)sim_uniform(&s->rng[comp], (uint64_t)lo, (uint64_t)hi);
 }
 
+/* ---------------------------------------------------------------- S-39 adversarial mode (property tests) */
+static int adv_on(const sim_t *s, uint32_t bit) { return (s->su.adv & bit) != 0u; }
+static int64_t adraw(sim_t *s, int64_t lo, int64_t hi)
+{
+    return (int64_t)sim_uniform(&s->adv_rng, (uint64_t)lo, (uint64_t)hi);
+}
+static void adv_count(sim_t *s, uint32_t bit)
+{
+    uint32_t k = 0;
+    while (k < SIM_ADV_NCLASS && (1u << k) != bit)
+        k++;
+    if (k < SIM_ADV_NCLASS)
+        s->res.adv_n[k]++;
+}
+/* a sample of signal slot (candidate signal k, or CORE_NSIG_CAND + function i) taken now, delivered after delay */
+static void push_sample(sim_t *s, int64_t delay, const core_event_t *ev, uint32_t slot)
+{
+    int64_t t = s->now + delay;
+    if (!s->su.sweep && adv_on(s, SIM_ADV_DELAY)) {
+        int64_t d = adraw(s, 0, SIM_ADV_DELAY_US);
+        t += d;
+        if (d > 0)
+            adv_count(s, SIM_ADV_DELAY);
+    }
+    push_event(s, t, ev);
+    if (adv_on(s, SIM_ADV_STALE) && s->adv_prev_at[slot] >= 0 && adraw(s, 0, 7) == 0) {
+        /* the previous sample (a real earlier reading) again, after the newer one */
+        push_event(s, (t > s->adv_prev_at[slot] ? t : s->adv_prev_at[slot]) + 1, &s->adv_prev[slot]);
+        adv_count(s, SIM_ADV_STALE);
+    }
+    if (s->su.adv) {
+        s->adv_prev[slot] = *ev;
+        s->adv_prev_at[slot] = t;
+    }
+}
+/* events of an unknown type and samples of an unknown signal (SPEC T-63, §9.3 invalid_sample) */
+static void adv_unknown(sim_t *s)
+{
+    core_event_t ev;
+    zero(&ev, sizeof ev);
+    ev.type = adraw(s, 0, 1) ? (uint32_t)(CORE_EV_CUNAV + 1 + adraw(s, 0, 5)) : 0u;
+    push_event(s, s->now, &ev);
+    zero(&ev, sizeof ev);
+    ev.type = CORE_EV_SMP;
+    ev.sig = (uint32_t)adraw(s, CORE_SIG_FN + 1, CORE_SIG_FN + 5);
+    ev.fn = CORE_NONE;
+    ev.ts_us = s->now;
+    ev.a = 1;
+    push_event(s, s->now, &ev);
+    adv_count(s, SIM_ADV_UNKNOWN);
+}
+static int same_bytes(const void *a, const void *b, size_t n)
+{
+    const unsigned char *x = a, *y = b;
+    size_t i;
+    for (i = 0; i < n; i++)
+        if (x[i] != y[i])
+            return 0;
+    return 1;
+}
+/* SPEC §12.8: core_step with a NULL argument returns E_ARG and writes nothing (s->before is scratch here: step()
+ * overwrites it right after) */
+static void adv_null(sim_t *s, const core_event_t *ev)
+{
+    core_output_t o;
+    uint32_t bad = 0;
+    s->before = s->st;
+    zero(&o, sizeof o);
+    bad += core_step(NULL, ev, s->now, &o) != CORE_E_ARG;
+    bad += core_step(&s->st, NULL, s->now, &o) != CORE_E_ARG || !same_bytes(&s->st, &s->before, sizeof s->st);
+    bad += core_step(&s->st, ev, s->now, NULL) != CORE_E_ARG || !same_bytes(&s->st, &s->before, sizeof s->st);
+    s->res.null_calls += 3u;
+    adv_count(s, SIM_ADV_NULL);
+    if (bad) {
+        ln_t l;
+        s->res.null_bad += bad;
+        l.n = 0;
+        ls(&l, "I ");
+        lu(&l, s->steps + 1u);
+        ls(&l, " NULL-ARG FAIL");
+        emit(s, &l);
+    }
+}
+
 /* ---------------------------------------------------------------- world: mode (S-16) */
 static void mode_publish(sim_t *s)
 {
@@ -661,7 +745,7 @@ static void gen_fn(sim_t *s, uint32_t i)
             ev.b = late;
             ev.c = warn;
             s->fn_last_ts[i] = ev.ts_us;
-            push_event(s, s->now, &ev);
+            push_sample(s, 0, &ev, CORE_NSIG_CAND + i);
         }
     }
     push_internal(s, s->now + (int64_t)p->period_us, IK_GEN_FN, i);
@@ -707,8 +791,10 @@ static void gen_cand(sim_t *s)
             ev.b = s->proxy.backend == SIM_BE_CLOSED ? 0u : s->proxy.backend;
             break;
         }
-        push_event(s, s->now + (s->su.sweep ? draw(s, SIM_C_EVIDENCE, 0, SIM_SWEEP_DELAY_US) : 0), &ev);
+        push_sample(s, s->su.sweep ? draw(s, SIM_C_EVIDENCE, 0, SIM_SWEEP_DELAY_US) : 0, &ev, k);
     }
+    if (adv_on(s, SIM_ADV_UNKNOWN) && live(s) && adraw(s, 0, 7) == 0)
+        adv_unknown(s);
     push_internal(s, s->now + CAND_PERIOD_US, IK_GEN_CAND, 0);
 }
 
@@ -728,7 +814,18 @@ static void completion(sim_t *s, const sim_eff_t *e, uint32_t out, int route)
         ev.mode = s->mode;
         ev.mode_seq = s->mode_seq;
     }
-    push_event(s, s->now, &ev);
+    {
+        int64_t t = s->now;
+        if (adv_on(s, SIM_ADV_LATE) && adraw(s, 0, 7) == 0) {
+            t += adraw(s, 1, 2000000);
+            adv_count(s, SIM_ADV_LATE);
+        }
+        push_event(s, t, &ev);
+        if (adv_on(s, SIM_ADV_DUP) && adraw(s, 0, 3) == 0) {
+            push_event(s, t + adraw(s, 0, 50000), &ev);
+            adv_count(s, SIM_ADV_DUP);
+        }
+    }
 }
 
 static void set_running(sim_t *s, uint32_t v)
@@ -912,6 +1009,10 @@ static void sync_done(sim_t *s)
         ev.type = deliver == J_DELIVER_JD ? CORE_EV_JD : CORE_EV_JF;
         ev.rec = rec;
         push_event(s, s->now, &ev);
+        if (deliver == J_DELIVER_JD && adv_on(s, SIM_ADV_JD) && adraw(s, 0, 7) == 0) {
+            push_event(s, s->now + adraw(s, 0, 10000), &ev);
+            adv_count(s, SIM_ADV_JD);
+        }
         if (deliver == J_DELIVER_JD && s->su.crash.point == SIM_CP_8 && s->switch_done_rec &&
             rec >= s->switch_done_rec && !s->crash_armed) {
             s->crash_armed = 1; /* CP-8: in WATCH, 200 ms after DONE route_switch was durable */
@@ -1204,6 +1305,8 @@ static void step(sim_t *s, const core_event_t *ev)
 {
     uint32_t i, k, before_state = s->st.state;
     int rc;
+    if (adv_on(s, SIM_ADV_NULL) && adraw(s, 0, 15) == 0)
+        adv_null(s, ev);
     s->before = s->st;
     rc = core_step(&s->st, ev, s->now, &s->out);
     if (rc != CORE_OK) {
@@ -1214,6 +1317,8 @@ static void step(sim_t *s, const core_event_t *ev)
     core_trace_step(&s->tr, s->steps, s->now, ev, &s->out);
     invariants(s, ev);
     window_watch(s, &s->out, before_state);
+    if (s->su.observe) /* S-40 */
+        s->su.observe(s->su.observe_ctx, s, ev);
     for (i = 0; i < s->out.n_act && s->core_alive; i++) {
         const core_action_t *a = &s->out.act[i];
         if (a->cls == CORE_ACT_J) {
@@ -1270,7 +1375,11 @@ static void internal(sim_t *s, const sim_item_t *it)
         gen_cand(s);
         break;
     case IK_GEN_MODE:
-        mode_publish(s);
+        if (adv_on(s, SIM_ADV_MODE) && s->core_alive && adraw(s, 0, 7) == 0) {
+            adv_count(s, SIM_ADV_MODE);
+            mode_set(s, s->mode == CORE_MODE_PARKED ? CORE_MODE_DRIVE : CORE_MODE_PARKED); /* publishes */
+        } else
+            mode_publish(s);
         push_internal(s, s->now + MODE_PERIOD_US, IK_GEN_MODE, 0);
         break;
     case IK_RT:
@@ -1384,7 +1493,7 @@ int sim_run(sim_t *s, const char *scenario_id, const sim_setup_t *su, const core
     sim_item_t it;
     if (!s || !scenario_id || !su || !man || !trace || cap < 2u || !res || su->pset >= SIM_PS_COUNT ||
         su->mf >= SIM_MF_COUNT || su->model >= SIM_M_COUNT || su->nfault > SIM_FAULT_MAX ||
-        policy > CORE_POLICY_READINESS_ONLY) {
+        policy > CORE_POLICY_READINESS_ONLY || su->adv > SIM_ADV_ALL) {
         if (res)
             res->err = SIM_E_ARG;
         if (trace && cap)
@@ -1398,6 +1507,13 @@ int sim_run(sim_t *s, const char *scenario_id, const sim_setup_t *su, const core
     s->policy = policy;
     s->terminal_at = -1;
     sim_rng_streams(seed, s->rng, SIM_NCOMP);
+    if (su->adv) { /* S-39: the stream after the S-3 components; the S-3 streams are unchanged */
+        sim_rng_t g[SIM_NCOMP + 1];
+        sim_rng_streams(seed, g, SIM_NCOMP + 1);
+        s->adv_rng = g[SIM_NCOMP];
+        for (i = 0; i < CORE_NSIG_CAND + CORE_FN_MAX; i++)
+            s->adv_prev_at[i] = -1;
+    }
     s->cfg = cfg_example(policy);
     if (su->pset == SIM_PS_LKA)
         s->prof[s->nfn++] = prof_lka();

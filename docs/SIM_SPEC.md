@@ -288,3 +288,47 @@ that instant. Exception: the S-37 sweep mode.
 - **S-36** `scripts/sim-side-by-side.py A B` prints two traces in two columns, aligned by step number, and marks the first
   step whose `EV`, `ST` or `AC` lines differ (scenario 10: the policy difference). `--from N` searches only steps ≥ N
   (scenario 10: step 0 differs only by the policy named in `INIT`; `--from 1` finds the first behavioural divergence).
+
+## 11. Adversarial mode and the step observer (property tests only)
+
+- **S-39** `sim_setup_t.adv` is a bit set of adversarial classes, used only by the property tests (PROMPT 19 Task 8). Every
+  adversarial draw comes from one extra stream, the one after the S-3 components (`sim_rng_streams(seed, g, 8)[7]`; the
+  S-3 streams are unchanged), so a run with `adv = 0` is byte-identical to the run before S-39 (the S-35 goldens). The
+  classes (`[ASSUMPTION]` probabilities): DUP (1 in 4 completions delivered again 0 … 50 ms later), LATE (1 in 8
+  completions delivered 1 µs … 2 s after the operation took effect in the world), STALE (1 in 8 samples followed, 1 µs after
+  the newer one, by the previous real reading of the same signal), DELAY (every sample delivered uniform(0, 10 ms) late,
+  so samples arrive out of timestamp order; not combined with S-37), MODE (1 in 8 mode periods flips the vehicle mode),
+  UNKNOWN (1 in 8 candidate periods delivers an event of an unknown type and a sample of an unknown signal), NULL (1 in 16
+  steps first calls `core_step` with each argument NULL in turn; each must return `E_ARG` and leave the state byte-for-byte
+  unchanged, SPEC §12.8; counted in `null_calls` / `null_bad`, a violation is an `I … NULL-ARG FAIL` line), JD (1 in 8
+  journal-durable events delivered again 0 … 10 ms later). Every injection is counted per class (`adv_n`). Journal
+  failures and crash points come from the S-32 campaign faults (JFAIL, JSTALL, `step:<n>`, CP-5 … CP-8).
+- **S-40** `sim_setup_t.observe` (with `observe_ctx`) is called after every successful core step, after its trace line and
+  the S-33 invariants and before its effects reach the world, with the step's event; `before`, `st`, `out` and `now` of
+  the simulator describe that step. It must not change the simulator. NULL: not called.
+
+## 12. Property tests (PROMPT 19 Task 8; `sim/tests/test_props.c`)
+
+Runs (both policies each): (A0) the plain S-32 campaign of every seed of the range; (A) the same campaign with every S-39
+class; (B) every named scenario (§8, §9) for the first 10 seeds of the range, adversarial on odd seeds. Time limit 400 s of
+simulated time (past every hold and timeout of the manifests); no step limit. The oracles are in the test, written from
+the SPEC, called through S-40; they read the core only through `core_signal_status`, `core_rollback_outcome` and raw state
+fields. `make props` runs seeds 1 … 100 (strict), `make props-long` seeds 1 … 2000 and the P-8 script.
+
+| ID | Property (exact check) |
+|---|---|
+| P-0 | every S-39 class was injected at least once (the campaign is not vacuous) |
+| P-1 | invariant FAIL = 0 (S-33, BI-1 … BI-13), no simulator internal error, and every S-39 NULL call returned `E_ARG` with the state unchanged |
+| P-2 | the same seed and setup run twice give byte-identical traces (and digests) |
+| P-3 | every forward effect (import, stage, start, route_switch, remove_previous) and its `DONE` record only after its `INTENT` record is durable; `REPORT promotion_successful` only after `DONE route_switch` is durable; a terminal `REPORT` only after its terminal record is durable and no `JF` was accepted. Durability is derived by the oracle from the `JD` / `JF` events with SPEC §12.5 |
+| P-4 | `DECISION promote` only in VALIDATE with every member of P (P_R under readiness_only) PASS at that evaluation and all-PASS at every event since at least `hold_down_s`; `DECISION commit` only in WATCH with C (C_R) all-PASS for at least `rollback_window_s`. The oracle's "since" is set at the first all-PASS event and reset at any event with a member not PASS, so it is never later than the core's TICK-set `hold_since` (a lower bound) |
+| P-5 | fail-closed: at a TICK in VALIDATE, PROMOTE or WATCH, a member of the evaluated set whose time since its timer origin (last fresh sample, else `t_sub`) has reached its SPEC §9.2 outcome threshold (co-located function `unknown_reaction_ms`; off-CPU function `evidence_timeout_s`, not in WATCH; `candidate_ready` `readiness_timeout_s` / WATCH `watch_evidence_timeout_s`; alive, priority, route `evidence_timeout_s` / `watch_evidence_timeout_s`; the mode of a restricted manifest from `mode_ts`) must have moved the core to ROLLBACK at that TICK; never a promotion while it holds (P-4) |
+| P-6 | a run that did not crash ends in a terminal state with `REPORT` or `NOTE report_blocked`, without reaching the time limit (no silent stall); its `DECISION terminal` has outcome and per-item shortfall equal to SPEC Appendix A (`core_rollback_outcome` of the final item statuses), ATTENTION naming at least one shortfall and ROLLED_BACK none |
+| P-7 | crash before step k (k drawn per seed over the uninterrupted run's steps; kill and power), compared with the uninterrupted run: (a) the trace from `INIT` up to the crash is byte-identical and the uninterrupted trace continues with step k; (b) kill: the reader returns CLEAN with exactly the `J` records of steps < k; power: CLEAN or TORN with at most that many; (c) the recovery input built twice is identical; (d) no terminal record in the journal → previous version serving and candidate not running (Q-39 default); a terminal record → the core state at the crash is that terminal state and equals the uninterrupted end state. The same terminal decision is **not** required when the crash precedes the terminal record: the SPEC defines no recovery (D7) and the Q-39 default is fail-closed, so an uninterrupted COMMITTED can recover onto PREV (counted as `commit_lost_by_design`) |
+| P-8 | the policy-full traces of the B1 example inputs (SPEC §14.3–§14.5) are identical under the B1 core (55538aa), the B2 core before Q-42 (8582807) and HEAD, and equal the SPEC golden text (`tests/scripts/props_p8_hashes.sh`; the Q-42 exception is listed if any) |
+| P-9 | healthy-candidate liveness: S-37 sweep mode, scenarios 1, 8, 12-cpu3 under both policies and 10, 12-cpu1 under readiness_only → COMMITTED and reported, with P-3, P-4, P-5 holding |
+
+Any failure is minimised (faults, crash point, adversarial classes removed one at a time while the same property still
+fails; removing a class changes the adversarial draw sequence, so a class may not be removable) and written to
+`results/logs/props-fail-P<n>-seed<s>-<policy>.txt` (setup and trace tail); P-1 failures are also listed one line per run.
+

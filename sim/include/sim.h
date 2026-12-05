@@ -1,4 +1,4 @@
-/* sim/include/sim.h: the seeded deterministic simulator (docs/SIM_SPEC.md, rules S-1 … S-36).
+/* sim/include/sim.h: the seeded deterministic simulator (docs/SIM_SPEC.md, rules S-1 … S-40).
  *
  * The simulator is the driver around the pure core: it owns the clock, models the world (container runtime, proxy,
  * evidence and mode generators, journal), builds events in the canonical order, calls core_step, applies the actions
@@ -83,6 +83,26 @@ typedef struct {
     uint64_t step;  /* SIM_CP_STEP: crash before delivering this step */
 } sim_crash_t;
 
+/* ---- S-39 adversarial classes (bits of sim_setup_t.adv; drawn from the adversarial stream only) ---- */
+enum {
+    SIM_ADV_DUP = 1u,       /* a completion is delivered a second time, 0 … 50 ms later */
+    SIM_ADV_LATE = 2u,      /* a completion is delivered late, 1 µs … 2 s after the operation took effect */
+    SIM_ADV_STALE = 4u,     /* the previous sample of a signal is re-delivered just after a newer one */
+    SIM_ADV_DELAY = 8u,     /* samples are delivered uniform(0, SIM_ADV_DELAY_US) late: out of timestamp order */
+    SIM_ADV_MODE = 16u,     /* the vehicle mode flips at random MODE periods */
+    SIM_ADV_UNKNOWN = 32u,  /* events of an unknown type and samples of an unknown signal */
+    SIM_ADV_NULL = 64u,     /* before a step, core_step is called with each argument NULL in turn */
+    SIM_ADV_JD = 128u,      /* a journal-durable event is delivered a second time */
+    SIM_ADV_ALL = 255u
+};
+#define SIM_ADV_NCLASS 8u
+#define SIM_ADV_DELAY_US 10000 /* S-39 [ASSUMPTION] */
+
+struct sim_s;
+/* S-40: called after every successful core step (after the trace line and the invariants, before the effects reach
+ * the world); s->before, s->st, s->out and s->now describe that step. May be NULL. */
+typedef void (*sim_observe_fn)(void *ctx, const struct sim_s *s, const core_event_t *ev);
+
 /* ---- one run's setup ---- */
 typedef struct {
     uint32_t pset, mf, model;
@@ -98,6 +118,9 @@ typedef struct {
     int64_t tick_us;       /* TICK period; 0 = SIM_TICK_US (S-6). Other values only for the S-38 window analysis */
     uint32_t sweep;        /* 1: S-37 sweep mode (start duration over [0, start timeout), candidate signals also
                             * published in START, delivery delayed uniform(0, SIM_SWEEP_DELAY_US)) */
+    uint32_t adv;          /* S-39: SIM_ADV_* bits; 0 = none (property tests only) */
+    sim_observe_fn observe; /* S-40 (property tests only) */
+    void *observe_ctx;
 } sim_setup_t;
 #define SIM_LIMIT_US INT64_C(100000000) /* 100 s of simulated time */
 
@@ -158,19 +181,24 @@ typedef struct {
     uint32_t end_backend, end_running; /* the world at the end */
     uint32_t tail_windows, tail_over_budget; /* protected-function windows in the 1 s tail, and those over budget */
     uint64_t digest;                /* FNV-1a 64 of the trace */
+    uint32_t adv_n[SIM_ADV_NCLASS]; /* S-39: injections per class (bit order) */
+    uint32_t null_calls, null_bad;  /* S-39 NULL calls, and those not returning E_ARG with the state unchanged */
 } sim_result_t;
 
 /* ---- the simulator ---- */
 typedef struct {
     uint32_t kind, aid, txid, used;
 } sim_eff_t;
-typedef struct {
+typedef struct sim_s {
     /* inputs */
     sim_setup_t su;
     core_manifest_t man;
     uint64_t seed;
     uint32_t policy;
     sim_rng_t rng[SIM_NCOMP];
+    sim_rng_t adv_rng; /* S-39: the stream after the S-3 components (S-3 itself unchanged) */
+    core_event_t adv_prev[CORE_NSIG_CAND + CORE_FN_MAX]; /* S-39 STALE: the last sample per signal */
+    int64_t adv_prev_at[CORE_NSIG_CAND + CORE_FN_MAX];   /* its delivery time (-1: none) */
     /* core */
     core_config_t cfg;
     uint32_t nfn;
