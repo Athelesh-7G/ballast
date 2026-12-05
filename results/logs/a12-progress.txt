@@ -968,3 +968,1252 @@ T7 | 2026-12-05T22:45:58Z | results/logs/a13-blocks-2-3-commands.txt written (br
 ?? scripts/summarize.py
 ?? tests/scripts/test_summarize.py
 --- (b) git add -- scripts/summarize.py tests/scripts/test_summarize.py results/logs/a13-summarize-red.txt results/logs/a13-summarize-green.txt results/logs/a13-summarize-smoke-invalid.txt results/qnx/a13-pilot-block1.md results/logs/a13-blocks-2-3-commands.txt docs/TRACE.md results/logs/a12-progress.txt
+--- (c) git diff --cached --stat
+ docs/TRACE.md                                |   7 +
+ results/logs/a12-progress.txt                | 970 +++++++++++++++++++++++++++
+ results/logs/a13-blocks-2-3-commands.txt     |  50 ++
+ results/logs/a13-summarize-green.txt         |  39 ++
+ results/logs/a13-summarize-red.txt           |   5 +
+ results/logs/a13-summarize-smoke-invalid.txt |   3 +
+ results/qnx/a13-pilot-block1.md              |  35 +
+ scripts/summarize.py                         | 346 ++++++++++
+ tests/scripts/test_summarize.py              | 197 ++++++
+ 9 files changed, 1652 insertions(+)
+--- (c) --name-only
+docs/TRACE.md
+results/logs/a12-progress.txt
+results/logs/a13-blocks-2-3-commands.txt
+results/logs/a13-summarize-green.txt
+results/logs/a13-summarize-red.txt
+results/logs/a13-summarize-smoke-invalid.txt
+results/qnx/a13-pilot-block1.md
+scripts/summarize.py
+tests/scripts/test_summarize.py
+--- (d) personal-path check (staged files)
+no new personal paths in staged files
+--- (e) git commit -F -
+[main 52bea87] A13-3: scripted C0-C3 + R0 protocol runner, summarize.py with tests, pilot block 1 summary
+ 9 files changed, 1652 insertions(+)
+ create mode 100644 results/logs/a12-progress.txt
+ create mode 100644 results/logs/a13-blocks-2-3-commands.txt
+ create mode 100644 results/logs/a13-summarize-green.txt
+ create mode 100644 results/logs/a13-summarize-red.txt
+ create mode 100644 results/logs/a13-summarize-smoke-invalid.txt
+ create mode 100644 results/qnx/a13-pilot-block1.md
+ create mode 100755 scripts/summarize.py
+ create mode 100644 tests/scripts/test_summarize.py
+--- (f)
+A13-3: scripted C0-C3 + R0 protocol runner, summarize.py with tests, pilot block 1 summary
+
+The runner (scripts/run-conditions.sh) was committed in A12-3 because the validation run used it. This commit adds
+scripts/summarize.py, the plan 10.2 statistics:
+- nearest-rank percentiles with n;
+- the 200 + 6000 cycle window;
+- all-cycles e2e (late cycles censored) plus a fresh-only line;
+- misses and warnings with denominators, recomputed from the raw CSVs with --warn-us;
+- the trial as the unit (cluster bootstrap) and the PILOT label below 30 trials;
+- the D-4 rule.
+Its tests were written first: tests/scripts/test_summarize.py, 38 checks, red -> green logs.
+
+Pilot block 1 was NOT run. It needs valid TIMING-READY trials, and the host throttles under the protocol load
+(A12-3). results/qnx/a13-pilot-block1.md records this, the seed fixed before any data (20261206) and the planned
+order. A target smoke run shows that summarize refuses the INVALID trial (exit 1). Hand-off file for the remaining
+timing work: results/logs/a13-blocks-2-3-commands.txt (marked: do not run timing until the throttling decision).
+TRACE rows for summarize and the thermal gate. Progress file results/logs/a12-progress.txt (all task checkpoints
+and commit procedure outputs).
+
+Evidence: E-H (host tests); E-Q smoke (refusal of invalid data). No timing claim.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+commit 52bea8732c78a3df1d80d8966ec8d305c57bca2f
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    A13-3: scripted C0-C3 + R0 protocol runner, summarize.py with tests, pilot block 1 summary
+
+ docs/TRACE.md                                |   7 +
+ results/logs/a12-progress.txt                | 970 +++++++++++++++++++++++++++
+ results/logs/a13-blocks-2-3-commands.txt     |  50 ++
+ results/logs/a13-summarize-green.txt         |  39 ++
+ results/logs/a13-summarize-red.txt           |   5 +
+ results/logs/a13-summarize-smoke-invalid.txt |   3 +
+ results/qnx/a13-pilot-block1.md              |  35 +
+ scripts/summarize.py                         | 346 ++++++++++
+ tests/scripts/test_summarize.py              | 197 ++++++
+ 9 files changed, 1652 insertions(+)
+--- (g) git status --short
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+R0 | 2026-12-05T22:55:07Z | PROMPT 21 preflight: HEAD 52bea87 = origin/main; uid=0; TIMING-READY; no_turbo=1; scaling_driver intel_pstate; profile performance; idle freqs + pkg temp in results/logs/a12-r0-preflight-20261206T042454.txt; dirty: only a12-progress.txt (post-commit procedure output) besides the allowed list | DONE | R1 next
+R1 | 2026-12-05T23:00:14Z | P-A12-2 recorded (proposal ACCEPTED, revision row 28, PLATFORM_FACTS + VEHICLE_HARNESS 16, TRACE); scripts/host-turbo.py + tests 11/0; scripts/lib/trial_policy.py + tests 18/0 (red first); runner: block/trial turbo refusal, per-trial freq samples (diagnostic), per-trial pin verify, invalid policy, --check-only, smoke hook; tgate refuses turbo on; smoke results/logs/a12-4-smoke.txt all as expected | DONE | A12-4 commit
+=== COMMIT PROCEDURE 2026-12-06T04:30:14+05:30: A12-4: P-A12-2 host turbo-off timing precondition, runner enforcement and invalid-trial policy
+--- (a) git status --short
+ M docs/PLAN_CHANGE_PROPOSALS.md
+ M docs/PLAN_REVISION_LIST.md
+ M docs/PLATFORM_FACTS.md
+ M docs/TRACE.md
+ M docs/VEHICLE_HARNESS.md
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+ M scripts/lib/thermal-gate.sh
+ M scripts/run-conditions.sh
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a12-4-smoke.txt
+?? results/logs/a12-4-tests-green.txt
+?? results/logs/a12-4-tests-red.txt
+?? results/logs/a12-r0-preflight-20261206T042454.txt
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/smoke-b0-s1-20261206T042902.txt
+?? scripts/host-turbo.py
+?? scripts/lib/trial_policy.py
+?? tests/scripts/test_host_turbo.py
+?? tests/scripts/test_trial_policy.py
+--- (b) git add -- scripts/host-turbo.py scripts/lib/trial_policy.py tests/scripts/test_host_turbo.py tests/scripts/test_trial_policy.py scripts/run-conditions.sh scripts/lib/thermal-gate.sh docs/PLAN_CHANGE_PROPOSALS.md docs/PLAN_REVISION_LIST.md docs/PLATFORM_FACTS.md docs/VEHICLE_HARNESS.md docs/TRACE.md results/logs/a12-4-tests-red.txt results/logs/a12-4-tests-green.txt results/logs/a12-4-smoke.txt results/logs/a12-r0-preflight-20261206T042454.txt results/logs/smoke-b0-s1-20261206T042902.txt
+--- (c) git diff --cached --stat
+ docs/PLAN_CHANGE_PROPOSALS.md                     | 10 +++
+ docs/PLAN_REVISION_LIST.md                        |  1 +
+ docs/PLATFORM_FACTS.md                            |  1 +
+ docs/TRACE.md                                     |  2 +
+ docs/VEHICLE_HARNESS.md                           |  2 +
+ results/logs/a12-4-smoke.txt                      | 74 +++++++++++++++++
+ results/logs/a12-4-tests-green.txt                | 61 ++++++++++++++
+ results/logs/a12-4-tests-red.txt                  | 11 +++
+ results/logs/a12-r0-preflight-20261206T042454.txt | 67 ++++++++++++++++
+ results/logs/smoke-b0-s1-20261206T042902.txt      | 35 ++++++++
+ scripts/host-turbo.py                             | 74 +++++++++++++++++
+ scripts/lib/thermal-gate.sh                       |  6 ++
+ scripts/lib/trial_policy.py                       | 68 ++++++++++++++++
+ scripts/run-conditions.sh                         | 98 +++++++++++++++++------
+ tests/scripts/test_host_turbo.py                  | 62 ++++++++++++++
+ tests/scripts/test_trial_policy.py                | 61 ++++++++++++++
+ 16 files changed, 609 insertions(+), 24 deletions(-)
+--- (c) --name-only
+docs/PLAN_CHANGE_PROPOSALS.md
+docs/PLAN_REVISION_LIST.md
+docs/PLATFORM_FACTS.md
+docs/TRACE.md
+docs/VEHICLE_HARNESS.md
+results/logs/a12-4-smoke.txt
+results/logs/a12-4-tests-green.txt
+results/logs/a12-4-tests-red.txt
+results/logs/a12-r0-preflight-20261206T042454.txt
+results/logs/smoke-b0-s1-20261206T042902.txt
+scripts/host-turbo.py
+scripts/lib/thermal-gate.sh
+scripts/lib/trial_policy.py
+scripts/run-conditions.sh
+tests/scripts/test_host_turbo.py
+tests/scripts/test_trial_policy.py
+--- (d) personal-path check (staged files)
+pre-existing hits (not increased): docs/PLATFORM_FACTS.md 3
+3	docs/PLATFORM_FACTS.md
+no new personal paths in staged files
+--- (e) git commit -F -
+[main 6290a10] A12-4: P-A12-2 host turbo-off timing precondition, runner enforcement and invalid-trial policy
+ 16 files changed, 609 insertions(+), 24 deletions(-)
+ create mode 100644 results/logs/a12-4-smoke.txt
+ create mode 100644 results/logs/a12-4-tests-green.txt
+ create mode 100644 results/logs/a12-4-tests-red.txt
+ create mode 100644 results/logs/a12-r0-preflight-20261206T042454.txt
+ create mode 100644 results/logs/smoke-b0-s1-20261206T042902.txt
+ create mode 100755 scripts/host-turbo.py
+ create mode 100755 scripts/lib/trial_policy.py
+ create mode 100644 tests/scripts/test_host_turbo.py
+ create mode 100644 tests/scripts/test_trial_policy.py
+--- (f)
+A12-4: P-A12-2 host turbo-off timing precondition, runner enforcement and invalid-trial policy
+
+P-A12-2 (user decision, PROMPT 21), ACCEPTED: host turbo is disabled for every timing run (intel_pstate no_turbo=1,
+set by the user). This is a controlled host operating-point change intended to address the package throttling seen
+in A12. It is not a proven root-cause fix: that turbo is the cause is a SUPPORTED INFERENCE. The clock is not fixed:
+intel_pstate still changes the frequency. The throttle rule, keep-hot spinners, profile, pinning, 63 s trial and
+the 10.2 protocol are unchanged. Results are tagged "host turbo OFF"; earlier turbo-on numbers and the plan 10.3
+reference values are historical. Recorded in PLAN_CHANGE_PROPOSALS, PLAN_REVISION_LIST row 28, PLATFORM_FACTS
+(R0 readback) and VEHICLE_HARNESS 16.
+
+- scripts/host-turbo.py (check/sample; overridable sysfs root as test hook) with tests/scripts/test_host_turbo.py
+  (11 checks): only no_turbo=1 passes; 0, missing or garbage are refused (fail closed).
+- scripts/lib/trial_policy.py with tests/scripts/test_trial_policy.py (18 checks, written first): an INVALID trial
+  is kept and its slot repeated at most once; the block stops at 3 INVALID trials or a slot invalid twice.
+- scripts/run-conditions.sh: refuses a block and every trial unless turbo is off; records no_turbo, the driver and
+  host CPU frequency samples before/after each trial (diagnostic only); re-verifies pinning after every trial
+  (lost = INVALID); applies the policy (attempt dirs -a2, attempts.jsonl); adds --check-only and a smoke-only
+  forced-invalid hook. scripts/lib/thermal-gate.sh refuses turbo on for the other runners.
+- Smoke (results/logs/a12-4-smoke.txt): check-only real/fake-1 exit 0, fake-0 exit 3 before any target access;
+  tgate fake-0 exit 8; a simulated invalid trial repeated once, then STOP "slot 1 invalid twice".
+
+Evidence: E-H (host tests and sysfs), E-Q smoke (target touched, no harness run). No timing claim.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+commit 6290a1088222ff95a8b7c0769bb03028878b4965
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    A12-4: P-A12-2 host turbo-off timing precondition, runner enforcement and invalid-trial policy
+
+ docs/PLAN_CHANGE_PROPOSALS.md                     | 10 +++
+ docs/PLAN_REVISION_LIST.md                        |  1 +
+ docs/PLATFORM_FACTS.md                            |  1 +
+ docs/TRACE.md                                     |  2 +
+ docs/VEHICLE_HARNESS.md                           |  2 +
+ results/logs/a12-4-smoke.txt                      | 74 +++++++++++++++++
+ results/logs/a12-4-tests-green.txt                | 61 ++++++++++++++
+ results/logs/a12-4-tests-red.txt                  | 11 +++
+ results/logs/a12-r0-preflight-20261206T042454.txt | 67 ++++++++++++++++
+ results/logs/smoke-b0-s1-20261206T042902.txt      | 35 ++++++++
+ scripts/host-turbo.py                             | 74 +++++++++++++++++
+ scripts/lib/thermal-gate.sh                       |  6 ++
+ scripts/lib/trial_policy.py                       | 68 ++++++++++++++++
+ scripts/run-conditions.sh                         | 98 +++++++++++++++++------
+ tests/scripts/test_host_turbo.py                  | 62 ++++++++++++++
+ tests/scripts/test_trial_policy.py                | 61 ++++++++++++++
+ 16 files changed, 609 insertions(+), 24 deletions(-)
+--- (g) git status --short
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+=== COMMIT PROCEDURE 2026-12-06T04:30:45+05:30: A12-4a: runner --no-repeat for the C0 validation trial (PROMPT 21 addendum)
+--- (a) git status --short
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+ M scripts/run-conditions.sh
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a12-4-smoke-norepeat.txt
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/smoke-b0-s1-20261206T043032.txt
+--- (b) git add -- scripts/run-conditions.sh results/logs/a12-4-smoke-norepeat.txt results/logs/smoke-b0-s1-20261206T043032.txt
+--- (c) git diff --cached --stat
+ results/logs/a12-4-smoke-norepeat.txt        | 30 ++++++++++++++++++++++++++++
+ results/logs/smoke-b0-s1-20261206T043032.txt | 25 +++++++++++++++++++++++
+ scripts/run-conditions.sh                    | 11 ++++++----
+ 3 files changed, 62 insertions(+), 4 deletions(-)
+--- (c) --name-only
+results/logs/a12-4-smoke-norepeat.txt
+results/logs/smoke-b0-s1-20261206T043032.txt
+scripts/run-conditions.sh
+--- (d) personal-path check (staged files)
+no new personal paths in staged files
+--- (e) git commit -F -
+[main 85b3c15] A12-4a: runner --no-repeat for the C0 validation trial (PROMPT 21 addendum)
+ 3 files changed, 62 insertions(+), 4 deletions(-)
+ create mode 100644 results/logs/a12-4-smoke-norepeat.txt
+ create mode 100644 results/logs/smoke-b0-s1-20261206T043032.txt
+--- (f)
+A12-4a: runner --no-repeat for the C0 validation trial (PROMPT 21 addendum)
+
+The PROMPT 21 addendum says an INVALID turbo-off C0 validation trial must STOP for the user's decision, with no
+repeat. The new invalid-trial policy would repeat it once. --no-repeat turns that repeat into a stop; everything
+else is unchanged. It is committed before the run, so the run's recorded git SHA names the code that ran it.
+Smoke: a forced invalid attempt with --no-repeat stops after attempt 1
+(results/logs/a12-4-smoke-norepeat.txt, smoke-b0-s1-20261206T043032 log).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+commit 85b3c15a0962fe0eeb872dc00cf2072d83c46ee7
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    A12-4a: runner --no-repeat for the C0 validation trial (PROMPT 21 addendum)
+
+ results/logs/a12-4-smoke-norepeat.txt        | 30 ++++++++++++++++++++++++++++
+ results/logs/smoke-b0-s1-20261206T043032.txt | 25 +++++++++++++++++++++++
+ scripts/run-conditions.sh                    | 11 ++++++----
+ 3 files changed, 62 insertions(+), 4 deletions(-)
+--- (g) git status --short
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+R2a | 2026-12-05T23:00:50Z | starting C0 validation trial turbo OFF (--no-repeat) | RUNNING | -
+R2a | 2026-12-05T23:02:54Z | C0 validation a12val-b0-s1-20261206T043050 VALID turbo OFF (throttle_increased False; pkg 49->53 C, peak 54; evidence results/logs/a12-r2a-evidence.txt) | DONE | R2b next
+R2b | 2026-12-05T23:02:54Z | D-4 as 3 matched pairs (seed 2, blocks 1-3, C0:on,C0:off x1 each; order on off | off on | on off) | RUNNING | -
+R2b | 2026-12-05T23:12:34Z | D-4: 6/6 VALID (3 pairs, seed 2 blocks 1-3); decision ON (skipped_wakes max ON 70 <= OFF 76; misses 0/0; warnings 0/0) per results/logs/a12-d4-summarize.txt; validation doc regenerated (turbo-ON evidence kept as history); (c) not repeated (no counter increase) | DONE | A12-5 commit
+=== COMMIT PROCEDURE 2026-12-06T04:42:34+05:30: A12-5: C0 validation and telemetry on/off decision with host turbo OFF
+--- (a) git status --short
+ M config/a13.json
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+ M results/qnx/a12-validation.md
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a12-d4-summarize.txt
+?? results/logs/a12-r2a-evidence.txt
+?? results/logs/a12d4-b1-s2-20261206T043254.txt
+?? results/logs/a12d4-b2-s2-20261206T043550.txt
+?? results/logs/a12d4-b3-s2-20261206T043842.txt
+?? results/logs/a12val-b0-s1-20261206T043050.txt
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-043050-verify-23579.txt
+?? results/logs/pin-20261206-043215-verify-25019.txt
+?? results/logs/pin-20261206-043220-verify-25702.txt
+?? results/logs/pin-20261206-043254-verify-26127.txt
+?? results/logs/pin-20261206-043420-verify-27528.txt
+?? results/logs/pin-20261206-043541-verify-28910.txt
+?? results/logs/pin-20261206-043546-verify-29600.txt
+?? results/logs/pin-20261206-043550-verify-29757.txt
+?? results/logs/pin-20261206-043712-verify-31248.txt
+?? results/logs/pin-20261206-043837-verify-32597.txt
+?? results/logs/pin-20261206-043841-verify-33291.txt
+?? results/logs/pin-20261206-043842-verify-33420.txt
+?? results/logs/pin-20261206-044007-verify-34858.txt
+?? results/logs/pin-20261206-044128-verify-36252.txt
+?? results/logs/pin-20261206-044133-verify-36928.txt
+?? results/qnx/a12-d4.json
+?? results/qnx/a12-d4.md
+--- (b) git add -- results/qnx/a12-validation.md results/qnx/a12-d4.md results/qnx/a12-d4.json config/a13.json results/logs/a12-r2a-evidence.txt results/logs/a12-d4-summarize.txt results/logs/a12val-b0-s1-20261206T043050.txt results/logs/a12d4-b1-s2-20261206T043254.txt results/logs/a12d4-b2-s2-20261206T043550.txt results/logs/a12d4-b3-s2-20261206T043842.txt results/logs/pin-20261206-043050-verify-23579.txt results/logs/pin-20261206-043215-verify-25019.txt results/logs/pin-20261206-043220-verify-25702.txt results/logs/pin-20261206-043254-verify-26127.txt results/logs/pin-20261206-043420-verify-27528.txt results/logs/pin-20261206-043541-verify-28910.txt results/logs/pin-20261206-043546-verify-29600.txt results/logs/pin-20261206-043550-verify-29757.txt results/logs/pin-20261206-043712-verify-31248.txt results/logs/pin-20261206-043837-verify-32597.txt results/logs/pin-20261206-043841-verify-33291.txt results/logs/pin-20261206-043842-verify-33420.txt results/logs/pin-20261206-044007-verify-34858.txt results/logs/pin-20261206-044128-verify-36252.txt results/logs/pin-20261206-044133-verify-36928.txt
+--- (c) git diff --cached --stat
+ config/a13.json                                   |   3 +-
+ results/logs/a12-d4-summarize.txt                 |  52 ++
+ results/logs/a12-r2a-evidence.txt                 |  20 +
+ results/logs/a12d4-b1-s2-20261206T043254.txt      |  28 +
+ results/logs/a12d4-b2-s2-20261206T043550.txt      |  28 +
+ results/logs/a12d4-b3-s2-20261206T043842.txt      |  28 +
+ results/logs/a12val-b0-s1-20261206T043050.txt     |  23 +
+ results/logs/pin-20261206-043050-verify-23579.txt |  18 +
+ results/logs/pin-20261206-043215-verify-25019.txt |  19 +
+ results/logs/pin-20261206-043220-verify-25702.txt |  19 +
+ results/logs/pin-20261206-043254-verify-26127.txt |  17 +
+ results/logs/pin-20261206-043420-verify-27528.txt |  19 +
+ results/logs/pin-20261206-043541-verify-28910.txt |  19 +
+ results/logs/pin-20261206-043546-verify-29600.txt |  19 +
+ results/logs/pin-20261206-043550-verify-29757.txt |  19 +
+ results/logs/pin-20261206-043712-verify-31248.txt |  20 +
+ results/logs/pin-20261206-043837-verify-32597.txt |  19 +
+ results/logs/pin-20261206-043841-verify-33291.txt |  19 +
+ results/logs/pin-20261206-043842-verify-33420.txt |  19 +
+ results/logs/pin-20261206-044007-verify-34858.txt |  19 +
+ results/logs/pin-20261206-044128-verify-36252.txt |  18 +
+ results/logs/pin-20261206-044133-verify-36928.txt |  18 +
+ results/qnx/a12-d4.json                           | 826 ++++++++++++++++++++++
+ results/qnx/a12-d4.md                             |  50 ++
+ results/qnx/a12-validation.md                     | 109 ++-
+ 25 files changed, 1442 insertions(+), 6 deletions(-)
+--- (c) --name-only
+config/a13.json
+results/logs/a12-d4-summarize.txt
+results/logs/a12-r2a-evidence.txt
+results/logs/a12d4-b1-s2-20261206T043254.txt
+results/logs/a12d4-b2-s2-20261206T043550.txt
+results/logs/a12d4-b3-s2-20261206T043842.txt
+results/logs/a12val-b0-s1-20261206T043050.txt
+results/logs/pin-20261206-043050-verify-23579.txt
+results/logs/pin-20261206-043215-verify-25019.txt
+results/logs/pin-20261206-043220-verify-25702.txt
+results/logs/pin-20261206-043254-verify-26127.txt
+results/logs/pin-20261206-043420-verify-27528.txt
+results/logs/pin-20261206-043541-verify-28910.txt
+results/logs/pin-20261206-043546-verify-29600.txt
+results/logs/pin-20261206-043550-verify-29757.txt
+results/logs/pin-20261206-043712-verify-31248.txt
+results/logs/pin-20261206-043837-verify-32597.txt
+results/logs/pin-20261206-043841-verify-33291.txt
+results/logs/pin-20261206-043842-verify-33420.txt
+results/logs/pin-20261206-044007-verify-34858.txt
+results/logs/pin-20261206-044128-verify-36252.txt
+results/logs/pin-20261206-044133-verify-36928.txt
+results/qnx/a12-d4.json
+results/qnx/a12-d4.md
+results/qnx/a12-validation.md
+--- (d) personal-path check (staged files)
+no new personal paths in staged files
+--- (e) git commit -F -
+[main 6b40748] A12-5: C0 validation and telemetry on/off decision with host turbo OFF
+ 25 files changed, 1442 insertions(+), 6 deletions(-)
+ create mode 100644 results/logs/a12-d4-summarize.txt
+ create mode 100644 results/logs/a12-r2a-evidence.txt
+ create mode 100644 results/logs/a12d4-b1-s2-20261206T043254.txt
+ create mode 100644 results/logs/a12d4-b2-s2-20261206T043550.txt
+ create mode 100644 results/logs/a12d4-b3-s2-20261206T043842.txt
+ create mode 100644 results/logs/a12val-b0-s1-20261206T043050.txt
+ create mode 100644 results/logs/pin-20261206-043050-verify-23579.txt
+ create mode 100644 results/logs/pin-20261206-043215-verify-25019.txt
+ create mode 100644 results/logs/pin-20261206-043220-verify-25702.txt
+ create mode 100644 results/logs/pin-20261206-043254-verify-26127.txt
+ create mode 100644 results/logs/pin-20261206-043420-verify-27528.txt
+ create mode 100644 results/logs/pin-20261206-043541-verify-28910.txt
+ create mode 100644 results/logs/pin-20261206-043546-verify-29600.txt
+ create mode 100644 results/logs/pin-20261206-043550-verify-29757.txt
+ create mode 100644 results/logs/pin-20261206-043712-verify-31248.txt
+ create mode 100644 results/logs/pin-20261206-043837-verify-32597.txt
+ create mode 100644 results/logs/pin-20261206-043841-verify-33291.txt
+ create mode 100644 results/logs/pin-20261206-043842-verify-33420.txt
+ create mode 100644 results/logs/pin-20261206-044007-verify-34858.txt
+ create mode 100644 results/logs/pin-20261206-044128-verify-36252.txt
+ create mode 100644 results/logs/pin-20261206-044133-verify-36928.txt
+ create mode 100644 results/qnx/a12-d4.json
+ create mode 100644 results/qnx/a12-d4.md
+--- (f)
+A12-5: C0 validation and telemetry on/off decision with host turbo OFF
+
+Host turbo OFF (P-A12-2), TIMING-READY, unchanged throttle rule:
+- (a) C0 validation trial a12val-b0-s1-20261206T043050 (200 + 6000 cycles, --no-repeat) is VALID: no
+  thermal_throttle counter increased. Package temperatures and diagnostic host CPU frequencies are pasted in
+  results/logs/a12-r2a-evidence.txt.
+- (b) D-4 matched test: 3 ON + 3 OFF C0 trials, interleaved as three seeded pairs (seed 2, blocks 1-3); all 6
+  VALID, no invalid attempt. scripts/summarize.py applied the rule max(ON) <= max(OFF) for plant skipped_wakes,
+  misses and warnings. Decision: telemetry stays ON in all timing runs (results/qnx/a12-d4.md/.json; config/a13.json
+  records the evidence).
+- (c) idle check not repeated (passed earlier; no counter increase in (a) or (b)).
+
+results/qnx/a12-validation.md is regenerated with these results; the PROMPT 20 turbo-ON evidence is kept below it,
+labelled as history. Deviation: interleaving as three pairs, because one seeded block gave ON ON ON OFF OFF OFF.
+Observation, not investigated: the plant reports skipped wakes in every trial, ON and OFF alike. Logs: block runs,
+summarize output, and the pin verify logs named in the trial records.
+
+Evidence: E-Q (trials, emulated system), E-H (host counters, temperatures, frequencies). PILOT, host turbo OFF.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+commit 6b4074885dff346a553590ff0ac01d4bb90f5531
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    A12-5: C0 validation and telemetry on/off decision with host turbo OFF
+
+ config/a13.json                                   |   3 +-
+ results/logs/a12-d4-summarize.txt                 |  52 ++
+ results/logs/a12-r2a-evidence.txt                 |  20 +
+ results/logs/a12d4-b1-s2-20261206T043254.txt      |  28 +
+ results/logs/a12d4-b2-s2-20261206T043550.txt      |  28 +
+ results/logs/a12d4-b3-s2-20261206T043842.txt      |  28 +
+ results/logs/a12val-b0-s1-20261206T043050.txt     |  23 +
+ results/logs/pin-20261206-043050-verify-23579.txt |  18 +
+ results/logs/pin-20261206-043215-verify-25019.txt |  19 +
+ results/logs/pin-20261206-043220-verify-25702.txt |  19 +
+ results/logs/pin-20261206-043254-verify-26127.txt |  17 +
+ results/logs/pin-20261206-043420-verify-27528.txt |  19 +
+ results/logs/pin-20261206-043541-verify-28910.txt |  19 +
+ results/logs/pin-20261206-043546-verify-29600.txt |  19 +
+ results/logs/pin-20261206-043550-verify-29757.txt |  19 +
+ results/logs/pin-20261206-043712-verify-31248.txt |  20 +
+ results/logs/pin-20261206-043837-verify-32597.txt |  19 +
+ results/logs/pin-20261206-043841-verify-33291.txt |  19 +
+ results/logs/pin-20261206-043842-verify-33420.txt |  19 +
+ results/logs/pin-20261206-044007-verify-34858.txt |  19 +
+ results/logs/pin-20261206-044128-verify-36252.txt |  18 +
+ results/logs/pin-20261206-044133-verify-36928.txt |  18 +
+ results/qnx/a12-d4.json                           | 826 ++++++++++++++++++++++
+ results/qnx/a12-d4.md                             |  50 ++
+ results/qnx/a12-validation.md                     | 109 ++-
+ 25 files changed, 1442 insertions(+), 6 deletions(-)
+--- (g) git status --short
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+R3 | 2026-12-05T23:12:38Z | pilot block 1 started (seed 20261206, block 1, 2/condition, C0,C1,C2,C3,R0-cpu3) | RUNNING | -
+R3 | 2026-12-05T23:28:09Z | pilot block 1 a13-b1-s20261206-20261206T044239: 10/10 VALID, 0 invalid attempts, host turbo OFF, TIMING-READY after | DONE (block) | D-6 freeze next
+D6 | 2026-12-05T23:28:22Z | warn_us FROZEN = 3100 us (C0 n 18000 p99.9 1952 max 2763; results/logs/a13-warn-freeze-20261206.txt); sha256(results/qnx/a13-warn-us.md) = 756d279aa00089eaf74b78151272a50f8dc23df567cd5ad2de1c86fe0ecf1915; recorded BEFORE any rc3 ladder trial | DONE | ladder next
+R3 | 2026-12-05T23:28:33Z | rc3 ladder started (seed 7, block 0, tag a13rc3, RC3-2500/3000/3500/4000 x2) at frozen warn_us 3100 | RUNNING | -
+R3 | 2026-12-05T23:28:45Z | results/qnx/a13-pilot-block1.md generated by summarize at frozen warn_us 3100 (PILOT, turbo OFF); C2 12000/12000 misses (designed rc2 fault; observed) | DONE | A13-4 commit
+=== COMMIT PROCEDURE 2026-12-06T04:58:45+05:30: A13-4: pilot block 1 summary (host turbo OFF)
+--- (a) git status --short
+ M docs/TRACE.md
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+ M results/logs/import-images-2026-12-06.txt
+ M results/qnx/a13-pilot-block1.md
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-b1-s20261206-20261206T044239.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/a13-pilot-block1-summarize.txt
+?? results/logs/a13-rc3-choose-green.txt
+?? results/logs/a13-rc3-choose-red.txt
+?? results/logs/a13-warn-freeze-20261206.txt
+?? results/logs/a13-warn-freeze-green.txt
+?? results/logs/a13-warn-freeze-red.txt
+?? results/logs/a13rc3-b0-s7-20261206T045834.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-044239-verify-37822.txt
+?? results/logs/pin-20261206-044409-verify-39970.txt
+?? results/logs/pin-20261206-044533-verify-41365.txt
+?? results/logs/pin-20261206-044714-verify-43398.txt
+?? results/logs/pin-20261206-044842-verify-45379.txt
+?? results/logs/pin-20261206-045006-verify-46732.txt
+?? results/logs/pin-20261206-045135-verify-48733.txt
+?? results/logs/pin-20261206-045304-verify-50736.txt
+?? results/logs/pin-20261206-045433-verify-52722.txt
+?? results/logs/pin-20261206-045601-verify-54696.txt
+?? results/logs/pin-20261206-045742-verify-56763.txt
+?? results/logs/pin-20261206-045746-verify-57453.txt
+?? results/logs/pin-20261206-045834-verify-58015.txt
+?? results/qnx/a13-d6-inputs.json
+?? results/qnx/a13-pilot-block1.json
+?? results/qnx/a13-warn-us.md
+?? scripts/a13-rc3-choose.py
+?? scripts/a13-warn-freeze.py
+?? tests/scripts/test_rc3_choose.py
+?? tests/scripts/test_warn_freeze.py
+--- (b) git add -- results/qnx/a13-pilot-block1.md results/qnx/a13-pilot-block1.json results/logs/a13-pilot-block1-summarize.txt results/logs/a13-b1-s20261206-20261206T044239.txt results/logs/pin-20261206-044239-verify-37822.txt results/logs/pin-20261206-044409-verify-39970.txt results/logs/pin-20261206-044533-verify-41365.txt results/logs/pin-20261206-044714-verify-43398.txt results/logs/pin-20261206-044842-verify-45379.txt results/logs/pin-20261206-045006-verify-46732.txt results/logs/pin-20261206-045135-verify-48733.txt results/logs/pin-20261206-045304-verify-50736.txt results/logs/pin-20261206-045433-verify-52722.txt results/logs/pin-20261206-045601-verify-54696.txt results/logs/pin-20261206-045742-verify-56763.txt results/logs/pin-20261206-045746-verify-57453.txt
+--- (c) git diff --cached --stat
+ results/logs/a13-b1-s20261206-20261206T044239.txt |  100 ++
+ results/logs/a13-pilot-block1-summarize.txt       |   58 +
+ results/logs/pin-20261206-044239-verify-37822.txt |   17 +
+ results/logs/pin-20261206-044409-verify-39970.txt |   19 +
+ results/logs/pin-20261206-044533-verify-41365.txt |   18 +
+ results/logs/pin-20261206-044714-verify-43398.txt |   18 +
+ results/logs/pin-20261206-044842-verify-45379.txt |   20 +
+ results/logs/pin-20261206-045006-verify-46732.txt |   19 +
+ results/logs/pin-20261206-045135-verify-48733.txt |   19 +
+ results/logs/pin-20261206-045304-verify-50736.txt |   19 +
+ results/logs/pin-20261206-045433-verify-52722.txt |   19 +
+ results/logs/pin-20261206-045601-verify-54696.txt |   21 +
+ results/logs/pin-20261206-045742-verify-56763.txt |   19 +
+ results/logs/pin-20261206-045746-verify-57453.txt |   19 +
+ results/qnx/a13-pilot-block1.json                 | 1769 +++++++++++++++++++++
+ results/qnx/a13-pilot-block1.md                   |   90 +-
+ 16 files changed, 2218 insertions(+), 26 deletions(-)
+--- (c) --name-only
+results/logs/a13-b1-s20261206-20261206T044239.txt
+results/logs/a13-pilot-block1-summarize.txt
+results/logs/pin-20261206-044239-verify-37822.txt
+results/logs/pin-20261206-044409-verify-39970.txt
+results/logs/pin-20261206-044533-verify-41365.txt
+results/logs/pin-20261206-044714-verify-43398.txt
+results/logs/pin-20261206-044842-verify-45379.txt
+results/logs/pin-20261206-045006-verify-46732.txt
+results/logs/pin-20261206-045135-verify-48733.txt
+results/logs/pin-20261206-045304-verify-50736.txt
+results/logs/pin-20261206-045433-verify-52722.txt
+results/logs/pin-20261206-045601-verify-54696.txt
+results/logs/pin-20261206-045742-verify-56763.txt
+results/logs/pin-20261206-045746-verify-57453.txt
+results/qnx/a13-pilot-block1.json
+results/qnx/a13-pilot-block1.md
+--- (d) personal-path check (staged files)
+no new personal paths in staged files
+--- (e) git commit -F -
+[main b657199] A13-4: pilot block 1 summary (host turbo OFF)
+ 16 files changed, 2218 insertions(+), 26 deletions(-)
+ create mode 100644 results/logs/a13-b1-s20261206-20261206T044239.txt
+ create mode 100644 results/logs/a13-pilot-block1-summarize.txt
+ create mode 100644 results/logs/pin-20261206-044239-verify-37822.txt
+ create mode 100644 results/logs/pin-20261206-044409-verify-39970.txt
+ create mode 100644 results/logs/pin-20261206-044533-verify-41365.txt
+ create mode 100644 results/logs/pin-20261206-044714-verify-43398.txt
+ create mode 100644 results/logs/pin-20261206-044842-verify-45379.txt
+ create mode 100644 results/logs/pin-20261206-045006-verify-46732.txt
+ create mode 100644 results/logs/pin-20261206-045135-verify-48733.txt
+ create mode 100644 results/logs/pin-20261206-045304-verify-50736.txt
+ create mode 100644 results/logs/pin-20261206-045433-verify-52722.txt
+ create mode 100644 results/logs/pin-20261206-045601-verify-54696.txt
+ create mode 100644 results/logs/pin-20261206-045742-verify-56763.txt
+ create mode 100644 results/logs/pin-20261206-045746-verify-57453.txt
+ create mode 100644 results/qnx/a13-pilot-block1.json
+--- (f)
+A13-4: pilot block 1 summary (host turbo OFF)
+
+Pilot block 1, a13-b1-s20261206-20261206T044239: seed 20261206 (fixed in A13-3, before any data), 2 trials per
+condition, C0, C1, C2, C3, R0-cpu3 (R0-cpu1 = C2), telemetry ON per D-4. All 10 trials VALID, 0 invalid attempts.
+Host turbo OFF was checked before every trial; TIMING-READY before and after the block and after every trial.
+
+results/qnx/a13-pilot-block1.md/.json are generated by scripts/summarize.py at the frozen D-6 warn_us of
+3100 us (results/qnx/a13-warn-us.md, committed with its tooling in A13-5; the sha256 is recorded in the progress
+file before any rc3 ladder trial). Label PILOT, no confidence intervals. C2 (rc2 at FIFO 60 on lka_steer's CPU 1)
+misses every cycle: the designed harmful candidate, observed, not investigated.
+
+Evidence: E-Q (QNX 8.0.5 in QEMU/KVM, emulated system); host turbo OFF; PILOT.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+commit b657199739839ff0b67d33254135e58f5ed686c2
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    A13-4: pilot block 1 summary (host turbo OFF)
+
+ results/logs/a13-b1-s20261206-20261206T044239.txt |  100 ++
+ results/logs/a13-pilot-block1-summarize.txt       |   58 +
+ results/logs/pin-20261206-044239-verify-37822.txt |   17 +
+ results/logs/pin-20261206-044409-verify-39970.txt |   19 +
+ results/logs/pin-20261206-044533-verify-41365.txt |   18 +
+ results/logs/pin-20261206-044714-verify-43398.txt |   18 +
+ results/logs/pin-20261206-044842-verify-45379.txt |   20 +
+ results/logs/pin-20261206-045006-verify-46732.txt |   19 +
+ results/logs/pin-20261206-045135-verify-48733.txt |   19 +
+ results/logs/pin-20261206-045304-verify-50736.txt |   19 +
+ results/logs/pin-20261206-045433-verify-52722.txt |   19 +
+ results/logs/pin-20261206-045601-verify-54696.txt |   21 +
+ results/logs/pin-20261206-045742-verify-56763.txt |   19 +
+ results/logs/pin-20261206-045746-verify-57453.txt |   19 +
+ results/qnx/a13-pilot-block1.json                 | 1769 +++++++++++++++++++++
+ results/qnx/a13-pilot-block1.md                   |   90 +-
+ 16 files changed, 2218 insertions(+), 26 deletions(-)
+--- (g) git status --short
+ M docs/TRACE.md
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+ M results/logs/import-images-2026-12-06.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/a13-rc3-choose-green.txt
+?? results/logs/a13-rc3-choose-red.txt
+?? results/logs/a13-warn-freeze-20261206.txt
+?? results/logs/a13-warn-freeze-green.txt
+?? results/logs/a13-warn-freeze-red.txt
+?? results/logs/a13rc3-b0-s7-20261206T045834.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-045834-verify-58015.txt
+?? results/qnx/a13-d6-inputs.json
+?? results/qnx/a13-warn-us.md
+?? scripts/a13-rc3-choose.py
+?? scripts/a13-warn-freeze.py
+?? tests/scripts/test_rc3_choose.py
+?? tests/scripts/test_warn_freeze.py
+R3 | 2026-12-05T23:41:21Z | rc3 ladder a13rc3-b0-s7-20261206T045834 8/8 VALID; rule at frozen 3100: NO value qualifies (warnings [0,0],[0,17],[0,0],[0,0]; misses 0) -> STOP tuning, no rebuild, rc3 stays 3500 [ASSUMPTION]; proposal P-A13-1 OPEN; doc diff results/logs/a13-rc3-tuning-diff.txt | STOPPED | A13-5 commit
+=== COMMIT PROCEDURE 2026-12-06T05:11:37+05:30: A13-5: warn_us frozen, rc3 tuned from C0 data
+--- (a) git status --short
+ M docs/PLAN_CHANGE_PROPOSALS.md
+ M docs/TRACE.md
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+ M results/logs/import-images-2026-12-06.txt
+ M results/qnx/a13-rc3-tuning.md
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/a13-rc3-choose-green.txt
+?? results/logs/a13-rc3-choose-red.txt
+?? results/logs/a13-rc3-ladder-choose.txt
+?? results/logs/a13-rc3-tuning-diff.txt
+?? results/logs/a13-warn-freeze-20261206.txt
+?? results/logs/a13-warn-freeze-green.txt
+?? results/logs/a13-warn-freeze-red.txt
+?? results/logs/a13rc3-b0-s7-20261206T045834.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-045834-verify-58015.txt
+?? results/logs/pin-20261206-050004-verify-60355.txt
+?? results/logs/pin-20261206-050133-verify-62359.txt
+?? results/logs/pin-20261206-050301-verify-64355.txt
+?? results/logs/pin-20261206-050430-verify-66345.txt
+?? results/logs/pin-20261206-050559-verify-68333.txt
+?? results/logs/pin-20261206-050728-verify-70314.txt
+?? results/logs/pin-20261206-050857-verify-72358.txt
+?? results/logs/pin-20261206-051026-verify-74341.txt
+?? results/logs/pin-20261206-051030-verify-75032.txt
+?? results/qnx/a13-d6-inputs.json
+?? results/qnx/a13-rc3-ladder.json
+?? results/qnx/a13-rc3-ladder.md
+?? results/qnx/a13-warn-us.md
+?? scripts/a13-rc3-choose.py
+?? scripts/a13-warn-freeze.py
+?? tests/scripts/test_rc3_choose.py
+?? tests/scripts/test_warn_freeze.py
+--- (b) git add -- results/qnx/a13-warn-us.md results/qnx/a13-d6-inputs.json scripts/a13-warn-freeze.py tests/scripts/test_warn_freeze.py results/logs/a13-warn-freeze-red.txt results/logs/a13-warn-freeze-green.txt results/logs/a13-warn-freeze-20261206.txt scripts/a13-rc3-choose.py tests/scripts/test_rc3_choose.py results/logs/a13-rc3-choose-red.txt results/logs/a13-rc3-choose-green.txt results/logs/a13-rc3-ladder-choose.txt results/qnx/a13-rc3-ladder.md results/qnx/a13-rc3-ladder.json results/qnx/a13-rc3-tuning.md results/logs/a13-rc3-tuning-diff.txt results/logs/a13rc3-b0-s7-20261206T045834.txt docs/PLAN_CHANGE_PROPOSALS.md docs/TRACE.md results/logs/pin-20261206-045834-verify-58015.txt results/logs/pin-20261206-050004-verify-60355.txt results/logs/pin-20261206-050133-verify-62359.txt results/logs/pin-20261206-050301-verify-64355.txt results/logs/pin-20261206-050430-verify-66345.txt results/logs/pin-20261206-050559-verify-68333.txt results/logs/pin-20261206-050728-verify-70314.txt results/logs/pin-20261206-050857-verify-72358.txt results/logs/pin-20261206-051026-verify-74341.txt results/logs/pin-20261206-051030-verify-75032.txt
+--- (c) git diff --cached --stat
+ docs/PLAN_CHANGE_PROPOSALS.md                     |   17 +
+ docs/TRACE.md                                     |    2 +
+ results/logs/a13-rc3-choose-green.txt             |   22 +
+ results/logs/a13-rc3-choose-red.txt               |    5 +
+ results/logs/a13-rc3-ladder-choose.txt            |   12 +
+ results/logs/a13-rc3-tuning-diff.txt              |   87 +
+ results/logs/a13-warn-freeze-20261206.txt         |   12 +
+ results/logs/a13-warn-freeze-green.txt            |   22 +
+ results/logs/a13-warn-freeze-red.txt              |    5 +
+ results/logs/a13rc3-b0-s7-20261206T045834.txt     |   86 +
+ results/logs/pin-20261206-045834-verify-58015.txt |   17 +
+ results/logs/pin-20261206-050004-verify-60355.txt |   20 +
+ results/logs/pin-20261206-050133-verify-62359.txt |   19 +
+ results/logs/pin-20261206-050301-verify-64355.txt |   19 +
+ results/logs/pin-20261206-050430-verify-66345.txt |   19 +
+ results/logs/pin-20261206-050559-verify-68333.txt |   19 +
+ results/logs/pin-20261206-050728-verify-70314.txt |   20 +
+ results/logs/pin-20261206-050857-verify-72358.txt |   19 +
+ results/logs/pin-20261206-051026-verify-74341.txt |   20 +
+ results/logs/pin-20261206-051030-verify-75032.txt |   20 +
+ results/qnx/a13-d6-inputs.json                    | 1828 +++++++++++++++++++++
+ results/qnx/a13-rc3-ladder.json                   | 1384 ++++++++++++++++
+ results/qnx/a13-rc3-ladder.md                     |   52 +
+ results/qnx/a13-rc3-tuning.md                     |   77 +-
+ results/qnx/a13-warn-us.md                        |   28 +
+ scripts/a13-rc3-choose.py                         |   81 +
+ scripts/a13-warn-freeze.py                        |   92 ++
+ tests/scripts/test_rc3_choose.py                  |   64 +
+ tests/scripts/test_warn_freeze.py                 |   76 +
+ 29 files changed, 4139 insertions(+), 5 deletions(-)
+--- (c) --name-only
+docs/PLAN_CHANGE_PROPOSALS.md
+docs/TRACE.md
+results/logs/a13-rc3-choose-green.txt
+results/logs/a13-rc3-choose-red.txt
+results/logs/a13-rc3-ladder-choose.txt
+results/logs/a13-rc3-tuning-diff.txt
+results/logs/a13-warn-freeze-20261206.txt
+results/logs/a13-warn-freeze-green.txt
+results/logs/a13-warn-freeze-red.txt
+results/logs/a13rc3-b0-s7-20261206T045834.txt
+results/logs/pin-20261206-045834-verify-58015.txt
+results/logs/pin-20261206-050004-verify-60355.txt
+results/logs/pin-20261206-050133-verify-62359.txt
+results/logs/pin-20261206-050301-verify-64355.txt
+results/logs/pin-20261206-050430-verify-66345.txt
+results/logs/pin-20261206-050559-verify-68333.txt
+results/logs/pin-20261206-050728-verify-70314.txt
+results/logs/pin-20261206-050857-verify-72358.txt
+results/logs/pin-20261206-051026-verify-74341.txt
+results/logs/pin-20261206-051030-verify-75032.txt
+results/qnx/a13-d6-inputs.json
+results/qnx/a13-rc3-ladder.json
+results/qnx/a13-rc3-ladder.md
+results/qnx/a13-rc3-tuning.md
+results/qnx/a13-warn-us.md
+scripts/a13-rc3-choose.py
+scripts/a13-warn-freeze.py
+tests/scripts/test_rc3_choose.py
+tests/scripts/test_warn_freeze.py
+--- (d) personal-path check (staged files)
+no new personal paths in staged files
+--- (e) git commit -F -
+[main 84cd974] A13-5: warn_us frozen, rc3 tuned from C0 data
+ 29 files changed, 4139 insertions(+), 5 deletions(-)
+ create mode 100644 results/logs/a13-rc3-choose-green.txt
+ create mode 100644 results/logs/a13-rc3-choose-red.txt
+ create mode 100644 results/logs/a13-rc3-ladder-choose.txt
+ create mode 100644 results/logs/a13-rc3-tuning-diff.txt
+ create mode 100644 results/logs/a13-warn-freeze-20261206.txt
+ create mode 100644 results/logs/a13-warn-freeze-green.txt
+ create mode 100644 results/logs/a13-warn-freeze-red.txt
+ create mode 100644 results/logs/a13rc3-b0-s7-20261206T045834.txt
+ create mode 100644 results/logs/pin-20261206-045834-verify-58015.txt
+ create mode 100644 results/logs/pin-20261206-050004-verify-60355.txt
+ create mode 100644 results/logs/pin-20261206-050133-verify-62359.txt
+ create mode 100644 results/logs/pin-20261206-050301-verify-64355.txt
+ create mode 100644 results/logs/pin-20261206-050430-verify-66345.txt
+ create mode 100644 results/logs/pin-20261206-050559-verify-68333.txt
+ create mode 100644 results/logs/pin-20261206-050728-verify-70314.txt
+ create mode 100644 results/logs/pin-20261206-050857-verify-72358.txt
+ create mode 100644 results/logs/pin-20261206-051026-verify-74341.txt
+ create mode 100644 results/logs/pin-20261206-051030-verify-75032.txt
+ create mode 100644 results/qnx/a13-d6-inputs.json
+ create mode 100644 results/qnx/a13-rc3-ladder.json
+ create mode 100644 results/qnx/a13-rc3-ladder.md
+ create mode 100644 results/qnx/a13-warn-us.md
+ create mode 100755 scripts/a13-rc3-choose.py
+ create mode 100755 scripts/a13-warn-freeze.py
+ create mode 100644 tests/scripts/test_rc3_choose.py
+ create mode 100644 tests/scripts/test_warn_freeze.py
+--- (f)
+A13-5: warn_us frozen, rc3 tuned from C0 data
+
+warn_us frozen per D-6 before any ladder trial: 3100 us, from the R2(a) C0 trial and the two block-1 C0 trials
+(pooled n 18000, p99.9 1952, max 2763; 1.1 x max dominates), results/qnx/a13-warn-us.md; its sha256 is in the
+progress file. Tooling, tests written first (red -> green):
+- scripts/a13-warn-freeze.py: exact arithmetic, refuses to overwrite a frozen file, stops at >= 5000 us; 18 checks.
+- scripts/a13-rc3-choose.py: smallest busy_us with >= 1 warning per trial and 0 misses; confirm mode; 18 checks.
+
+rc3 tuning STOPPED, honest status. The ladder (seed 7; busy_us 2500/3000/3500/4000, 2 trials each beside lka_steer
+on CPU 1) gave 8 of 8 VALID trials with 0 misses, but warnings at 3100 us in only one RC3-3000 trial. No value
+meets the rule, and neither the criterion nor warn_us was changed. No confirmation trials, no rc3 rebuild: rc3
+keeps 3500 us [ASSUMPTION]. Likely cause, SUPPORTED INFERENCE [UNVERIFIED]: the phase between rc3's 10 ms worker
+and lka_steer decides the overlap. Proposal P-A13-1 (OPEN) lists the options. results/qnx/a13-rc3-tuning.md is
+rewritten (the old content is kept as history; diff in results/logs/a13-rc3-tuning-diff.txt).
+
+Evidence: E-Q (QNX 8.0.5 in QEMU/KVM, emulated system); PILOT; host turbo OFF.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+commit 84cd9749671c1f6467def8ba3697619d9fb7accd
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    A13-5: warn_us frozen, rc3 tuned from C0 data
+
+ docs/PLAN_CHANGE_PROPOSALS.md                     |   17 +
+ docs/TRACE.md                                     |    2 +
+ results/logs/a13-rc3-choose-green.txt             |   22 +
+ results/logs/a13-rc3-choose-red.txt               |    5 +
+ results/logs/a13-rc3-ladder-choose.txt            |   12 +
+ results/logs/a13-rc3-tuning-diff.txt              |   87 +
+ results/logs/a13-warn-freeze-20261206.txt         |   12 +
+ results/logs/a13-warn-freeze-green.txt            |   22 +
+ results/logs/a13-warn-freeze-red.txt              |    5 +
+ results/logs/a13rc3-b0-s7-20261206T045834.txt     |   86 +
+ results/logs/pin-20261206-045834-verify-58015.txt |   17 +
+ results/logs/pin-20261206-050004-verify-60355.txt |   20 +
+ results/logs/pin-20261206-050133-verify-62359.txt |   19 +
+ results/logs/pin-20261206-050301-verify-64355.txt |   19 +
+ results/logs/pin-20261206-050430-verify-66345.txt |   19 +
+ results/logs/pin-20261206-050559-verify-68333.txt |   19 +
+ results/logs/pin-20261206-050728-verify-70314.txt |   20 +
+ results/logs/pin-20261206-050857-verify-72358.txt |   19 +
+ results/logs/pin-20261206-051026-verify-74341.txt |   20 +
+ results/logs/pin-20261206-051030-verify-75032.txt |   20 +
+ results/qnx/a13-d6-inputs.json                    | 1828 +++++++++++++++++++++
+ results/qnx/a13-rc3-ladder.json                   | 1384 ++++++++++++++++
+ results/qnx/a13-rc3-ladder.md                     |   52 +
+ results/qnx/a13-rc3-tuning.md                     |   77 +-
+ results/qnx/a13-warn-us.md                        |   28 +
+ scripts/a13-rc3-choose.py                         |   81 +
+ scripts/a13-warn-freeze.py                        |   92 ++
+ tests/scripts/test_rc3_choose.py                  |   64 +
+ tests/scripts/test_warn_freeze.py                 |   76 +
+ 29 files changed, 4139 insertions(+), 5 deletions(-)
+--- (g) git status --short
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+ M results/logs/import-images-2026-12-06.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+R4 | 2026-12-05T23:42:01Z | hand-off results/logs/a13-blocks-2-3-commands.txt rewritten (blocks 2/3 bring-up + runs, combined summarize --warn-us 3100; diff results/logs/a13-handoff-diff.txt) | DONE | final report
+=== COMMIT PROCEDURE 2026-12-06T05:12:01+05:30: A13-6: hand-off for pilot blocks 2 and 3 (host turbo OFF, frozen warn_us 3100)
+--- (a) git status --short
+ M results/logs/a12-progress.txt
+ M results/logs/a13-blocks-2-3-commands.txt
+ M results/logs/b2-progress.txt
+ M results/logs/import-images-2026-12-06.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/a13-handoff-diff.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+--- (b) git add -- results/logs/a13-blocks-2-3-commands.txt results/logs/a13-handoff-diff.txt results/logs/a12-progress.txt
