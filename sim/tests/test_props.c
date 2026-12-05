@@ -460,6 +460,7 @@ typedef struct {
     uint64_t adv[8], null_calls;
     uint64_t end[CORE_STATE_COUNT];
     uint32_t bad[10];
+    uint64_t pwu_runs; /* runs with a BI-11 PASS_WITH_UNKNOWN (Q-44): counted apart, never as pass */
 } tally_t;
 
 /* the runs, both policies each: (A0) the plain S-32 campaign of every seed; (A) the same campaign with every S-39
@@ -522,6 +523,7 @@ static void campaign_all(tally_t *T_, int with_p2)
             T_->eff_checks += o.eff_checks;
             T_->rep_checks += o.rep_checks;
             T_->limit += x.err == SIM_E_LIMIT;
+            T_->pwu_runs += x.inv_pwu ? 1u : 0u;
             T_->null_calls += x.null_calls;
             for (k = 0; k < 8; k++)
                 T_->adv[k] += x.adv_n[k];
@@ -574,8 +576,8 @@ static void tally(void)
     printf("  runs: campaign seeds=%" PRIu64 "..%" PRIu64 " plain (A0) and adversarial (A) + named scenarios x first %u seeds (B), x 2 policies: runs=%" PRIu64 " crashed=%" PRIu64 " steps=%" PRIu64
            " time_limit=%" PRIu64 "\n",
            SEED_LO, SEED_HI, SCEN_SEEDS, TALLY.runs, TALLY.crashed, TALLY.steps, TALLY.limit);
-    printf("  failing runs per property: P-1=%u P-2=%u P-3=%u P-4=%u P-5=%u P-6=%u\n", TALLY.bad[P1], TALLY.bad[P2],
-           TALLY.bad[P3], TALLY.bad[P4], TALLY.bad[P5], TALLY.bad[P6]);
+    printf("  failing runs per property: P-1=%u P-1_pass_with_unknown=%" PRIu64 " P-2=%u P-3=%u P-4=%u P-5=%u P-6=%u\n",
+           TALLY.bad[P1], TALLY.pwu_runs, TALLY.bad[P2], TALLY.bad[P3], TALLY.bad[P4], TALLY.bad[P5], TALLY.bad[P6]);
     printf("  ends:");
     for (k = 0; k < CORE_STATE_COUNT; k++)
         if (TALLY.end[k])

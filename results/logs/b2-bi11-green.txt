@@ -1,0 +1,144 @@
+# b2-bi11-green: PROMPT 19-D S3 GREEN, BI-11 observation-based evaluator and PASS_WITH_UNKNOWN reporting (B2-11).
+# Evidence class E-H (host gcc, simulated clock; not a QNX measurement). Base: HEAD 3529a1c (B2-10). RED: results/logs/b2-bi11-red.txt
+
+## core tests (strict; make test-core)
+test_core_rows_a: 67 tests, 0 failed (520 checks, 0 failed)
+test_core_rows_b: 66 tests, 0 failed (873 checks, 0 failed)
+test_core_evidence: 25 tests, 0 failed (489 checks, 0 failed)
+test_core_rollback: 101 tests, 0 failed (1157 checks, 0 failed)
+test_core_misc: 44 tests, 0 failed (545 checks, 0 failed)
+test_core_golden: 4 tests, 0 failed (367 checks, 0 failed)
+test_core_invariants: 15 tests, 0 failed (449 checks, 0 failed)
+test_core_b2: 66 tests, 0 failed (857 checks, 0 failed)
+## core tests (ASan+UBSan; make test-core-san)
+test_core_rows_a: 67 tests, 0 failed (520 checks, 0 failed)
+test_core_rows_b: 66 tests, 0 failed (873 checks, 0 failed)
+test_core_evidence: 25 tests, 0 failed (489 checks, 0 failed)
+test_core_rollback: 101 tests, 0 failed (1157 checks, 0 failed)
+test_core_misc: 44 tests, 0 failed (545 checks, 0 failed)
+test_core_golden: 4 tests, 0 failed (367 checks, 0 failed)
+test_core_invariants: 15 tests, 0 failed (449 checks, 0 failed)
+test_core_b2: 66 tests, 0 failed (857 checks, 0 failed)
+## the ten BI-11 tests (test_core_b2, strict)
+ok   BI11_pos_confirmed_complete_shortfall_pass
+ok   BI11_pos_no_leftover_empty_shortfall_pass
+ok   BI11_neg_confirmed_item_contradicted_fail
+ok   BI11_neg_leftover_not_reported_fail
+ok   BI11_pos_timeout_and_error_items_pass_with_unknown
+ok   BI11_pos_late_completion_keeps_pass_with_unknown
+ok   BI11_neg_confirmed_mismatch_item_is_not_unknown
+ok   BI11_pos_summary_counts_pass_with_unknown
+ok   BI11_neg_not_evaluable_reasons_unchanged
+ok   BI11_neg_pass_with_unknown_is_never_verified
+
+## simulator tests
+build/host/sim/test_sim: test_sim: 52 tests, 0 failed (10367 checks, 0 failed)
+build/host/sim-san/test_sim: test_sim: 52 tests, 0 failed (10367 checks, 0 failed)
+build/host/sim/test_sim_scenarios: test_sim_scenarios: 56 tests, 0 failed (35506 checks, 0 failed)
+build/host/sim-san/test_sim_scenarios: test_sim_scenarios: 56 tests, 0 failed (35506 checks, 0 failed)
+ok   S24_pos_footer
+ok   S24_pos_footer_counts_pass_with_unknown
+ok   S33_pos_three_valued_count_every_step
+ok   S33_neg_readiness_only_never_counts_bi2_bi8_as_pass
+
+## (viii) F-21 clarified window [max(t_sub + reaction, VALIDATE entry), +5 ms] (seeds 1..50, F-21-lka, full; no core change)
+ok   F21_never_alive
+ok   F21_never_priority
+ok   F21_never_lka_window_outside
+ok   F21_lka_clarified_window_q43
+ok   F21_neg_clarified_window_rejects_outside
+per-seed instants (sim CLI, simulated clock; the M line "result=" judges the plan window as written, S-38; the clarified window is the test above):
+  seed=1 validate_entry=374169 M never:lka_steer t0=0 unknown_at=30000 window=30000..35000 decision_at=375000 window=50000..55000 result=OUTSIDE
+  seed=2 validate_entry=301762 M never:lka_steer t0=0 unknown_at=30000 window=30000..35000 decision_at=305000 window=50000..55000 result=OUTSIDE
+  seed=3 validate_entry=401033 M never:lka_steer t0=0 unknown_at=30000 window=30000..35000 decision_at=405000 window=50000..55000 result=OUTSIDE
+  seed=7 validate_entry=368215 M never:lka_steer t0=0 unknown_at=30000 window=30000..35000 decision_at=370000 window=50000..55000 result=OUTSIDE
+  seed=50 validate_entry=260879 M never:lka_steer t0=0 unknown_at=30000 window=30000..35000 decision_at=265000 window=50000..55000 result=OUTSIDE
+
+## properties (make props: test_props 1..100 strict, 1..20 ASan+UBSan)
+test_props: seeds 1..100 (E-H, simulated clock, not a QNX measurement)
+  failing runs per property: P-1=0 P-1_pass_with_unknown=31 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0
+  P-7 runs=400 prefix_identical=400 journal_prefix=400 recovery_input_pure=400 fail_closed=228 terminal_same=172 commit_lost_by_design=52 bad=0
+  P-9 sweep runs=800 committed=800
+test_props: 19 tests, 0 failed (46 checks, 0 failed)
+test_props: seeds 1..20 (E-H, simulated clock, not a QNX measurement)
+  failing runs per property: P-1=0 P-1_pass_with_unknown=31 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0
+  P-7 runs=80 prefix_identical=80 journal_prefix=80 recovery_input_pure=80 fail_closed=46 terminal_same=34 commit_lost_by_design=13 bad=0
+  P-9 sweep runs=160 committed=160
+test_props: 19 tests, 0 failed (46 checks, 0 failed)
+## properties seeds 1..2000 (build/host/sim/test_props 1..2000)
+test_props: seeds 1..2000 (E-H, simulated clock, not a QNX measurement)
+  runs: campaign seeds=1..2000 plain (A0) and adversarial (A) + named scenarios x first 10 seeds (B), x 2 policies: runs=8980 crashed=573 steps=14527819 time_limit=0
+  failing runs per property: P-1=0 P-1_pass_with_unknown=170 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0
+  P-7 runs=8000 prefix_identical=8000 journal_prefix=8000 recovery_input_pure=8000 fail_closed=4166 terminal_same=3834 commit_lost_by_design=865 bad=0
+  P-9 sweep runs=16000 committed=16000
+test_props: 19 tests, 0 failed (46 checks, 0 failed)
+wall=56.13s
+## verify-host summary of a step-11 log (scripts/verify-host.sh --props-summary)
+#   props seeds 1..100: failing runs per property: P-1=0 P-1_pass_with_unknown=31 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0
+#   props seeds 1..20: failing runs per property: P-1=0 P-1_pass_with_unknown=31 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0
+## campaign summary (sim --campaign --seeds 1..200 --steps 400)
+# campaign seeds=1..200 steps=400 policy=full runs=200 runs_with_fail=0 runs_with_pass_with_unknown=0 errors=0
+# campaign seeds=1..200 steps=400 policy=readiness_only runs=200 runs_with_fail=0 runs_with_pass_with_unknown=0 errors=0
+
+## BEHAVIOUR UNCHANGED (state machine, transitions, actions, policy decisions)
+## B1 suites: names and ok/FAIL, HEAD (3529a1c, git archive) vs working tree
+test_core_rows_a: test_core_rows_a: 67 tests, 0 failed (520 checks, 0 failed) | full output vs HEAD: identical
+test_core_rows_b: test_core_rows_b: 66 tests, 0 failed (873 checks, 0 failed) | full output vs HEAD: identical
+test_core_evidence: test_core_evidence: 25 tests, 0 failed (489 checks, 0 failed) | full output vs HEAD: identical
+test_core_rollback: test_core_rollback: 101 tests, 0 failed (1157 checks, 0 failed) | full output vs HEAD: identical
+test_core_misc: test_core_misc: 44 tests, 0 failed (545 checks, 0 failed) | full output vs HEAD: identical
+test_core_golden: test_core_golden: 4 tests, 0 failed (367 checks, 0 failed) | full output vs HEAD: identical
+test_core_invariants: test_core_invariants: 15 tests, 0 failed (449 checks, 0 failed) | full output vs HEAD: identical
+test_core_b2: HEAD test_core_b2: 56 tests, 0 failed (635 checks, 0 failed) | work test_core_b2: 66 tests, 0 failed (857 checks, 0 failed)
+test_core_b2 lines of HEAD absent from work: 1
+R5 rows ok (strict): 80
+Golden SPEC blocks (fenced content under ### 14.3/14.4/14.5; docs/SPEC.md not changed by B2-11):
+HEAD ### 14.3 3aaf5599350d4cad4a92b3f5e75697dd6c3a43418f8415d5c73ab4d8f13f7335
+work ### 14.3 3aaf5599350d4cad4a92b3f5e75697dd6c3a43418f8415d5c73ab4d8f13f7335
+HEAD ### 14.4 93a54f52dc62e97cf865ae2d9d95aac18ab7d017d9f980ec40b51479677448f2
+work ### 14.4 93a54f52dc62e97cf865ae2d9d95aac18ab7d017d9f980ec40b51479677448f2
+HEAD ### 14.5 ab19b4d6dd8e1083286e42b529ddba5206bb22926764826d6dc444153d8c166e
+work ### 14.5 ab19b4d6dd8e1083286e42b529ddba5206bb22926764826d6dc444153d8c166e
+P-8 (make props-p8):
+core B1 (55538aa): golden examples failed=0; test_core_golden.c sha256 ec6a7472258c53c6
+core B2-pre-Q42 (8582807): golden examples failed=0; test_core_golden.c sha256 ec6a7472258c53c6
+core HEAD (3529a1c): golden examples failed=0; test_core_golden.c sha256 ec6a7472258c53c6
+example | B1 | B2-pre-Q42 | HEAD | identical
+SPEC §14 example 1 | 3aaf5599350d4cad | 3aaf5599350d4cad | 3aaf5599350d4cad | yes
+SPEC §14 example 2 | 7df239d38a005b4c | 7df239d38a005b4c | 7df239d38a005b4c | yes
+SPEC §14 example 3 | 7061d8f4647e6b50 | 7061d8f4647e6b50 | 7061d8f4647e6b50 | yes
+# props-p8: PASS (no Q-42 exception needed: the B1 examples deliver their first candidate samples after the VALIDATE entry)
+sim goldens (make sim-golden):
+tests/scripts/test_sim_golden.sh
+# sim-golden: PASS goldens=5
+# sim-side-by-side: PASS
+sim sweep (make sim-sweep):
+# sim_sweep: PASS runs=1600 unexpected_rollbacks_of_healthy_candidates=0
+fuzz-quick (make fuzz-quick):
+# fuzz: seeds=1..4 iters=5000 manifest inputs=20027 accepted=254 replayed=27 | journal inputs=20026 clean=478 replayed=26 | digest=0xacd415f25a69ae12
+fuzz-quick: harness tests, corpus replay and fixed seeds passed (strict and ASan+UBSan)
+scenario traces, HEAD (git archive build) vs working tree, every sim --list id x 2 policies x seeds 1..5:
+  traces=490 byte_identical=480 body_identical_excluding_'# inv'_footer=490; footer-only differences: F-14 (both policies, seeds 1..5)
+  F-14 seed 1 full, diff HEAD -> work:
+    799c799
+    < # inv BI-11 pass=736 fail=0 ne=0
+    ---
+    > # inv BI-11 pass=530 fail=0 ne=0 pwu=206 UNCONFIRMED_ITEM=206
+    802c802
+    < # inv total pass=6624 fail=0 ne=2944
+    ---
+    > # inv total pass=6418 fail=0 ne=2944 pwu=206
+
+## gates
+purity: OK: 7 sources, 2 headers: no forbidden include, type or call, no writable global or static | OK: parse: 2 sources, 2 headers: no forbidden include, type or call, no writable global or static | OK: sim: 2 sources, 2 headers: no forbidden include, type or call, no writable global or static
+spec-trace: OK: 24 plan §6.3 rows mapped, 81 T-rows with plan_ref, 13 invariants classified, 81 T-rows with positive and negative tests, 197 named C tests registered; 23 MANIFEST_FORMAT rules with positive and negative tests (46 named, registered); 29 JOURNAL_FORMAT rules with positive and negative tests (58 named, registered)
+verify-host runner self-test:
+ok   all steps pass: 12 steps in order, '# verify-host: PASS', exit 0
+ok   step 1 fails: stops there, '# verify-host: FAIL 1 purity', exit 1
+ok   step 5 fails: stops there, '# verify-host: FAIL 5 unit-tests', exit 1
+ok   step 12 fails: stops there, '# verify-host: FAIL 12 coverage', exit 1
+ok   negative: invalid arguments are a usage error (exit 2), no step started
+ok   props summary: one line per test_props run, with P-1 and P-1_pass_with_unknown
+ok   negative: a step-11 log without a P-1 result line gives exit 1
+# test-verify-host: PASS
+note: (viii) checks existing core behaviour against the clarified SPEC/SIM_SPEC window; it passed on its first run (no RED phase: no code was written for it). The negative test F21_neg_clarified_window_rejects_outside shows the check is not vacuous (1 us outside either bound is refused).

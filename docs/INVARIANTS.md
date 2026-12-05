@@ -86,3 +86,5 @@ PASS_WITH_UNKNOWN reasons (B2, Q-44):
 
   NOT_EVALUABLE: `NO_WORLD`, `NO_STEP` as before. Scope: the leftovers judged are the two of the SPEC shortfall; the image and container left behind are reported in the terminal record's `left` from history (SPEC §8.1, Q-13) and are not in the §3.11 world snapshot, so BI-11 does not judge them.
   S1 classification of the 111 earlier P-1 failures (seeds 1..2000, both policies): all class A (UNCONFIRMED only), none B, C or D (`docs/SPEC_QUESTIONS.md` Q-44, `results/logs/b2-q44-classify-19d.txt`).
+
+  Counts with the observation-based evaluator (B2-11, E-H, simulated clock, `results/logs/b2-bi11-green.txt`): property P-1 `P-1=0 P-1_pass_with_unknown=31` (seeds 1..100) and `P-1=0 P-1_pass_with_unknown=170` (seeds 1..2000), runs counted over both policies; scenario F-14 (the route restore fails), seed 1, full: `# inv BI-11 pass=530 fail=0 ne=0 pwu=206 UNCONFIRMED_ITEM=206` (before B2-11 the same 736 steps counted `pass=736`). Every scenario trace body (49 ids, both policies, seeds 1..5) is byte-identical to the B2-10 build; only the F-14 footer counts differ.

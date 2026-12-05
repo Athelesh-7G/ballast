@@ -85,7 +85,7 @@ static const char *const IR_NAME[] = {
     "DRAIN_EXCEEDED", "PROMOTE_NOT_ALL_PASS", "PROMOTE_HOLD_SHORT", "UNKNOWN_TO_PASS_WITHOUT_SAMPLE",
     "REMOVE_BEFORE_COMMIT_DURABLE", "SWITCH_OK_WITHOUT_CONFIRMATION", "PROMOTION_REPORTED_UNDURABLE",
     "REPORT_UNDURABLE", "FAILED_TRANSITION_ADVANCED", "ROLLED_BACK_WORLD_MISMATCH", "ATTENTION_SHORTFALL_MISMATCH",
-    "EFFECT_WITHOUT_CHECK", "POLICY_READINESS_ONLY"};
+    "EFFECT_WITHOUT_CHECK", "POLICY_READINESS_ONLY", "UNCONFIRMED_ITEM"};
 #define IR_N (sizeof IR_NAME / sizeof IR_NAME[0])
 static const char *const ERR_NAME[SIM_E_COUNT] = {"SIM_OK",      "SIM_E_ARG",  "SIM_E_CONFIG",
                                                   "SIM_E_QUEUE", "SIM_E_JOURNAL", "SIM_E_JCHECK",
@@ -1283,7 +1283,7 @@ static void invariants(sim_t *s, const core_event_t *ev)
     sn.world = &w;
     core_invariants_all(&sn, &sum);
     for (k = 1; k <= 13; k++) {
-        uint32_t r = sum.result[k] <= CORE_INV_NOT_EVALUABLE ? sum.result[k] : CORE_INV_FAIL;
+        uint32_t r = sum.result[k] <= CORE_INV_PASS_WITH_UNKNOWN ? sum.result[k] : CORE_INV_FAIL;
         s->res.inv[k][r]++;
         if (sum.reason[k] < SIM_IR_N)
             s->res.inv_reason[k][sum.reason[k]]++;
@@ -1468,6 +1468,8 @@ static void footer(sim_t *s)
         lkv(&l, "pass", s->res.inv[k][0]);
         lkv(&l, "fail", s->res.inv[k][1]);
         lkv(&l, "ne", s->res.inv[k][2]);
+        if (s->res.inv[k][3]) /* S-24: printed only when not 0 (B1 traces unchanged) */
+            lkv(&l, "pwu", s->res.inv[k][3]);
         for (r = 1; r < IR_N; r++)
             if (s->res.inv_reason[k][r])
                 lkv(&l, IR_NAME[r], s->res.inv_reason[k][r]);
@@ -1478,6 +1480,8 @@ static void footer(sim_t *s)
     lkv(&l, "pass", s->res.inv_pass);
     lkv(&l, "fail", s->res.inv_fail);
     lkv(&l, "ne", s->res.inv_ne);
+    if (s->res.inv_pwu)
+        lkv(&l, "pwu", s->res.inv_pwu);
     emit(s, &l);
 }
 
@@ -1617,6 +1621,7 @@ out:
         s->res.inv_pass += s->res.inv[k][0];
         s->res.inv_fail += s->res.inv[k][1];
         s->res.inv_ne += s->res.inv[k][2];
+        s->res.inv_pwu += s->res.inv[k][3];
     }
     if (s->win_on && !s->res.win.decision_us) { /* the window was armed but no rollback decision came */
         ln_t l;

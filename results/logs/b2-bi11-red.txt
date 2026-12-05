@@ -1,0 +1,23 @@
+# b2-bi11-red: PROMPT 19-D S3 RED (tests first). E-H host. Header declarations only (CORE_INV_PASS_WITH_UNKNOWN, CORE_IR_UNCONFIRMED_ITEM, summary field pass_with_unknown + its zero initializer); bi11() unchanged.
+# step 1 (before the header): compile RED: 'CORE_INV_PASS_WITH_UNKNOWN' undeclared, 'CORE_IR_UNCONFIRMED_ITEM' undeclared, no member 'pass_with_unknown'
+# step 2 summary: test_core_b2: 66 tests, 4 failed (857 checks, 8 failed)
+# full output sha256: 3ce4e181f614bb9dda8577ac986dd862d61acded5d2029d33a32055bbbf4d935
+# failing and BI11 lines:
+ok   BI11_pos_confirmed_complete_shortfall_pass
+ok   BI11_pos_no_leftover_empty_shortfall_pass
+ok   BI11_neg_confirmed_item_contradicted_fail
+ok   BI11_neg_leftover_not_reported_fail
+    check failed core/tests/test_core_b2.c:1009: q_bi11(&s, &r) == CORE_INV_PASS_WITH_UNKNOWN && r == CORE_IR_UNCONFIRMED_ITEM
+    check failed core/tests/test_core_b2.c:1011: q_bi11(&s, &r) == CORE_INV_PASS_WITH_UNKNOWN && r == CORE_IR_UNCONFIRMED_ITEM
+    check failed core/tests/test_core_b2.c:1014: q_bi11(&s, &r) == CORE_INV_PASS_WITH_UNKNOWN && r == CORE_IR_UNCONFIRMED_ITEM
+    check failed core/tests/test_core_b2.c:1016: q_bi11(&s, &r) == CORE_INV_PASS_WITH_UNKNOWN && r == CORE_IR_UNCONFIRMED_ITEM
+FAIL BI11_pos_timeout_and_error_items_pass_with_unknown
+    check failed core/tests/test_core_b2.c:1028: q_bi11(&s, &r) == CORE_INV_PASS_WITH_UNKNOWN && r == CORE_IR_UNCONFIRMED_ITEM
+FAIL BI11_pos_late_completion_keeps_pass_with_unknown
+ok   BI11_neg_confirmed_mismatch_item_is_not_unknown
+    check failed core/tests/test_core_b2.c:1048: sum.result[11] == CORE_INV_PASS_WITH_UNKNOWN && sum.reason[11] == CORE_IR_UNCONFIRMED_ITEM
+    check failed core/tests/test_core_b2.c:1049: sum.pass_with_unknown == 1u && sum.fail == 0u
+FAIL BI11_pos_summary_counts_pass_with_unknown
+ok   BI11_neg_not_evaluable_reasons_unchanged
+    check failed core/tests/test_core_b2.c:1086: a.verified == 0u && a.pass_with_unknown == 1u
+FAIL BI11_neg_pass_with_unknown_is_never_verified

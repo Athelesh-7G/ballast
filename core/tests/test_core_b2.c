@@ -871,6 +871,223 @@ static void T81_neg_post_epoch_unavailable_counts(void)
     CK(core_signal_status(&T->st, CORE_SIG_ALIVE, 0, 12000, &r) == CORE_UNKNOWN && r == CORE_R_UNAVAILABLE);
 }
 
+/* ---------------------------------------------------------------- Q-44 / Q-46: BI-11 observation-based (SPEC §8.3, §13) */
+/* Written from docs/SPEC.md §13 and docs/INVARIANTS.md (PROMPT 19-D S3) before the evaluator change. Items: route and
+ * stop. CONFIRMED: an out=1 completion observed the state (restored, graceful_done/done, or a mismatch shortfall).
+ * UNCONFIRMED: a timeout or error shortfall. World leftovers: authoritative[PREV] != 1; candidate_running = 1. */
+static core_state_t q_before, q_after;
+static core_event_t q_ev;
+static core_output_t q_out;
+static int64_t q_now;
+static core_world_t q_w;
+static void q_step(int64_t now, core_event_t e)
+{
+    q_before = T->st;
+    CK(S(now, e) == CORE_OK);
+    q_after = T->st;
+    q_ev = e;
+    q_out = T->out;
+    q_now = now;
+}
+/* the snapshot of the last q_step with world (prev, cand, running) */
+static core_snapshot_t q_snap(uint32_t prev, uint32_t cand, uint32_t running)
+{
+    core_snapshot_t s;
+    memset(&q_w, 0, sizeof q_w);
+    q_w.present = 1;
+    q_w.authoritative_prev = prev;
+    q_w.authoritative_cand = cand;
+    q_w.candidate_running = running;
+    s.before = &q_before;
+    s.after = &q_after;
+    s.event = &q_ev;
+    s.now_us = q_now;
+    s.output = &q_out;
+    s.world = &q_w;
+    return s;
+}
+static uint32_t q_bi11(const core_snapshot_t *s, uint32_t *r)
+{
+    *r = 0xFFu;
+    return core_invariant(11, s, r);
+}
+/* Example 3: WATCH rollback; route restore observed backend CAND (mismatch, CONFIRMED leftover), graceful stop observed
+ * running (mismatch), forced stop observed stopped (done, CONFIRMED) -> ATTENTION route_not_restored:mismatch */
+static void q_attention_route_mismatch(void)
+{
+    th_init_mirror();
+    th_watch_rollback();
+    S(1151000, e_cmp(6, CORE_K_ROUTE_RESTORE, 1, CORE_BACKEND_CAND, 0, 0, 0));
+    S(1152000, e_cmp(5, CORE_K_CONTAIN, 1, 0, 0, 0, 0));
+    S(1153000, e_cmp(7, CORE_K_STOP_GRACEFUL, 1, 0, 1, 0, 0));
+    q_step(1160000, e_cmp(8, CORE_K_STOP_FORCED, 1, 0, 0, 0, 0));
+    CK(q_after.state == CORE_ATTENTION && q_after.rb_route == CORE_RT_FAILED &&
+       q_after.rb_route_cause == CORE_CAUSE_MISMATCH && q_after.rb_stop == CORE_SP_DONE);
+}
+/* WATCH rollback; no route-restore completion by its deadline (timeout, UNCONFIRMED), graceful stop observed stopped
+ * -> ATTENTION route_not_restored:timeout */
+static void q_attention_route_timeout(void)
+{
+    th_init_mirror();
+    th_watch_rollback();
+    S(1151000, e_cmp(5, CORE_K_CONTAIN, 1, 0, 0, 0, 0));
+    S(1152000, e_cmp(7, CORE_K_STOP_GRACEFUL, 1, 0, 0, 0, 0));
+    q_step(1250000, e_tick()); /* the route-restore deadline */
+    CK(q_after.state == CORE_ATTENTION && q_after.rb_route == CORE_RT_TIMEOUT && q_after.rb_stop == CORE_SP_GRACEFUL_DONE);
+}
+/* VALIDATE rollback (no route switch: route not_needed); graceful and forced stop report out=2 (error, UNCONFIRMED)
+ * -> ATTENTION candidate_not_stopped:error */
+static void q_attention_stop_error(void)
+{
+    th_init_mirror();
+    th_validate_rollback();
+    S(31000, e_cmp(4, CORE_K_CONTAIN, 1, 0, 0, 0, 0));
+    S(32000, e_cmp(5, CORE_K_STOP_GRACEFUL, 2, 0, 1, 0, 0));
+    q_step(33000, e_cmp(6, CORE_K_STOP_FORCED, 2, 0, 1, 0, 0));
+    CK(q_after.state == CORE_ATTENTION && q_after.rb_route == CORE_RT_NOT_NEEDED && q_after.rb_stop == CORE_SP_FAILED &&
+       q_after.rb_stop_cause == CORE_CAUSE_ERROR);
+}
+/* (i) a complete and sound CONFIRMED shortfall: PASS (ATTENTION with the observed leftover; ROLLED_BACK) */
+static void BI11_pos_confirmed_complete_shortfall_pass(void)
+{
+    core_snapshot_t s;
+    uint32_t r;
+    q_attention_route_mismatch();
+    s = q_snap(0, 1, 0); /* the candidate is authoritative (observed), the candidate stopped (observed) */
+    CK(q_bi11(&s, &r) == CORE_INV_PASS && r == CORE_IR_OK);
+    th_init_mirror();
+    th_validate_rollback();
+    S(31000, e_cmp(4, CORE_K_CONTAIN, 1, 0, 0, 0, 0));
+    q_step(32000, e_cmp(5, CORE_K_STOP_GRACEFUL, 1, 0, 0, 0, 0));
+    CK(q_after.state == CORE_ROLLED_BACK);
+    s = q_snap(1, 0, 0);
+    CK(q_bi11(&s, &r) == CORE_INV_PASS && r == CORE_IR_OK);
+}
+/* (vi) no leftover in the world, empty shortfall (ROLLED_BACK): PASS */
+static void BI11_pos_no_leftover_empty_shortfall_pass(void)
+{
+    core_snapshot_t s;
+    uint32_t r;
+    th_init_mirror();
+    th_validate_rollback();
+    S(31000, e_cmp(4, CORE_K_CONTAIN, 1, 0, 0, 0, 0));
+    q_step(32000, e_cmp(5, CORE_K_STOP_GRACEFUL, 1, 0, 0, 0, 0));
+    CK(q_after.state == CORE_ROLLED_BACK && q_after.rb_route == CORE_RT_NOT_NEEDED);
+    s = q_snap(1, 0, 0);
+    CK(q_bi11(&s, &r) == CORE_INV_PASS && r == CORE_IR_OK);
+}
+/* (ii) a CONFIRMED item that the world contradicts: FAIL */
+static void BI11_neg_confirmed_item_contradicted_fail(void)
+{
+    core_snapshot_t s;
+    uint32_t r;
+    q_attention_route_mismatch();
+    s = q_snap(1, 0, 0); /* route mismatch was observed, but the world serves PREV */
+    CK(q_bi11(&s, &r) == CORE_INV_FAIL && r == CORE_IR_ATTENTION_SHORTFALL_MISMATCH);
+    s = q_snap(0, 1, 1); /* stop done was observed, but the candidate runs */
+    CK(q_bi11(&s, &r) == CORE_INV_FAIL && r == CORE_IR_ATTENTION_SHORTFALL_MISMATCH);
+    q_attention_route_timeout(); /* stop graceful_done is CONFIRMED: a running candidate contradicts it */
+    s = q_snap(1, 0, 1);
+    CK(q_bi11(&s, &r) == CORE_INV_FAIL && r == CORE_IR_ATTENTION_SHORTFALL_MISMATCH);
+}
+/* (iii) a real leftover absent from the shortfall and not flagged: FAIL */
+static void BI11_neg_leftover_not_reported_fail(void)
+{
+    core_snapshot_t s;
+    uint32_t r;
+    q_attention_stop_error(); /* route not_needed: nothing reported about the route */
+    s = q_snap(0, 1, 0);
+    CK(q_bi11(&s, &r) == CORE_INV_FAIL && r == CORE_IR_ATTENTION_SHORTFALL_MISMATCH);
+}
+/* (iv) timeout and error items are UNCONFIRMED: PASS_WITH_UNKNOWN, with and without the leftover in the world */
+static void BI11_pos_timeout_and_error_items_pass_with_unknown(void)
+{
+    core_snapshot_t s;
+    uint32_t r;
+    q_attention_route_timeout();
+    s = q_snap(1, 0, 0); /* the restore took effect (unknown to the core) */
+    CK(q_bi11(&s, &r) == CORE_INV_PASS_WITH_UNKNOWN && r == CORE_IR_UNCONFIRMED_ITEM);
+    s = q_snap(0, 1, 0); /* the restore did not take effect */
+    CK(q_bi11(&s, &r) == CORE_INV_PASS_WITH_UNKNOWN && r == CORE_IR_UNCONFIRMED_ITEM);
+    q_attention_stop_error();
+    s = q_snap(1, 0, 0); /* the candidate stopped anyway */
+    CK(q_bi11(&s, &r) == CORE_INV_PASS_WITH_UNKNOWN && r == CORE_IR_UNCONFIRMED_ITEM);
+    s = q_snap(1, 0, 1); /* the candidate still runs */
+    CK(q_bi11(&s, &r) == CORE_INV_PASS_WITH_UNKNOWN && r == CORE_IR_UNCONFIRMED_ITEM);
+}
+/* (v) a late completion after the timeout DONE is discarded (§12.3) and changes nothing: still PASS_WITH_UNKNOWN */
+static void BI11_pos_late_completion_keeps_pass_with_unknown(void)
+{
+    core_snapshot_t s;
+    uint32_t r;
+    q_attention_route_timeout();
+    q_step(1260000, e_cmp(6, CORE_K_ROUTE_RESTORE, 1, CORE_BACKEND_PREV, 0, 0, 0));
+    CK(q_after.state == CORE_ATTENTION && q_after.rb_route == CORE_RT_TIMEOUT);
+    CK(last_has("name=late_completion"));
+    s = q_snap(1, 0, 0);
+    CK(q_bi11(&s, &r) == CORE_INV_PASS_WITH_UNKNOWN && r == CORE_IR_UNCONFIRMED_ITEM);
+}
+/* a CONFIRMED (mismatch) item matching the world is a plain PASS, not PASS_WITH_UNKNOWN */
+static void BI11_neg_confirmed_mismatch_item_is_not_unknown(void)
+{
+    core_snapshot_t s;
+    uint32_t r;
+    q_attention_route_mismatch();
+    s = q_snap(0, 1, 0);
+    CK(q_bi11(&s, &r) != CORE_INV_PASS_WITH_UNKNOWN && r != CORE_IR_UNCONFIRMED_ITEM);
+}
+/* the summary counts PASS_WITH_UNKNOWN separately, never as pass */
+static void BI11_pos_summary_counts_pass_with_unknown(void)
+{
+    core_snapshot_t s;
+    core_inv_summary_t sum;
+    q_attention_route_timeout();
+    s = q_snap(1, 0, 0);
+    memset(&sum, 0xA5, sizeof sum);
+    core_invariants_all(&s, &sum);
+    CK(sum.result[11] == CORE_INV_PASS_WITH_UNKNOWN && sum.reason[11] == CORE_IR_UNCONFIRMED_ITEM);
+    CK(sum.pass_with_unknown == 1u && sum.fail == 0u);
+    CK(sum.pass + sum.fail + sum.not_evaluable + sum.pass_with_unknown == 13u);
+}
+/* (vii) NOT_EVALUABLE reasons unchanged: readiness_only (BI-2, BI-8), specified later (BI-7), external (BI-9, 10, 12),
+ * BI-11 without a world or without the state after */
+static void BI11_neg_not_evaluable_reasons_unchanged(void)
+{
+    core_snapshot_t s;
+    uint32_t r;
+    init_mirror_p(CORE_POLICY_READINESS_ONLY);
+    q_step(1000, e_tick());
+    s = q_snap(1, 0, 0);
+    CK(core_invariant(2, &s, &r) == CORE_INV_NOT_EVALUABLE && r == CORE_IR_POLICY_READINESS_ONLY);
+    CK(core_invariant(8, &s, &r) == CORE_INV_NOT_EVALUABLE && r == CORE_IR_POLICY_READINESS_ONLY);
+    CK(core_invariant(7, &s, &r) == CORE_INV_NOT_EVALUABLE && r == CORE_IR_SPECIFIED_LATER);
+    CK(core_invariant(9, &s, &r) == CORE_INV_NOT_EVALUABLE && r == CORE_IR_EXTERNAL);
+    CK(core_invariant(10, &s, &r) == CORE_INV_NOT_EVALUABLE && r == CORE_IR_EXTERNAL);
+    CK(core_invariant(12, &s, &r) == CORE_INV_NOT_EVALUABLE && r == CORE_IR_EXTERNAL);
+    q_attention_route_timeout();
+    s = q_snap(1, 0, 0);
+    s.world = NULL;
+    CK(q_bi11(&s, &r) == CORE_INV_NOT_EVALUABLE && r == CORE_IR_NO_WORLD);
+    s = q_snap(1, 0, 0);
+    s.after = NULL;
+    CK(q_bi11(&s, &r) == CORE_INV_NOT_EVALUABLE && r == CORE_IR_NO_STEP);
+}
+/* PASS_WITH_UNKNOWN is never "verified" and never counted as a pass */
+static void BI11_neg_pass_with_unknown_is_never_verified(void)
+{
+    core_snapshot_t s;
+    core_inv_summary_t a, b;
+    q_attention_route_timeout();
+    s = q_snap(1, 0, 0);
+    core_invariants_all(&s, &a);
+    q_attention_route_mismatch();
+    s = q_snap(0, 1, 0);
+    core_invariants_all(&s, &b);
+    CK(a.verified == 0u && a.pass_with_unknown == 1u);
+    CK(b.pass_with_unknown == 0u && b.result[11] == CORE_INV_PASS);
+    CK(a.pass + 1u == b.pass); /* the same invariants pass, except BI-11, which is not counted as a pass in a */
+}
+
 static const th_case_t cases[] = {
     {"T36_pos_invalid_mode_changed_seq_rolls_back", T36_pos_invalid_mode_changed_seq_rolls_back},
     {"T36_neg_invalid_mode_same_seq_confirms", T36_neg_invalid_mode_same_seq_confirms},
@@ -928,6 +1145,16 @@ static const th_case_t cases[] = {
     {"T81_pos_pre_epoch_sample_each_candidate_signal_ignored", T81_pos_pre_epoch_sample_each_candidate_signal_ignored},
     {"T81_neg_sample_at_t_sub_counts", T81_neg_sample_at_t_sub_counts},
     {"T81_neg_post_epoch_unavailable_counts", T81_neg_post_epoch_unavailable_counts},
+    {"BI11_pos_confirmed_complete_shortfall_pass", BI11_pos_confirmed_complete_shortfall_pass},
+    {"BI11_pos_no_leftover_empty_shortfall_pass", BI11_pos_no_leftover_empty_shortfall_pass},
+    {"BI11_neg_confirmed_item_contradicted_fail", BI11_neg_confirmed_item_contradicted_fail},
+    {"BI11_neg_leftover_not_reported_fail", BI11_neg_leftover_not_reported_fail},
+    {"BI11_pos_timeout_and_error_items_pass_with_unknown", BI11_pos_timeout_and_error_items_pass_with_unknown},
+    {"BI11_pos_late_completion_keeps_pass_with_unknown", BI11_pos_late_completion_keeps_pass_with_unknown},
+    {"BI11_neg_confirmed_mismatch_item_is_not_unknown", BI11_neg_confirmed_mismatch_item_is_not_unknown},
+    {"BI11_pos_summary_counts_pass_with_unknown", BI11_pos_summary_counts_pass_with_unknown},
+    {"BI11_neg_not_evaluable_reasons_unchanged", BI11_neg_not_evaluable_reasons_unchanged},
+    {"BI11_neg_pass_with_unknown_is_never_verified", BI11_neg_pass_with_unknown_is_never_verified},
 };
 
 int main(void) { return th_run("test_core_b2", cases, sizeof cases / sizeof cases[0]); }

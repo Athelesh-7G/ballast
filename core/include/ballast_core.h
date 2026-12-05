@@ -302,14 +302,14 @@ void core_trace_step(core_trace_t *t, uint64_t step_no, int64_t now_us, const co
 size_t core_shortfall_text(uint32_t route_short, uint32_t stop_short, char *buf, size_t cap);
 
 /* ---- invariants (§13, docs/INVARIANTS.md) ---- */
-enum { CORE_INV_PASS = 0, CORE_INV_FAIL = 1, CORE_INV_NOT_EVALUABLE = 2 };
+enum { CORE_INV_PASS = 0, CORE_INV_FAIL = 1, CORE_INV_NOT_EVALUABLE = 2, CORE_INV_PASS_WITH_UNKNOWN = 3 };
 enum core_inv_reason {
     CORE_IR_OK = 0, CORE_IR_NO_WORLD, CORE_IR_NO_STEP, CORE_IR_SPECIFIED_LATER, CORE_IR_EXTERNAL, CORE_IR_BAD_ID,
     CORE_IR_TWO_AUTHORITATIVE, CORE_IR_NONE_AUTHORITATIVE, CORE_IR_DRAIN_EXCEEDED, CORE_IR_PROMOTE_NOT_ALL_PASS,
     CORE_IR_PROMOTE_HOLD_SHORT, CORE_IR_UNKNOWN_TO_PASS_WITHOUT_SAMPLE, CORE_IR_REMOVE_BEFORE_COMMIT_DURABLE,
     CORE_IR_SWITCH_OK_WITHOUT_CONFIRMATION, CORE_IR_PROMOTION_REPORTED_UNDURABLE, CORE_IR_REPORT_UNDURABLE,
     CORE_IR_FAILED_TRANSITION_ADVANCED, CORE_IR_ROLLED_BACK_WORLD_MISMATCH, CORE_IR_ATTENTION_SHORTFALL_MISMATCH,
-    CORE_IR_EFFECT_WITHOUT_CHECK, CORE_IR_POLICY_READINESS_ONLY
+    CORE_IR_EFFECT_WITHOUT_CHECK, CORE_IR_POLICY_READINESS_ONLY, CORE_IR_UNCONFIRMED_ITEM
 };
 typedef struct {
     uint32_t present;              /* 0 = no observed world (BI-1, BI-11 NOT_EVALUABLE) */
@@ -330,7 +330,8 @@ typedef struct {
     uint32_t result[14], reason[14]; /* index 1 … 13 */
     uint32_t pass, fail, not_evaluable;
     uint32_t complete; /* not_evaluable == 0 */
-    uint32_t verified; /* fail == 0 && complete */
+    uint32_t verified; /* fail == 0 && complete && pass_with_unknown == 0 */
+    uint32_t pass_with_unknown; /* Q-44: counted apart, never as pass */
 } core_inv_summary_t;
 uint32_t core_invariant(uint32_t bi, const core_snapshot_t *s, uint32_t *reason);
 void core_invariants_all(const core_snapshot_t *s, core_inv_summary_t *sum);

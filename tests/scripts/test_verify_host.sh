@@ -5,6 +5,7 @@
 # is run. Positive: N = 0 runs the 12 steps in the documented order, each reported PASS, then "# verify-host: PASS",
 # exit 0. Negative: N = 1, 5 and 12 stop at step N (no later step is started), the last line is
 # "# verify-host: FAIL <N> <name>" and the exit code is 1; an invalid N is a usage error (exit 2, no step started).
+# --props-summary prints the P-1 line (with P-1_pass_with_unknown) of each test_props run of a step-11 log (Q-44).
 # Stops at the first failed check (exit 1).
 set -euo pipefail
 VH=scripts/verify-host.sh
@@ -40,4 +41,21 @@ rc=0
 out="$("${VH}" --bogus 2>&1)" || rc=$?
 [ "${rc}" = 2 ] || fail "--bogus: exit ${rc}, expected 2"
 echo "ok   negative: invalid arguments are a usage error (exit 2), no step started"
+# --props-summary (Q-44): the P-1 line of each test_props run, with its PASS_WITH_UNKNOWN count, from a step-11 log
+LOG="$(mktemp)"
+trap 'rm -f "${LOG}"' EXIT
+printf '%s\n' "test_props: seeds 1..100 (E-H, simulated clock, not a QNX measurement)" \
+    "  failing runs per property: P-1=0 P-1_pass_with_unknown=31 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0" "ok   P1_x" \
+    "test_props: seeds 1..20 (E-H, simulated clock, not a QNX measurement)" \
+    "  failing runs per property: P-1=0 P-1_pass_with_unknown=4 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0" > "${LOG}"
+out="$("${VH}" --props-summary "${LOG}")" || fail "--props-summary: exit $?"
+want="#   props seeds 1..100: failing runs per property: P-1=0 P-1_pass_with_unknown=31 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0
+#   props seeds 1..20: failing runs per property: P-1=0 P-1_pass_with_unknown=4 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0"
+[ "${out}" = "${want}" ] || fail "--props-summary: got '${out}'"
+echo "ok   props summary: one line per test_props run, with P-1 and P-1_pass_with_unknown"
+printf '%s\n' "test_props: seeds 1..100" "ok   P1_x" > "${LOG}"
+rc=0
+"${VH}" --props-summary "${LOG}" > /dev/null || rc=$?
+[ "${rc}" = 1 ] || fail "--props-summary without a P-1 line: exit ${rc}, expected 1"
+echo "ok   negative: a step-11 log without a P-1 result line gives exit 1"
 echo "# test-verify-host: PASS"

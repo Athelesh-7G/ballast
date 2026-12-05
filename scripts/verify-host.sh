@@ -3,6 +3,7 @@
 #   scripts/verify-host.sh                     run the 12 steps (from the repository root)
 #   scripts/verify-host.sh --simulate-fail N   runner self-test: every step is a no-op that passes, except step N
 #                                              (0: none), which fails; nothing is built or run
+#   scripts/verify-host.sh --props-summary LOG print the props summary of a step-11 log (below); exit 1 if it has none
 # Steps, in order; the run stops at the first step that fails:
 #    1 purity               core/, parse/, sim/ purity gate (and the gate's own tests)
 #    2 spec-trace           SPEC/TRACE/rule-table checker (and its own tests)
@@ -21,6 +22,9 @@
 # Each step's full output goes to build/host/verify/stepNN-<name>.log (ignored by git); the terminal shows one line per
 # step ("# verify-host: step N <name>: PASS|FAIL (<s> s)"), the last lines of a failed step's log, and the final line
 # "# verify-host: PASS" or "# verify-host: FAIL <N> <name>". Exit 0 on PASS, 1 on FAIL, 2 on a usage error.
+# After step 11 the runner prints one "#   props seeds A..B: failing runs per property: P-1=<n>
+# P-1_pass_with_unknown=<n> ..." line per test_props run, so a BI-11 PASS_WITH_UNKNOWN (Q-44) is visible in the summary
+# and never hidden inside a PASS.
 set -uo pipefail
 B2_BASE="${B2_BASE:-55538aa}" # the last B1 commit (origin/main when B2 started)
 H=build/host
@@ -28,9 +32,19 @@ LOGDIR="${H}/verify"
 NAMES=(purity spec-trace lock-diff personal-paths unit-tests parser-differential journal fuzz-quick
     sim-determinism scenarios props coverage)
 SIMFAIL=-1
-usage() { echo "usage: $0 [--simulate-fail N]   (N = 0 ... 12)" >&2; exit 2; }
+usage() { echo "usage: $0 [--simulate-fail N | --props-summary LOG]   (N = 0 ... 12)" >&2; exit 2; }
+# the P-1 ... P-6 result line of every test_props run in a step-11 log, with its seed range
+props_summary() { # log
+    awk '/^test_props: seeds /{s=$3} /^ *failing runs per property: /{sub(/^ */,""); print "#   props seeds " s ": " $0; n++}
+        END{exit n ? 0 : 1}' "$1"
+}
 case "${1:-}" in
 "") ;;
+--props-summary)
+    [ $# -eq 2 ] && [ -f "$2" ] || usage
+    props_summary "$2"
+    exit $?
+    ;;
 --simulate-fail)
     [ $# -eq 2 ] && [[ "$2" =~ ^[0-9]+$ ]] && [ "$2" -le 12 ] || usage
     SIMFAIL="$2"
@@ -118,6 +132,8 @@ for i in "${!NAMES[@]}"; do
     dt="$(awk -v a="${t0}" -v b="$(date +%s.%N)" 'BEGIN{printf "%.1f", b - a}')"
     if [ "${rc}" = 0 ]; then
         echo "# verify-host: step ${n} ${name}: PASS (${dt} s)"
+        [ "${n}" != 11 ] || [ "${log}" = /dev/null ] || props_summary "${log}" ||
+            echo "#   props: no P-1 result line in ${log}"
     else
         echo "# verify-host: step ${n} ${name}: FAIL (${dt} s, exit ${rc}; log ${log})"
         [ "${log}" = /dev/null ] || tail -n 25 "${log}" | sed 's/^/    | /'

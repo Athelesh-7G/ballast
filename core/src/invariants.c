@@ -164,7 +164,18 @@ static uint32_t bi8(const core_snapshot_t *s, uint32_t *r)
     return res(CORE_INV_PASS, CORE_IR_OK, r);
 }
 
-/* BI-11: the terminal outcome matches the observed world (rev 3 R6) */
+/* BI-11 item check (Q-44): a shortfall item whose cause is TIMEOUT or ERROR is UNCONFIRMED (no observation, SPEC
+ * §5.3, §8.3): returns 2. Otherwise the item is CONFIRMED: none (cause NONE) claims no leftover, MISMATCH claims the
+ * observed leftover; returns 0 when the world agrees (soundness and completeness), 1 when it contradicts it. */
+static uint32_t bi11_item(uint32_t short_cause, int leftover)
+{
+    if (short_cause == CORE_CAUSE_TIMEOUT || short_cause == CORE_CAUSE_ERROR)
+        return 2u;
+    return (short_cause != CORE_CAUSE_NONE) == (leftover != 0) ? 0u : 1u;
+}
+/* BI-11: the terminal outcome matches the observed world (rev 3 R6; observation-based, Q-44, Q-46): ROLLED_BACK
+ * needs the world fully restored; ATTENTION: every CONFIRMED item matches the world (a contradicted or omitted item
+ * is FAIL), and any UNCONFIRMED item gives PASS_WITH_UNKNOWN (never PASS) */
 static uint32_t bi11(const core_snapshot_t *s, uint32_t *r)
 {
     const core_world_t *w = s ? s->world : NULL;
@@ -180,9 +191,12 @@ static uint32_t bi11(const core_snapshot_t *s, uint32_t *r)
     } else if (a->state == CORE_ATTENTION) {
         core_rb_outcome_t o =
             core_rollback_outcome(a->rb_contain, a->rb_route, a->rb_route_cause, a->rb_stop, a->rb_stop_cause);
-        int route_short = o.route_short != CORE_CAUSE_NONE, stop_short = o.stop_short != CORE_CAUSE_NONE;
-        if (route_short != (w->authoritative_prev != 1u) || stop_short != (w->candidate_running == 1u))
+        uint32_t ri = bi11_item(o.route_short, w->authoritative_prev != 1u);
+        uint32_t si = bi11_item(o.stop_short, w->candidate_running == 1u);
+        if (ri == 1u || si == 1u)
             return res(CORE_INV_FAIL, CORE_IR_ATTENTION_SHORTFALL_MISMATCH, r);
+        if (ri == 2u || si == 2u)
+            return res(CORE_INV_PASS_WITH_UNKNOWN, CORE_IR_UNCONFIRMED_ITEM, r);
     }
     return res(CORE_INV_PASS, CORE_IR_OK, r);
 }
@@ -235,7 +249,7 @@ void core_invariants_all(const core_snapshot_t *s, core_inv_summary_t *sum)
     if (!sum)
         return;
     {
-        core_inv_summary_t z = {{0}, {0}, 0, 0, 0, 0, 0};
+        core_inv_summary_t z = {{0}, {0}, 0, 0, 0, 0, 0, 0};
         *sum = z;
     }
     for (i = 1; i <= 13u; i++) {
@@ -246,11 +260,13 @@ void core_invariants_all(const core_snapshot_t *s, core_inv_summary_t *sum)
             sum->pass++;
         else if (v == CORE_INV_FAIL)
             sum->fail++;
+        else if (v == CORE_INV_PASS_WITH_UNKNOWN)
+            sum->pass_with_unknown++;
         else
             sum->not_evaluable++;
     }
     sum->result[0] = CORE_INV_NOT_EVALUABLE;
     sum->reason[0] = CORE_IR_BAD_ID;
     sum->complete = sum->not_evaluable == 0u ? 1u : 0u;
-    sum->verified = sum->fail == 0u && sum->complete ? 1u : 0u;
+    sum->verified = sum->fail == 0u && sum->complete && sum->pass_with_unknown == 0u ? 1u : 0u;
 }

@@ -432,7 +432,27 @@ static void S24_pos_footer(void)
     }
     snprintf(want, sizeof want, "\n# inv total pass=%u fail=%u ne=%u\n", R.inv_pass, R.inv_fail, R.inv_ne);
     CK(has(TR, want));
+    CK(R.inv_pwu == 0u && !has(TR, " pwu=")); /* pwu is printed only when not 0 (B1 traces unchanged) */
     CK(TR[strlen(TR) - 1] == '\n');
+}
+/* S-24, Q-44: a run with a BI-11 PASS_WITH_UNKNOWN prints pwu=<n> on the BI-11 line and the total line, never as pass
+ * (F-14: the route restore fails, so the route item is UNCONFIRMED) */
+static void S24_pos_footer_counts_pass_with_unknown(void)
+{
+    char want[160];
+    uint32_t k;
+    CK(run("F-14", 1, CORE_POLICY_FULL, TR, &R));
+    CK(R.state == CORE_ATTENTION && R.inv_fail == 0u && R.inv_pwu > 0u && R.inv[11][3] == R.inv_pwu);
+    snprintf(want, sizeof want, "\n# inv BI-11 pass=%u fail=%u ne=%u pwu=%u ", R.inv[11][0], R.inv[11][1], R.inv[11][2],
+             R.inv[11][3]);
+    CK(has(TR, want));
+    CK(R.inv_reason[11][CORE_IR_UNCONFIRMED_ITEM] == R.inv[11][3] && has(TR, " UNCONFIRMED_ITEM="));
+    for (k = 1; k <= 13; k++)
+        if (k != 11)
+            CK(R.inv[k][3] == 0u);
+    snprintf(want, sizeof want, "\n# inv total pass=%u fail=%u ne=%u pwu=%u\n", R.inv_pass, R.inv_fail, R.inv_ne,
+             R.inv_pwu);
+    CK(has(TR, want));
 }
 
 static void S23_pos_every_line_has_a_known_prefix(void)
@@ -494,10 +514,10 @@ static void S33_pos_three_valued_count_every_step(void)
     uint32_t k, sum = 0;
     CK(run("1", 1, CORE_POLICY_FULL, TR, &R));
     for (k = 1; k <= 13; k++) {
-        CK(R.inv[k][0] + R.inv[k][1] + R.inv[k][2] == (uint32_t)R.steps);
-        sum += R.inv[k][0] + R.inv[k][1] + R.inv[k][2];
+        CK(R.inv[k][0] + R.inv[k][1] + R.inv[k][2] + R.inv[k][3] == (uint32_t)R.steps);
+        sum += R.inv[k][0] + R.inv[k][1] + R.inv[k][2] + R.inv[k][3];
     }
-    CK(sum == R.inv_pass + R.inv_fail + R.inv_ne);
+    CK(sum == R.inv_pass + R.inv_fail + R.inv_ne + R.inv_pwu);
     CK(R.inv_fail == 0);
     CK(R.inv[7][2] == (uint32_t)R.steps && R.inv_reason[7][CORE_IR_SPECIFIED_LATER] == (uint32_t)R.steps);
     CK(R.inv[1][2] == 0 && R.inv[11][2] == 0); /* the world makes BI-1 and BI-11 evaluable */
@@ -904,6 +924,7 @@ static const th_case_t cases[] = {
     {"S22_pos_header_lines_exact", S22_pos_header_lines_exact},
     {"S22_neg_policy_always_named", S22_neg_policy_always_named},
     {"S24_pos_footer", S24_pos_footer},
+    {"S24_pos_footer_counts_pass_with_unknown", S24_pos_footer_counts_pass_with_unknown},
     {"S23_pos_every_line_has_a_known_prefix", S23_pos_every_line_has_a_known_prefix},
     {"S25_neg_no_negative_number_no_path_no_hex_in_the_body", S25_neg_no_negative_number_no_path_no_hex_in_the_body},
     {"S1_pos_same_seed_same_trace", S1_pos_same_seed_same_trace},

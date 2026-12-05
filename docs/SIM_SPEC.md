@@ -198,9 +198,10 @@ that instant. Exception: the S-37 sweep mode.
 - **S-32** CLI: `sim --scenario <id> --seed <n> --policy {full,readiness_only} --out <trace> [--crash <point>
   {kill|power}]` and `sim --campaign --seeds <a>..<b> --steps <n> --policy {full,readiness_only} [--out <summary>]`.
   The campaign generator draws, per seed, a profile set, a manifest, a candidate model and 0 … 3 faults (component 5),
-  runs at most `n` steps and prints one summary line per seed (`seed= end= steps= fail= ne= digest=`, the digest being
-  FNV-1a 64 of that seed's trace) and a total line. Exit code 0 only if no invariant FAIL occurred and no run hit an
-  internal error.
+  runs at most `n` steps and prints one summary line per seed (`seed= end= steps= fail= ne= pwu= digest=`, the digest
+  being FNV-1a 64 of that seed's trace) and a total line (`runs_with_fail=`, `runs_with_pass_with_unknown=`, Q-44). The
+  single-run line prints `inv pass= fail= ne= pwu=`. Exit code 0 only if no invariant FAIL occurred and no run hit an
+  internal error; a PASS_WITH_UNKNOWN does not change the exit code and is always printed.
 
 ## 7. Invariants every step
 

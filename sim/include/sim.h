@@ -170,9 +170,9 @@ typedef struct {
     uint64_t steps;
     int64_t now_us;
     uint32_t state, reported;       /* the core state at the end (or at the crash) */
-    uint32_t inv[14][3];            /* per BI-k: pass, fail, not evaluable */
+    uint32_t inv[14][4];            /* per BI-k: pass, fail, not evaluable, pass with unknown (Q-44) */
     uint32_t inv_reason[14][SIM_IR_N];
-    uint32_t inv_pass, inv_fail, inv_ne;
+    uint32_t inv_pass, inv_fail, inv_ne, inv_pwu;
     sim_window_t win;
     uint32_t jstatus;               /* the reader's status at the end (S-19) */
     uint32_t jrecords;              /* trusted entries read back */

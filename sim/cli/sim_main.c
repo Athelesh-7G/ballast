@@ -144,7 +144,7 @@ int main(int argc, char **argv)
     if (policy > CORE_POLICY_READINESS_ONLY || !load_manifests(dir))
         return policy > CORE_POLICY_READINESS_ONLY ? usage() : 1;
     if (campaign) {
-        uint64_t s, runs = 0, fails = 0, errors = 0;
+        uint64_t s, runs = 0, fails = 0, pwus = 0, errors = 0;
         FILE *f = stdout;
         if (!have_seeds || !have_steps || scenario || have_seed || sweep || tick_us)
             return usage();
@@ -159,18 +159,19 @@ int main(int argc, char **argv)
             sim_campaign_setup(s, steps, &su);
             snprintf(id, sizeof id, "campaign-%" PRIu64, s);
             rc = sim_run(&SIM, id, &su, MAN, s, policy, TR, sizeof TR, &r);
-            fprintf(f, "seed=%" PRIu64 " end=%s steps=%" PRIu64 " fail=%u ne=%u digest=0x%016" PRIx64 "%s%s\n", s,
-                    core_state_name(r.state), r.steps, r.inv_fail, r.inv_ne, r.digest, rc ? " error=" : "",
+            fprintf(f, "seed=%" PRIu64 " end=%s steps=%" PRIu64 " fail=%u ne=%u pwu=%u digest=0x%016" PRIx64 "%s%s\n",
+                    s, core_state_name(r.state), r.steps, r.inv_fail, r.inv_ne, r.inv_pwu, r.digest, rc ? " error=" : "",
                     rc ? sim_err_name(rc) : "");
             runs++;
             fails += r.inv_fail ? 1u : 0u;
+            pwus += r.inv_pwu ? 1u : 0u; /* Q-44: counted apart, never as pass */
             errors += rc ? 1u : 0u;
             if (s == b)
                 break;
         }
         fprintf(f, "# campaign seeds=%" PRIu64 "..%" PRIu64 " steps=%" PRIu64 " policy=%s runs=%" PRIu64
-                   " runs_with_fail=%" PRIu64 " errors=%" PRIu64 "\n",
-                a, b, steps, policy ? "readiness_only" : "full", runs, fails, errors);
+                   " runs_with_fail=%" PRIu64 " runs_with_pass_with_unknown=%" PRIu64 " errors=%" PRIu64 "\n",
+                a, b, steps, policy ? "readiness_only" : "full", runs, fails, pwus, errors);
         if (out)
             fclose(f);
         return fails || errors ? 1 : 0;
@@ -193,9 +194,9 @@ int main(int argc, char **argv)
         rc = sim_run(&SIM, scenario, &su, MAN, seed, policy, TR, sizeof TR, &r);
         if (!write_file(out, TR, strlen(TR)))
             return 1;
-        printf("sim: scenario=%s seed=%" PRIu64 " end=%s steps=%" PRIu64 " inv pass=%u fail=%u ne=%u result=%s "
-               "digest=0x%016" PRIx64 "\n",
-               scenario, seed, core_state_name(r.state), r.steps, r.inv_pass, r.inv_fail, r.inv_ne, sim_err_name(rc),
+        printf("sim: scenario=%s seed=%" PRIu64 " end=%s steps=%" PRIu64 " inv pass=%u fail=%u ne=%u pwu=%u "
+               "result=%s digest=0x%016" PRIx64 "\n",
+               scenario, seed, core_state_name(r.state), r.steps, r.inv_pass, r.inv_fail, r.inv_ne, r.inv_pwu, sim_err_name(rc),
                r.digest);
         return rc || r.inv_fail ? 1 : 0;
     }

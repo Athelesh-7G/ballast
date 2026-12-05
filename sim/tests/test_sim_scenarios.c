@@ -243,6 +243,73 @@ ROW(F21_never_lka_window_outside, 49)
 ROW(J_write_fails, 50)
 ROW(J_sync_stalls, 51)
 
+/* ---- SIM_SPEC §9 F-21 clarified window (SPEC_QUESTIONS Q-43, P-B2-1 (a) accepted, PLAN_REVISION_LIST row 24) ----
+ * A protected heartbeat silent from the supervisor's start (lka_steer, t_sub = core_init): UNKNOWN in the plan window
+ * [t_sub + max_age, +5 ms] (unchanged), DECISION rollback in [L, L + 5 ms] with L = max(t_sub + reaction, VALIDATE
+ * entry). The window is not widened and the core is not changed to meet it (PROMPT 19-D ADDENDUM); a miss is
+ * printed with the scenario, seed, both instants and the bounds, and the test fails. Simulated clock (S-34). */
+static int clar_ok(int64_t t0, int64_t reaction, int64_t ventry, int64_t decision)
+{
+    int64_t lo = t0 + reaction > ventry ? t0 + reaction : ventry;
+    return decision >= lo && decision <= lo + SIM_WINDOW_US;
+}
+/* the simulated time of the step whose ST line is "<from> VALIDATE" (-1: not found) */
+static int64_t validate_entry_us(const char *tr)
+{
+    const char *p = strstr(tr, " START VALIDATE\n"), *q;
+    char key[32];
+    long long step, t;
+    if (!p)
+        return -1;
+    q = p;
+    while (q > tr && q[-1] != '\n')
+        q--;
+    if (sscanf(q, "ST %lld", &step) != 1)
+        return -1;
+    snprintf(key, sizeof key, "\nEV %lld ", step);
+    q = strstr(tr, key);
+    if (!q || sscanf(q + strlen(key), "%lld", &t) != 1)
+        return -1;
+    return (int64_t)t;
+}
+static void F21_lka_clarified_window_q43(void)
+{
+    uint64_t seed;
+    for (seed = 1; seed <= SC_SEEDS; seed++) {
+        sim_setup_t su;
+        int64_t ve, lo, ulo;
+        CK(load_manifests());
+        CK(sim_scenario("F-21-lka", &su));
+        CK(sim_run(&SIM, "F-21-lka", &su, MAN, seed, FULL, TR, sizeof TR, &R) == SIM_OK);
+        CK(R.state == CORE_ROLLED_BACK && strstr(TR, "reason=protected_evidence_unknown") != NULL);
+        CK(R.win.checked == 1u && R.win.t0_us == 0 && R.win.decision_us > 0);
+        ve = validate_entry_us(TR);
+        CK(ve > 0);
+        lo = R.win.t0_us + R.win.reaction_us > ve ? R.win.t0_us + R.win.reaction_us : ve;
+        ulo = R.win.t0_us + R.win.max_age_us;
+        if (!(R.win.unknown_us >= ulo && R.win.unknown_us <= ulo + SIM_WINDOW_US) ||
+            !clar_ok(R.win.t0_us, R.win.reaction_us, ve, R.win.decision_us))
+            printf("    F-21 clarified window MISSED: scenario F-21-lka policy full seed %" PRIu64 ": unknown_at=%" PRId64
+                   " window=[%" PRId64 ",%" PRId64 "] decision_at=%" PRId64 " validate_entry=%" PRId64
+                   " window=[%" PRId64 ",%" PRId64 "] (SPEC §9.2 / SIM_SPEC §9 F-21, Q-43)\n",
+                   seed, R.win.unknown_us, ulo, ulo + SIM_WINDOW_US, R.win.decision_us, ve, lo, lo + SIM_WINDOW_US);
+        CK(R.win.unknown_us >= ulo && R.win.unknown_us <= ulo + SIM_WINDOW_US);
+        CK(clar_ok(R.win.t0_us, R.win.reaction_us, ve, R.win.decision_us));
+    }
+}
+static void F21_neg_clarified_window_rejects_outside(void)
+{
+    /* VALIDATE entry after t_sub + reaction: the lower bound is the VALIDATE entry */
+    CK(clar_ok(0, 50000, 374169, 374169) && clar_ok(0, 50000, 374169, 374169 + SIM_WINDOW_US));
+    CK(!clar_ok(0, 50000, 374169, 374168) && !clar_ok(0, 50000, 374169, 374169 + SIM_WINDOW_US + 1));
+    /* VALIDATE entry before t_sub + reaction: the lower bound is t_sub + reaction */
+    CK(clar_ok(0, 50000, 40000, 50000) && clar_ok(0, 50000, 40000, 55000));
+    CK(!clar_ok(0, 50000, 40000, 49999) && !clar_ok(0, 50000, 40000, 55001));
+    /* the extractor reads the EV time of the START -> VALIDATE step and refuses a trace without one */
+    CK(validate_entry_us("EV 7 1000 X\nST 7 CHECK START\nEV 8 2500 TICK\nST 8 START VALIDATE\n") == 2500);
+    CK(validate_entry_us("EV 7 1000 X\nST 7 CHECK START\n") == -1);
+}
+
 static const th_case_t cases[] = {
     {"SC_1_clean_rollout", SC_1_clean_rollout},
     {"SC_2_candidate_crash_at_start", SC_2_candidate_crash_at_start},
@@ -298,11 +365,14 @@ static const th_case_t cases[] = {
     {"F21_never_lka_window_outside", F21_never_lka_window_outside},
     {"J_write_fails", J_write_fails},
     {"J_sync_stalls", J_sync_stalls},
+    {"F21_lka_clarified_window_q43", F21_lka_clarified_window_q43},
+    {"F21_neg_clarified_window_rejects_outside", F21_neg_clarified_window_rejects_outside},
 };
+#define N_EXTRA 2u /* named tests that are not ROWS rows (the F-21 clarified window, Q-43) */
 
 int main(void)
 {
-    if (sizeof cases / sizeof cases[0] != sizeof ROWS / sizeof ROWS[0]) {
+    if (sizeof cases / sizeof cases[0] != sizeof ROWS / sizeof ROWS[0] + N_EXTRA) {
         printf("test_sim_scenarios: %zu cases for %zu rows\n", sizeof cases / sizeof cases[0],
                sizeof ROWS / sizeof ROWS[0]);
         return 1;
