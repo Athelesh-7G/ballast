@@ -1,0 +1,12 @@
+$ scripts/summarize.py --warn-us 3100 --out-md results/qnx/a13-rc3-ladder.md --out-json results/qnx/a13-rc3-ladder.json results/raw/a13rc3-b0-s7-20261206T045834
+exit=0
+$ scripts/a13-rc3-choose.py choose results/qnx/a13-rc3-ladder.json --warn-us 3100
+warn_us 3100 (frozen); rule: every trial >= 1 warning and 0 misses, >= 2 trials per value
+| busy_us | trials | warnings per trial | misses | qualifies | trials |
+|---|---|---|---|---|---|
+| 2500 | 2 | [0, 0] | 0 | False | a13rc3-b0-s7-20261206T045834/t02, a13rc3-b0-s7-20261206T045834/t08 |
+| 3000 | 2 | [0, 17] | 0 | False | a13rc3-b0-s7-20261206T045834/t06, a13rc3-b0-s7-20261206T045834/t07 |
+| 3500 | 2 | [0, 0] | 0 | False | a13rc3-b0-s7-20261206T045834/t04, a13rc3-b0-s7-20261206T045834/t05 |
+| 4000 | 2 | [0, 0] | 0 | False | a13rc3-b0-s7-20261206T045834/t01, a13rc3-b0-s7-20261206T045834/t03 |
+STOP: no busy_us value meets the criterion
+exit=4

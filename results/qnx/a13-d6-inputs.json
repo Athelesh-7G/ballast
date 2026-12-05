@@ -1,0 +1,1828 @@
+{
+ "label": "PILOT",
+ "warn_us": 3000,
+ "deadline_us": 5000,
+ "warmup": 200,
+ "measured": 6000,
+ "groups": {
+  "C0": {
+   "trials": 3,
+   "cycles": 18000,
+   "misses": 0,
+   "late": 0,
+   "missing_verdicts": 0,
+   "warnings": 0,
+   "pooled_all": {
+    "n": 18000,
+    "p50": {
+     "value": 1326,
+     "n": 18000
+    },
+    "p95": {
+     "value": 1837,
+     "n": 18000
+    },
+    "p99": {
+     "value": 1876,
+     "n": 18000
+    },
+    "p999": {
+     "value": 1952,
+     "n": 18000
+    },
+    "max": {
+     "value": 2763,
+     "n": 18000
+    }
+   },
+   "pooled_fresh": {
+    "n": 18000,
+    "p50": {
+     "value": 1326,
+     "n": 18000
+    },
+    "p95": {
+     "value": 1837,
+     "n": 18000
+    },
+    "p99": {
+     "value": 1876,
+     "n": 18000
+    },
+    "p999": {
+     "value": 1952,
+     "n": 18000
+    },
+    "max": {
+     "value": 2763,
+     "n": 18000
+    }
+   },
+   "histogram": {
+    "bin_us": 100,
+    "counts": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     15,
+     794,
+     2400,
+     1426,
+     2378,
+     4410,
+     2614,
+     696,
+     701,
+     742,
+     1772,
+     39,
+     3,
+     3,
+     3,
+     3,
+     0,
+     0,
+     0,
+     1
+    ],
+    "censored": 0
+   },
+   "censored": 0,
+   "mirror": {
+    "pooled": {
+     "n": 3600,
+     "p50": {
+      "value": 1331,
+      "n": 3600
+     },
+     "p95": {
+      "value": 1444,
+      "n": 3600
+     },
+     "p99": {
+      "value": 1457,
+      "n": 3600
+     },
+     "p999": {
+      "value": 1516,
+      "n": 3600
+     },
+     "max": {
+      "value": 2036,
+      "n": 3600
+     }
+    },
+    "late": 0,
+    "warn": 0,
+    "cycles": 3600
+   },
+   "skipped_wakes": [
+    56,
+    28,
+    46
+   ],
+   "interval": null
+  },
+  "R0-cpu3": {
+   "trials": 2,
+   "cycles": 12000,
+   "misses": 0,
+   "late": 0,
+   "missing_verdicts": 0,
+   "warnings": 0,
+   "pooled_all": {
+    "n": 12000,
+    "p50": {
+     "value": 1719,
+     "n": 12000
+    },
+    "p95": {
+     "value": 1973,
+     "n": 12000
+    },
+    "p99": {
+     "value": 2026,
+     "n": 12000
+    },
+    "p999": {
+     "value": 2348,
+     "n": 12000
+    },
+    "max": {
+     "value": 2711,
+     "n": 12000
+    }
+   },
+   "pooled_fresh": {
+    "n": 12000,
+    "p50": {
+     "value": 1719,
+     "n": 12000
+    },
+    "p95": {
+     "value": 1973,
+     "n": 12000
+    },
+    "p99": {
+     "value": 2026,
+     "n": 12000
+    },
+    "p999": {
+     "value": 2348,
+     "n": 12000
+    },
+    "max": {
+     "value": 2711,
+     "n": 12000
+    }
+   },
+   "histogram": {
+    "bin_us": 100,
+    "counts": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     612,
+     740,
+     1673,
+     1206,
+     1481,
+     2229,
+     1673,
+     2087,
+     237,
+     22,
+     20,
+     10,
+     3,
+     3,
+     3,
+     1
+    ],
+    "censored": 0
+   },
+   "censored": 0,
+   "mirror": {
+    "pooled": {
+     "n": 2400,
+     "p50": {
+      "value": 1737,
+      "n": 2400
+     },
+     "p95": {
+      "value": 3475,
+      "n": 2400
+     },
+     "p99": {
+      "value": 3481,
+      "n": 2400
+     },
+     "p999": {
+      "value": 3499,
+      "n": 2400
+     },
+     "max": {
+      "value": 3784,
+      "n": 2400
+     }
+    },
+    "late": 0,
+    "warn": 0,
+    "cycles": 2400
+   },
+   "skipped_wakes": [
+    101,
+    101
+   ],
+   "interval": null
+  },
+  "C3": {
+   "trials": 2,
+   "cycles": 12000,
+   "misses": 0,
+   "late": 0,
+   "missing_verdicts": 0,
+   "warnings": 0,
+   "pooled_all": {
+    "n": 12000,
+    "p50": {
+     "value": 1534,
+     "n": 12000
+    },
+    "p95": {
+     "value": 1938,
+     "n": 12000
+    },
+    "p99": {
+     "value": 1971,
+     "n": 12000
+    },
+    "p999": {
+     "value": 2008,
+     "n": 12000
+    },
+    "max": {
+     "value": 2639,
+     "n": 12000
+    }
+   },
+   "pooled_fresh": {
+    "n": 12000,
+    "p50": {
+     "value": 1534,
+     "n": 12000
+    },
+    "p95": {
+     "value": 1938,
+     "n": 12000
+    },
+    "p99": {
+     "value": 1971,
+     "n": 12000
+    },
+    "p999": {
+     "value": 2008,
+     "n": 12000
+    },
+    "max": {
+     "value": 2639,
+     "n": 12000
+    }
+   },
+   "histogram": {
+    "bin_us": 100,
+    "counts": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1554,
+     635,
+     694,
+     2460,
+     2889,
+     774,
+     798,
+     868,
+     1311,
+     8,
+     1,
+     3,
+     2,
+     0,
+     2,
+     1
+    ],
+    "censored": 0
+   },
+   "censored": 0,
+   "mirror": {
+    "pooled": {
+     "n": 2400,
+     "p50": {
+      "value": 1455,
+      "n": 2400
+     },
+     "p95": {
+      "value": 1588,
+      "n": 2400
+     },
+     "p99": {
+      "value": 1599,
+      "n": 2400
+     },
+     "p999": {
+      "value": 1882,
+      "n": 2400
+     },
+     "max": {
+      "value": 2167,
+      "n": 2400
+     }
+    },
+    "late": 0,
+    "warn": 0,
+    "cycles": 2400
+   },
+   "skipped_wakes": [
+    373,
+    122
+   ],
+   "interval": null
+  },
+  "C2": {
+   "trials": 2,
+   "cycles": 12000,
+   "misses": 12000,
+   "late": 12000,
+   "missing_verdicts": 0,
+   "warnings": 0,
+   "pooled_all": {
+    "n": 12000,
+    "p50": {
+     "value": Infinity,
+     "n": 12000
+    },
+    "p95": {
+     "value": Infinity,
+     "n": 12000
+    },
+    "p99": {
+     "value": Infinity,
+     "n": 12000
+    },
+    "p999": {
+     "value": Infinity,
+     "n": 12000
+    },
+    "max": {
+     "value": Infinity,
+     "n": 12000
+    }
+   },
+   "pooled_fresh": {
+    "n": 0,
+    "p50": {
+     "value": null,
+     "n": 0
+    },
+    "p95": {
+     "value": null,
+     "n": 0
+    },
+    "p99": {
+     "value": null,
+     "n": 0
+    },
+    "p999": {
+     "value": null,
+     "n": 0
+    },
+    "max": {
+     "value": null,
+     "n": 0
+    }
+   },
+   "histogram": {
+    "bin_us": 100,
+    "counts": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     105,
+     2099,
+     690,
+     757,
+     1703
+    ],
+    "censored": 6646
+   },
+   "censored": 6646,
+   "mirror": {
+    "pooled": {
+     "n": 2400,
+     "p50": {
+      "value": 1422,
+      "n": 2400
+     },
+     "p95": {
+      "value": 1526,
+      "n": 2400
+     },
+     "p99": {
+      "value": 1535,
+      "n": 2400
+     },
+     "p999": {
+      "value": 1546,
+      "n": 2400
+     },
+     "max": {
+      "value": 1640,
+      "n": 2400
+     }
+    },
+    "late": 0,
+    "warn": 0,
+    "cycles": 2400
+   },
+   "skipped_wakes": [
+    89,
+    88
+   ],
+   "interval": null
+  },
+  "C1": {
+   "trials": 2,
+   "cycles": 12000,
+   "misses": 0,
+   "late": 0,
+   "missing_verdicts": 0,
+   "warnings": 0,
+   "pooled_all": {
+    "n": 12000,
+    "p50": {
+     "value": 1442,
+     "n": 12000
+    },
+    "p95": {
+     "value": 1820,
+     "n": 12000
+    },
+    "p99": {
+     "value": 1849,
+     "n": 12000
+    },
+    "p999": {
+     "value": 1902,
+     "n": 12000
+    },
+    "max": {
+     "value": 2534,
+     "n": 12000
+    }
+   },
+   "pooled_fresh": {
+    "n": 12000,
+    "p50": {
+     "value": 1442,
+     "n": 12000
+    },
+    "p95": {
+     "value": 1820,
+     "n": 12000
+    },
+    "p99": {
+     "value": 1849,
+     "n": 12000
+    },
+    "p999": {
+     "value": 1902,
+     "n": 12000
+    },
+    "max": {
+     "value": 2534,
+     "n": 12000
+    }
+   },
+   "histogram": {
+    "bin_us": 100,
+    "counts": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     889,
+     954,
+     782,
+     1999,
+     3252,
+     637,
+     709,
+     1490,
+     1275,
+     7,
+     2,
+     2,
+     0,
+     0,
+     1,
+     1
+    ],
+    "censored": 0
+   },
+   "censored": 0,
+   "mirror": {
+    "pooled": {
+     "n": 2400,
+     "p50": {
+      "value": 1459,
+      "n": 2400
+     },
+     "p95": {
+      "value": 1523,
+      "n": 2400
+     },
+     "p99": {
+      "value": 1532,
+      "n": 2400
+     },
+     "p999": {
+      "value": 1541,
+      "n": 2400
+     },
+     "max": {
+      "value": 2246,
+      "n": 2400
+     }
+    },
+    "late": 0,
+    "warn": 0,
+    "cycles": 2400
+   },
+   "skipped_wakes": [
+    72,
+    55
+   ],
+   "interval": null
+  }
+ },
+ "table": [
+  {
+   "group": "C0",
+   "trials": 3,
+   "cycles": 18000,
+   "misses": 0,
+   "late": 0,
+   "missing_verdicts": 0,
+   "warnings": 0,
+   "pooled_all": {
+    "n": 18000,
+    "p50": {
+     "value": 1326,
+     "n": 18000
+    },
+    "p95": {
+     "value": 1837,
+     "n": 18000
+    },
+    "p99": {
+     "value": 1876,
+     "n": 18000
+    },
+    "p999": {
+     "value": 1952,
+     "n": 18000
+    },
+    "max": {
+     "value": 2763,
+     "n": 18000
+    }
+   },
+   "pooled_fresh": {
+    "n": 18000,
+    "p50": {
+     "value": 1326,
+     "n": 18000
+    },
+    "p95": {
+     "value": 1837,
+     "n": 18000
+    },
+    "p99": {
+     "value": 1876,
+     "n": 18000
+    },
+    "p999": {
+     "value": 1952,
+     "n": 18000
+    },
+    "max": {
+     "value": 2763,
+     "n": 18000
+    }
+   },
+   "histogram": {
+    "bin_us": 100,
+    "counts": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     15,
+     794,
+     2400,
+     1426,
+     2378,
+     4410,
+     2614,
+     696,
+     701,
+     742,
+     1772,
+     39,
+     3,
+     3,
+     3,
+     3,
+     0,
+     0,
+     0,
+     1
+    ],
+    "censored": 0
+   },
+   "censored": 0,
+   "mirror": {
+    "pooled": {
+     "n": 3600,
+     "p50": {
+      "value": 1331,
+      "n": 3600
+     },
+     "p95": {
+      "value": 1444,
+      "n": 3600
+     },
+     "p99": {
+      "value": 1457,
+      "n": 3600
+     },
+     "p999": {
+      "value": 1516,
+      "n": 3600
+     },
+     "max": {
+      "value": 2036,
+      "n": 3600
+     }
+    },
+    "late": 0,
+    "warn": 0,
+    "cycles": 3600
+   },
+   "skipped_wakes": [
+    56,
+    28,
+    46
+   ],
+   "interval": null
+  },
+  {
+   "group": "C1",
+   "trials": 2,
+   "cycles": 12000,
+   "misses": 0,
+   "late": 0,
+   "missing_verdicts": 0,
+   "warnings": 0,
+   "pooled_all": {
+    "n": 12000,
+    "p50": {
+     "value": 1442,
+     "n": 12000
+    },
+    "p95": {
+     "value": 1820,
+     "n": 12000
+    },
+    "p99": {
+     "value": 1849,
+     "n": 12000
+    },
+    "p999": {
+     "value": 1902,
+     "n": 12000
+    },
+    "max": {
+     "value": 2534,
+     "n": 12000
+    }
+   },
+   "pooled_fresh": {
+    "n": 12000,
+    "p50": {
+     "value": 1442,
+     "n": 12000
+    },
+    "p95": {
+     "value": 1820,
+     "n": 12000
+    },
+    "p99": {
+     "value": 1849,
+     "n": 12000
+    },
+    "p999": {
+     "value": 1902,
+     "n": 12000
+    },
+    "max": {
+     "value": 2534,
+     "n": 12000
+    }
+   },
+   "histogram": {
+    "bin_us": 100,
+    "counts": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     889,
+     954,
+     782,
+     1999,
+     3252,
+     637,
+     709,
+     1490,
+     1275,
+     7,
+     2,
+     2,
+     0,
+     0,
+     1,
+     1
+    ],
+    "censored": 0
+   },
+   "censored": 0,
+   "mirror": {
+    "pooled": {
+     "n": 2400,
+     "p50": {
+      "value": 1459,
+      "n": 2400
+     },
+     "p95": {
+      "value": 1523,
+      "n": 2400
+     },
+     "p99": {
+      "value": 1532,
+      "n": 2400
+     },
+     "p999": {
+      "value": 1541,
+      "n": 2400
+     },
+     "max": {
+      "value": 2246,
+      "n": 2400
+     }
+    },
+    "late": 0,
+    "warn": 0,
+    "cycles": 2400
+   },
+   "skipped_wakes": [
+    72,
+    55
+   ],
+   "interval": null
+  },
+  {
+   "group": "C2",
+   "trials": 2,
+   "cycles": 12000,
+   "misses": 12000,
+   "late": 12000,
+   "missing_verdicts": 0,
+   "warnings": 0,
+   "pooled_all": {
+    "n": 12000,
+    "p50": {
+     "value": Infinity,
+     "n": 12000
+    },
+    "p95": {
+     "value": Infinity,
+     "n": 12000
+    },
+    "p99": {
+     "value": Infinity,
+     "n": 12000
+    },
+    "p999": {
+     "value": Infinity,
+     "n": 12000
+    },
+    "max": {
+     "value": Infinity,
+     "n": 12000
+    }
+   },
+   "pooled_fresh": {
+    "n": 0,
+    "p50": {
+     "value": null,
+     "n": 0
+    },
+    "p95": {
+     "value": null,
+     "n": 0
+    },
+    "p99": {
+     "value": null,
+     "n": 0
+    },
+    "p999": {
+     "value": null,
+     "n": 0
+    },
+    "max": {
+     "value": null,
+     "n": 0
+    }
+   },
+   "histogram": {
+    "bin_us": 100,
+    "counts": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     105,
+     2099,
+     690,
+     757,
+     1703
+    ],
+    "censored": 6646
+   },
+   "censored": 6646,
+   "mirror": {
+    "pooled": {
+     "n": 2400,
+     "p50": {
+      "value": 1422,
+      "n": 2400
+     },
+     "p95": {
+      "value": 1526,
+      "n": 2400
+     },
+     "p99": {
+      "value": 1535,
+      "n": 2400
+     },
+     "p999": {
+      "value": 1546,
+      "n": 2400
+     },
+     "max": {
+      "value": 1640,
+      "n": 2400
+     }
+    },
+    "late": 0,
+    "warn": 0,
+    "cycles": 2400
+   },
+   "skipped_wakes": [
+    89,
+    88
+   ],
+   "interval": null
+  },
+  {
+   "group": "C3",
+   "trials": 2,
+   "cycles": 12000,
+   "misses": 0,
+   "late": 0,
+   "missing_verdicts": 0,
+   "warnings": 0,
+   "pooled_all": {
+    "n": 12000,
+    "p50": {
+     "value": 1534,
+     "n": 12000
+    },
+    "p95": {
+     "value": 1938,
+     "n": 12000
+    },
+    "p99": {
+     "value": 1971,
+     "n": 12000
+    },
+    "p999": {
+     "value": 2008,
+     "n": 12000
+    },
+    "max": {
+     "value": 2639,
+     "n": 12000
+    }
+   },
+   "pooled_fresh": {
+    "n": 12000,
+    "p50": {
+     "value": 1534,
+     "n": 12000
+    },
+    "p95": {
+     "value": 1938,
+     "n": 12000
+    },
+    "p99": {
+     "value": 1971,
+     "n": 12000
+    },
+    "p999": {
+     "value": 2008,
+     "n": 12000
+    },
+    "max": {
+     "value": 2639,
+     "n": 12000
+    }
+   },
+   "histogram": {
+    "bin_us": 100,
+    "counts": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1554,
+     635,
+     694,
+     2460,
+     2889,
+     774,
+     798,
+     868,
+     1311,
+     8,
+     1,
+     3,
+     2,
+     0,
+     2,
+     1
+    ],
+    "censored": 0
+   },
+   "censored": 0,
+   "mirror": {
+    "pooled": {
+     "n": 2400,
+     "p50": {
+      "value": 1455,
+      "n": 2400
+     },
+     "p95": {
+      "value": 1588,
+      "n": 2400
+     },
+     "p99": {
+      "value": 1599,
+      "n": 2400
+     },
+     "p999": {
+      "value": 1882,
+      "n": 2400
+     },
+     "max": {
+      "value": 2167,
+      "n": 2400
+     }
+    },
+    "late": 0,
+    "warn": 0,
+    "cycles": 2400
+   },
+   "skipped_wakes": [
+    373,
+    122
+   ],
+   "interval": null
+  },
+  {
+   "group": "R0-cpu3",
+   "trials": 2,
+   "cycles": 12000,
+   "misses": 0,
+   "late": 0,
+   "missing_verdicts": 0,
+   "warnings": 0,
+   "pooled_all": {
+    "n": 12000,
+    "p50": {
+     "value": 1719,
+     "n": 12000
+    },
+    "p95": {
+     "value": 1973,
+     "n": 12000
+    },
+    "p99": {
+     "value": 2026,
+     "n": 12000
+    },
+    "p999": {
+     "value": 2348,
+     "n": 12000
+    },
+    "max": {
+     "value": 2711,
+     "n": 12000
+    }
+   },
+   "pooled_fresh": {
+    "n": 12000,
+    "p50": {
+     "value": 1719,
+     "n": 12000
+    },
+    "p95": {
+     "value": 1973,
+     "n": 12000
+    },
+    "p99": {
+     "value": 2026,
+     "n": 12000
+    },
+    "p999": {
+     "value": 2348,
+     "n": 12000
+    },
+    "max": {
+     "value": 2711,
+     "n": 12000
+    }
+   },
+   "histogram": {
+    "bin_us": 100,
+    "counts": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     612,
+     740,
+     1673,
+     1206,
+     1481,
+     2229,
+     1673,
+     2087,
+     237,
+     22,
+     20,
+     10,
+     3,
+     3,
+     3,
+     1
+    ],
+    "censored": 0
+   },
+   "censored": 0,
+   "mirror": {
+    "pooled": {
+     "n": 2400,
+     "p50": {
+      "value": 1737,
+      "n": 2400
+     },
+     "p95": {
+      "value": 3475,
+      "n": 2400
+     },
+     "p99": {
+      "value": 3481,
+      "n": 2400
+     },
+     "p999": {
+      "value": 3499,
+      "n": 2400
+     },
+     "max": {
+      "value": 3784,
+      "n": 2400
+     }
+    },
+    "late": 0,
+    "warn": 0,
+    "cycles": 2400
+   },
+   "skipped_wakes": [
+    101,
+    101
+   ],
+   "interval": null
+  }
+ ],
+ "trials": [
+  {
+   "trial_id": "a12val-b0-s1-20261206T043050/t01",
+   "group": "C0",
+   "cycles": 6000,
+   "complete": true,
+   "misses": 0,
+   "late": 0,
+   "missing_verdicts": 0,
+   "miss_rate": 0.0,
+   "warnings": 0,
+   "warn_us": 3000,
+   "e2e_all": {
+    "n": 6000,
+    "censored": 0,
+    "mean": 1207.1295,
+    "mean_over": 6000,
+    "p50": 1272,
+    "p95": 1347,
+    "p99": 1407,
+    "max": 2763
+   },
+   "e2e_fresh": {
+    "n": 6000,
+    "censored": 0,
+    "mean": 1207.1295,
+    "mean_over": 6000,
+    "p50": 1272,
+    "p95": 1347,
+    "p99": 1407,
+    "max": 2763
+   },
+   "jitter_max_abs_us": 101,
+   "wake_p50_us": 241,
+   "wake_p99_us": 260,
+   "wake_max_us": 339,
+   "mirror": {
+    "n": 1200,
+    "censored": 0,
+    "mean": 1223.9491666666668,
+    "mean_over": 1200,
+    "p50": 1239,
+    "p95": 1292,
+    "p99": 1308,
+    "max": 1394,
+    "late": 0,
+    "warn": 0
+   },
+   "plant_skipped_wakes": 56
+  },
+  {
+   "trial_id": "a13-b1-s20261206-20261206T044239/t01",
+   "group": "R0-cpu3",
+   "cycles": 6000,
+   "complete": true,
+   "misses": 0,
+   "late": 0,
+   "missing_verdicts": 0,
+   "miss_rate": 0.0,
+   "warnings": 0,
+   "warn_us": 3000,
+   "e2e_all": {
+    "n": 6000,
+    "censored": 0,
+    "mean": 1605.3311666666666,
+    "mean_over": 6000,
+    "p50": 1646,
+    "p95": 1834,
+    "p99": 2013,
+    "max": 2711
+   },
+   "e2e_fresh": {
+    "n": 6000,
+    "censored": 0,
+    "mean": 1605.3311666666666,
+    "mean_over": 6000,
+    "p50": 1646,
+    "p95": 1834,
+    "p99": 2013,
+    "max": 2711
+   },
+   "jitter_max_abs_us": 441,
+   "wake_p50_us": 360,
+   "wake_p99_us": 378,
+   "wake_max_us": 795,
+   "mirror": {
+    "n": 1200,
+    "censored": 0,
+    "mean": 1424.2108333333333,
+    "mean_over": 1200,
+    "p50": 1448,
+    "p95": 1461,
+    "p99": 1473,
+    "max": 1737,
+    "late": 0,
+    "warn": 0
+   },
+   "plant_skipped_wakes": 101
+  },
+  {
+   "trial_id": "a13-b1-s20261206-20261206T044239/t02",
+   "group": "C0",
+   "cycles": 6000,
+   "complete": true,
+   "misses": 0,
+   "late": 0,
+   "missing_verdicts": 0,
+   "miss_rate": 0.0,
+   "warnings": 0,
+   "warn_us": 3000,
+   "e2e_all": {
+    "n": 6000,
+    "censored": 0,
+    "mean": 1260.5591666666667,
+    "mean_over": 6000,
+    "p50": 1282,
+    "p95": 1456,
+    "p99": 1492,
+    "max": 1987
+   },
+   "e2e_fresh": {
+    "n": 6000,
+    "censored": 0,
+    "mean": 1260.5591666666667,
+    "mean_over": 6000,
+    "p50": 1282,
+    "p95": 1456,
+    "p99": 1492,
+    "max": 1987
+   },
+   "jitter_max_abs_us": 46,
+   "wake_p50_us": 374,
+   "wake_p99_us": 388,
+   "wake_max_us": 432,
+   "mirror": {
+    "n": 1200,
+    "censored": 0,
+    "mean": 1349.0591666666667,
+    "mean_over": 1200,
+    "p50": 1345,
+    "p95": 1413,
+    "p99": 1423,
+    "max": 2036,
+    "late": 0,
+    "warn": 0
+   },
+   "plant_skipped_wakes": 28
+  },
+  {
+   "trial_id": "a13-b1-s20261206-20261206T044239/t03",
+   "group": "C3",
+   "cycles": 6000,
+   "complete": true,
+   "misses": 0,
+   "late": 0,
+   "missing_verdicts": 0,
+   "miss_rate": 0.0,
+   "warnings": 0,
+   "warn_us": 3000,
+   "e2e_all": {
+    "n": 6000,
+    "censored": 0,
+    "mean": 1385.0968333333333,
+    "mean_over": 6000,
+    "p50": 1425,
+    "p95": 1585,
+    "p99": 1614,
+    "max": 2235
+   },
+   "e2e_fresh": {
+    "n": 6000,
+    "censored": 0,
+    "mean": 1385.0968333333333,
+    "mean_over": 6000,
+    "p50": 1425,
+    "p95": 1585,
+    "p99": 1614,
+    "max": 2235
+   },
+   "jitter_max_abs_us": 30,
+   "wake_p50_us": 390,
+   "wake_p99_us": 401,
+   "wake_max_us": 419,
+   "mirror": {
+    "n": 1200,
+    "censored": 0,
+    "mean": 1389.465,
+    "mean_over": 1200,
+    "p50": 1395,
+    "p95": 1445,
+    "p99": 1464,
+    "max": 2004,
+    "late": 0,
+    "warn": 0
+   },
+   "plant_skipped_wakes": 373
+  },
+  {
+   "trial_id": "a13-b1-s20261206-20261206T044239/t04",
+   "group": "C2",
+   "cycles": 6000,
+   "complete": true,
+   "misses": 6000,
+   "late": 6000,
+   "missing_verdicts": 0,
+   "miss_rate": 1.0,
+   "warnings": 0,
+   "warn_us": 3000,
+   "e2e_all": {
+    "n": 6000,
+    "censored": 6000,
+    "mean": null,
+    "mean_over": 0,
+    "p50": Infinity,
+    "p95": Infinity,
+    "p99": Infinity,
+    "max": Infinity
+   },
+   "e2e_fresh": {
+    "n": 0,
+    "censored": 0,
+    "mean": null,
+    "mean_over": 0,
+    "p50": null,
+    "p95": null,
+    "p99": null,
+    "max": null
+   },
+   "jitter_max_abs_us": 45,
+   "wake_p50_us": 5412,
+   "wake_p99_us": 5425,
+   "wake_max_us": 5456,
+   "mirror": {
+    "n": 1200,
+    "censored": 0,
+    "mean": 1377.2766666666666,
+    "mean_over": 1200,
+    "p50": 1387,
+    "p95": 1441,
+    "p99": 1448,
+    "max": 1522,
+    "late": 0,
+    "warn": 0
+   },
+   "plant_skipped_wakes": 89
+  },
+  {
+   "trial_id": "a13-b1-s20261206-20261206T044239/t05",
+   "group": "C0",
+   "cycles": 6000,
+   "complete": true,
+   "misses": 0,
+   "late": 0,
+   "missing_verdicts": 0,
+   "miss_rate": 0.0,
+   "warnings": 0,
+   "warn_us": 3000,
+   "e2e_all": {
+    "n": 6000,
+    "censored": 0,
+    "mean": 1612.3891666666666,
+    "mean_over": 6000,
+    "p50": 1630,
+    "p95": 1865,
+    "p99": 1895,
+    "max": 2387
+   },
+   "e2e_fresh": {
+    "n": 6000,
+    "censored": 0,
+    "mean": 1612.3891666666666,
+    "mean_over": 6000,
+    "p50": 1630,
+    "p95": 1865,
+    "p99": 1895,
+    "max": 2387
+   },
+   "jitter_max_abs_us": 271,
+   "wake_p50_us": 418,
+   "wake_p99_us": 431,
+   "wake_max_us": 691,
+   "mirror": {
+    "n": 1200,
+    "censored": 0,
+    "mean": 1397.2508333333333,
+    "mean_over": 1200,
+    "p50": 1405,
+    "p95": 1453,
+    "p99": 1464,
+    "max": 1510,
+    "late": 0,
+    "warn": 0
+   },
+   "plant_skipped_wakes": 46
+  },
+  {
+   "trial_id": "a13-b1-s20261206-20261206T044239/t06",
+   "group": "C1",
+   "cycles": 6000,
+   "complete": true,
+   "misses": 0,
+   "late": 0,
+   "missing_verdicts": 0,
+   "miss_rate": 0.0,
+   "warnings": 0,
+   "warn_us": 3000,
+   "e2e_all": {
+    "n": 6000,
+    "censored": 0,
+    "mean": 1311.0785,
+    "mean_over": 6000,
+    "p50": 1367,
+    "p95": 1482,
+    "p99": 1500,
+    "max": 2101
+   },
+   "e2e_fresh": {
+    "n": 6000,
+    "censored": 0,
+    "mean": 1311.0785,
+    "mean_over": 6000,
+    "p50": 1367,
+    "p95": 1482,
+    "p99": 1500,
+    "max": 2101
+   },
+   "jitter_max_abs_us": 107,
+   "wake_p50_us": 435,
+   "wake_p99_us": 444,
+   "wake_max_us": 540,
+   "mirror": {
+    "n": 1200,
+    "censored": 0,
+    "mean": 1460.5675,
+    "mean_over": 1200,
+    "p50": 1473,
+    "p95": 1528,
+    "p99": 1534,
+    "max": 2246,
+    "late": 0,
+    "warn": 0
+   },
+   "plant_skipped_wakes": 72
+  },
+  {
+   "trial_id": "a13-b1-s20261206-20261206T044239/t07",
+   "group": "C1",
+   "cycles": 6000,
+   "complete": true,
+   "misses": 0,
+   "late": 0,
+   "missing_verdicts": 0,
+   "miss_rate": 0.0,
+   "warnings": 0,
+   "warn_us": 3000,
+   "e2e_all": {
+    "n": 6000,
+    "censored": 0,
+    "mean": 1617.6885,
+    "mean_over": 6000,
+    "p50": 1671,
+    "p95": 1837,
+    "p99": 1857,
+    "max": 2534
+   },
+   "e2e_fresh": {
+    "n": 6000,
+    "censored": 0,
+    "mean": 1617.6885,
+    "mean_over": 6000,
+    "p50": 1671,
+    "p95": 1837,
+    "p99": 1857,
+    "max": 2534
+   },
+   "jitter_max_abs_us": 732,
+   "wake_p50_us": 449,
+   "wake_p99_us": 459,
+   "wake_max_us": 1181,
+   "mirror": {
+    "n": 1200,
+    "censored": 0,
+    "mean": 1446.5166666666667,
+    "mean_over": 1200,
+    "p50": 1456,
+    "p95": 1505,
+    "p99": 1511,
+    "max": 1524,
+    "late": 0,
+    "warn": 0
+   },
+   "plant_skipped_wakes": 55
+  },
+  {
+   "trial_id": "a13-b1-s20261206-20261206T044239/t08",
+   "group": "R0-cpu3",
+   "cycles": 6000,
+   "complete": true,
+   "misses": 0,
+   "late": 0,
+   "missing_verdicts": 0,
+   "miss_rate": 0.0,
+   "warnings": 0,
+   "warn_us": 3000,
+   "e2e_all": {
+    "n": 6000,
+    "censored": 0,
+    "mean": 1762.9055,
+    "mean_over": 6000,
+    "p50": 1802,
+    "p95": 1991,
+    "p99": 2027,
+    "max": 2689
+   },
+   "e2e_fresh": {
+    "n": 6000,
+    "censored": 0,
+    "mean": 1762.9055,
+    "mean_over": 6000,
+    "p50": 1802,
+    "p95": 1991,
+    "p99": 2027,
+    "max": 2689
+   },
+   "jitter_max_abs_us": 343,
+   "wake_p50_us": 464,
+   "wake_p99_us": 475,
+   "wake_max_us": 806,
+   "mirror": {
+    "n": 1200,
+    "censored": 0,
+    "mean": 3454.5491666666667,
+    "mean_over": 1200,
+    "p50": 3469,
+    "p95": 3478,
+    "p99": 3484,
+    "max": 3784,
+    "late": 0,
+    "warn": 0
+   },
+   "plant_skipped_wakes": 101
+  },
+  {
+   "trial_id": "a13-b1-s20261206-20261206T044239/t09",
+   "group": "C2",
+   "cycles": 6000,
+   "complete": true,
+   "misses": 6000,
+   "late": 6000,
+   "missing_verdicts": 0,
+   "miss_rate": 1.0,
+   "warnings": 0,
+   "warn_us": 3000,
+   "e2e_all": {
+    "n": 6000,
+    "censored": 646,
+    "mean": 5282.547067613,
+    "mean_over": 5354,
+    "p50": 5314,
+    "p95": Infinity,
+    "p99": Infinity,
+    "max": Infinity
+   },
+   "e2e_fresh": {
+    "n": 0,
+    "censored": 0,
+    "mean": null,
+    "mean_over": 0,
+    "p50": null,
+    "p95": null,
+    "p99": null,
+    "max": null
+   },
+   "jitter_max_abs_us": 35,
+   "wake_p50_us": 4484,
+   "wake_p99_us": 4494,
+   "wake_max_us": 4518,
+   "mirror": {
+    "n": 1200,
+    "censored": 0,
+    "mean": 1471.9341666666667,
+    "mean_over": 1200,
+    "p50": 1484,
+    "p95": 1531,
+    "p99": 1539,
+    "max": 1640,
+    "late": 0,
+    "warn": 0
+   },
+   "plant_skipped_wakes": 88
+  },
+  {
+   "trial_id": "a13-b1-s20261206-20261206T044239/t10",
+   "group": "C3",
+   "cycles": 6000,
+   "complete": true,
+   "misses": 0,
+   "late": 0,
+   "missing_verdicts": 0,
+   "miss_rate": 0.0,
+   "warnings": 0,
+   "warn_us": 3000,
+   "e2e_all": {
+    "n": 6000,
+    "censored": 0,
+    "mean": 1684.2871666666667,
+    "mean_over": 6000,
+    "p50": 1695,
+    "p95": 1951,
+    "p99": 1979,
+    "max": 2639
+   },
+   "e2e_fresh": {
+    "n": 6000,
+    "censored": 0,
+    "mean": 1684.2871666666667,
+    "mean_over": 6000,
+    "p50": 1695,
+    "p95": 1951,
+    "p99": 1979,
+    "max": 2639
+   },
+   "jitter_max_abs_us": 24,
+   "wake_p50_us": 495,
+   "wake_p99_us": 505,
+   "wake_max_us": 522,
+   "mirror": {
+    "n": 1200,
+    "censored": 0,
+    "mean": 1530.7433333333333,
+    "mean_over": 1200,
+    "p50": 1545,
+    "p95": 1592,
+    "p99": 1601,
+    "max": 2167,
+    "late": 0,
+    "warn": 0
+   },
+   "plant_skipped_wakes": 122
+  }
+ ],
+ "invalid": []
+}

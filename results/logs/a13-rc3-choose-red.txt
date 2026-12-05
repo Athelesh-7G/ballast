@@ -1,0 +1,5 @@
+# red run before the implementation 2026-12-06T04:44:11+05:30
+$ python3 tests/scripts/test_rc3_choose.py
+  File "<frozen importlib._bootstrap_external>", line 1186, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/tests/scripts/../../scripts/a13-rc3-choose.py'
+exit=1

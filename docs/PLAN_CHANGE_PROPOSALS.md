@@ -302,3 +302,20 @@ All proposals below are from A6 (27 Nov 2026). None is applied; each awaits appr
 - **Enforcement:** `scripts/host-turbo.py check` (exit 0 only for `no_turbo` = 1). `scripts/run-conditions.sh` refuses a block (exit 3) and every trial unless it passes, and records `no_turbo`, the scaling driver and host CPU frequency samples before and after each trial in `trial.json`. The frequency samples are **diagnostic only**. `scripts/lib/thermal-gate.sh` (run-a8e, run-wake, a7-wlat) refuses in the same way.
 - **Consequences:** absolute timings measured from now on differ from the earlier turbo-on measurements and from the plan §10.3 reference values; those become historical. Every timing result from now on carries the tag **"host turbo OFF"**. If a turbo-off trial still throttles, the runner STOPS and the user decides; no further host change without a proposal.
 - **Status:** ACCEPTED (user, 2026-12-06, PROMPT 21). Plan-revision row 28.
+
+## P-A13-1: rc3 cannot be tuned by busy_us alone (rc3 "warn, never miss" candidate; PROMPT 20/21 rc3 rule)
+
+- **Evidence (OBSERVED, E-Q, host turbo OFF, `results/qnx/a13-rc3-tuning.md`):** at the frozen warn_us of 3100 µs, the
+  ladder of busy_us 2500/3000/3500/4000 (2 trials each, rc3 FIFO 60 on CPU 1 beside lka_steer) had 0 misses in all
+  8 trials. Warnings occurred in one RC3-3000 trial only. The e2e does not grow with busy_us. No value meets "≥ 1 warning
+  per trial and 0 misses", so the tuning STOPPED and rc3 keeps 3500 µs [ASSUMPTION].
+- **Cause:** SUPPORTED INFERENCE [UNVERIFIED]: both the rc3 worker and lka_steer run 10 ms absolute periods on CPU 1 at FIFO
+  60. Their relative phase is fixed by start time, so the overlap of rc3's busy window with lka's release, and with it
+  the warning, depends on that phase.
+- **Impact:** the rc3 scenario (a degraded but not failing candidate) has no tuned, reproducible default.
+- **Options (none applied):** (a) give the rc3 worker a controlled phase relative to lka's release (an agent option and
+  an image rebuild, then a new ladder; the frozen warn_us stays); (b) judge the criterion on pooled warnings per value
+  instead of per trial (a criterion change); (c) more trials per value (accepts phase randomness); (d) drop rc3 and
+  demonstrate degradation with rc2 only.
+- **Recommendation [ASSUMPTION]:** (a); (b) and (c) change or weaken the rule.
+- **Status:** OPEN (user decision needed).

@@ -1,0 +1,22 @@
+# green run 2026-12-06T04:44:27+05:30
+$ python3 tests/scripts/test_rc3_choose.py
+ok   smallest_qualifying
+ok   table_all_values_sorted
+ok   one_trial_without_warning_disqualifies
+ok   a_miss_disqualifies
+ok   larger_value_with_miss_does_not_block_smaller
+ok   none_qualifies
+ok   too_few_trials_disqualify
+ok   non_ladder_groups_ignored
+ok   warn_mismatch_refused
+ok   no_ladder_refused
+ok   confirm_ok
+ok   confirm_fails_on_miss
+ok   confirm_fails_on_no_warning
+ok   confirm_needs_2
+ok   cli_choose
+ok   cli_none_exit4
+ok   cli_confirm_ok
+ok   cli_warn_mismatch_exit2
+tests/scripts/test_rc3_choose.py: 18 checks, 0 failed
+exit=0

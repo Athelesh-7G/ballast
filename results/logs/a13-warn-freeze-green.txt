@@ -1,0 +1,22 @@
+# green run 2026-12-06T04:43:43+05:30
+$ python3 tests/scripts/test_warn_freeze.py
+ok   max_dominates_exact_float_trap
+ok   p999_dominates
+ok   round_up_next_100
+ok   exact_multiple_kept
+ok   max_rounding
+ok   at_limit_5000_stops
+ok   just_below_ok
+ok   censored_max_stops
+ok   none_p999_error
+ok   negative_error
+ok   bool_error
+ok   from_report_c0_only
+ok   p999_missing_refused
+ok   no_c0_refused
+ok   cli_writes_md
+ok   cli_refuses_overwrite_exit3
+ok   cli_limit_exit4_no_file
+ok   cli_bad_json_exit2
+tests/scripts/test_warn_freeze.py: 18 checks, 0 failed
+exit=0

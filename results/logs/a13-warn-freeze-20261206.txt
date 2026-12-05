@@ -1,0 +1,12 @@
+# D-6 warn_us freeze 2026-12-06T04:58:09+05:30 (before any rc3 ladder trial). --warn-us 3000 in the input summary only labels warnings; p99.9 and max do not depend on it.
+$ scripts/summarize.py --warn-us 3000 --out-json results/qnx/a13-d6-inputs.json results/raw/a12val-b0-s1-20261206T043050 results/raw/a13-b1-s20261206-20261206T044239
+| C0 | 3 | 0 / 18000 | 0 / 18000 | 1326 | 1837 | 1876 | 1952 | 2763 | 18000 | 0 |
+| C0 | 18000 | 1326 | 1837 | 1876 | 1952 | 2763 |
+| C0 | 0 / 3600 | 0 / 3600 | 1331 | 1457 | 2036 | 3600 |
+summarize exit=0
+$ scripts/a13-warn-freeze.py results/qnx/a13-d6-inputs.json --out-md results/qnx/a13-warn-us.md --source "scripts/summarize.py --warn-us 3000 --out-json results/qnx/a13-d6-inputs.json results/raw/a12val-b0-s1-20261206T043050 results/raw/a13-b1-s20261206-20261206T044239"
+inputs: group C0 trials 3 pooled n 18000 p99.9 1952 max 2763
+warn_us=3100
+freeze exit=0
+$ sha256sum results/qnx/a13-warn-us.md
+756d279aa00089eaf74b78151272a50f8dc23df567cd5ad2de1c86fe0ecf1915  results/qnx/a13-warn-us.md
