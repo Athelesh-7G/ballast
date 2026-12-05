@@ -65,7 +65,10 @@ check("variant_y_same_path_and_env", "/data/ballast-cand/telematics=/data/ballas
 check("a11_names", C.container_name("140", "0x8", data_variant="X") == "ballast-a11-ta140-m8-dX" and C.container_name("150rc4", "0x8") == "ballast-a11-ta150rc4-m8")
 check("a11_rc4_rc5_no_data_no_worker", not any("/data" in e or "worker" in e for e in C.render_args("150rc4", "0x8", "POD", 18080) + C.render_args("150rc5", "0x8", "POD", 18080)))
 check("a11_refuses_data_variant_for_rc4", raises(lambda: C.render_args("150rc4", "0x8", "POD", 18080, data_variant="X")))
-check("a11_refuses_bad_data_variant", raises(lambda: C.render_args("140", "0x8", "POD", 18080, data_variant="Z")))
+check("a11_refuses_bad_data_variant", raises(lambda: C.render_args("140", "0x8", "POD", 18080, data_variant="Q")))  # A13: Z became a real variant (D-3)
+z = C.render_args("140", "0x8", "POD", 18080, data_variant="Z")
+check("a13_variant_z_shmem_same_path_and_env", "/dev/shmem/telematics=/dev/shmem/telematics" in z and "TA_DATA_BASE=/dev/shmem" in z and "/dev/socket=/dev/socket" in z
+      and C.render_args("200", "0x8", "POD", 18080, data_variant="Z").count("TA_DATA_BASE=/dev/shmem") == 1)
 check("a11_refuses_both_mount_kinds", raises(lambda: C.render_args("140", "0x8", "POD", 18080, data_mount=True, data_variant="X")))
 check("a11_mask_only_0x8", raises(lambda: C.render_args("200", "0x2", "POD", 18080)))
 r = subprocess.run([sys.executable, os.path.join(HERE, "../../scripts/lib/candidate-configs.py"), "--data-variant", "Y", "--args", "200", "0x8", "POD"], capture_output=True, text=True)

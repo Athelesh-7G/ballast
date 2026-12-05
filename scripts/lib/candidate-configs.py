@@ -10,7 +10,7 @@ Variants: 140, 150 (no worker; mask 0x8 = CPU 3, plan §5.2 default home of non-
 placement). cpu_affinity is a hex mask STRING (A7, plan §5.2). Always run_as_user 10:10 (non-root candidates).
 Networking per the A7 recipe (P-A7-1): config.command + config.args, PATH/LD_LIBRARY_PATH envs, /dev/socket mount.
 Worker settings are passed explicitly: rc2 busy 6000 us (plan §316, user decision), rc3 3500 us [ASSUMPTION].
-A11: 150rc4, 150rc5, 200 (0x8 only; rendered with --args); --data-variant X|Y adds the P-A9-1 retest mount."""
+A11: 150rc4, 150rc5, 200 (0x8 only; rendered with --args); --data-variant X|Y|Z adds the P-A9-1 retest mount (Z: A13, /dev/shmem)."""
 import argparse, json, os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,7 +34,10 @@ DATA_VARIANTS = ("140", "150")
 # path under /data/ballast-cand on both sides with TA_DATA_BASE set through config.envs. Root prepares the host
 # directory (mkdir -p, chown 10:10) before the first container.
 A11_DATA = {"X": {"mount": ("/data/telematics", "/data/telematics"), "env": None},
-            "Y": {"mount": ("/data/ballast-cand/telematics", "/data/ballast-cand/telematics"), "env": "TA_DATA_BASE=/data/ballast-cand"}}
+            "Y": {"mount": ("/data/ballast-cand/telematics", "/data/ballast-cand/telematics"), "env": "TA_DATA_BASE=/data/ballast-cand"},
+            # A13 Task 5 (PROMPT 20 D-3, variant Z): RAM-backed /dev/shmem/telematics, same path inside and outside (host
+            # directory created and chowned 10:10 by root); scenario 13 needs rollback integrity, not reboot durability
+            "Z": {"mount": ("/dev/shmem/telematics", "/dev/shmem/telematics"), "env": "TA_DATA_BASE=/dev/shmem"}}
 A11_DATA_VARIANTS = ("140", "150", "200")
 
 

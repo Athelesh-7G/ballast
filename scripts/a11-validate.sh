@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # scripts/a11-validate.sh: A11 functional runs on the QNX target (Prompt 17 Tasks 4 and 5). Functional only: no timing
-# or interference claim. One container at a time; every object prefixed ballast-a11-, removed on every exit path.
+# or interference claim. A13 Task 5 (PROMPT 20 D-3) reuses it for variant Z (/dev/shmem/telematics, same path both sides). One container at a time; every object prefixed ballast-a11-, removed on every exit path.
 #   scripts/a11-validate.sh prepare X|Y        root: mkdir -p <hostdir>; chown 10:10 <hostdir>; list it (numeric)
 #   scripts/a11-validate.sh datadir X|Y        P-A9-1 retest, one pod, steps (a) 1.4.0 creates v1, (b) 1.5.0 on the
 #                                              same mount, (c) 1.4.0 again, (d) container remove + recreate 1.4.0
@@ -19,10 +19,10 @@ cd "${REPO}"
 T=scripts/target.sh
 source scripts/lib/a7ctr.sh
 A7_PREFIX="ballast-a11-"
-usage() { echo "usage: $0 prepare|datadir|mig|cleanup-data X|Y | rc4 | rc5" >&2; exit 2; }
+usage() { echo "usage: $0 prepare|datadir|mig|cleanup-data X|Y|Z | rc4 | rc5" >&2; exit 2; }
 MODE="${1:-}"; DV="${2:-}"
 case "${MODE}" in
-  prepare | datadir | mig | cleanup-data) [ "${DV}" = X ] || [ "${DV}" = Y ] || usage ;;
+  prepare | datadir | mig | cleanup-data) [ "${DV}" = X ] || [ "${DV}" = Y ] || [ "${DV}" = Z ] || usage ;;
   rc4 | rc5) [ $# -eq 1 ] || usage ;;
   *) usage ;;
 esac

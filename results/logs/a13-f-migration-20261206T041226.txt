@@ -1,0 +1,87 @@
+# A13 Task 5 fallback F + plan 13-A migration test 2026-12-06T04:12:26+05:30; git 579786f; snapshot sha256 fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46
+lock telematics-agent-140: sha256:8663c24699235d365311dcfce70684b821b70db7361e559a5e42e6e61bdf40a6 rootfs_extras workloads/telematics-agent/rootfs-extras/v140.txt
+lock telematics-agent-200: sha256:b9e58b87e544f08ff7e38773c3e48c55ce9183ab84c297e0710556b0fd0371f6 rootfs_extras workloads/telematics-agent/rootfs-extras/v200.txt
+CHECK PASS s1_start_140 exit 0 state Running
+s1 140 /health http 200: {"version": "1.4.0", "uid": 10, "cache": {"path": "/telematics/v1/cache.dat", "dir_created": 1, "dir_existed": 0, "file_created": 1, "file_existed": 0, "errno": 0, "error": "", "where": ""}}
+CHECK PASS s1_140_cache_created cache {'path': '/telematics/v1/cache.dat', 'dir_created': 1, 'dir_existed': 0, 'file_created': 1, 'file_existed': 0, 'errno': 0, 'error': '', 'where': ''}
+s1 140 rootfs /data/var/lib/containers/7d5162524be16bbbb7461f93e8e2c43532fd4291012d32261edbb228d7047f5b/bundle/rootfs/data/telematics:
+  /data/var/lib/containers/7d5162524be16bbbb7461f93e8e2c43532fd4291012d32261edbb228d7047f5b/bundle/rootfs/data/telematics:
+  total 8
+  drwxr-xr-x  2 10 10 4096 2026-12-05 22:42 v1
+  
+  /data/var/lib/containers/7d5162524be16bbbb7461f93e8e2c43532fd4291012d32261edbb228d7047f5b/bundle/rootfs/data/telematics/v1:
+  total 6
+  -rw-r--r--  1 10 10 2891 2026-12-05 22:42 cache.dat
+  SHA2-256(/data/var/lib/containers/7d5162524be16bbbb7461f93e8e2c43532fd4291012d32261edbb228d7047f5b/bundle/rootfs/data/telematics/v1/cache.dat)= fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46
+CHECK PASS s1_140_v1_equals_snapshot 1.4.0 v1 fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46 vs 2.0.0 snapshot fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46
+CHECK PASS s2_start_200 exit 0 state Running
+s2 200 /health http 200: {"version": "2.0.0", "uid": 10, "data": {"data_version": 2, "state": "migrated", "errno": 0, "where": "", "v2_bytes": 4025, "dir_fsync_errno": 0}}
+CHECK PASS s2_200_migrated data {'data_version': 2, 'state': 'migrated', 'errno': 0, 'where': '', 'v2_bytes': 4025, 'dir_fsync_errno': 0}
+s2 200 rootfs /data/var/lib/containers/ce6e5331cdf4e6db048f9ad6de9575fc3b6f5fd59aca809f3f3105e7eeb56a3d/bundle/rootfs/data/telematics:
+  /data/var/lib/containers/ce6e5331cdf4e6db048f9ad6de9575fc3b6f5fd59aca809f3f3105e7eeb56a3d/bundle/rootfs/data/telematics:
+  total 16
+  drwxr-xr-x  2 10 10 4096 1970-01-01 00:00 v1
+  drwxr-xr-x  2 10 10 4096 2026-12-05 22:42 v2
+  
+  /data/var/lib/containers/ce6e5331cdf4e6db048f9ad6de9575fc3b6f5fd59aca809f3f3105e7eeb56a3d/bundle/rootfs/data/telematics/v1:
+  total 6
+  -rw-r--r--  1 10 10 2891 1970-01-01 00:00 cache.dat
+  
+  /data/var/lib/containers/ce6e5331cdf4e6db048f9ad6de9575fc3b6f5fd59aca809f3f3105e7eeb56a3d/bundle/rootfs/data/telematics/v2:
+  total 8
+  -rw-r--r--  1 10 10 4025 2026-12-05 22:42 cache.dat
+  SHA2-256(/data/var/lib/containers/ce6e5331cdf4e6db048f9ad6de9575fc3b6f5fd59aca809f3f3105e7eeb56a3d/bundle/rootfs/data/telematics/v1/cache.dat)= fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46
+  SHA2-256(/data/var/lib/containers/ce6e5331cdf4e6db048f9ad6de9575fc3b6f5fd59aca809f3f3105e7eeb56a3d/bundle/rootfs/data/telematics/v2/cache.dat)= 5670892eb6f1a347d2473b5a96a92b075b361bf95482f23a95b1e7db9ed2bed0
+CHECK PASS s2_200_v1_unchanged v1 fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46
+CHECK PASS s2_200_v2_created v2 5670892eb6f1a347d2473b5a96a92b075b361bf95482f23a95b1e7db9ed2bed0
+CHECK PASS s2_140_still_running 
+s2 140 rootfs /data/var/lib/containers/7d5162524be16bbbb7461f93e8e2c43532fd4291012d32261edbb228d7047f5b/bundle/rootfs/data/telematics:
+  /data/var/lib/containers/7d5162524be16bbbb7461f93e8e2c43532fd4291012d32261edbb228d7047f5b/bundle/rootfs/data/telematics:
+  total 8
+  drwxr-xr-x  2 10 10 4096 2026-12-05 22:42 v1
+  
+  /data/var/lib/containers/7d5162524be16bbbb7461f93e8e2c43532fd4291012d32261edbb228d7047f5b/bundle/rootfs/data/telematics/v1:
+  total 6
+  -rw-r--r--  1 10 10 2891 2026-12-05 22:42 cache.dat
+  SHA2-256(/data/var/lib/containers/7d5162524be16bbbb7461f93e8e2c43532fd4291012d32261edbb228d7047f5b/bundle/rootfs/data/telematics/v1/cache.dat)= fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46
+CHECK PASS s2_140_own_v1_unchanged v1 fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46 v2 ''
+s3 stop 200 exit=0 state Exited
+CHECK PASS s3_start_200 exit 0 state Running
+s3 200 /health http 200: {"version": "2.0.0", "uid": 10, "data": {"data_version": 2, "state": "already_present", "errno": 0, "where": "", "v2_bytes": 4025, "dir_fsync_errno": 0}}
+CHECK PASS s3_200_already_present data {'data_version': 2, 'state': 'already_present', 'errno': 0, 'where': '', 'v2_bytes': 4025, 'dir_fsync_errno': 0}
+s3 200 rootfs /data/var/lib/containers/ce6e5331cdf4e6db048f9ad6de9575fc3b6f5fd59aca809f3f3105e7eeb56a3d/bundle/rootfs/data/telematics:
+  /data/var/lib/containers/ce6e5331cdf4e6db048f9ad6de9575fc3b6f5fd59aca809f3f3105e7eeb56a3d/bundle/rootfs/data/telematics:
+  total 16
+  drwxr-xr-x  2 10 10 4096 1970-01-01 00:00 v1
+  drwxr-xr-x  2 10 10 4096 2026-12-05 22:42 v2
+  
+  /data/var/lib/containers/ce6e5331cdf4e6db048f9ad6de9575fc3b6f5fd59aca809f3f3105e7eeb56a3d/bundle/rootfs/data/telematics/v1:
+  total 6
+  -rw-r--r--  1 10 10 2891 1970-01-01 00:00 cache.dat
+  
+  /data/var/lib/containers/ce6e5331cdf4e6db048f9ad6de9575fc3b6f5fd59aca809f3f3105e7eeb56a3d/bundle/rootfs/data/telematics/v2:
+  total 8
+  -rw-r--r--  1 10 10 4025 2026-12-05 22:42 cache.dat
+  SHA2-256(/data/var/lib/containers/ce6e5331cdf4e6db048f9ad6de9575fc3b6f5fd59aca809f3f3105e7eeb56a3d/bundle/rootfs/data/telematics/v1/cache.dat)= fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46
+  SHA2-256(/data/var/lib/containers/ce6e5331cdf4e6db048f9ad6de9575fc3b6f5fd59aca809f3f3105e7eeb56a3d/bundle/rootfs/data/telematics/v2/cache.dat)= 5670892eb6f1a347d2473b5a96a92b075b361bf95482f23a95b1e7db9ed2bed0
+CHECK PASS s3_200_v1_v2_unchanged v1 fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46 v2 5670892eb6f1a347d2473b5a96a92b075b361bf95482f23a95b1e7db9ed2bed0
+s4 stop 200 exit=0 state Exited
+s4 stop 140 exit=0 state Exited
+CHECK PASS s4_start_140 exit 0 state Running
+s4 140 /health http 200: {"version": "1.4.0", "uid": 10, "cache": {"path": "/telematics/v1/cache.dat", "dir_created": 0, "dir_existed": 1, "file_created": 0, "file_existed": 1, "errno": 0, "error": "", "where": ""}}
+CHECK PASS s4_140_own_data cache {'path': '/telematics/v1/cache.dat', 'dir_created': 0, 'dir_existed': 1, 'file_created': 0, 'file_existed': 1, 'errno': 0, 'error': '', 'where': ''}
+s4 140 rootfs /data/var/lib/containers/7d5162524be16bbbb7461f93e8e2c43532fd4291012d32261edbb228d7047f5b/bundle/rootfs/data/telematics:
+  /data/var/lib/containers/7d5162524be16bbbb7461f93e8e2c43532fd4291012d32261edbb228d7047f5b/bundle/rootfs/data/telematics:
+  total 8
+  drwxr-xr-x  2 10 10 4096 2026-12-05 22:42 v1
+  
+  /data/var/lib/containers/7d5162524be16bbbb7461f93e8e2c43532fd4291012d32261edbb228d7047f5b/bundle/rootfs/data/telematics/v1:
+  total 6
+  -rw-r--r--  1 10 10 2891 2026-12-05 22:42 cache.dat
+  SHA2-256(/data/var/lib/containers/7d5162524be16bbbb7461f93e8e2c43532fd4291012d32261edbb228d7047f5b/bundle/rootfs/data/telematics/v1/cache.dat)= fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46
+CHECK PASS s4_140_v1_unchanged v1 fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46 v2 ''
+s5 stop 140 exit=0 state Exited
+RESULT: fallback F migration test passed (A fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46, B 5670892eb6f1a347d2473b5a96a92b075b361bf95482f23a95b1e7db9ed2bed0)
+-- leftovers: none
+$ scripts/target.sh ssh root "find /data/var/lib/containers -maxdepth 1 -type d -name '7d5162524be1*' -o -maxdepth 1 -type d -name 'ce6e5331cdf4*'"   (after the test removed both containers)
+exit=0
