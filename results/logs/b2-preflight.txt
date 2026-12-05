@@ -1,0 +1,66 @@
+# B2 Task 0 preflight 2026-12-05T07:54:19Z (E-H host)
+## git status --short
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-preflight.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+## git log --oneline -6
+55538aa docs(B1): Step B status in the inventory: what B1 added, what remains for B2
+e7eec96 feat(B1): portable core (state machine, evidence, profiles, invariants) with tests
+d52a833 docs(B1): SPEC fixes D1-D6 found while deriving the core tests
+5b853e8 docs(B1): SPEC.md, SPEC_QUESTIONS.md and plan-row traceability before core code
+b5ca6fc docs(B1): A11 review decisions; builder prints repo-relative paths
+80ed608 feat(A11): rc4, rc5, tampered-tar tooling, telematics-agent 2.0.0 migration, manifests, P-A9-1 retest, vehicle-mode check
+## sha256
+798d17dc960436023e765e4b78540bbbbc8ddc8956ef0b75ce93f6b9b8a437e1  PROJECT_PLAN.md
+c0ab66033ca99adfcc9a913825100604d7c482a4c930a715fe4eaf24a5568edc  docs/PLAN_V13_3_TRACE.md
+e2d6fef4ba0c032c0b715c23eea73f7d735b8bf818e90f6184806e9b7744e3b5  docs/PLAN_V13_4_TRACE.md
+78ac0e9f86a3a17e2eb2f22bcf41707e150126fd2cc6074892ed80488be5710c  docs/PLAN_V13_5_TRACE.md
+e9fe12ef354bc0da0f670e4197bcc57d86cbb519383730188eb7b38350f76b6b  docs/PLAN_V13_8_TRACE.md
+## make verify-host (B1 targets) summary lines; exit 0
+tests/vehicle/test_params.c: 32 checks, 0 failed
+tests/vehicle/test_model.c: 50 checks, 0 failed
+tests/vehicle/test_shm.c: 71 checks, 0 failed
+tests/vehicle/test_gw.c: 113 checks, 0 failed
+tests/vehicle/test_lka_rec_mode.c: 44 checks, 0 failed
+tests/vehicle/test_tring.c: 67 checks, 0 failed
+tests/vehicle/test_mirror.c: 42 checks, 0 failed
+tests/vehicle/test_telemetry.c: 52 checks, 0 failed
+tests/vehicle/test_status.c: 25 checks, 0 failed
+verify-host: all host tests passed
+ok   T03_neg_mode_not_allowed_no_check_passed
+test_core_rows_a: 67 tests, 0 failed (520 checks, 0 failed)
+test_core_rows_b: 66 tests, 0 failed (873 checks, 0 failed)
+test_core_evidence: 25 tests, 0 failed (489 checks, 0 failed)
+test_core_rollback: 101 tests, 0 failed (1157 checks, 0 failed)
+test_core_misc: 44 tests, 0 failed (545 checks, 0 failed)
+test_core_golden: 4 tests, 0 failed (367 checks, 0 failed)
+test_core_invariants: 15 tests, 0 failed (449 checks, 0 failed)
+test-core: all core tests passed
+ok   T03_neg_mode_not_allowed_no_check_passed
+test_core_rows_a: 67 tests, 0 failed (520 checks, 0 failed)
+test_core_rows_b: 66 tests, 0 failed (873 checks, 0 failed)
+test_core_evidence: 25 tests, 0 failed (489 checks, 0 failed)
+test_core_rollback: 101 tests, 0 failed (1157 checks, 0 failed)
+test_core_misc: 44 tests, 0 failed (545 checks, 0 failed)
+test_core_golden: 4 tests, 0 failed (367 checks, 0 failed)
+test_core_invariants: 15 tests, 0 failed (449 checks, 0 failed)
+test-core-san: all core tests passed under ASan+UBSan
+tests/scripts/test-check-core-purity.sh: 34 checks, 0 failed
+OK: 7 sources, 2 headers: no forbidden include, type or call, no writable global or static
+tests/scripts/test_check_spec_trace.py: 14 checks, 0 failed
+OK: 24 plan §6.3 rows mapped, 66 T-rows with plan_ref, 13 invariants classified
+verify-host: vehicle tests, core tests (strict and sanitized), purity and SPEC/TRACE checks passed
+## tests/scripts/test-lock-diff.sh
+tests/scripts/test-lock-diff.sh: 8 checks, 0 failed

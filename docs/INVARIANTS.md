@@ -53,5 +53,14 @@ NOT_EVALUABLE reasons returned by the core:
 | `NO_WORLD` | BI-1, BI-11 without an observed world snapshot |
 | `NO_STEP` | a step invariant (BI-2, 3, 4, 5, 6, 8, 13) without the before/after states, event and output; BI-11 without the after state |
 | `BAD_ID` | an id outside 1…13 |
+| `POLICY_READINESS_ONLY` | BI-2 and BI-8 in a state with `policy_mode = readiness_only` (B2, decision D9; SPEC §13, Q-37): their predicates name the protected functions, which that policy does not consult. Never PASS, never skipped |
 
 Hence one snapshot gives at most 9 PASS (with an observed world) or 7 PASS (without), and `complete = 0`, `verified = 0` in B1.
+
+## B2 additions (E-H)
+
+- **D9 (`policy_mode`):** under `readiness_only` BI-2 and BI-8 return NOT_EVALUABLE with reason `POLICY_READINESS_ONLY` (table above). The other invariants are evaluated as under `full`.
+- **D8 (`vehicle_mode` member):** for a restricted manifest BI-2 and BI-8 include the `vehicle_mode` member of P (SPEC §10, §13).
+- **D7:** no recovery function is declared, so BI-7 stays SPECIFIED-LATER.
+- **BI-9 (EXTERNAL):** the B2 journal codec and reader (`docs/JOURNAL_FORMAT.md`, rules J-n) check append-only order, monotonic sequence and the CRC chain on journal bytes, on the host. This is evidence for the codec, not for the `/data` journal on QNX (step D).
+- **BI-1, BI-11:** the B2 simulator provides an observed world (`docs/SIM_SPEC.md`), so these are evaluable in simulator runs. In the core's own tests without a world they stay NOT_EVALUABLE (`NO_WORLD`).

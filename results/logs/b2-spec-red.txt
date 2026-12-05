@@ -1,0 +1,26 @@
+# B2 Task 1 RED state (SPEC commit, before any B2 test or code). E-H host.
+# scripts/check-spec-trace.py (structure check, unchanged in Task 1):
+OK: 24 plan §6.3 rows mapped, 80 T-rows with plan_ref, 13 invariants classified
+# SPEC T-rows: 80 (T-01 .. T-80)
+# rows of 'B2 core tests' whose named tests do not exist in core/tests/*.c: 15
+no test yet: T-36: T36_pos_invalid_mode_changed_seq_rolls_back, T36_neg_invalid_mode_same_seq_confirms
+no test yet: T-67: T67_pos_unknown_event_type_noted, T67_neg_known_event_types_not_unexpected
+no test yet: T-68: T68_pos_null_arguments_e_arg, T68_neg_valid_arguments_ok
+no test yet: T-69: T69_pos_validate_mode_timeout_rolls_back, T69_neg_one_us_before_mode_timeout
+no test yet: T-70: T70_pos_watch_mode_timeout_rolls_back, T70_neg_unrestricted_watch_no_mode_timeout
+no test yet: T-71: T71_pos_validate_stale_mode_holds_unknown, T71_neg_mode_one_us_before_stale_no_hold
+no test yet: T-72: T72_pos_watch_stale_mode_blocks_commit, T72_neg_watch_fresh_mode_commits
+no test yet: T-73: T73_pos_check_stale_mode_holds_unavailable, T73_pos_start_stale_mode_holds, T73_pos_promote_stale_mode_holds, T73_neg_check_fresh_mode_passes
+no test yet: T-74: T74_pos_unrestricted_stale_mode_ignored, T74_neg_restricted_stale_mode_holds
+no test yet: T-75: T75_pos_bad_policy_or_mode_age_refused, T75_neg_valid_policy_values_accepted
+no test yet: T-76: T76_pos_mode_age_not_below_timeouts_invalid, T76_neg_unrestricted_any_mode_age_valid
+no test yet: T-77: T77_pos_readiness_only_promotes_despite_fn_fail, T77_neg_full_same_inputs_rolls_back
+no test yet: T-78: T78_pos_readiness_only_commits_despite_fn_unknown, T78_neg_full_same_inputs_rolls_back
+no test yet: T-79: T79_pos_readiness_only_alive_fail_rolls_back, T79_pos_readiness_only_crash_rolls_back, T79_pos_readiness_only_readiness_timeout, T79_pos_readiness_only_journal_failed, T79_pos_readiness_only_mode_precondition, T79_neg_readiness_only_alive_pass_no_rollback
+no test yet: T-80: T80_pos_init_line_names_readiness_only, T80_neg_full_init_line_unchanged
+HEAD ### 14.3 3aaf5599350d4cad4a92b3f5e75697dd6c3a43418f8415d5c73ab4d8f13f7335
+HEAD ### 14.4 93a54f52dc62e97cf865ae2d9d95aac18ab7d017d9f980ec40b51479677448f2
+HEAD ### 14.5 ab19b4d6dd8e1083286e42b529ddba5206bb22926764826d6dc444153d8c166e
+work ### 14.3 3aaf5599350d4cad4a92b3f5e75697dd6c3a43418f8415d5c73ab4d8f13f7335
+work ### 14.4 93a54f52dc62e97cf865ae2d9d95aac18ab7d017d9f980ec40b51479677448f2
+work ### 14.5 ab19b4d6dd8e1083286e42b529ddba5206bb22926764826d6dc444153d8c166e

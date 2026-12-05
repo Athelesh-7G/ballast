@@ -2,6 +2,8 @@
 
 Status: B1 (Prompt 18 rev 2 + rev 3 corrections), written **before** any `core/` source (plan §13 B: "`docs/SPEC.md` written before the code; it is the source for the reference model"). Plan: `PROJECT_PLAN.md` v13.9 (sha256 `798d17dc…`); accepted proposals in `docs/PLAN_CHANGE_PROPOSALS.md` override plan text until A16. Every number below is either cited to the plan (§x) or labelled `[ASSUMPTION]`. Open interpretation points are listed in `docs/SPEC_QUESTIONS.md` (Q-nn); the resolution applied there is normative here until the user decides otherwise. Keywords MUST / MUST NOT are normative.
 
+B2 (Prompt 19 rev 2) adds the user decisions D7 (behaviours B1 implemented without a SPEC row), D8 (vehicle-mode maximum age, replacing the Q-10 resolution) and D9 (`policy_mode`): §3.1, §3.3, §3.4, §3.6, §6 (T-36 text, T-39, the precondition rows, new rows T-67 … T-80), §7.2, §7.4, §9.2, §10, §11, §12.8, §13, §14. Under `policy_mode = full` every B1 row, golden trace (§14.3–§14.5) and Appendix A outcome is unchanged.
+
 This document is complete on its own: an independent implementation (the L3b Python reference model, plan §9 L3b) written from it alone must produce byte-identical decision traces (§14).
 
 ## 1. Purpose and purity contract
@@ -35,9 +37,11 @@ Every duration is converted to µs with 64-bit arithmetic (`s × 1000000`, `ms �
 | state | `IDLE, CHECK, IMPORT, STAGE, START, VALIDATE, PROMOTE, WATCH, COMMITTED, REJECTED, ROLLBACK, ROLLED_BACK, ATTENTION` (terminal: `COMMITTED, REJECTED, ROLLED_BACK, ATTENTION`) (plan §6.2) |
 | vehicle mode | `PARKED = 1`, `DRIVE = 2`; a mode set is a bit mask with bit `1 << mode` (PARKED = 2, DRIVE = 4, both = 6) (plan §3.4, §992) |
 | recheck stage mask | `START = 1`, `PROMOTE = 2` (plan §3.4 `precondition_recheck`) |
+| policy mode (D9) | `full = 0` (every rule of this SPEC), `readiness_only = 1` (the baseline of plan §10.4 and scenario 10, §10) |
 | backend | `NONE = 0` (proxy closed), `PREV = 1` (last-known-good), `CAND = 2` (candidate) |
 | evidence value | `PASS, FAIL, UNKNOWN` (plan §6.1) |
 | signal (canonical order, ids) | `candidate_ready = 0`, `candidate_alive = 1`, `candidate_priority = 2`, `route_confirmed = 3`, `fn = 4` (one per protected function, function ids `0 … nfn−1`) |
+| evidence member `vehicle_mode = 5` (D8) | the mode-freshness member of P and C (§10); it appears only as `what=vehicle_mode` in a HOLD or DECISION record. It is **not** a sample signal: an `SMP` with `sig = 5` is invalid (§9.3) and its `EV` line prints `sig=5` (§14.1) |
 | forward action kinds | `import, stage, start, route_switch, remove_previous` (plan §7.2 "Forward actions") |
 | rollback action kinds | `contain, route_restore, stop_graceful, stop_forced` (plan §4A.7, §6.4) |
 
@@ -61,7 +65,7 @@ Every duration is converted to µs with 64-bit arithmetic (`s × 1000000`, `ms �
 
 `update_id, version_from, version_to, running_version` (numeric ids; strings are the parser's concern), `allowed_modes` (mode mask), `cpu_affinity` (one CPU number; multi-CPU lists are refused by the A10 review decision, revision-list item 15), `priority_cap`, `recheck` (stage mask), `window_ms`, `precondition_timeout_s`, `hold_down_s`, `rollback_window_s`, `evidence_timeout_s`, `watch_evidence_timeout_s`, `probe_timeout_ms`, `readiness_timeout_s`.
 
-A manifest is **valid** iff: every field is in the §2 range; `allowed_modes` is a non-empty subset of mask 6; `recheck ⊆ 3`; `1 ≤ priority_cap ≤ 255`; `cpu_affinity` is in every profile's `allowed_cpu_mask`; `window_ms` equals every profile's `window_ms`; for every profile `max_age_ms < evidence_timeout_s × 1000`; `OTHER_MAX_AGE_MS < watch_evidence_timeout_s × 1000` and `< evidence_timeout_s × 1000`; `cfg.ready_max_age_ms < readiness_timeout_s × 1000`. (These relations make every UNKNOWN reach its timer, plan §4A.8 last paragraph.)
+A manifest is **valid** iff: every field is in the §2 range; `allowed_modes` is a non-empty subset of mask 6; `recheck ⊆ 3`; `1 ≤ priority_cap ≤ 255`; `cpu_affinity` is in every profile's `allowed_cpu_mask`; `window_ms` equals every profile's `window_ms`; for every profile `max_age_ms < evidence_timeout_s × 1000`; `OTHER_MAX_AGE_MS < watch_evidence_timeout_s × 1000` and `< evidence_timeout_s × 1000`; `cfg.ready_max_age_ms < readiness_timeout_s × 1000`; for a **restricted** manifest (`allowed_modes ≠ 6`, §3.6) also `cfg.mode_max_age_ms < evidence_timeout_s × 1000` and `< watch_evidence_timeout_s × 1000` (D8, T-76). (These relations make every UNKNOWN reach its timer, plan §4A.8 last paragraph.)
 
 `OTHER_MAX_AGE_MS = 1000` (plan §4A.8, "Other non-protected signals": `max_age_ms` 1000).
 
@@ -80,8 +84,10 @@ A protected function is **co-located** iff its `cpu = cpu_affinity` (plan §4A.8
 | `ready_max_age_ms` | `candidate_ready` staleness ("probe interval", plan §4A.8, Q-2) | `[ASSUMPTION]` |
 | `ignored_note_cap` | ignored-event NOTEs per transaction (§12.4) | `[ASSUMPTION]`, `1 … 1000000` |
 | `act_cap` | usable output capacity per step, `1 … ACT_CAP_MAX` (`ACT_CAP_MAX = 16` `[ASSUMPTION]`) | test parameter (§12.6) |
+| `mode_max_age_ms` | a vehicle-mode sample is stale at `now − mode_ts ≥ mode_max_age_ms` (D8; §3.6) | `[ASSUMPTION]` value; no default in the core logic, every configuration sets it |
+| `policy_mode` | `full` or `readiness_only` (D9; §10) | decision D9 |
 
-`core_init` refuses a configuration with any duration outside `1 … 1000000000` ms (`E_CONFIG`).
+`core_init` refuses a configuration with any duration outside `1 … 1000000000` ms, or a `policy_mode` other than 0 or 1 (`E_CONFIG`, T-75).
 
 ### 3.5 Evidence signal record (one per candidate signal and per protected function)
 
@@ -95,7 +101,9 @@ A protected function is **co-located** iff its `cpu = cpu_affinity` (plan §4A.8
 
 ### 3.6 Mode record
 
-`mode, mode_seq, mode_ts_us` of the latest mode sample (plan §992: mode with a sequence counter); `known = 0` until the first sample. A mode sample is newer iff `mode_seq > current mode_seq` (or none known).
+`mode, mode_seq, mode_ts_us` of the latest mode sample (plan §992: mode with a sequence counter); `known = 0` until the first sample. A mode sample is newer iff `mode_seq > current mode_seq` (or none known). The `CHECK` event and the `MODE` event set `mode_ts_us` from their `ts`; the post-switch re-read in a `route_switch` completion (§5.3) sets `mode_ts_us := now` (it was read at the completion).
+
+**Mode age (D8).** A manifest is **restricted** iff `allowed_modes ≠ 6` (it does not allow both PARKED and DRIVE). For a restricted manifest the mode is **stale** at `now` iff it is known and `now − mode_ts_us ≥ mode_max_age_ms × 1000` (inclusive, the same rule as every other sample, §9.1). For an unrestricted manifest the mode is never stale and its age is never consulted (D8(3), T-74). The mode is **usable** at `now`, written `U(now)`, iff it is known, its value is in `allowed_modes` and it is not stale. Where a row below holds or rolls back because `U(now)` is false, the HOLD reason is `mode_not_allowed` if the mode is unknown or its value is not in `allowed_modes`, else `mode_unavailable` (the value is allowed but stale).
 
 ### 3.7 Outstanding-action table
 
@@ -186,16 +194,16 @@ Notation: `F` = a forward state with an in-progress forward action (IMPORT, STAG
 |---|---|---|---|---|---|
 | T-01 | IDLE | `START`, manifest valid (§3.3) | `J DECISION update_request` | CHECK | §6.3 P63-01 "IDLE, `start(manifest)` parses → CHECK; journal update request (update_id, version from → to)" |
 | T-02 | IDLE | `START`, manifest invalid | `J NOTE invalid_manifest ref=0` | IDLE | §6.3 P63-01 (the converse "does not parse" has no row; Q-20) |
-| T-03 | CHECK (awaiting results) | `CHECK`, all three ok, latest mode ∈ `allowed_modes` | `J DECISION check_passed`, `J INTENT import` | IMPORT (INTENT_WAIT) | §6.3 P63-02 "target matches, running version = requires.running_version, SHA-256 matches, vehicle mode allowed → IMPORT; journal check results" |
+| T-03 | CHECK (awaiting results) | `CHECK`, all three ok, `U(now)` (§3.6; for an unrestricted manifest: latest mode ∈ `allowed_modes`) | `J DECISION check_passed`, `J INTENT import` | IMPORT (INTENT_WAIT) | §6.3 P63-02 "target matches, running version = requires.running_version, SHA-256 matches, vehicle mode allowed → IMPORT; journal check results" |
 | T-04 | CHECK (awaiting results) | `CHECK`, a check fails (first in order target, version, digest) | `J DECISION reject reason=<target_mismatch|running_version_mismatch|digest_mismatch>` | REJECTED | §6.3 P63-03 "any check fails → REJECTED (terminal); nothing staged; reason journaled" |
-| T-05 | CHECK (awaiting results) | `CHECK`, all three ok, latest mode ∉ `allowed_modes` | `J HOLD precondition what=- fn=- reason=mode_not_allowed`; `pre_hold_since := now` | CHECK (hold) | §6.3 P63-04 "vehicle mode not allowed → CHECK (wait); HOLD:precondition" |
-| T-06 | CHECK (hold) | `TICK`, not T-07, latest mode ∈ `allowed_modes` | `J DECISION check_passed`, `J INTENT import` | IMPORT (INTENT_WAIT) | §6.3 P63-04 with P63-02 (wait ends when the mode is allowed) |
+| T-05 | CHECK (awaiting results) | `CHECK`, all three ok, not `U(now)` | `J HOLD precondition what=- fn=- reason=<mode_not_allowed|mode_unavailable>` (§3.6); `pre_hold_since := now` | CHECK (hold) | §6.3 P63-04 "vehicle mode not allowed → CHECK (wait); HOLD:precondition" |
+| T-06 | CHECK (hold) | `TICK`, not T-07, `U(now)` | `J DECISION check_passed`, `J INTENT import` | IMPORT (INTENT_WAIT) | §6.3 P63-04 with P63-02 (wait ends when the mode is allowed) |
 | T-07 | CHECK (hold) | `TICK`, `now − pre_hold_since ≥ precondition_timeout_s` | `J DECISION reject reason=precondition_timeout` | REJECTED | §6.3 P63-04 "after `precondition_timeout_s`, REJECTED" |
 | T-08 | CHECK (awaiting results) | `TICK`, `now − t_check ≥ check_timeout_ms` (`t_check` = CHECK entry) | `J DECISION reject reason=check_timeout` | REJECTED | §6.3 P63-03 "any check fails" (results never arrive; Q-11) |
 | T-09 | CHECK | `JF` accepted (§12.5) | `J DECISION reject reason=journal_failed` | REJECTED | §6.3 P63-03; §7.2 write-ahead (nothing staged) |
 | T-10 | F (INTENT_WAIT) | `JD` with `rec ≥ intent rec`, and no precondition hold applies (T-11) | `EFF <kind>`; set the history flag; `route_switch`: `seq_pre := mode_seq`, re-subscribe `route_confirmed` (§9.2) | same (EFFECT_WAIT) | §7.2 forward steps 1–2 "INTENT before the side effect; perform the action" |
-| T-11 | START or PROMOTE (INTENT_WAIT) | `JD` covers the INTENT, the stage is in `recheck`, latest mode ∉ `allowed_modes` | `J HOLD precondition_changed what=- fn=- reason=mode_not_allowed`; `pre_hold_since := now` | same (PRE_HOLD) | §6.3 P63-08 "START, VALIDATE→PROMOTE boundary: mode outside → HOLD (previous version keeps serving); HOLD:precondition_changed" |
-| T-12 | START or PROMOTE (PRE_HOLD) | `TICK`, not T-13, latest mode ∈ `allowed_modes` | `J NOTE precondition_restored ref=0`, `EFF <kind>` (as T-10) | same (EFFECT_WAIT) | §6.3 P63-08 (restored within the timeout) |
+| T-11 | START or PROMOTE (INTENT_WAIT) | `JD` covers the INTENT, the stage is in `recheck`, not `U(now)` | `J HOLD precondition_changed what=- fn=- reason=<mode_not_allowed|mode_unavailable>` (§3.6); `pre_hold_since := now` | same (PRE_HOLD) | §6.3 P63-08 "START, VALIDATE→PROMOTE boundary: mode outside → HOLD (previous version keeps serving); HOLD:precondition_changed" |
+| T-12 | START or PROMOTE (PRE_HOLD) | `TICK`, not T-13, `U(now)` | `J NOTE precondition_restored ref=0`, `EFF <kind>` (as T-10) | same (EFFECT_WAIT) | §6.3 P63-08 (restored within the timeout) |
 | T-13 | START or PROMOTE (PRE_HOLD) | `TICK`, `now − pre_hold_since ≥ precondition_timeout_s` | → ROLLBACK(`precondition_timeout`) | ROLLBACK | §6.3 P63-08 "if not restored within `precondition_timeout_s`, ROLLBACK (candidate stopped, nothing promoted)" |
 | T-14 | IMPORT, STAGE, START, PROMOTE (EFFECT_WAIT) | `CMP` processed (§12.3) with result ok (§5.3) (PROMOTE: see T-34/T-36) | `J DONE <kind> result=ok`; awaited := this record | same (DONE_WAIT) | §7.2 forward steps 3–4 "observe the actual effect; DONE(action, result)" |
 | T-15 | IMPORT (DONE_WAIT) | `JD` covers the DONE | `J INTENT stage` | STAGE (INTENT_WAIT) | §6.3 P63-05 "IMPORT, imported → STAGE" |
@@ -213,16 +221,16 @@ Notation: `F` = a forward state with an in-progress forward action (IMPORT, STAG
 | T-27 | VALIDATE | `TICK`, no rollback, no `s ∈ P` UNKNOWN, `last_hold` set | `J NOTE hold_cleared ref=0`; `last_hold := none` | VALIDATE | §6.3 P63-12 (end of the hold) |
 | T-28 | VALIDATE | `TICK`, no rollback, all `s ∈ P` PASS, `hold_since = none` | `hold_since := now` | VALIDATE | §6.3 P63-16 "PASS continuously for `hold_down`"; §8 hold-down |
 | T-29 | VALIDATE | any event: before or after processing, some `s ∈ P` not PASS at `now` | `hold_since := none` | VALIDATE | §6.3 P63-16 "continuously"; §8 |
-| T-30 | VALIDATE | `TICK`, no rollback, all `s ∈ P` PASS, `now − hold_since ≥ hold_down_s`, (PROMOTE ∉ `recheck` or latest mode ∈ `allowed_modes`) | if a precondition hold was active: `J NOTE precondition_restored`; `J DECISION promote`, `J INTENT route_switch` | PROMOTE (INTENT_WAIT) | §6.3 P63-16 "candidate-relevant set and all protected functions PASS continuously for `hold_down` → PROMOTE; journal DECISION promote with numbers" |
-| T-31 | VALIDATE | as T-30 but PROMOTE ∈ `recheck`, mode ∉ `allowed_modes`, no precondition hold active | `J HOLD precondition_changed what=- fn=- reason=mode_not_allowed`; `pre_hold_since := now` | VALIDATE | §6.3 P63-08 (VALIDATE→PROMOTE boundary) |
-| T-32 | VALIDATE | `TICK`, precondition hold active, mode ∈ `allowed_modes`, promote condition (T-30) not met | `J NOTE precondition_restored ref=0`; hold cleared | VALIDATE | §6.3 P63-08 (restored) |
+| T-30 | VALIDATE | `TICK`, no rollback, all `s ∈ P` PASS, `now − hold_since ≥ hold_down_s`, (PROMOTE ∉ `recheck` or `U(now)`) | if a precondition hold was active: `J NOTE precondition_restored`; `J DECISION promote`, `J INTENT route_switch` | PROMOTE (INTENT_WAIT) | §6.3 P63-16 "candidate-relevant set and all protected functions PASS continuously for `hold_down` → PROMOTE; journal DECISION promote with numbers" |
+| T-31 | VALIDATE | as T-30 but PROMOTE ∈ `recheck`, not `U(now)`, no precondition hold active | `J HOLD precondition_changed what=- fn=- reason=<mode_not_allowed|mode_unavailable>` (§3.6); `pre_hold_since := now` | VALIDATE | §6.3 P63-08 (VALIDATE→PROMOTE boundary) |
+| T-32 | VALIDATE | `TICK`, precondition hold active, `U(now)`, promote condition (T-30) not met | `J NOTE precondition_restored ref=0`; hold cleared | VALIDATE | §6.3 P63-08 (restored) |
 | T-33 | VALIDATE | `TICK`, precondition hold active, `now − pre_hold_since ≥ precondition_timeout_s` | → ROLLBACK(`precondition_timeout`) | ROLLBACK | §6.3 P63-08 "if not restored within `precondition_timeout_s`, ROLLBACK" |
 | T-34 | PROMOTE (EFFECT_WAIT) | `CMP route_switch` ok, and not T-36 | `J DONE route_switch result=ok`; awaited := this record | PROMOTE (DONE_WAIT) | §6.3 P63-09 "the switch is performed; the mode is re-read right after"; P63-18 "route confirmed" |
 | T-35 | PROMOTE (DONE_WAIT) | `JD` covers the DONE | `REPORT promotion_successful rec=<DONE>`; `t_watch := now`, `cpass_since := none` | WATCH | §6.3 P63-18 "PROMOTE, route confirmed → WATCH; journal DONE route; only now is promotion successful" |
-| T-36 | PROMOTE (EFFECT_WAIT) | `CMP route_switch` ok, completion `mode_seq ≠ seq_pre` and completion `mode ∉ allowed_modes` | `J DONE route_switch result=ok`, → ROLLBACK(`mode_changed_at_switch`) (route restore emitted: the switch was attempted) | ROLLBACK | §6.3 P63-09 "if the sequence counter changed and the new mode is not allowed, the route is switched straight back to last-known-good and the transaction rolls back" |
+| T-36 | PROMOTE (EFFECT_WAIT) | `CMP route_switch` ok, completion `mode_seq ≠ seq_pre` and completion `mode ∉ allowed_modes` (a mode value other than 1 or 2 is not in `allowed_modes`: fail closed, D7; such a value does not update the mode record, §9.3) | `J DONE route_switch result=ok`, → ROLLBACK(`mode_changed_at_switch`) (route restore emitted: the switch was attempted) | ROLLBACK | §6.3 P63-09 "if the sequence counter changed and the new mode is not allowed, the route is switched straight back to last-known-good and the transaction rolls back" |
 | T-37 | PROMOTE (EFFECT_WAIT) | `CMP route_switch` failed (error or mismatch) | `J DONE route_switch result=failed cause=<c>`, `J HOLD route_switch_failed what=- fn=- reason=<c>`, → ROLLBACK(`route_switch_failed`) | ROLLBACK | §6.3 P63-19 "route switch fails → HOLD then ROLLBACK; do not journal promotion as successful" |
 | T-38 | PROMOTE (EFFECT_WAIT) | `TICK`, `now ≥` switch deadline | resolve as timeout; `J DONE route_switch result=timeout cause=timeout`, `J HOLD route_switch_failed what=- fn=- reason=timeout`, → ROLLBACK(`action_timeout`, `what=route_switch`) | ROLLBACK | §6.3 P63-19; P63-06 (timeout) |
-| T-39 | PROMOTE (any phase) | `TICK`, a VALIDATE rollback cause T-21…T-25 holds | → ROLLBACK(same reason) | ROLLBACK | §6.3 P63-11, P63-13, P63-14, P63-15, P63-17 applied in PROMOTE (no PROMOTE evidence row; Q-8) |
+| T-39 | PROMOTE (any phase) | `TICK`, a VALIDATE rollback cause T-21…T-25 or T-69 holds (each as that row applies under the `policy_mode`, T-77) | → ROLLBACK(same reason) | ROLLBACK | §6.3 P63-11, P63-13, P63-14, P63-15, P63-17 applied in PROMOTE (no PROMOTE evidence row; Q-8) |
 | T-40 | PROMOTE (DONE_WAIT) | `TICK`, latest mode ∉ `allowed_modes` | → ROLLBACK(`mode_left_allowed`) | ROLLBACK | §6.3 P63-10 (the candidate is already serving; Q-8) |
 | T-41 | WATCH | `TICK`, some `s ∈ C` with `st(s) = FAIL` | → ROLLBACK(`evidence_fail`) | ROLLBACK | §6.3 P63-20 "WATCH, FAIL → ROLLBACK; restore retained previous version" |
 | T-42 | WATCH | `TICK`, a co-located function with `el ≥ unknown_reaction_ms` | → ROLLBACK(`protected_evidence_unknown`) | ROLLBACK | §6.3 P63-20 "or co-located protected evidence past `unknown_reaction_ms`"; P63-13 |
@@ -250,6 +258,20 @@ Notation: `F` = a forward state with an in-progress forward action (IMPORT, STAG
 | T-64 | any non-terminal | first `CUNAV` | `J NOTE containment_unavailable ref=0`; `containment_unavailable := 1` | same | §4A.7 "if containment is not available, step (1) is skipped"; rev 3 R2 |
 | T-65 | ROLLBACK or terminal | `JF` accepted | `J NOTE journal_failed ref=<rec>`; `journal_broken := 1` (no state change; act-first rollback continues) | same | §7.2 act-first; prompt S4 |
 | T-66 | any | the step would exceed `act_cap`, `TRANS_MAX` or `ACTION_MAX` | none: the step returns `E_CAPACITY` and the state is unchanged | same | prompt S3/S6 ("exceeding it fails closed") |
+| T-67 | any | an event whose `type` is outside `1 … 9` (§4: `START` … `CUNAV`) | ignored-event `J NOTE unexpected_event ref=0` (§12.4); the `EV` line prints `EV n now <type>` (§14.1) | same | decision D7 (Prompt 19 §2): B1 behaviour without a SPEC row, now specified |
+| T-68 | any | a NULL pointer argument to a public function (§12.8) | `core_init`, `core_step`: return `E_ARG`, write nothing, change nothing (the step is not counted); the other functions as listed in §12.8 | same | decision D7 |
+| T-69 | VALIDATE (PROMOTE through T-39) | `TICK`, restricted manifest (§3.6), `now − mode_ts ≥ evidence_timeout_s` | → ROLLBACK(`mode_unavailable`), `what=vehicle_mode` | ROLLBACK | decision D8(2): in VALIDATE a stale mode is UNKNOWN evidence, so the `evidence_timeout_s` rollback applies |
+| T-70 | WATCH | `TICK`, restricted manifest, `now − mode_ts ≥ watch_evidence_timeout_s` | → ROLLBACK(`mode_unavailable`), `what=vehicle_mode` | ROLLBACK | decision D8(2): in WATCH `watch_evidence_timeout_s` applies, reason `mode_unavailable` |
+| T-71 | VALIDATE | `TICK`, no rollback, restricted manifest, the mode stale (the `vehicle_mode` member of P is UNKNOWN, §10), the hold key differs from `last_hold` | `J HOLD unknown what=vehicle_mode fn=- reason=mode_unavailable` (this is T-26 for the `vehicle_mode` member; it is last in canonical order); `hold_since := none` (T-29) | VALIDATE | decision D8(2) (UNKNOWN evidence blocks promotion, plan §6.3 P63-12) |
+| T-72 | WATCH | any event, restricted manifest, the mode stale | `cpass_since := none` (T-29 for C; the `vehicle_mode` member of C is UNKNOWN) | WATCH | decision D8(2) |
+| T-73 | CHECK, START or PROMOTE at a precondition (T-05, T-11, T-31) | restricted manifest, the mode value allowed but stale | as T-05 / T-11 / T-31 with `reason=mode_unavailable` (the hold is then subject to the precondition timeout, T-07 / T-13 / T-33) | as those rows | decision D8(1): a stale mode counts as not allowed |
+| T-74 | CHECK … WATCH | unrestricted manifest (`allowed_modes = 6`) | the mode age is never consulted: no T-69 … T-73; `U(now)` = mode known and value allowed | as without D8 | decision D8(3) |
+| T-75 | INIT | `policy_mode ∉ {0, 1}` or `mode_max_age_ms` outside `1 … 1000000000` | `core_init` returns `E_CONFIG` (state not created) | — | decisions D8, D9 (§3.4) |
+| T-76 | IDLE | `START`, restricted manifest with `mode_max_age_ms ≥ evidence_timeout_s × 1000` or `≥ watch_evidence_timeout_s × 1000` | as T-02 (`NOTE invalid_manifest`) | IDLE | decision D8 with plan §4A.8 (every UNKNOWN reaches its timer; §3.3) |
+| T-77 | VALIDATE, PROMOTE | `policy_mode = readiness_only` | the promote set is `P_R` (§10): the protected functions and `candidate_priority` are not consulted, so T-22, T-23 and the function and priority cases of T-21, T-25, T-26, T-28 … T-30, T-39 do not apply; T-30 promotes when `P_R` is all PASS for `hold_down_s` | as T-30 | decision D9 ("readiness-only promotes"; plan §10.4, §15 scenario 10) |
+| T-78 | WATCH | `policy_mode = readiness_only` | the candidate-relevant set is `C_R` (§10): T-42 and T-45 do not apply, nor the function and priority cases of T-41, T-44, T-46 | as T-46 | decision D9 |
+| T-79 | IMPORT … WATCH | `policy_mode = readiness_only`, a rule that applies in both policies: T-18 (incl. `candidate_crash`), T-19, T-20, T-24, the `candidate_ready`, `candidate_alive` and `route_confirmed` cases of T-21, T-25, T-41, T-44, the mode rules T-11 … T-13, T-31 … T-33, T-36, T-40, T-43, T-69 … T-73, and the rollback rows T-49 … T-56 | exactly as under `full` | as those rows | decision D9 ("still apply in both policies") |
+| T-80 | INIT (trace) | `policy_mode = readiness_only` | the trace `INIT` line ends with ` policy=readiness_only`; under `full` it is unchanged (no `policy` token), so every B1 golden trace stays byte-identical (§14.1, Q-33) | — | decision D9 (self-describing trace) |
 
 ## 7. Evaluation order and tie-breaks (binding)
 
@@ -270,9 +292,9 @@ In every state, in this order; the first row that changes the state to ROLLBACK,
 3. state rules:
    - CHECK: T-08, then T-07, then T-06 (the timeout wins over a restored mode at the same instant);
    - START in PRE_HOLD: T-13, then T-12;
-   - VALIDATE: the rollback causes in the priority order of §7.4 (T-21 … T-25, T-33), then T-32, T-26/T-27, T-28, T-30/T-31;
+   - VALIDATE: the rollback causes in the priority order of §7.4 (T-21 … T-25, T-69, T-33), then T-32, T-26/T-27 (with T-71), T-28, T-30/T-31;
    - PROMOTE: every rollback cause that applies in its phase (T-39's VALIDATE causes; T-13 in PRE_HOLD; T-40 in DONE_WAIT) in the one priority order of §7.4; then, in PRE_HOLD only, T-12 (a rollback cause always wins over emitting the switch, BI-8);
-   - WATCH: T-41, T-42, T-43, T-44 (priority order), then T-45, then: if all `s ∈ C` are PASS and `cpass_since = none`, `cpass_since := now` (the WATCH counterpart of T-28, §10), then T-46;
+   - WATCH: T-41, T-42, T-43, T-44, T-70 (priority order), then T-45, then: if all `s ∈ C` are PASS and `cpass_since = none`, `cpass_since := now` (the WATCH counterpart of T-28, §10), then T-46;
 4. ROLLBACK: the terminal check T-55/T-56 (also run after every processed rollback completion);
 5. terminal states: T-58.
 
@@ -287,7 +309,7 @@ Record ids are assigned in output order. State changes are listed in the order t
 
 ### 7.4 Rollback-cause priority `[ASSUMPTION]` (Q-25)
 
-When several causes hold at the same instant, the DECISION records the first of: `journal_failed`, `journal_timeout`, `action_timeout`, `evidence_fail`, `protected_evidence_unknown`, `mode_left_allowed`, `offcpu_protected_unknown`, `readiness_timeout`, `evidence_unavailable`, `watch_evidence_unavailable`, `precondition_timeout`. Within one cause, the first signal in canonical order (§3.1) and, for functions, the lowest function id.
+When several causes hold at the same instant, the DECISION records the first of: `journal_failed`, `journal_timeout`, `action_timeout`, `evidence_fail`, `protected_evidence_unknown`, `mode_left_allowed`, `offcpu_protected_unknown`, `readiness_timeout`, `evidence_unavailable`, `watch_evidence_unavailable`, `mode_unavailable` (D8, Q-34), `precondition_timeout`. Within one cause, the first signal in canonical order (§3.1) and, for functions, the lowest function id. Under `policy_mode = readiness_only` a cause that T-77 / T-78 exclude never holds.
 
 ### 7.5 Canonical delivery order for events with the same `now` (prompt S3; Q-15)
 
@@ -386,6 +408,7 @@ Thresholds (inclusive `≥`), observed at the first TICK at or after the thresho
 | off-CPU function | `max_age_ms` | VALIDATE / PROMOTE: HOLD, then `evidence_timeout_s` ROLLBACK `offcpu_protected_unknown`; WATCH: NOTE only (T-45) |
 | `candidate_ready` | `ready_max_age_ms` | VALIDATE / PROMOTE: `readiness_timeout_s` ROLLBACK `readiness_timeout`; WATCH: `watch_evidence_timeout_s` ROLLBACK `watch_evidence_unavailable` (Q-2) |
 | `candidate_alive`, `candidate_priority`, `route_confirmed` | 1000 ms | VALIDATE / PROMOTE: `evidence_timeout_s` ROLLBACK `evidence_unavailable`; WATCH: `watch_evidence_timeout_s` ROLLBACK `watch_evidence_unavailable` |
+| `vehicle_mode` (restricted manifest only, D8) | `mode_max_age_ms` (from `mode_ts`, §3.6) | VALIDATE / PROMOTE: `evidence_timeout_s` ROLLBACK `mode_unavailable` (T-69); WATCH: `watch_evidence_timeout_s` ROLLBACK `mode_unavailable` (T-70). The origin is `mode_ts` of the latest applied mode sample, even if it is older than the state's entry (the earlier origin fails closed sooner, Q-35) |
 
 ### 9.3 Sample processing (prompt S3)
 
@@ -401,11 +424,13 @@ In order: state ROLLBACK or terminal → ignored silently (counted in `ignored_e
 
 A PASS or FAIL value with `now − ts ≥ max_age` is stale (ignored `stale_sample`, `stale_seen := 1`). A PASS/FAIL that is fresh sets `has_fresh, last_fresh := ts, value, m1..m3` and clears `unk_obs, stale_seen`. An UNKNOWN value sets `unk_obs := 1, unk_reason`. `fn_heartbeat` and `fn_deadline` of plan §6.1 are both carried by the one window sample: its arrival is the heartbeat, its counts the deadline verdict (Q-28).
 
-**Mode samples** (after the ROLLBACK/terminal rule above): `ts > now` → `future_timestamp`; mode ∉ {1, 2} → `invalid_sample`; `mode_seq ≤` current → ignored `mode_stale`; otherwise the latest mode. The `CHECK` event's mode is applied the same way (without a NOTE if not newer). The completion of `route_switch` carries the post-switch re-read; it updates the mode record if newer. No mode staleness rule exists (Q-10).
+**Mode samples** (after the ROLLBACK/terminal rule above): `ts > now` → `future_timestamp`; mode ∉ {1, 2} → `invalid_sample`; `mode_seq ≤` current → ignored `mode_stale`; otherwise the latest mode. The `CHECK` event's mode is applied the same way (without a NOTE if not newer). The completion of `route_switch` carries the post-switch re-read; it updates the mode record if newer (with `mode_ts := now`, §3.6). The mode's age is judged by §3.6 (D8; the Q-10 resolution "no age limit" is rejected by D8).
 
 ## 10. Aggregation and evidence sets (plan §6.1, §4A.8)
 
-Aggregate of a set: any FAIL ⇒ FAIL; else any UNKNOWN ⇒ UNKNOWN; else PASS. **Promote set P** = `candidate_ready, candidate_alive, candidate_priority, route_confirmed` and **every** protected function. **Candidate-relevant set C** = the same four candidate signals and the **co-located** protected functions. PROMOTE requires P all PASS continuously for `hold_down_s` (T-28 … T-30); COMMITTED requires C all PASS continuously for `rollback_window_s` (T-46; "continuously", Q-21). Stated assumption (plan §4A.8): interference paths other than a shared CPU are not modelled.
+Aggregate of a set: any FAIL ⇒ FAIL; else any UNKNOWN ⇒ UNKNOWN; else PASS. **Promote set P** = `candidate_ready, candidate_alive, candidate_priority, route_confirmed` and **every** protected function. **Candidate-relevant set C** = the same four candidate signals and the **co-located** protected functions. For a **restricted** manifest (§3.6) P and C also contain the **`vehicle_mode` member** (D8): PASS iff the mode is known and not stale, else UNKNOWN with reason `mode_unavailable`; its value is judged only by the precondition and mode rules (T-05, T-11, T-31, T-36, T-40, T-43), so a fresh disallowed mode is PASS here (Q-35). It is last in canonical order.
+
+**Policy `readiness_only` (D9).** `P_R` = `candidate_ready, candidate_alive, route_confirmed` (and the `vehicle_mode` member for a restricted manifest); `C_R` = the same. The protected functions and `candidate_priority` are **not consulted** for any VALIDATE, PROMOTE or WATCH decision (their samples are still processed and recorded exactly as under `full`, and `DECISION promote` still lists the function windows, Q-38). `route_confirmed` stays in `P_R` and `C_R` (Q-36). Placement is not evidence in the core: the manifest check of `cpu_affinity` (§3.3) applies under both policies (Q-36). Wherever a row names P or C, under `readiness_only` it means `P_R` or `C_R`. PROMOTE requires P all PASS continuously for `hold_down_s` (T-28 … T-30); COMMITTED requires C all PASS continuously for `rollback_window_s` (T-46; "continuously", Q-21). Stated assumption (plan §4A.8): interference paths other than a shared CPU are not modelled.
 
 **Hold-down (§8 of the prompt):** `hold_since` is the time since which P has been all-PASS at every evaluation; any event at which some member of P is not PASS resets it (T-29), the first TICK with P all-PASS sets it (T-28). WATCH uses `cpass_since` with C the same way.
 
@@ -430,12 +455,13 @@ Aggregate of a set: any FAIL ⇒ FAIL; else any UNKNOWN ⇒ UNKNOWN; else PASS. 
 | `readiness_timeout` | T-24, T-39 |
 | `evidence_unavailable` | T-25, T-39 |
 | `watch_evidence_unavailable` | T-44 |
+| `mode_unavailable` (`what=vehicle_mode`) | T-69, T-70, T-39 (rollback); HOLD reason of T-05, T-11, T-31 with a stale mode (T-73) and of T-71 |
 | UNKNOWN reasons (in HOLD) | `awaiting_first_sample`, `never_published`, `missing_heartbeat`, `stale_sample`, `probe_timeout`, `not_ready`, `unavailable`, `incomplete`, `route_in_transition` |
-| HOLD reasons | `mode_not_allowed`, `error`, `mismatch`, `timeout` |
+| HOLD reasons | `mode_not_allowed`, `mode_unavailable`, `error`, `mismatch`, `timeout` |
 
 `precondition_changed` (prompt) is the HOLD name of T-11/T-31; its ROLLBACK reason is `precondition_timeout`, and the WATCH / post-switch case is `mode_left_allowed`.
 
-**DECISION rollback measured values** (`what fn m1 m2 m3`): `evidence_fail`: the signal (`fn` for a function), `m1..m3` as stored (§9.3); timer reasons: `what` = the signal, `m1 = el`, `m2` = the threshold in µs, `m3 = 0`; `action_timeout`, `*_failed`, `candidate_crash`: `what` = the action kind, `m1 = aid`; `journal_*`: `what=-`, `m1` = the record id; mode reasons: `what=-`, `m1 = mode`, `m2 = mode_seq`; `precondition_timeout`: `what=-`, `m1 = now − pre_hold_since`, `m2` = the timeout in µs. Unused values are 0.
+**DECISION rollback measured values** (`what fn m1 m2 m3`): `evidence_fail`: the signal (`fn` for a function), `m1..m3` as stored (§9.3); timer reasons: `what` = the signal (`vehicle_mode` for `mode_unavailable`, with `el = now − mode_ts`), `m1 = el`, `m2` = the threshold in µs, `m3 = 0`; `action_timeout`, `*_failed`, `candidate_crash`: `what` = the action kind, `m1 = aid`; `journal_*`: `what=-`, `m1` = the record id; mode reasons: `what=-`, `m1 = mode`, `m2 = mode_seq`; `precondition_timeout`: `what=-`, `m1 = now − pre_hold_since`, `m2` = the timeout in µs. Unused values are 0.
 
 ## 12. Asynchronous action semantics (S1), reporting (S4), capacity (S6)
 
@@ -483,20 +509,34 @@ NOTE `ref` values: completions `aid`; journal events `rec`; samples the signal i
 
 `act_cap ≤ ACT_CAP_MAX = 16`, `TRANS_MAX = 4`, `ACTION_MAX = 16`, `FN_MAX = 4` (all `[ASSUMPTION]`). The worst case of one step is 7 actions (PROMOTE switch failure: DONE, HOLD, DECISION, 3 effects; or terminal: DONE, NOTE, DECISION) and 2 state changes (X → ROLLBACK → ROLLED_BACK), so the limits are not reached by construction. A step that would exceed any of them returns `E_CAPACITY`, emits nothing and leaves the state unchanged (T-66); the supervisor must treat that as a fault (fail closed: recovery, step C/D). `core_init` returns `E_CONFIG` for an invalid configuration or profile set; `START` with an invalid manifest is T-02.
 
+### 12.8 Public functions with a NULL argument (D7, T-68)
+
+| Function | NULL argument | Result |
+|---|---|---|
+| `core_init` | `st`, `prof` or `cfg` | `E_ARG`; nothing written |
+| `core_step` | `st`, `ev` or `out` | `E_ARG`; nothing written, `step_count` unchanged |
+| `core_config_valid`, `core_profiles_valid`, `core_manifest_valid` | any pointer | 0 (invalid) |
+| `core_signal_status`, `core_set_status` | `st` | UNKNOWN (`reason`, if not NULL, `CORE_R_NONE`) |
+| `core_event_canon_cmp` | `a` or `b` | 0 |
+| `core_trace_step` | `t` or `ev` | nothing written; `out` NULL: only the `EV` line |
+| `core_invariant`, `core_invariants_all` | snapshot members | NOT_EVALUABLE with `NO_STEP` / `NO_WORLD` (§13) |
+
+The public header declares no recovery function (`core_recover` does not exist; D7): recovery is specified later (BI-7, §13; §15).
+
 ## 13. Invariants (plan §8; S5)
 
-The invariant API is three-valued: `PASS`, `FAIL`, `NOT_EVALUABLE`, with a reason. A summary over BI-1 … BI-13 returns separate counts `pass, fail, not_evaluable` and `complete = (not_evaluable == 0)`; "all invariants verified" is reported **only if** `fail == 0 and complete`. A NOT_EVALUABLE result is never counted as a pass. Inputs are the world snapshot of §3.11; a CORE-EXECUTABLE invariant whose required inputs are absent returns NOT_EVALUABLE.
+The invariant API is three-valued: `PASS`, `FAIL`, `NOT_EVALUABLE`, with a reason. An invariant whose predicate names the protected functions (BI-2, BI-8) is NOT_EVALUABLE with reason `POLICY_READINESS_ONLY` in a `readiness_only` state (D9): never PASS, never skipped. A summary over BI-1 … BI-13 returns separate counts `pass, fail, not_evaluable` and `complete = (not_evaluable == 0)`; "all invariants verified" is reported **only if** `fail == 0 and complete`. A NOT_EVALUABLE result is never counted as a pass. Inputs are the world snapshot of §3.11; a CORE-EXECUTABLE invariant whose required inputs are absent returns NOT_EVALUABLE.
 
 | BI | classification | predicate / where |
 |---|---|---|
 | BI-1 | CORE-EXECUTABLE | on the observed world: `authoritative[PREV] + authoritative[CAND] ≤ 1`; `= 1` unless `proxy_closed`; if `old_backend_open_connections > 0` then `drain_elapsed_us ≤ drain_limit_us`. NOT_EVALUABLE without an observed world |
-| BI-2 | CORE-EXECUTABLE | if the step output contains `DECISION promote`: every `s ∈ P` has status PASS at `now` in the state after the step (hence `age < max_age`, complete windows) and `now − promote_hold_since ≥ hold_down_s` |
+| BI-2 | CORE-EXECUTABLE | if the step output contains `DECISION promote`: every `s ∈ P` (with the `vehicle_mode` member for a restricted manifest, §10) has status PASS at `now` in the state after the step (hence `age < max_age`, complete windows) and `now − promote_hold_since ≥ hold_down_s`. Under `policy_mode = readiness_only`: NOT_EVALUABLE, reason `POLICY_READINESS_ONLY` (D9, Q-37) |
 | BI-3 | CORE-EXECUTABLE | for every signal subscribed before and after the step: status UNKNOWN before and PASS after (both at `now`) ⇒ the event is an `SMP` of that signal (and function) |
 | BI-4 | CORE-EXECUTABLE | if the output contains `EFF remove_previous`: the state is COMMITTED, the commit record exists and `durable_upto ≥` it |
 | BI-5 | CORE-EXECUTABLE | if the output contains `DONE route_switch result=ok`: the event is a processed `CMP route_switch` with `out=1, backend=CAND`; if it contains `REPORT promotion_successful`: `durable_upto ≥` that DONE |
 | BI-6 | CORE-EXECUTABLE | every `REPORT` in the output has `durable_upto ≥ rec` after the step and the journal is not broken |
-| BI-7 | SPECIFIED-LATER | recovery reconciliation and idempotence: interface only (`core_recover`, step C explorer with crash points CP-1…CP-18, step D/E on QNX); NOT_EVALUABLE in B1 |
-| BI-8 | CORE-EXECUTABLE | if the event is a failed or timed-out forward completion, an accepted `JF`, or a TICK that resolved a timeout, or if some `s ∈ P` is not PASS at `now` (VALIDATE before the step): the output contains no `DECISION promote` and no `DECISION commit`, and the state after is not a newly entered PROMOTE, WATCH or COMMITTED |
+| BI-7 | SPECIFIED-LATER | recovery reconciliation and idempotence: no recovery function is declared (D7, §12.8); step C explorer with crash points CP-1…CP-18, step D/E on QNX; NOT_EVALUABLE in the core |
+| BI-8 | CORE-EXECUTABLE | if the event is a failed or timed-out forward completion, an accepted `JF`, or a TICK that resolved a timeout, or if some `s ∈ P` is not PASS at `now` (VALIDATE before the step): the output contains no `DECISION promote` and no `DECISION commit`, and the state after is not a newly entered PROMOTE, WATCH or COMMITTED. Under `policy_mode = readiness_only`: NOT_EVALUABLE, reason `POLICY_READINESS_ONLY` (its P names the protected functions; D9, Q-37) |
 | BI-9 | EXTERNAL | journal bytes, sequence and CRC chain: B2 journal-record parser and fuzzing, step D journal adapter (the core's record ids are covered by core tests); NOT_EVALUABLE in the core |
 | BI-10 | EXTERNAL | architectural independence of the rollback path from the candidate, console and AI: step D supervisor structure, fault F-16, mutant M-09 (the core's act-first emission is covered by core tests); NOT_EVALUABLE in the core |
 | BI-11 | CORE-EXECUTABLE | on the observed world (rev 3 R6): if the state is ROLLED_BACK: `authoritative[PREV] = 1`, `authoritative[CAND] = 0` and `candidate_running = 0`; if ATTENTION: the terminal shortfall contains `route_not_restored` iff `authoritative[PREV] ≠ 1`, and `candidate_not_stopped` iff `candidate_running = 1`; otherwise PASS. NOT_EVALUABLE without an observed world |
@@ -507,7 +547,7 @@ The invariant API is three-valued: `PASS`, `FAIL`, `NOT_EVALUABLE`, with a reaso
 
 ### 14.1 Format
 
-ASCII, one line per item, each line ends with `\n`; tokens separated by one space; integers in decimal without leading zeros or sign; no wall-clock values, no addresses. For each step, in this order: one `EV` line, the `ST` lines (state changes in order), the `AC` lines (output order). `core_init` writes `EV 0 <now> INIT tx=<txid> nfn=<nfn>`. Step numbers start at 1 and count every delivered event, including ignored ones.
+ASCII, one line per item, each line ends with `\n`; tokens separated by one space; integers in decimal without leading zeros or sign; no wall-clock values, no addresses. For each step, in this order: one `EV` line, the `ST` lines (state changes in order), the `AC` lines (output order). `core_init` writes `EV 0 <now> INIT tx=<txid> nfn=<nfn>`, followed by ` policy=readiness_only` when `policy_mode = readiness_only` (T-80; under `full` no `policy` token is written, so an `INIT` line without it means `full`, Q-33). An event type outside `1 … 9` prints `EV n now <type>` (T-67). Step numbers start at 1 and count every delivered event, including ignored ones.
 
 | Line | Format |
 |---|---|
@@ -527,7 +567,7 @@ Value tokens: `-` for an absent signal, function or list; lists are comma-separa
 
 ### 14.2 Example configuration (test values, `[ASSUMPTION]`, not the plan's numbers where they differ)
 
-`core_config`: `journal_timeout_ms=100, check_timeout_ms=1000, import_timeout_ms=5000, stage_timeout_ms=5000, start_timeout_ms=5000, route_switch_timeout_ms=100, remove_timeout_ms=5000, contain_timeout_ms=50, route_restore_timeout_ms=100, stop_grace_ms=200, stop_forced_timeout_ms=50, ready_max_age_ms=1000, ignored_note_cap=16, act_cap=16`; `txid = 7`, `core_init` at `now = 0`.
+`core_config`: `journal_timeout_ms=100, check_timeout_ms=1000, import_timeout_ms=5000, stage_timeout_ms=5000, start_timeout_ms=5000, route_switch_timeout_ms=100, remove_timeout_ms=5000, contain_timeout_ms=50, route_restore_timeout_ms=100, stop_grace_ms=200, stop_forced_timeout_ms=50, ready_max_age_ms=1000, ignored_note_cap=16, act_cap=16, mode_max_age_ms=3000, policy_mode=full`; `txid = 7`, `core_init` at `now = 0`. (`mode_max_age_ms = 3000` is `[ASSUMPTION]`: three evidence windows of 1000 ms, by analogy with the plan §4A.8 stale limits of three periods. M1 and M2 allow both modes, so it does not change Examples 1–3.)
 
 Manifest M1: `update=42 from=140 to=150 running=140 modes=6 cpu=3 cap=60 recheck=3 window_ms=1000 pre_s=120 hold_s=1 rbw_s=1 ev_s=30 wev_s=5 probe_ms=2000 ready_s=30` (hold-down and rollback window shortened from the plan's 10 s and 60 s to keep the examples short). Manifest M2 = M1 with `cpu=1`.
 
@@ -681,9 +721,22 @@ AC 45 0 REPORT tx=7 what=attention rec=17
 
 Why: the restore completion observed the candidate still authoritative (mismatch ⇒ failed, rev 3 R3); the graceful stop observed the candidate still running, so exactly one forced stop followed; the terminal decision waited for every item.
 
+### 14.6 Example 4: Example 2 under `policy_mode = readiness_only` (first diverging step; D9)
+
+Same inputs as Example 2. The `INIT` line gains the policy token; steps 1–12 produce the same lines; step 13 holds instead of rolling back, because `P_R` does not consult the LKA window and `candidate_ready` (first in canonical order) has no sample yet:
+
+```
+EV 0 0 INIT tx=7 nfn=1 policy=readiness_only
+(steps 1 to 12 exactly as in Example 2)
+EV 13 20000 TICK
+AC 13 0 J rec=9 tx=7 type=HOLD name=unknown what=candidate_ready fn=- reason=awaiting_first_sample
+```
+
+Under `full` (Example 2) step 13 is `ST 13 VALIDATE ROLLBACK` with `reason=evidence_fail what=fn fn=0`. This is the plan §10.4 contrast at core level; the full scenario 10 traces are simulator golden traces (`docs/SIM_SPEC.md`).
+
 ## 15. Not in the core
 
-JSON parsing of manifests and `config/functions.json` (B2); journal bytes, sequence numbers, CRC chain and torn-tail handling (B2 parsers, step D adapter); recovery and reconciliation after a supervisor restart, CP-1…CP-18 (step C explorer, step D/E); all I/O: `qcmctl`, proxy messages, `SchedSet`, `kill()`, the candidate identity check, the rings and `/dev/shmem` (step D); the 5 ms tick source; timing measurement. These are "specified in B2, C or D".
+JSON parsing of manifests (B2, `docs/MANIFEST_FORMAT.md`) and of `config/functions.json`; journal bytes, sequence numbers, CRC chain and torn-tail handling (B2, `docs/JOURNAL_FORMAT.md`; step D adapter); recovery and reconciliation after a supervisor restart, CP-1…CP-18 (no recovery function is declared, D7; step C explorer, step D/E); the world model, event generation and fault injection of the simulator (B2, `docs/SIM_SPEC.md`); all I/O: `qcmctl`, proxy messages, `SchedSet`, `kill()`, the candidate identity check, the rings and `/dev/shmem` (step D); the 5 ms tick source; timing measurement. These are "specified in B2, C or D".
 
 ## Appendix A. Rollback outcome table (rev 3 R5)
 

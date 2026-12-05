@@ -1,0 +1,2 @@
+B2 progress (Prompt 19 rev 2); one line per task: task | what | result | commit
+T0 | preflight: tree has only the allowed items; B1 verify-host + lock-diff green | PASS (results/logs/b2-preflight.txt) | -

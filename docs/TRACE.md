@@ -220,3 +220,27 @@ Tests in `core/tests/`, built with `-std=c11 -Wall -Wextra -Wpedantic -Werror -W
 | Trace writer (SPEC §14.1; D3) | `tr_shortfall_text` | `tr_overflow_and_termination`, `tr_out_of_enumeration_values_decimal_d3`, `tr_unknown_event_type_unexpected` | E-H `results/logs/b1-tests-green.txt` |
 | Golden traces of SPEC §14.3–§14.5, byte for byte | `golden_example1_clean_rollout`, `golden_example2_validate_rollback_lka`, `golden_example3_watch_rollback_attention` | `golden_negative_changed_input_differs` | E-H `results/logs/b1-tests-green.txt` |
 | Invariant API (SPEC §13; PASS / FAIL / NOT_EVALUABLE, a stub never a pass, complete == 0 in B1) | `inv_classification_table`, `inv_examples_every_step_no_failure`, `inv_bi1_world`, `inv_bi2_promote`, `inv_bi3_unknown_to_pass`, `inv_bi4_remove_previous`, `inv_bi5_route_confirmation`, `inv_bi6_reports`, `inv_bi8_fail_closed`, `inv_bi11_world_terminal`, `inv_bi13_check_before_effect`, `inv_bi8_failed_and_timed_out_forward` | `inv_not_evaluable_in_core`, `inv_bad_id_and_missing_step`, `inv_summary_never_complete_in_b1` | E-H `results/logs/b1-tests-green.txt` |
+
+## B2 core tests (Prompt 19 Task 2: decisions D7, D8, D9; tests written from `docs/SPEC.md` before the code)
+
+Tests in `core/tests/test_core_b2.c` (and the purity-gate script test for the header rule), same flags as B1, run by `make verify-host`. Status at the SPEC commit: **planned, no test yet** (RED); `scripts/check-spec-trace.py` checks from Task 2 on that every SPEC T-row has a positive and a negative test listed here or in "B1 core tests" and that each named C test exists in `core/tests/`.
+
+| requirement | positive test | negative / boundary test | evidence |
+|---|---|---|---|
+| SPEC §6 T-36 (D7 text) | `T36_pos_invalid_mode_changed_seq_rolls_back` | `T36_neg_invalid_mode_same_seq_confirms` | E-H `results/logs/b2-tests-green.txt` |
+| SPEC §6 T-67 | `T67_pos_unknown_event_type_noted` | `T67_neg_known_event_types_not_unexpected` | E-H `results/logs/b2-tests-green.txt` |
+| SPEC §6 T-68 | `T68_pos_null_arguments_e_arg` | `T68_neg_valid_arguments_ok` | E-H `results/logs/b2-tests-green.txt` |
+| SPEC §6 T-69 | `T69_pos_validate_mode_timeout_rolls_back` | `T69_neg_one_us_before_mode_timeout` | E-H `results/logs/b2-tests-green.txt` |
+| SPEC §6 T-70 | `T70_pos_watch_mode_timeout_rolls_back` | `T70_neg_unrestricted_watch_no_mode_timeout` | E-H `results/logs/b2-tests-green.txt` |
+| SPEC §6 T-71 | `T71_pos_validate_stale_mode_holds_unknown` | `T71_neg_mode_one_us_before_stale_no_hold` | E-H `results/logs/b2-tests-green.txt` |
+| SPEC §6 T-72 | `T72_pos_watch_stale_mode_blocks_commit` | `T72_neg_watch_fresh_mode_commits` | E-H `results/logs/b2-tests-green.txt` |
+| SPEC §6 T-73 | `T73_pos_check_stale_mode_holds_unavailable`, `T73_pos_start_stale_mode_holds`, `T73_pos_promote_stale_mode_holds` | `T73_neg_check_fresh_mode_passes` | E-H `results/logs/b2-tests-green.txt` |
+| SPEC §6 T-74 | `T74_pos_unrestricted_stale_mode_ignored` | `T74_neg_restricted_stale_mode_holds` | E-H `results/logs/b2-tests-green.txt` |
+| SPEC §6 T-75 | `T75_pos_bad_policy_or_mode_age_refused` | `T75_neg_valid_policy_values_accepted` | E-H `results/logs/b2-tests-green.txt` |
+| SPEC §6 T-76 | `T76_pos_mode_age_not_below_timeouts_invalid` | `T76_neg_unrestricted_any_mode_age_valid` | E-H `results/logs/b2-tests-green.txt` |
+| SPEC §6 T-77 | `T77_pos_readiness_only_promotes_despite_fn_fail` | `T77_neg_full_same_inputs_rolls_back` | E-H `results/logs/b2-tests-green.txt` |
+| SPEC §6 T-78 | `T78_pos_readiness_only_commits_despite_fn_unknown` | `T78_neg_full_same_inputs_rolls_back` | E-H `results/logs/b2-tests-green.txt` |
+| SPEC §6 T-79 | `T79_pos_readiness_only_alive_fail_rolls_back`, `T79_pos_readiness_only_crash_rolls_back`, `T79_pos_readiness_only_readiness_timeout`, `T79_pos_readiness_only_journal_failed`, `T79_pos_readiness_only_mode_precondition` | `T79_neg_readiness_only_alive_pass_no_rollback` | E-H `results/logs/b2-tests-green.txt` |
+| SPEC §6 T-80 | `T80_pos_init_line_names_readiness_only` | `T80_neg_full_init_line_unchanged` | E-H `results/logs/b2-tests-green.txt` |
+| SPEC §13 BI-2, BI-8 under D9 | `inv_ro_bi2_bi8_not_evaluable` | `inv_full_bi2_bi8_evaluated` | E-H `results/logs/b2-tests-green.txt` |
+| SPEC §12.8 no `core_recover` (D7) | `test-check-core-purity.sh` `header_declares_no_recover` | `test-check-core-purity.sh` `fake_header_with_recover_refused` | E-H `results/logs/b2-tests-green.txt` |
