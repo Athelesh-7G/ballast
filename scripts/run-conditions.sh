@@ -1,0 +1,342 @@
+#!/usr/bin/env bash
+# scripts/run-conditions.sh: the plan 10.2 protocol, one block per call (A13 Task 6; P-A12-1: PILOT scale).
+#   scripts/run-conditions.sh --seed S --block K --trials-per-condition N --conditions LIST [--tele on|off]
+#                             [--tag TAG] [--plan-only]
+#   scripts/run-conditions.sh --thermal-idle [--tag TAG]     host thermal idle-delta check over one run length
+# Thermal gate (permanent, user decision 2026-12-06): before EVERY trial scripts/thermal-gate.py waits (poll, bounded)
+# until the host package temperature is <= config/a13.json thermal_gate.t_gate_c; a bound overrun ABORTS THE BLOCK
+# (exit 8) and prints the lowest temperature and the T_gate evidence. The throttle rule is unchanged. The gate result,
+# the package temperature before/after and the in-trial peak (sampled every sample_interval_s) go into trial.json.
+# LIST: comma-separated C0, C1, C2, C3, R0-cpu3, RC3-<busy_us> (rc3 ladder), each optionally suffixed :on or :off to
+# force the telemetry setting for that condition (default --tele, else config/a13.json "telemetry", the D-4 outcome).
+# R0-cpu1 is not a separate condition: it is C2 (rc2 on CPU 1), reused.
+# Block: pin-qemu.sh --verify must say TIMING-READY (the verify log path is stored in every trial.json) and the power
+# profile must be "performance", else REFUSED (exit 3); re-checked after the block (exit 6 if lost). Trial order:
+# conditions x N shuffled by Python random.Random("<seed>:<block>") (deterministic; printed before the first trial).
+# Per trial (fresh start every time): host idle/thermal snapshot (scripts/host-idle-snapshot.py) before and after;
+# the candidate container if any (rendered by scripts/lib/candidate-configs.py, prefix ballast-a13-, placement and
+# worker priority read back; C3: it runs c3_candidate_run_s, then a scripted `qcmctl container stop`, gone verified,
+# removed, and only then the harness starts); keep-hot spinners (FIFO 1, guest CPUs 1 2 3); the harness
+# (scripts/target/cond-trial.sh: plant, gw, lka, mirror_ctl, telemetry per setting) for duration_s (63 s = 6300
+# cycles: 200 warm-up + 6000 measured + tail); raw CSVs fetched with sha256 to results/raw/<block-run-id>/<trial>/;
+# trial.json with the environment snapshot (QEMU, kernel, SDP, CPU model, git SHA, thermal before/after, telemetry).
+# A trial is INVALID if a thermal_throttle counter increased (A8f rule), the temperature limit was reached, a process
+# exited non-zero, a placement self-check is not OK, an output is missing, keep-hot failed or the candidate was not
+# as declared; trial.json then says valid=false with the reason and the runner STOPS (exit 1) at that first failure.
+# Summaries: scripts/summarize.py --warn-us W results/raw/<block-run-id> ... Log: results/logs/<block-run-id>.txt.
+set -uo pipefail
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "${REPO}"
+T=scripts/target.sh
+TD=/tmp/ballast_a13
+CFG=config/a13.json
+IDLE_SNAP=scripts/host-idle-snapshot.py
+# shellcheck source=scripts/lib/keephot.sh
+source scripts/lib/keephot.sh
+# shellcheck source=scripts/lib/a7ctr.sh
+source scripts/lib/a7ctr.sh
+A7_PREFIX="ballast-a13-"
+cfg() { python3 -c "import json; v=json.load(open('${CFG}'))$1; print(' '.join(map(str, v)) if isinstance(v, list) else v)"; }
+usage() { echo "usage: $0 --seed S --block K --trials-per-condition N --conditions LIST [--tele on|off] [--tag TAG] [--plan-only] | --thermal-idle [--tag TAG]" >&2; exit 2; }
+tssh() { local s="$1"; shift; timeout "${s}" "${T}" ssh root "$@"; }
+
+SEED="" BLOCK="" NPER="" CONDS="" TELE_DEF="" TAG=a13 PLAN=0 IDLE=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --seed) SEED="${2:-}"; shift 2 ;;
+    --block) BLOCK="${2:-}"; shift 2 ;;
+    --trials-per-condition) NPER="${2:-}"; shift 2 ;;
+    --conditions) CONDS="${2:-}"; shift 2 ;;
+    --tele) TELE_DEF="${2:-}"; shift 2 ;;
+    --tag) TAG="${2:-}"; shift 2 ;;
+    --plan-only) PLAN=1; shift ;;
+    --thermal-idle) IDLE=1; shift ;;
+    *) usage ;;
+  esac
+done
+[[ "${TAG}" =~ ^[a-z0-9]{1,8}$ ]] || { echo "error: --tag must be [a-z0-9]{1,8}" >&2; exit 2; }
+DUR="$(cfg "['duration_s']")"
+HCPUS="$(cfg "['host']['snapshot_cpus']")"; TLIM="$(cfg "['host']['max_temp_c']")"
+
+if [ "${IDLE}" = 1 ]; then # thermal idle-delta check: no workload is started by this script; one run length
+  RUNID="${TAG}-idle-$(date +%Y%m%dT%H%M%S)"; RAW="results/raw/${RUNID}"; mkdir -p "${RAW}"
+  LOG="results/logs/${RUNID}.txt"; exec > >(tee -a "${LOG}") 2>&1
+  echo "# thermal idle-delta check ${RUNID} $(date -Iseconds): host snapshots ${DUR} s apart, no workload started (guest idle; QEMU running)"
+  python3 "${IDLE_SNAP}" --out "${RAW}/idle.jsonl" --label start --cpus "${HCPUS}" --max-temp-c "${TLIM}"; echo "start snapshot exit=$?"
+  sleep "${DUR}"
+  python3 "${IDLE_SNAP}" --out "${RAW}/idle.jsonl" --label end --cpus "${HCPUS}" --max-temp-c "${TLIM}"; echo "end snapshot exit=$?"
+  python3 "${IDLE_SNAP}" --throttle-check "${RAW}/idle.jsonl" --cpus "${HCPUS}"; rc=$?
+  echo "throttle-check exit=${rc} ($([ "${rc}" = 0 ] && echo 'no thermal_throttle counter increased' || echo 'a counter INCREASED'))"
+  python3 - "${RAW}/idle.jsonl" <<'PY'
+import json, sys
+a, b = [json.loads(l) for l in open(sys.argv[1])][-2:]
+for c in sorted(b["cpus"], key=int):
+    ta, tb = (a["cpus"].get(c) or {}).get("throttle"), b["cpus"][c].get("throttle")
+    if ta and tb:
+        print(f"cpu{c} core_throttle_count {ta['core_throttle_count']} -> {tb['core_throttle_count']}; package_throttle_count {ta['package_throttle_count']} -> {tb['package_throttle_count']}")
+print("package temperature (mC):", a.get("package_temp_mC"), "->", b.get("package_temp_mC"))
+PY
+  echo "raw ${RAW}; log ${LOG}"
+  exit "${rc}"
+fi
+
+[[ "${SEED}" =~ ^[0-9]{1,12}$ ]] && [[ "${BLOCK}" =~ ^[0-9]{1,3}$ ]] && [[ "${NPER}" =~ ^[1-9][0-9]?$ ]] && [ -n "${CONDS}" ] || usage
+[ -z "${TELE_DEF}" ] && TELE_DEF="$(cfg "['telemetry']")"
+[ "${TELE_DEF}" = on ] || [ "${TELE_DEF}" = off ] || { echo "error: telemetry must be on or off" >&2; exit 2; }
+IFS=, read -r -a CL <<< "${CONDS}"
+for c in "${CL[@]}"; do
+  [[ "${c}" =~ ^(C0|C1|C2|C3|R0-cpu3|RC3-[1-9][0-9]{2,4})(:on|:off)?$ ]] || { echo "error: bad condition '${c}' (R0-cpu1 = C2, reused)" >&2; exit 2; }
+done
+mapfile -t ORDER < <(python3 -c '
+import random, sys
+seed, block, n = sys.argv[1], sys.argv[2], int(sys.argv[3])
+L = [c for c in sys.argv[4].split(",") for _ in range(n)]
+random.Random(f"{seed}:{block}").shuffle(L)
+print("\n".join(L))' "${SEED}" "${BLOCK}" "${NPER}" "${CONDS}")
+echo "# order (seed ${SEED}, block ${BLOCK}, random.Random(\"${SEED}:${BLOCK}\").shuffle): ${ORDER[*]}"
+[ "${PLAN}" = 1 ] && exit 0
+
+STAMP="$(date +%Y%m%dT%H%M%S)"
+BRUN="${TAG}-b${BLOCK}-s${SEED}-${STAMP}"
+RAWB="results/raw/${BRUN}"; LOG="results/logs/${BRUN}.txt"
+mkdir -p "${RAWB}" results/logs
+exec > >(tee -a "${LOG}") 2>&1
+echo "# run-conditions ${BRUN} $(date -Iseconds): seed ${SEED} block ${BLOCK} trials/condition ${NPER} conditions ${CONDS} telemetry default ${TELE_DEF}"
+echo "# order: ${ORDER[*]}"
+RP="" CUR=""
+cleanup() {
+  local rc=$?
+  set +e
+  [ -n "${RP}" ] && kill -TERM "${RP}" 2> /dev/null
+  [ -n "${KH_PID:-}" ] && kh_stop "${CUR:-cleanup}" > /dev/null 2>&1
+  if [ "${#A7_CTRS[@]}" -gt 0 ] || [ "${#A7_PODS[@]}" -gt 0 ] || [ "${#A7_JSON[@]}" -gt 0 ]; then a7_cleanup; fi
+  echo "# exit ${rc}"
+  exit "${rc}"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+
+verify() { # prints "VERDICT LOGPATH"
+  local out v l
+  out="$(scripts/pin-qemu.sh --verify 2>&1 || true)"
+  v="$(printf '%s\n' "${out}" | sed -n 's/^VERDICT: //p' | tail -1)"
+  l="$(ls -t results/logs/pin-*-verify-*.txt 2> /dev/null | sed -n 1p)"
+  echo "${v%% *} ${l}"
+}
+read -r VB LB <<< "$(verify)"
+PROF="$(powerprofilesctl get 2> /dev/null || echo unknown)"
+echo "pin verify before the block: ${VB} (${LB}); power profile: ${PROF}"
+[ "${VB}" = TIMING-READY ] || { echo "REFUSED: not TIMING-READY (${LB}); run the bring-up block (pin-qemu.sh, pin-qemu.sh --verify)"; exit 3; }
+[ "${PROF}" = performance ] || { echo "REFUSED: power profile ${PROF}"; exit 3; }
+
+# builds, copies to the target (sha256), keep-hot install, clean state, candidate images present
+for b in build/a8 build/a10 build/a8e; do (cd "${b}" && sha256sum -c --quiet SHA256SUMS) || { echo "STOP: ${b} differs from SHA256SUMS"; exit 1; }; done
+tssh 60 "mkdir -p ${TD}" || { echo "STOP: target not reachable"; exit 1; }
+FILES="lka_steer actuator_gw vehicle_plant a8.params"
+for f in ${FILES}; do timeout 60 "${T}" put root "build/a8/${f}" "${TD}/${f}" > /dev/null || exit 1; done
+for f in mirror_ctl ballast_telemetry; do timeout 60 "${T}" put root "build/a10/${f}" "${TD}/${f}" > /dev/null || exit 1; done
+timeout 60 "${T}" put root scripts/target/cond-trial.sh "${TD}/cond-trial.sh" > /dev/null || exit 1
+tssh 30 "chmod 755 ${TD}/lka_steer ${TD}/actuator_gw ${TD}/vehicle_plant ${TD}/mirror_ctl ${TD}/ballast_telemetry" || exit 1
+ts="$(tssh 60 "cd ${TD} && openssl dgst -sha256 ${FILES} mirror_ctl ballast_telemetry cond-trial.sh")"
+for f in ${FILES}; do grep -q "$(sha256sum "build/a8/${f}" | cut -c1-64)" <<< "${ts}" || { echo "STOP: target copy of ${f} differs"; exit 1; }; done
+for f in mirror_ctl ballast_telemetry; do grep -q "$(sha256sum "build/a10/${f}" | cut -c1-64)" <<< "${ts}" || { echo "STOP: target copy of ${f} differs"; exit 1; }; done
+grep -q "$(sha256sum scripts/target/cond-trial.sh | cut -c1-64)" <<< "${ts}" || { echo "STOP: target copy of cond-trial.sh differs"; exit 1; }
+SPIN="$(kh_install build/a8e)" || { echo "STOP: keep-hot install failed"; exit 1; }
+echo "target copies verified (sha256); spinhot ${SPIN}"
+pre="$(tssh 60 "sh ${TD}/cond-trial.sh check; sh ${KH_TD}/keephot.sh check")"
+echo "${pre}"
+grep -q 'spinhot' <<< "$(tssh 30 "pidin -f an | grep spinhot | grep -v grep" || true)" && { echo "REFUSED: spinhot running"; exit 4; }
+[ "$(grep -c '^  none$' <<< "${pre}")" -ge 2 ] || { echo "REFUSED: target not clean (scripts/target/cond-trial.sh clean)"; exit 4; }
+[ -z "$(a7_leftovers)" ] || { echo "REFUSED: leftover ${A7_PREFIX} objects on the target"; exit 4; }
+need=""
+for c in "${ORDER[@]}"; do case "${c%%:*}" in C1) need+=" telematics-agent-150" ;; C2 | C3 | R0-cpu3) need+=" telematics-agent-150rc2" ;; RC3-*) need+=" telematics-agent-150rc3" ;; esac; done
+need="$(tr ' ' '\n' <<< "${need}" | sort -u | tr '\n' ' ')"
+if [ -n "${need// /}" ]; then
+  scripts/import-images.sh --verify-only ${need} > "${RAWB}/images-verify.txt" 2>&1 || { cat "${RAWB}/images-verify.txt"; echo "STOP: candidate images not present as locked (scripts/import-images.sh)"; exit 1; }
+  echo "candidate images verified on the target:${need}"
+fi
+
+# environment (per block; copied into every trial.json)
+QPID="$(cat qnx-vm/output/qemu.pid 2> /dev/null || echo 0)"
+ENVF="${RAWB}/environment.json"
+TENV="$(tssh 30 "sh ${TD}/cond-trial.sh env")"
+python3 - "${ENVF}" "${QPID}" "${LB}" "${VB}" "${PROF}" "${SPIN}" <<PY || { echo "STOP: environment snapshot failed"; exit 1; }
+import json, os, subprocess, sys
+out, qpid, lb, vb, prof, spin = sys.argv[1:]
+def sh(c):
+    try: return subprocess.run(c, shell=True, capture_output=True, text=True, timeout=20).stdout.strip()
+    except Exception as e: return f"error: {e}"
+cmd = open(f"/proc/{qpid}/cmdline").read().split("\0") if os.path.exists(f"/proc/{qpid}/cmdline") else []
+tenv = dict(l.split("=", 1) for l in """${TENV}""".splitlines() if "=" in l)
+env = {"qemu_version": sh(f"{cmd[0]} --version | head -1") if cmd else "unknown", "qemu_cmdline": " ".join(os.path.basename(x) if x.startswith("/") else x for x in cmd),
+       "qemu_pid": qpid, "qemu_affinity": sh(f"taskset -cp {qpid} 2>/dev/null | sed 's/.*: //'"),
+       "host_cpu_model": sh("grep -m1 'model name' /proc/cpuinfo | sed 's/.*: //'"), "host_kernel": sh("uname -r"),
+       "guest_kernel": tenv.get("uname"), "guest_boot_id": tenv.get("boot_id"),
+       "sdp": sh("qcc -V gcc_ntox86_64 --version 2>/dev/null | head -1") or open("build/a8/BUILDINFO").readline().strip(),
+       "build_a8_buildinfo": open("build/a8/BUILDINFO").read().strip().splitlines()[:2] if os.path.exists("build/a8/BUILDINFO") else None,
+       "git_sha": sh("git rev-parse HEAD"), "git_dirty_paths": sh("git status --porcelain -- vehicle scripts config | wc -l"),
+       "build_a8_sha256sums": sh("sha256sum build/a8/SHA256SUMS | cut -c1-64"), "build_a10_sha256sums": sh("sha256sum build/a10/SHA256SUMS | cut -c1-64"),
+       "spinhot_sha256": spin, "power_profile": prof, "timing_ready": vb, "timing_ready_log": lb}
+json.dump(env, open(out, "w"), indent=1)
+PY
+echo "environment: $(tr -d '\n' < "${ENVF}" | cut -c1-400)"
+
+PORT="$(cfg "['telemetry_port']")"; MARGIN="$(cfg "['unresponsive_margin_s']")"
+KCPUS="$(cfg "['keephot']['cpus']")"; KPRIO="$(cfg "['keephot']['priority']")"; KEXTRA="$(cfg "['keephot']['max_extra_s']")"
+C3RUN="$(cfg "['c3_candidate_run_s']")"; LWAIT="$(cfg "['candidate_listen_wait_s']")"
+TG="$(cfg "['thermal_gate']['t_gate_c']")"; TGP="$(cfg "['thermal_gate']['poll_s']")"; TGB="$(cfg "['thermal_gate']['bound_s']")"; TGS="$(cfg "['thermal_gate']['sample_interval_s']")"
+echo "thermal gate: T_gate ${TG} C, poll ${TGP} s, bound ${TGB} s (evidence: config/a13.json thermal_gate._evidence); in-trial package sampler every ${TGS} s"
+
+# ---- one candidate container: start_cand <tdir> <variant> <mask> [busy_us] ; sets CN POD CPID CIP ----
+start_cand() {
+  local d="$1" v="$2" m="$3" busy="${4:-}" args=() R=() i=0 st
+  POD="${A7_PREFIX}pod-${CUR: -12}"; CN="${A7_PREFIX}ta-${CUR: -12}"
+  a7_pod_create "${POD}" 0 "${d}" 2>> "${d}/cand-create.txt" || { echo "pod create failed"; return 1; }
+  local PODID="${A7_ID}"
+  mapfile -t args < <(python3 scripts/lib/candidate-configs.py --args "${v}" "${m}" "${PODID}")
+  while [ $i -lt ${#args[@]} ]; do
+    if [ "${args[$i]}" = --name ]; then i=$((i + 2)); continue; fi
+    if [ -n "${busy}" ] && [ "${args[$i]}" = "--arg=--worker-busy-us" ]; then R+=("${args[$i]}" "--arg=${busy}"); i=$((i + 2)); continue; fi
+    R+=("${args[$i]}"); i=$((i + 1))
+  done
+  a7_ctr_create "${CN}" "${d}" "${R[@]}" 2>> "${d}/cand-create.txt" || { echo "container create failed"; return 1; }
+  cp "${d}/${CN}.json" "${d}/cand-config.json"
+  a7_q "qcmctl container start ${CN}" > "${d}/cand-start.txt" 2>&1; st=$?
+  sleep 1
+  local s; s="$(a7_state "${CN}")"; echo "start exit=${st} state=${s}" >> "${d}/cand-start.txt"
+  [ "${st}" = 0 ] && [ "${s}" = Running ] || { echo "candidate not Running (start exit ${st}, state ${s})"; return 1; }
+  CPID="$(a7_ctr_pid "${CN}")"; CIP="$(a7_pod_ip "${POD}")"
+  for _ in $(seq 1 $((LWAIT * 2))); do a7_q "qcmctl container logs ${CN}" 2> /dev/null | grep -q 'ev=listen' && break; sleep 0.5; done
+  a7_q "qcmctl container logs ${CN}" > "${d}/cand-logs-start.txt" 2>&1
+  a7_q "pidin -p ${CPID} -F '%a %b %N %p %J %i'" > "${d}/cand-pidin.txt" 2>&1
+  a7_q "curl -s -m 5 http://${CIP}:18080/health; echo; curl -s -m 5 http://${CIP}:18080/version; echo" > "${d}/cand-health.txt" 2>&1
+  echo "candidate ${CN} variant ${v} mask ${m}${busy:+ busy_us ${busy}} pid ${CPID} ip ${CIP}: $(grep -m1 'ev=worker' "${d}/cand-logs-start.txt" || echo 'no worker line')"
+  grep -q 'ev=listen' "${d}/cand-logs-start.txt" || { echo "candidate never logged ev=listen"; return 1; }
+  if [ "${v}" != 150 ]; then
+    grep -q "ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=${m}" "${d}/cand-logs-start.txt" ||
+      { echo "worker placement/priority readback not as declared (FIFO 60, runmask ${m})"; return 1; }
+  fi
+  return 0
+}
+stop_cand() { # stop_cand <tdir>: logs, stop, gone check, remove container and pod
+  local d="$1"
+  a7_q "qcmctl container logs ${CN}" > "${d}/cand-logs-end.txt" 2>&1
+  date +%s.%N > "${d}/cand-stop-t0.txt"
+  a7_q "qcmctl container stop -T 5 ${CN}" > "${d}/cand-stop.txt" 2>&1; echo "stop exit=$?" >> "${d}/cand-stop.txt"
+  date +%s.%N >> "${d}/cand-stop-t0.txt"
+  echo "state after stop: $(a7_state "${CN}")" >> "${d}/cand-stop.txt"
+  a7_q "pidin -p ${CPID} -F '%a %N' 2>&1 | grep -v '^ *pid' || echo 'pid gone'" >> "${d}/cand-stop.txt" 2>&1
+  a7_ctr_remove "${CN}" 2>> "${d}/cand-stop.txt"; a7_pod_remove "${POD}" 2>> "${d}/cand-stop.txt"
+  grep -q 'pid gone' "${d}/cand-stop.txt"
+}
+
+N=0
+for COND in "${ORDER[@]}"; do
+  N=$((N + 1)); NN="$(printf %02d "${N}")"
+  BASE="${COND%%:*}"; TELE="${TELE_DEF}"; [[ "${COND}" == *:* ]] && TELE="${COND##*:}"
+  CUR="${TAG}b${BLOCK}t${NN}-${BASE}-${TELE}-$(date +%H%M%S)"
+  TDIR="${RAWB}/t${NN}-${BASE}-${TELE}"; mkdir -p "${TDIR}"; KH_DIR="${TDIR}"
+  echo; echo "== trial ${NN}/${#ORDER[@]} ${COND} (telemetry ${TELE}) run ${CUR} $(date -Iseconds)"
+  REASON=""
+  fail() { [ -z "${REASON}" ] && REASON="$*"; echo "TRIAL FAILURE: $*"; }
+  # permanent pre-trial thermal gate (user decision 2026-12-06): wait, bounded, until package <= T_gate; else abort the BLOCK
+  python3 scripts/thermal-gate.py gate --t-gate-c "${TG}" --poll-s "${TGP}" --bound-s "${TGB}" --out "${TDIR}/gate.jsonl" > "${TDIR}/gate.txt" 2>&1; grc=$?
+  echo "thermal gate: $(cat "${TDIR}/gate.txt")"
+  if [ "${grc}" = 4 ]; then
+    echo "ABORT BLOCK: the host package temperature did not reach T_gate ${TG} C within ${TGB} s; lowest seen $(python3 -c 'import json,sys; print(json.loads(open(sys.argv[1]).read().splitlines()[-1])["lowest_c"])' "${TDIR}/gate.jsonl") C. T_gate evidence: $(python3 -c "import json; print(json.load(open('${CFG}'))['thermal_gate']['_evidence'])"). T_gate is not raised and the gate is not skipped."
+    exit 8
+  fi
+  [ "${grc}" = 0 ] || { echo "STOP: thermal gate error (exit ${grc})"; exit 1; }
+  python3 "${IDLE_SNAP}" --out "${TDIR}/idle.jsonl" --label start --cpus "${HCPUS}" --max-temp-c "${TLIM}" > "${TDIR}/idle-start.txt" 2>&1
+  trc=$?; [ "${trc}" = 3 ] && fail "temperature limit at the start"; [ "${trc}" = 0 ] || [ "${trc}" = 3 ] || fail "start snapshot failed (${trc})"
+  CAND="" CN="" BUSY=""
+  case "${BASE}" in
+    C1) CAND="150 0x8" ;; C2 | C3) CAND="150rc2 0x2" ;; R0-cpu3) CAND="150rc2 0x8" ;; RC3-*) CAND="150rc3 0x2"; BUSY="${BASE#RC3-}" ;;
+  esac
+  if [ -z "${REASON}" ] && [ -n "${CAND}" ]; then
+    # shellcheck disable=SC2086
+    start_cand "${TDIR}" ${CAND} ${BUSY} || fail "candidate start/readback"
+    if [ -z "${REASON}" ] && [ "${BASE}" = C3 ]; then
+      echo "C3: candidate runs ${C3RUN} s, then scripted qcmctl stop"; sleep "${C3RUN}"
+      if stop_cand "${TDIR}"; then echo "C3: candidate stopped, pid gone, removed ($(tr '\n' ' ' < "${TDIR}/cand-stop-t0.txt"))"; CN=""; else fail "C3 stop: candidate not gone"; fi
+    fi
+  fi
+  if [ -z "${REASON}" ]; then
+    if ! kh_start "${CUR}" "${KPRIO}" "$((DUR + KEXTRA))" ${KCPUS}; then fail "keep-hot spinners not ready / readback mismatch"; fi
+  fi
+  if [ -z "${REASON}" ]; then
+    HOSTADDR=none TF=0
+    if [ "${TELE}" = on ]; then
+      TF=1; rm -f "${TDIR}/recv.ready"
+      python3 scripts/telemetry-recv.py --out "${TDIR}/recv" --port "${PORT}" --duration-s "$((DUR + 40))" --idle-timeout-s 5 --ready-file "${TDIR}/recv.ready" > "${TDIR}/recv-stdout.txt" 2>&1 &
+      RP=$!
+      for _ in $(seq 1 50); do [ -s "${TDIR}/recv.ready" ] && break; sleep 0.1; done
+      [ -s "${TDIR}/recv.ready" ] && HOSTADDR="$(cut -d: -f1 "${TDIR}/recv.ready")" || fail "receiver not listening"
+    fi
+  fi
+  if [ -z "${REASON}" ]; then
+    python3 scripts/thermal-gate.py sample --interval-s "${TGS}" --duration-s "$((DUR + 20))" --out "${TDIR}/pkg-temp.txt" > /dev/null 2>&1 &
+    SP=$!
+    tssh "$((DUR + MARGIN))" "sh ${TD}/cond-trial.sh trial ${CUR} ${DUR} ${TF} ${HOSTADDR} ${PORT}" > "${TDIR}/target.txt" 2>&1 &
+    TP=$!
+    sleep 20; kh_readback "${CUR}" "${KPRIO}" || fail "keep-hot mid-run readback"
+    wait "${TP}"; trc=$?
+    kill "${SP}" 2> /dev/null; wait "${SP}" 2> /dev/null
+    echo "in-trial package temperature: $(python3 scripts/thermal-gate.py peak "${TDIR}/pkg-temp.txt")"
+    [ "${trc}" = 0 ] || fail "target trial script exit ${trc}"
+    for p in lka_steer actuator_gw vehicle_plant mirror_ctl; do grep -q "^${p} exit=0$" "${TDIR}/target.txt" || fail "${p} did not exit 0"; done
+    [ "${TF}" = 0 ] || grep -q '^ballast_telemetry exit=0$' "${TDIR}/target.txt" || fail "ballast_telemetry did not exit 0"
+    if [ -n "${CN}" ]; then
+      s="$(a7_state "${CN}")"; echo "candidate state at the end of the measurement: ${s}" | tee "${TDIR}/cand-state-end.txt"
+      [ "${s}" = Running ] || fail "candidate not Running through the measurement"
+      stop_cand "${TDIR}" || fail "candidate stop: not gone"; CN=""
+    fi
+  fi
+  [ -n "${KH_PID:-}" ] && { kh_stop "${CUR}" || fail "keep-hot stop"; }
+  [ -n "${CN}" ] && { stop_cand "${TDIR}" || true; CN=""; }
+  if [ -n "${RP}" ]; then wait "${RP}"; echo "receiver exit $?: $(tail -1 "${TDIR}/recv-stdout.txt")"; RP=""; fi
+  python3 "${IDLE_SNAP}" --out "${TDIR}/idle.jsonl" --label end --cpus "${HCPUS}" --max-temp-c "${TLIM}" > "${TDIR}/idle-end.txt" 2>&1
+  trc=$?; [ "${trc}" = 3 ] && fail "temperature limit at the end"
+  python3 "${IDLE_SNAP}" --throttle-check "${TDIR}/idle.jsonl" --cpus "${HCPUS}" > "${TDIR}/throttle-check.txt" 2>&1
+  THR=$?; [ "${THR}" = 0 ] || fail "thermal_throttle counter increased (A8f rule: INVALID)"
+  n=0
+  for src in $(sed -n "s/^SHA2\{0,1\}-\{0,1\}256(\(\/dev\/shmem\/ballast_run_${CUR}_[^)]*\))= .*/\1/p" "${TDIR}/target.txt" 2> /dev/null); do
+    dst="${TDIR}/$(basename "${src}")"
+    timeout 120 "${T}" get root "${src}" "${dst}" > /dev/null 2>&1
+    want="$(sed -n "s|^SHA2\{0,1\}-\{0,1\}256(${src})= ||p" "${TDIR}/target.txt" | tail -1)"; got="$(sha256sum "${dst}" 2> /dev/null | cut -d' ' -f1)"
+    if [ "${want}" = "${got}" ]; then tssh 30 "rm -f ${src}"; n=$((n + 1)); else fail "fetch mismatch $(basename "${src}")"; fi
+  done
+  [ "${n}" = 8 ] || fail "fetched ${n} of 8 output files"
+  for f in lka_steer.meta actuator_gw.meta vehicle_plant.meta mirror_ctl.csv.meta; do
+    grep -q -- '-> OK' "${TDIR}/ballast_run_${CUR}_${f}" 2> /dev/null || fail "placement self-check not OK in ${f}"
+  done
+  post="$(tssh 60 "sh ${TD}/cond-trial.sh check")"; echo "${post}" > "${TDIR}/check-after.txt"
+  [ "$(grep -c '^  none$' <<< "${post}")" = 2 ] || fail "target not clean after the trial"
+  python3 - "${TDIR}" "${ENVF}" <<PY
+import json, sys
+d, envf = sys.argv[1], sys.argv[2]
+t = {"trial_id": "${BRUN}/t${NN}", "run_id": "${CUR}", "condition": "${BASE}", "group": "${COND}" if ":" in "${COND}" else "${BASE}",
+     "telemetry": "${TELE}", "block": ${BLOCK}, "seed": ${SEED}, "order_index": ${N}, "block_run_id": "${BRUN}",
+     "candidate": "${CAND}" or None, "candidate_busy_us": "${BUSY}" or None, "valid": not """${REASON}""", "invalid_reason": """${REASON}""" or None,
+     "timing_ready": "${VB}", "timing_ready_log": "${LB}", "throttle_check_exit": ${THR}, "duration_s": ${DUR},
+     "thermal": "idle.jsonl (labels start/end) + throttle-check.txt", "environment": json.load(open(envf))}
+import os
+g = [json.loads(l) for l in open(d + "/gate.jsonl")] if os.path.exists(d + "/gate.jsonl") else []
+t["environment"]["thermal_gate"] = g[-1] if g else None
+sn = {}
+for l in open(d + "/idle.jsonl"):
+    x = json.loads(l); sn[x.get("label")] = x.get("package_temp_mC")
+pk = [float(l.split()[1]) for l in open(d + "/pkg-temp.txt")] if os.path.exists(d + "/pkg-temp.txt") else []
+t["environment"]["package_temp_c"] = {"before": sn.get("start", 0) / 1000 if sn.get("start") is not None else None,
+    "after": sn.get("end", 0) / 1000 if sn.get("end") is not None else None, "peak_in_trial": max(pk) if pk else None, "in_trial_samples": len(pk)}
+json.dump(t, open(d + "/trial.json", "w"), indent=1)
+PY
+  if [ -n "${REASON}" ]; then echo "STOP: trial ${NN} ${COND} INVALID: ${REASON} (raw ${TDIR})"; exit 1; fi
+  echo "trial ${NN} ${COND}: valid; raw ${TDIR}"
+done
+read -r VA LA <<< "$(verify)"
+echo "pin verify after the block: ${VA} (${LA})"
+echo "{\"block_run_id\": \"${BRUN}\", \"timing_before\": \"${VB}\", \"timing_before_log\": \"${LB}\", \"timing_after\": \"${VA}\", \"timing_after_log\": \"${LA}\", \"order\": \"${ORDER[*]}\"}" > "${RAWB}/block.json"
+[ "${VA}" = TIMING-READY ] || { echo "STOP: timing after the block is ${VA}"; exit 6; }
+echo "block ${BRUN} done: ${#ORDER[@]} trials valid; raw ${RAWB}; log ${LOG}"
+echo "next block: scripts/run-conditions.sh --seed ${SEED} --block $((BLOCK + 1)) --trials-per-condition ${NPER} --conditions ${CONDS}"

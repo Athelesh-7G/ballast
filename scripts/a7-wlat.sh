@@ -69,6 +69,8 @@ wait_target_file() { # path timeout_s
   local i; for i in $(seq 1 $(( $2 * 4 ))); do q "[ -f $1 ]" && return 0; sleep 0.25; done; return 1
 }
 
+# permanent pre-trial thermal gate (user decision 2026-12-06)
+source "${REPO}/scripts/lib/thermal-gate.sh"
 for C in "${CONDS[@]}"; do
   V="$("${REPO}/scripts/pin-qemu.sh" --verify 2>&1 | grep -a 'VERDICT' || true)"
   echo "== condition ${C}: pin ${V}"
@@ -76,6 +78,8 @@ for C in "${CONDS[@]}"; do
   for t in $(seq 1 "${TRIALS}"); do
     TAG="${C}-t${t}"; P="${OUTD}/${TAG}"
     q "rm -f ${P}.*"
+    mkdir -p "${FULL}/gate-${TAG}"
+    tgate "${FULL}/gate-${TAG}" || { echo "STOP: thermal gate (scripts/lib/thermal-gate.sh) aborted the block before ${TAG}"; exit 8; }
     echo "-- trial ${TAG} start $(date -Iseconds)"
     q "${D}/wlat_probe --cond ${C} --dur-s ${DUR} --b-period-us ${BPER} --a-period-ms ${APER} --out ${P} > ${P}.stdout 2>&1; echo exit=\$? >> ${P}.stdout" &
     PROBE_PID=$!

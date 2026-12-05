@@ -154,6 +154,10 @@ if [ "${STUDY}" != a8c ]; then
   if { [ "${DEEP_WANT}" = flat ] && [ "${inc}" != 0 ]; } || { [ "${DEEP_WANT}" = rises ] && [ "${inc}" = 0 ]; }; then
     stop5 "idle precheck: deep-state usage increase ${inc} over ${PRE_S} s, condition ${SC} needs '${DEEP_WANT}'"
   fi
+  # permanent pre-trial thermal gate (user decision 2026-12-06; scripts/lib/thermal-gate.sh): abort on a bound overrun
+  source scripts/lib/thermal-gate.sh
+  tgate "${RAW}" >> "${LOG}" 2>&1 || { grc=$?; tail -1 "${LOG}" >&2; meta thermal_gate "abort ${grc}"; exit 8; }
+  meta thermal_gate "$(tail -1 "${RAW}/gate.jsonl")"
   set +e
   python3 "${IDLE_SNAP}" --out "${RAW}/idle.jsonl" --label start --cpus "${HCPUS}" --max-temp-c "${TLIM}" >> "${LOG}" 2>&1
   trc=$?

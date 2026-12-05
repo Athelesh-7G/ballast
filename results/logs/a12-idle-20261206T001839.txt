@@ -1,0 +1,17 @@
+# thermal idle-delta check a12-idle-20261206T001839 2026-12-06T00:18:39+05:30: host snapshots 63 s apart, no workload started (guest idle; QEMU running)
+snapshot 'start': cpus 0-7, max temperature 76.0 C, errors 0
+start snapshot exit=0
+snapshot 'end': cpus 0-7, max temperature 75.0 C, errors 0
+end snapshot exit=0
+throttle_increased False between 'start' and 'end'; per cpu {'0': {'core_throttle_count': 0, 'package_throttle_count': 0}, '1': {'core_throttle_count': 0, 'package_throttle_count': 0}, '2': {'core_throttle_count': 0, 'package_throttle_count': 0}, '3': {'core_throttle_count': 0, 'package_throttle_count': 0}, '4': {'core_throttle_count': 0, 'package_throttle_count': 0}, '5': {'core_throttle_count': 0, 'package_throttle_count': 0}, '6': {'core_throttle_count': 0, 'package_throttle_count': 0}, '7': {'core_throttle_count': 0, 'package_throttle_count': 0}}; unreadable []
+throttle-check exit=0 (no thermal_throttle counter increased)
+cpu0 core_throttle_count 0 -> 0; package_throttle_count 125 -> 125
+cpu1 core_throttle_count 0 -> 0; package_throttle_count 125 -> 125
+cpu2 core_throttle_count 123 -> 123; package_throttle_count 125 -> 125
+cpu3 core_throttle_count 123 -> 123; package_throttle_count 125 -> 125
+cpu4 core_throttle_count 2 -> 2; package_throttle_count 125 -> 125
+cpu5 core_throttle_count 2 -> 2; package_throttle_count 125 -> 125
+cpu6 core_throttle_count 0 -> 0; package_throttle_count 125 -> 125
+cpu7 core_throttle_count 0 -> 0; package_throttle_count 125 -> 125
+pkg temp (C): None -> None
+raw results/raw/a12-idle-20261206T001839; log results/logs/a12-idle-20261206T001839.txt

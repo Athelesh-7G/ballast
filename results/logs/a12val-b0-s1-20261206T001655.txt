@@ -1,0 +1,17 @@
+# run-conditions a12val-b0-s1-20261206T001655 2026-12-06T00:16:55+05:30: seed 1 block 0 trials/condition 1 conditions C0 telemetry default on
+# order: C0
+pin verify before the block: TIMING-READY (results/logs/pin-20261206-001655-verify-69522.txt); power profile: performance
+target copies verified (sha256); spinhot 9a5fc9e99358edb6414bc9a78cbecb7b717cb026362dec47ab3800c4dad2fc29
+check: processes:
+  none
+check: objects:
+  none
+check: spinhot:
+  none
+environment: { "qemu_version": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)", "qemu_cmdline": "qemu-system-x86_64 -smp 4 --enable-kvm --cpu host -m 4G -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 -netdev bridge,br=br0,id=net0 -device virtio-net-pci,netdev=net0,mac=52:54:00:0b:c8:d5 -pidfile output/qemu.pid -nographic -kernel output/ifs.bin -serial mon:stdio -object rng-random,filename=/dev/
+
+== trial 01/1 C0 (telemetry on) run a12valb0t01-C0-on-001658 2026-12-06T00:16:58+05:30
+receiver exit 0: {"boot_ids": ["edf72adc9c30e29cfd81207f5d048d16"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90404, "violations_total": 0}
+TRIAL FAILURE: thermal_throttle counter increased (A8f rule: INVALID)
+STOP: trial 01 C0 INVALID: thermal_throttle counter increased (A8f rule: INVALID) (raw results/raw/a12val-b0-s1-20261206T001655/t01-C0-on)
+# exit 1

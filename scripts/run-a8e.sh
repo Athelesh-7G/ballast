@@ -16,7 +16,7 @@
 # vehicle_plant against build/a8/a8.params); with keep-hot also the spinners (at start and during the run).
 # Every target call is bounded; outputs: results/raw/a8e/<run_id>/ (ignored), results/logs/a8e-run-<run_id>.txt.
 # Exit: 0 ok; 3 not TIMING-READY before; 4 target not clean before; 5 STOP (see log); 6 not TIMING-READY after;
-# 7 temperature limit.
+# 7 temperature limit; 8 thermal gate bound exceeded (block aborted, scripts/lib/thermal-gate.sh).
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${REPO}"
@@ -114,6 +114,10 @@ meta boot_id "$(tssh 30 'cat /dev/shmem/ballast_boot_id 2>/dev/null || echo NONE
 meta build_a8_sha256sums "$(sha256sum build/a8/SHA256SUMS | cut -d' ' -f1)"
 timeout 60 "${T}" put root scripts/target/keephot.sh "${TD}/keephot.sh" || stop5 "cannot copy keephot.sh"
 
+# permanent pre-trial thermal gate (user decision 2026-12-06; scripts/lib/thermal-gate.sh): abort on a bound overrun
+source scripts/lib/thermal-gate.sh
+tgate "${RAW}" >> "${LOG}" 2>&1 || { grc=$?; tail -1 "${LOG}" >&2; meta thermal_gate "abort ${grc}"; exit 8; }
+meta thermal_gate "$(tail -1 "${RAW}/gate.jsonl")"
 set +e
 python3 "${IDLE_SNAP}" --out "${RAW}/idle.jsonl" --label start --cpus "${HCPUS}" --max-temp-c "${TLIM}" >> "${LOG}" 2>&1
 trc=$?

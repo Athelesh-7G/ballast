@@ -28,9 +28,9 @@ The only source of every runtime value is `config/functions.json`. `scripts/lib/
 | `initial_mode` | `vehicle_plant.initial_mode` | DRIVE | `[ASSUMPTION]` |
 | `lka_cpu/prio`, `gw_cpu/prio`, `plant_cpu/prio` | `placement.*` | 1/60, 2/64, 2/20 (all SCHED_FIFO) | plan §5.2, §10.1 |
 | `timer_pulse_prio` | `placement.timer_pulse_priority` | 64 | `[ASSUMPTION]` (= gw priority) |
-| `max_duration_s`, `attach_timeout_us`, `end_grace_us` | `run.*` | 60 s, 5 s, 2 s | `[ASSUMPTION]` |
+| `max_duration_s`, `attach_timeout_us`, `end_grace_us` | `run.*` | 63 s (60 s until A12: raised so one run holds 200 warm-up + 6000 measured cycles plus margin, plan §10.2), 5 s, 2 s | `[ASSUMPTION]` |
 | `region_attach_timeout_us` (A8c) | `run.region_attach_timeout_ms` | 2 s | `[ASSUMPTION]` (Prompt 12 Task 3) |
-| `lka_rec_cap`, `gw_rec_cap`, `plant_rec_cap` | derived by `a8-params.py` from `run.max_duration_s`, the periods and `run.record_margin` (1.2) | 7200, 7440, 80640 rows | derived (one place) |
+| `lka_rec_cap`, `gw_rec_cap`, `plant_rec_cap` | derived by `a8-params.py` from `run.max_duration_s`, the periods and `run.record_margin` (1.2) | 7560, 7800, 84240 rows (63 s; 7200, 7440, 80640 at 60 s) | derived (one place) |
 | (CSV row upper bounds) | `run.*_csv_row_max_bytes` | 192, 256, 224 B | `[ASSUMPTION]`; used only by the capacity check; measured maxima over the baseline set 156, 207, 208 B (`results/logs/a8-csv-rowlen.txt`) |
 
 The run arguments `--run-id` and `--duration-s` come from `scripts/run-harness.sh`. vmode's mode comes from its command line.

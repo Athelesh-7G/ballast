@@ -1,0 +1,11 @@
+ok   pass_immediately
+ok   equality_passes_after_wait
+ok   bound_exceeded
+ok   lowest_kept
+ok   never_past_bound
+ok   zone_lookup
+ok   cli_pass
+ok   cli_bound_exit4
+ok   cli_no_zone_exit2
+ok   sample_and_peak
+tests/scripts/test_thermal_gate.py: 10 checks, 0 failed

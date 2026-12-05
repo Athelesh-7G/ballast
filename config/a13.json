@@ -1,0 +1,90 @@
+{
+  "_note": "A12/A13 (PROMPT 20): the plan 10.2 protocol run by scripts/run-conditions.sh at PILOT scale (P-A12-1). Values in _assumptions are working choices.",
+  "_assumptions": [
+    "c3_candidate_run_s",
+    "candidate_listen_wait_s",
+    "keephot.max_extra_s",
+    "host.max_temp_c",
+    "unresponsive_margin_s",
+    "telemetry",
+    "thermal_gate.t_gate_c (no evidence existed: 70 C per user instruction)",
+    "thermal_gate.poll_s",
+    "thermal_gate.sample_interval_s"
+  ],
+  "duration_s": 63,
+  "warmup_cycles": 200,
+  "measured_cycles": 6000,
+  "telemetry": "on",
+  "_telemetry": "D-4 (PROMPT 20): on = producer rings on + ballast_telemetry attached + host receiver; off = --no-tele-ring on every producer, no telemetry process. The value is set from the A12 Task 3(b) decision (results/qnx/a12-validation.md).",
+  "telemetry_port": 18300,
+  "keephot": {
+    "cpus": [
+      1,
+      2,
+      3
+    ],
+    "priority": 1,
+    "max_extra_s": 240
+  },
+  "host": {
+    "snapshot_cpus": "0-7",
+    "max_temp_c": 95
+  },
+  "unresponsive_margin_s": 60,
+  "c3_candidate_run_s": 10,
+  "candidate_listen_wait_s": 10,
+  "conditions": {
+    "C0": {
+      "candidate": null,
+      "_": "baseline: lka_steer + vehicle twin + mirror_ctl, no candidate"
+    },
+    "C1": {
+      "candidate": {
+        "variant": "150",
+        "mask": "0x8"
+      },
+      "manifest": "config/manifests/telematics-1.5.0.json",
+      "_": "benign candidate, safe manifest: local/telematics-agent-150:1.5.0 on CPU 3, no worker"
+    },
+    "C2": {
+      "candidate": {
+        "variant": "150rc2",
+        "mask": "0x2"
+      },
+      "manifest": "config/manifests/telematics-1.5.0-rc2.steering.json",
+      "_": "declared interference: rc2 (FIFO 60 worker, busy 6000 us / 10000 us) on CPU 1 beside lka_steer; also R0-cpu1"
+    },
+    "C3": {
+      "candidate": {
+        "variant": "150rc2",
+        "mask": "0x2"
+      },
+      "stop_before_measure": true,
+      "manifest": "config/manifests/telematics-1.5.0-rc2.steering.json",
+      "_": "after the candidate is stopped: rc2 on CPU 1 runs c3_candidate_run_s, scripted qcmctl stop, gone verified, then a fresh harness start is measured"
+    },
+    "R0-cpu3": {
+      "candidate": {
+        "variant": "150rc2",
+        "mask": "0x8"
+      },
+      "manifest": "config/manifests/telematics-1.5.0-rc2.comfort.json",
+      "_": "rc2 on CPU 3 beside mirror_ctl (FIFO 50); measured on mirror_ctl metrics"
+    },
+    "RC3-<busy_us>": {
+      "candidate": {
+        "variant": "150rc3",
+        "mask": "0x2"
+      },
+      "manifest": "config/manifests/telematics-1.5.0-rc3.steering.json",
+      "_": "rc3 tuning ladder (A13 Task 4): rc3 on CPU 1 with --worker-busy-us <busy_us>"
+    }
+  },
+  "thermal_gate": {
+    "t_gate_c": 70,
+    "poll_s": 10,
+    "bound_s": 600,
+    "sample_interval_s": 5,
+    "_evidence": "user decision 2026-12-06 (PROMPT 20, after the first throttled A12 trial): T_gate = the highest host package temperature at the START of an earlier VALID timing trial (no thermal_throttle increase). Search of every results/raw/**/*.jsonl snapshot with throttle counters and start/end labels (2026-12-06): none before A12 (A8d/A8e snapshots have no counters, A9/A10 runs were functional, A8f only a no-run sanity check results/logs/a8f-throttle-sanity.txt), so T_gate = 70 C [ASSUMPTION] as instructed. Never raised by Claude; a bound overrun aborts the block."
+  }
+}

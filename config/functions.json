@@ -77,7 +77,7 @@
     "timer_pulse_priority": 64
   },
   "run": {
-    "max_duration_s": 60,
+    "max_duration_s": 63,
     "attach_timeout_ms": 5000,
     "region_attach_timeout_ms": 2000,
     "end_grace_ms": 2000,
