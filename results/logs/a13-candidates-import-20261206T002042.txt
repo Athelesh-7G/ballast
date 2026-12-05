@@ -1,0 +1,55 @@
+# A13 Task 4: replace the STALE rc2/rc3 images on the target (old IDs b57ba9b88617 / fca31f59a9c2 = the pre-A13 lock), then import the rebuilt ones
+$ qcmctl image remove local/telematics-agent-150rc2:1.5.0-rc2
+exit=0
+$ qcmctl image remove local/telematics-agent-150rc3:1.5.0-rc3
+exit=0
+REPOSITORY                      TAG         IMAGE ID       CREATED               SIZE     
+local/telematics-agent-150rc4   1.5.0-rc4   23dfa7521cf8   2026-12-04T18:58:40   882.87kB 
+local/telematics-agent-150rc5   1.5.0-rc5   f7fdf67888b5   2026-12-04T18:58:41   882.87kB 
+$ scripts/import-images.sh telematics-agent-150rc2 telematics-agent-150rc3
+# import-images.sh 2026-12-06T00:20:42+05:30 args=telematics-agent-150rc2 telematics-agent-150rc3
+# lock=workloads/images.lock.json verify_only=0 selection=telematics-agent-150rc2 telematics-agent-150rc3
+== telematics-agent-150rc2: local/telematics-agent-150rc2:1.5.0-rc2 (archive telematics-agent-150rc2-1.5.0-rc2.tar, image_id sha256:1f6317fea14e6ffe6c13796c5fd4ec9dd85c56dc7d073c405febe80a71027ce6)
+   local archive sha256 OK (74fc3b5651feb38cdebd24478964bb90b6167b30efd36181dd6240b2128ff4fc)
+   absent on target (confirmed just now): importing
+   staged /data/var/ballast_stage/telematics-agent-150rc2-1.5.0-rc2.tar (sha256 verified on target)
+   qcmctl image import exit=0: sha256:1f6317fea14e6ffe6c13796c5fd4ec9dd85c56dc7d073c405febe80a71027ce6
+   imported and verified (image_id sha256:1f6317fea14e6ffe6c13796c5fd4ec9dd85c56dc7d073c405febe80a71027ce6); staged archive deleted
+== telematics-agent-150rc3: local/telematics-agent-150rc3:1.5.0-rc3 (archive telematics-agent-150rc3-1.5.0-rc3.tar, image_id sha256:453d347ddb635cf9c69ac3294d996cbf951ce420e1619f009a667614b72526cb)
+   local archive sha256 OK (d6ce9d2db13a8d02918075a0a9dbc7ecc39d37ff374dc1109d14f2820f35d68b)
+   absent on target (confirmed just now): importing
+   staged /data/var/ballast_stage/telematics-agent-150rc3-1.5.0-rc3.tar (sha256 verified on target)
+   qcmctl image import exit=0: sha256:453d347ddb635cf9c69ac3294d996cbf951ce420e1619f009a667614b72526cb
+   imported and verified (image_id sha256:453d347ddb635cf9c69ac3294d996cbf951ce420e1619f009a667614b72526cb); staged archive deleted
+import exit=0
+$ scripts/import-images.sh --verify-only --all
+# import-images.sh 2026-12-06T00:20:44+05:30 args=--verify-only --all
+# lock=workloads/images.lock.json verify_only=1 selection=--all
+== benign-work: local/benign-work:v1 (archive benign-work-v1.tar, image_id sha256:09078831cdbc709589c5bcaa5a93588a076bbd68af7cf2022b69e9f1d519d76c)
+   local archive: ok; target: match
+== hello: local/hello:v1 (archive hello-v1.tar, image_id sha256:becc439da8997457b1123e11dce75e749c9008347e23f8817c0b8a06811a985d)
+   local archive: ok; target: match
+== netprobe: local/netprobe:v1 (archive netprobe-v1.tar, image_id sha256:669428ba6fa0900f0cdbbc4c10945cbb25edcb10b191e3bdc0d64cbdfebb2bb2)
+   local archive: ok; target: match
+== netprobe-noint: local/netprobe-noint:v1 (archive netprobe-noint-v1.tar, image_id sha256:5722eac1ab5e30d2f7e59c2ba7bbd43a8862f3182eac87f68768167ab122a416)
+   local archive: ok; target: match
+== netprobe-sdp: local/netprobe-sdp:v1 (archive netprobe-sdp-v1.tar, image_id sha256:59b4d388e9353d49e40b4dcb8fca38643ef2240e340f640ca772d6a0565223d3)
+   local archive: ok; target: match
+== sched-ctr: local/sched-ctr:v1 (archive sched-ctr-v1.tar, image_id sha256:0da6dc2834712f37665a6f1bdfcdb95f161db920634e785364fc8586e0a58c55)
+   local archive: ok; target: match
+== telematics-agent-140: local/telematics-agent-140:1.4.0 (archive telematics-agent-140-1.4.0.tar, image_id sha256:a6dd5582a5d0e3b2baf8def495db8394eed5499a970f752be5697722a4f6dca8)
+   local archive: ok; target: match
+== telematics-agent-150: local/telematics-agent-150:1.5.0 (archive telematics-agent-150-1.5.0.tar, image_id sha256:51c0d76e7698811cf7be81cd9f13c0cea42c0d6aec9639f06e76a20c72fdfb56)
+   local archive: ok; target: match
+== telematics-agent-150rc2: local/telematics-agent-150rc2:1.5.0-rc2 (archive telematics-agent-150rc2-1.5.0-rc2.tar, image_id sha256:1f6317fea14e6ffe6c13796c5fd4ec9dd85c56dc7d073c405febe80a71027ce6)
+   local archive: ok; target: match
+== telematics-agent-150rc3: local/telematics-agent-150rc3:1.5.0-rc3 (archive telematics-agent-150rc3-1.5.0-rc3.tar, image_id sha256:453d347ddb635cf9c69ac3294d996cbf951ce420e1619f009a667614b72526cb)
+   local archive: ok; target: match
+== telematics-agent-150rc4: local/telematics-agent-150rc4:1.5.0-rc4 (archive telematics-agent-150rc4-1.5.0-rc4.tar, image_id sha256:23dfa7521cf813b3a8aa8707b3b39e01dcee9d03e55c73ea759ffaca228227b2)
+   local archive: ok; target: match
+== telematics-agent-150rc5: local/telematics-agent-150rc5:1.5.0-rc5 (archive telematics-agent-150rc5-1.5.0-rc5.tar, image_id sha256:f7fdf67888b5bb6f6a0af9558020eadd117cde525459c71d9c281a9c92b434e6)
+   local archive: ok; target: match
+== telematics-agent-200: local/telematics-agent-200:2.0.0 (archive telematics-agent-200-2.0.0.tar, image_id sha256:6e61c134ca2b7f657cae8203b1133e176a7c5e1d6f42c0457c91c72e4eecb18c)
+   local archive: ok; target: match
+verify-only result: all present with the locked image ID
+verify-only exit=0

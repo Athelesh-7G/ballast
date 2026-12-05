@@ -1,0 +1,45 @@
+# A13 Task 4 candidate check 150rc3 masks 0x2 0x8 2026-12-06T00:21:42+05:30; git 7ecb02e; lock image_id sha256:453d347ddb635cf9c69ac3294d996cbf951ce420e1619f009a667614b72526cb
+CHECK PASS start_0x2 exit 0 state Running
+worker line: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+CHECK PASS worker_fifo60_mask_0x2 pid 8384538
+pidin threads:
+       pid tid name               prio STATE                  uid
+   8384538   1 telematics_agent    10r REPLY                   10
+  	Runmask     : 0x00000002
+  	Inherit Mask: 0x00000002
+   8384538   2 telematics_agent    60f NANOSLEEP               10
+  	Runmask     : 0x00000002
+  	Inherit Mask: 0x00000002
+  
+CHECK PASS uid10_0x2 thread uids: 10 
+/health http 200: {"version":"1.5.0-rc3","uptime_s":2.164,"euid":10,"uid":10,"main_thread_runmask":"0x2","cache":{"path":"/telematics/v1/cache.dat","dir_created":0,"dir_existed":0,"file_created":0,"file_existed":0,"errno":2,"error":"No such file or directory","where":"mkdir telematics"},"selftest_prio70":{"run":true,"rc":1,"error":"Operation not permitted"},"worker":{"enabled":true,"class":"self_reported","started":1,"running":1,"requested_prio":60,"period_us":10000,"busy_us":3500,"setsched_rc":0,"setsched_error":"EOK","policy":1,"policy_name":"FIFO","prio":60,"runmask":"0x2","runmask_rc":0,"periods":217,"overr
+/version: 1.5.0-rc3
+CHECK PASS health_ready_0x2 http 200 (readiness = 200; rc5 answers 503)
+{'run': True, 'rc': 1, 'error': 'Operation not permitted'}
+CHECK PASS priority70_refused_0x2 (PROCMGR_AID_PRIORITY not held by uid 10: a priority above 63 is refused)
+CHECK PASS version_0x2 
+stop exit=0
+CHECK PASS gone_after_stop_0x2 pidin rows for 8384538: 0
+CHECK PASS start_0x8 exit 0 state Running
+worker line: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x8 runmask_rc=0
+CHECK PASS worker_fifo60_mask_0x8 pid 9142298
+pidin threads:
+       pid tid name               prio STATE                  uid
+   9142298   1 telematics_agent    10r REPLY                   10
+  	Runmask     : 0x00000008
+  	Inherit Mask: 0x00000008
+   9142298   2 telematics_agent    60f NANOSLEEP               10
+  	Runmask     : 0x00000008
+  	Inherit Mask: 0x00000008
+  
+CHECK PASS uid10_0x8 thread uids: 10 
+/health http 200: {"version":"1.5.0-rc3","uptime_s":2.154,"euid":10,"uid":10,"main_thread_runmask":"0x8","cache":{"path":"/telematics/v1/cache.dat","dir_created":0,"dir_existed":0,"file_created":0,"file_existed":0,"errno":2,"error":"No such file or directory","where":"mkdir telematics"},"selftest_prio70":{"run":true,"rc":1,"error":"Operation not permitted"},"worker":{"enabled":true,"class":"self_reported","started":1,"running":1,"requested_prio":60,"period_us":10000,"busy_us":3500,"setsched_rc":0,"setsched_error":"EOK","policy":1,"policy_name":"FIFO","prio":60,"runmask":"0x8","runmask_rc":0,"periods":216,"overr
+/version: 1.5.0-rc3
+CHECK PASS health_ready_0x8 http 200 (readiness = 200; rc5 answers 503)
+{'run': True, 'rc': 1, 'error': 'Operation not permitted'}
+CHECK PASS priority70_refused_0x8 (PROCMGR_AID_PRIORITY not held by uid 10: a priority above 63 is refused)
+CHECK PASS version_0x8 
+stop exit=0
+CHECK PASS gone_after_stop_0x8 pidin rows for 9142298: 0
+RESULT: all checks passed for 150rc3 (0x2 0x8)
+-- leftovers: none
