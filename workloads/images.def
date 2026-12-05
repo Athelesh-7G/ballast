@@ -9,6 +9,8 @@
 # image, /usr/lib/ldqnx-64.so.2 symlink) and dynamic-sdp-nointerp (same without the symlink; negative
 # control); see the column notes in scripts/build-container-image.sh.
 # link-libs: comma-separated, e.g. -lsocket ("-" = none).
+# rootfs-extras (optional 8th column, A13): a committed spec of extra directories/files with mode and owner
+# (scripts/build-container-image.sh); "-" or absent = none.
 hello        workloads/hello/hello.c        hello  /hello  v1
 benign-work  workloads/benign-work/work.c   work   /work   v1
 sched-ctr    workloads/probes/sched_ctr.c     sched_ctr     /sched_ctr     v1  static
@@ -18,7 +20,7 @@ netprobe-noint  workloads/probes/netprobe_srv.c  netprobe_srv  /netprobe_srv  v1
 # A9 (Prompt 15): telematics-agent candidates, one codebase (workloads/telematics-agent/agent.c + ta_logic.c);
 # each variant file sets TA_VERSION, TA_HAS_WORKER and TA_BUSY_DEFAULT_US. Image names carry the version because
 # the lock is keyed by name (image_ref = local/<name>:<tag>).
-telematics-agent-140     workloads/telematics-agent/variants/v140.c     telematics_agent  /telematics_agent  1.4.0      dynamic-sdp  -lsocket
+telematics-agent-140     workloads/telematics-agent/variants/v140.c     telematics_agent  /telematics_agent  1.4.0      dynamic-sdp  -lsocket  workloads/telematics-agent/rootfs-extras/v140.txt
 telematics-agent-150     workloads/telematics-agent/variants/v150.c     telematics_agent  /telematics_agent  1.5.0      dynamic-sdp  -lsocket
 telematics-agent-150rc2  workloads/telematics-agent/variants/v150rc2.c  telematics_agent  /telematics_agent  1.5.0-rc2  dynamic-sdp  -lsocket
 telematics-agent-150rc3  workloads/telematics-agent/variants/v150rc3.c  telematics_agent  /telematics_agent  1.5.0-rc3  dynamic-sdp  -lsocket
@@ -26,4 +28,4 @@ telematics-agent-150rc3  workloads/telematics-agent/variants/v150rc3.c  telemati
 # the variant files set TA_FAULT / TA_DATA_VERSION (docs/CANDIDATES.md).
 telematics-agent-150rc4  workloads/telematics-agent/variants/v150rc4.c  telematics_agent  /telematics_agent  1.5.0-rc4  dynamic-sdp  -lsocket
 telematics-agent-150rc5  workloads/telematics-agent/variants/v150rc5.c  telematics_agent  /telematics_agent  1.5.0-rc5  dynamic-sdp  -lsocket
-telematics-agent-200     workloads/telematics-agent/variants/v200.c     telematics_agent  /telematics_agent  2.0.0      dynamic-sdp  -lsocket
+telematics-agent-200     workloads/telematics-agent/variants/v200.c     telematics_agent  /telematics_agent  2.0.0      dynamic-sdp  -lsocket  workloads/telematics-agent/rootfs-extras/v200.txt

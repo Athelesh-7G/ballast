@@ -1,0 +1,6 @@
+# Rootfs extras of local/telematics-agent-140:1.4.0 (A13 Task 5, P-A9-1 probe variant 1 / fallback F; PROMPT 20).
+# Columns: dir PATH MODE UID:GID | file PATH MODE UID:GID SOURCE SHA256. Read by scripts/build-container-image.sh.
+# /data/telematics owned by the candidate user 10:10, so the agent (uid 10) can create its v1 cache inside its own
+# rootfs if the container rootfs is writable (bundle root.readonly=true measured in A7: that is what the probe tests).
+dir /data 0755 0:0
+dir /data/telematics 0755 10:10

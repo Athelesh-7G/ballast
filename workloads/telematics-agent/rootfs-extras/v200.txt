@@ -1,0 +1,9 @@
+# Rootfs extras of local/telematics-agent-200:2.0.0 (A13 Task 5, P-A9-1 fallback F; PROMPT 20 D-3).
+# Columns: dir PATH MODE UID:GID | file PATH MODE UID:GID SOURCE SHA256. Read by scripts/build-container-image.sh.
+# F: 2.0.0 carries a deterministic snapshot of 1.4.0's v1 data and migrates it into v2 inside its own rootfs. The
+# snapshot is the host reference v1 cache (scripts/test-candidates.sh -> build/host-candidates/ref-v1-cache.dat, the
+# deterministic ta_v1_generate output 1.4.0 writes; 2891 B); its SHA-256 is fixed here and checked at build time.
+dir /data 0755 0:0
+dir /data/telematics 0755 10:10
+dir /data/telematics/v1 0755 10:10
+file /data/telematics/v1/cache.dat 0644 10:10 build/host-candidates/ref-v1-cache.dat fe83b162d613277660c531ce6c2ceeb24a68af715f05d85602db670266199b46

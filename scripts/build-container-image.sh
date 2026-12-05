@@ -42,7 +42,7 @@ for a in "$@"; do
 done
 [ -n "${NAME}" ] || usage
 
-read -r _ SRC BIN ENTRY TAG LINK LIBS < <(awk -v n="${NAME}" '!/^#/ && $1 == n {print; exit}' "${DEF}") || true
+read -r _ SRC BIN ENTRY TAG LINK LIBS EXTRAS < <(awk -v n="${NAME}" '!/^#/ && $1 == n {print; exit}' "${DEF}") || true
 [ -n "${SRC:-}" ] && [ -n "${TAG:-}" ] || { echo "error: '${NAME}' not in ${DEF#"${REPO}"/}" >&2; usage; }
 [[ "${BIN}" =~ ^[A-Za-z0-9._-]+$ ]] && [[ "${ENTRY}" == "/${BIN}" ]] || { echo "error: bad binary/entrypoint for ${NAME}" >&2; exit 2; }
 # optional 6th column: link mode (A7: QNX SDP 8.0.5 has no static libsocket, so a networked binary
@@ -64,11 +64,15 @@ case "${LINK}" in static|dynamic|dynamic-sdp|dynamic-sdp-nointerp) ;; *) echo "e
 LIBS="${LIBS:-}"; [ "${LIBS}" = "-" ] && LIBS=""
 [ -z "${LIBS}" ] || [[ "${LIBS}" =~ ^-l[a-z0-9_]+(,-l[a-z0-9_]+)*$ ]] || { echo "error: bad link-libs column '${LIBS}' for ${NAME}" >&2; exit 2; }
 LIBARGS=(); [ -z "${LIBS}" ] || IFS=, read -r -a LIBARGS <<< "${LIBS}"
+# optional 8th column (A13): rootfs extras spec (repo-relative, committed; part of the source closure below)
+EXTRAS="${EXTRAS:-}"; [ "${EXTRAS}" = "-" ] && EXTRAS=""
+[ -z "${EXTRAS}" ] || [ -f "${REPO}/${EXTRAS}" ] || { echo "error: rootfs extras spec ${EXTRAS} missing" >&2; exit 1; }
 REF="local/${NAME}:${TAG}"
 ARCH="${NAME}-${TAG}.tar"
 [ -f "${REPO}/${SRC}" ] || { echo "error: source ${SRC} missing" >&2; exit 1; }
 mapfile -t DEPS < <(python3 "${REPO}/scripts/lib/include-closure.py" --root "${REPO}" "${SRC}") || { echo "error: include closure of ${SRC} failed" >&2; exit 1; }
 [ "${#DEPS[@]}" -ge 1 ] || { echo "error: empty include closure for ${SRC}" >&2; exit 1; }
+[ -z "${EXTRAS}" ] || DEPS+=("${EXTRAS}")
 if [ -n "$(git -C "${REPO}" status --porcelain -- "${DEPS[@]}")" ]; then
   echo "error: ${SRC} or a file it includes (${DEPS[*]}) has uncommitted changes; commit first so the lock can name its commit" >&2; exit 1
 fi
@@ -174,7 +178,44 @@ PYEOF
   echo "sdp libraries: ${SDP_LIBS_JSON}"
 fi
 chmod 0755 "${ST}/rootfs"
-tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --format=gnu -C "${ST}/rootfs" -cf "${ST}/rootfs.tar" .
+EXTRAS_JSON="null"; NONROOT=()
+if [ -n "${EXTRAS}" ]; then
+  # A13 rootfs extras: create every entry with its mode (files copied from SOURCE after a SHA-256 check); entries
+  # owned by root go into the normal tar; the others are excluded from it and appended (sorted, no recursion) with
+  # their numeric owner, one tar --append per owner; every other tar option is the same (deterministic).
+  EXTRAS_JSON="$(python3 - "${REPO}" "${EXTRAS}" "${ST}/rootfs" <<'PYEOF'
+import hashlib, json, os, shutil, sys
+repo, spec, root = sys.argv[1:4]
+ents = []
+for ln in open(os.path.join(repo, spec)):
+    ln = ln.split("#", 1)[0].split()
+    if not ln:
+        continue
+    kind, path, mode, own = ln[0], ln[1], ln[2], ln[3]
+    assert kind in ("dir", "file") and path.startswith("/") and ".." not in path, ln
+    uid, gid = (int(x) for x in own.split(":"))
+    dst = root + path
+    if kind == "dir":
+        os.makedirs(dst, exist_ok=True)
+    else:
+        src, want = ln[4], ln[5]
+        got = hashlib.sha256(open(os.path.join(repo, src), "rb").read()).hexdigest()
+        assert got == want, f"{src}: sha256 {got} != {want}"
+        shutil.copyfile(os.path.join(repo, src), dst)
+    os.chmod(dst, int(mode, 8))
+    ents.append({"kind": kind, "path": path, "mode": mode, "uid": uid, "gid": gid, **({"source": ln[4], "sha256": ln[5]} if kind == "file" else {})})
+print(json.dumps({"spec": spec, "spec_sha256": hashlib.sha256(open(os.path.join(repo, spec), "rb").read()).hexdigest(), "entries": ents}))
+PYEOF
+)" || { echo "error: rootfs extras ${EXTRAS} failed" >&2; exit 1; }
+  echo "rootfs extras: ${EXTRAS_JSON}"
+  mapfile -t NONROOT < <(python3 -c 'import json,sys; [print(f"{e["uid"]}:{e["gid"]} .{e["path"]}") for e in json.loads(sys.argv[1])["entries"] if (e["uid"], e["gid"]) != (0, 0)]' "${EXTRAS_JSON}")
+fi
+EXCL=(); for e in "${NONROOT[@]}"; do EXCL+=("--exclude=${e#* }"); done
+tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --format=gnu "${EXCL[@]}" -C "${ST}/rootfs" -cf "${ST}/rootfs.tar" .
+for own in $(printf '%s\n' "${NONROOT[@]}" | awk 'NF{print $1}' | sort -u); do
+  mapfile -t P < <(printf '%s\n' "${NONROOT[@]}" | awk -v o="${own}" '$1 == o {print $2}' | sort)
+  tar --sort=name --mtime=@0 --owner="${own%:*}" --group="${own#*:}" --numeric-owner --format=gnu --no-recursion -C "${ST}/rootfs" -rf "${ST}/rootfs.tar" "${P[@]}"
+done
 echo "rootfs tar:"; tar -tvf "${ST}/rootfs.tar" | sed 's/^/  /'
 
 echo "+ docker import --platform linux/amd64 --change 'ENTRYPOINT [\"${ENTRY}\"]' rootfs.tar ${REF}"
@@ -260,6 +301,8 @@ if "${LINK}" != "static":  # recorded only for non-default builds (older entries
     lock["images"]["${NAME}"]["needed"] = "${NEEDED}".split(",")
 if "${LIBS}":
     lock["images"]["${NAME}"]["link_libs"] = "${LIBS}"
+if json.loads('''${EXTRAS_JSON}''') is not None:  # A13 rootfs extras (absent for every other image)
+    lock["images"]["${NAME}"]["rootfs_extras"] = json.loads('''${EXTRAS_JSON}''')
 with open(p, "w") as f:
     json.dump(lock, f, indent=2, sort_keys=True)
     f.write("\n")
