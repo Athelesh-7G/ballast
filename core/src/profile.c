@@ -18,7 +18,8 @@ int core_config_valid(const core_config_t *c)
     for (i = 0; i < sizeof d / sizeof d[0]; i++)
         if (!in_range(d[i], 1u, CORE_MS_MAX))
             return 0;
-    return in_range(c->ignored_note_cap, 1u, CORE_NOTE_CAP_MAX) && in_range(c->act_cap, 1u, CORE_ACT_CAP_MAX);
+    return in_range(c->ignored_note_cap, 1u, CORE_NOTE_CAP_MAX) && in_range(c->act_cap, 1u, CORE_ACT_CAP_MAX) &&
+           in_range(c->mode_max_age_ms, 1u, CORE_MS_MAX) && c->policy_mode <= CORE_POLICY_READINESS_ONLY; /* T-75 */
 }
 
 int core_profiles_valid(uint32_t nfn, const core_profile_t *prof)
@@ -69,5 +70,8 @@ int core_manifest_valid(const core_state_t *st, const core_manifest_t *m)
     if (cx_ms(CORE_OTHER_MAX_AGE_MS) >= cx_s(m->watch_evidence_timeout_s) ||
         cx_ms(CORE_OTHER_MAX_AGE_MS) >= cx_s(m->evidence_timeout_s))
         return 0;
+    if (m->allowed_modes != 6u && (cx_ms(st->cfg.mode_max_age_ms) >= cx_s(m->evidence_timeout_s) ||
+                                   cx_ms(st->cfg.mode_max_age_ms) >= cx_s(m->watch_evidence_timeout_s)))
+        return 0; /* T-76: a restricted manifest's stale mode reaches its timer (D8) */
     return cx_ms(st->cfg.ready_max_age_ms) < cx_s(m->readiness_timeout_s);
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """scripts/check-spec-trace.py: SPEC/TRACE self-review checker (B1 Task 2).
 
-  scripts/check-spec-trace.py [--plan PROJECT_PLAN.md] [--spec docs/SPEC.md] [--trace docs/TRACE.md]
+  scripts/check-spec-trace.py [--plan PROJECT_PLAN.md] [--spec docs/SPEC.md] [--trace docs/TRACE.md] [--tests core/tests]
 
 Fails (exit 1, one line per problem) if
   - a SPEC transition row (table whose header starts "| T-id |") has an empty plan_ref (last cell) or a duplicate T-id;
@@ -9,7 +9,10 @@ Fails (exit 1, one line per problem) if
     "plan §6.3 row → T-id", has an empty T-id list there, or its From cell differs from the plan's;
   - the TRACE mapping has a row for a plan row that does not exist, or names a T-id the SPEC does not define;
   - an invariant BI-1..BI-13 is missing or unclassified in the SPEC or TRACE invariant table (header starts
-    "| BI |"), has a class other than CORE-EXECUTABLE / EXTERNAL / SPECIFIED-LATER, or the two classes differ.
+    "| BI |"), has a class other than CORE-EXECUTABLE / EXTERNAL / SPECIFIED-LATER, or the two classes differ;
+  - (B2) a SPEC T-row has no positive or no negative test in the TRACE test tables (header starts "| requirement |";
+    rows whose requirement cell starts "SPEC §6 T-nn"), or a C test named in a row whose requirement starts "SPEC"
+    is not registered as {"name", ...} in a .c file of --tests (cells naming a .sh / .py script are not C tests).
 Prints "OK: ..." and exits 0 otherwise. Read-only."""
 import argparse, os, re, sys
 
@@ -51,6 +54,7 @@ def main():
     ap.add_argument("--plan", default=os.path.join(REPO, "PROJECT_PLAN.md"))
     ap.add_argument("--spec", default=os.path.join(REPO, "docs/SPEC.md"))
     ap.add_argument("--trace", default=os.path.join(REPO, "docs/TRACE.md"))
+    ap.add_argument("--tests", default=os.path.join(REPO, "core/tests"))
     a = ap.parse_args()
     plan, spec, trace = (open(p, encoding="utf-8").read() for p in (a.plan, a.spec, a.trace))
     errs = []
@@ -114,10 +118,43 @@ def main():
                 errs.append(f"{where}: {b} has unknown class '{c}'")
         if sb.get(b) and tb.get(b) and sb[b] != tb[b]:
             errs.append(f"{b}: SPEC class '{sb[b]}' differs from TRACE class '{tb[b]}'")
+    # (B2) every T-row has a positive and a negative test; every named C test is registered in --tests
+    registered = set()
+    for root, _, files in os.walk(a.tests):
+        for f in files:
+            if f.endswith(".c"):
+                registered |= set(re.findall(r'\{\s*"([A-Za-z0-9_]+)"\s*,', open(os.path.join(root, f), encoding="utf-8").read()))
+    pos, neg, named = {}, {}, 0
+    for head, rows in tables(trace):
+        if not head or head[0] != "requirement" or len(head) < 3:
+            continue
+        for r in rows:
+            if len(r) < 3 or not r[0].startswith("SPEC"):
+                continue
+            for cell in (r[1], r[2]):
+                if re.search(r"\.(sh|py)\b", cell):
+                    continue
+                for n in re.findall(r"`([A-Za-z0-9_]+)`", cell):
+                    named += 1
+                    if n not in registered:
+                        errs.append(f"TRACE: test {n} ({r[0]}) is not registered in {a.tests}")
+            m = re.match(r"SPEC §6 (T-\d+)\b", r[0])
+            if m:
+                pos[m.group(1)] = pos.get(m.group(1), 0) + len(re.findall(r"`[^`]+`", r[1]))
+                neg[m.group(1)] = neg.get(m.group(1), 0) + len(re.findall(r"`[^`]+`", r[2]))
+    for tid in tids:
+        if tid not in pos:
+            errs.append(f"TRACE: {tid} has no test row")
+            continue
+        if not pos[tid]:
+            errs.append(f"TRACE: {tid} has no positive test")
+        if not neg[tid]:
+            errs.append(f"TRACE: {tid} has no negative test")
     if errs:
         print("\n".join(errs))
         return 1
-    print(f"OK: {len(prow)} plan §6.3 rows mapped, {nt} T-rows with plan_ref, 13 invariants classified")
+    print(f"OK: {len(prow)} plan §6.3 rows mapped, {nt} T-rows with plan_ref, 13 invariants classified, "
+          f"{len(tids)} T-rows with positive and negative tests, {named} named C tests registered")
     return 0
 
 

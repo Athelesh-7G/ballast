@@ -26,7 +26,7 @@ CORE_SRC := $(sort $(wildcard core/src/*.c))
 CORE_HDR := core/include/ballast_core.h $(wildcard core/src/*.h)
 CORE_TH := core/tests/th.c core/tests/th.h
 CORE_TESTS := test_core_rows_a test_core_rows_b test_core_evidence test_core_rollback test_core_misc \
-              test_core_golden test_core_invariants
+              test_core_golden test_core_invariants test_core_b2
 CORE_BINS := $(addprefix $(HOSTDIR)/core/,$(CORE_TESTS))
 CORE_SAN_BINS := $(addprefix $(HOSTDIR)/core-san/,$(CORE_TESTS))
 

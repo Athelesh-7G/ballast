@@ -1,0 +1,649 @@
+/* core/tests/test_core_b2.c: B2 decisions D7, D8, D9 (docs/SPEC.md T-36 text, T-67 … T-80, §3.6, §10, §12.8, §13).
+ * Written from the SPEC before the code (Prompt 19 Task 2). Configuration: SPEC §14.2 (mode_max_age_ms = 3000,
+ * policy_mode = full) unless a test sets readiness_only. The drive-only manifest is "restricted" (§3.6). */
+#include "th.h"
+
+/* ---------------------------------------------------------------- helpers */
+static int init_p(const core_profile_t *p, uint32_t policy)
+{
+    core_config_t c = th_cfg();
+    c.policy_mode = policy;
+    return th_init_cfg(p, 1, &c);
+}
+static int init_mirror_p(uint32_t policy)
+{
+    core_profile_t p = th_mirror();
+    return init_p(&p, policy);
+}
+static int init_lka_p(uint32_t policy)
+{
+    core_profile_t p = th_lka();
+    return init_p(&p, policy);
+}
+/* the four candidate signals PASS at t (route: the backend expected in the current phase) */
+static void cand4(int64_t t)
+{
+    S(t, e_smp(CORE_SIG_READY, 0, t, CORE_READY, 0, 0));
+    S(t, e_smp(CORE_SIG_ALIVE, 0, t, CORE_RUNNING, 0, 0));
+    S(t, e_smp(CORE_SIG_PRIORITY, 0, t, CORE_OBSERVED, 10, 0));
+    S(t, e_smp(CORE_SIG_ROUTE, 0, t, CORE_OBSERVED, T->st.switch_done ? CORE_BACKEND_CAND : CORE_BACKEND_PREV, 0));
+}
+static char saved[16384];
+static void save_last(void) { snprintf(saved, sizeof saved, "%s", T->last); }
+
+/* ---------------------------------------------------------------- D7: T-36 text, T-67, T-68 */
+static void T36_pos_invalid_mode_changed_seq_rolls_back(void)
+{
+    core_manifest_t m = th_m_drive_only();
+    th_init_mirror();
+    th_to_switch(&m);
+    S(1022000, e_cmp(4, CORE_K_ROUTE_SWITCH, 1, CORE_BACKEND_CAND, 0, 3, 6)); /* mode 3: not a mode */
+    CK_LAST("ST * PROMOTE ROLLBACK\n"
+            "AC * 0 J rec=11 tx=7 type=DONE name=route_switch aid=4 result=ok cause=-\n"
+            "AC * 1 J rec=12 tx=7 type=DECISION name=rollback reason=mode_changed_at_switch what=- fn=- m1=3 m2=6 m3=0 contain=pending route=pending stop=pending\n"
+            "AC * 2 EFF kind=contain tx=7 aid=5 deadline=1072000 arg=0\n"
+            "AC * 3 EFF kind=route_restore tx=7 aid=6 deadline=1122000 arg=0\n"
+            "AC * 4 EFF kind=stop_graceful tx=7 aid=7 deadline=1222000 arg=0\n");
+    CK(T->st.mode == CORE_MODE_DRIVE && T->st.mode_seq == 5); /* an invalid value never updates the record */
+}
+static void T36_neg_invalid_mode_same_seq_confirms(void)
+{
+    core_manifest_t m = th_m_drive_only();
+    th_init_mirror();
+    th_to_switch(&m);
+    S(1022000, e_cmp(4, CORE_K_ROUTE_SWITCH, 1, CORE_BACKEND_CAND, 0, 3, 5)); /* sequence unchanged */
+    CK_LAST("AC * 0 J rec=11 tx=7 type=DONE name=route_switch aid=4 result=ok cause=-\n");
+    CK(T->st.state == CORE_PROMOTE && T->st.phase == CORE_PH_DONE_WAIT && T->st.mode == CORE_MODE_DRIVE);
+}
+
+static void T67_pos_unknown_event_type_noted(void)
+{
+    core_manifest_t m = th_m1();
+    core_event_t e = e_tick();
+    th_init_mirror();
+    e.type = 0;
+    CK(S(100, e) == CORE_OK);
+    CK_LAST("AC * 0 J rec=1 tx=7 type=NOTE name=unexpected_event ref=0\n");
+    e.type = 10;
+    CK(S(200, e) == CORE_OK);
+    CK_LAST("AC * 0 J rec=2 tx=7 type=NOTE name=unexpected_event ref=0\n");
+    CK(strstr(T->full, "EV 1 100 0\n") != NULL && strstr(T->full, "EV 2 200 10\n") != NULL);
+    CK(T->st.state == CORE_IDLE && T->st.ignored_events == 2);
+    th_init_mirror(); /* also outside IDLE: no state change (fresh core: th_to_validate expects record 1 first) */
+    th_to_validate(&m);
+    e.type = 0xFFFFFFFFu;
+    CK(S(12000, e) == CORE_OK);
+    CK(th_note(CORE_N_UNEXPECTED_EVENT) && T->out.n_trans == 0 && T->st.state == CORE_VALIDATE);
+}
+static void T67_neg_known_event_types_not_unexpected(void)
+{
+    th_init_mirror();
+    S(100, e_tick());
+    CK_LAST("");
+    S(200, e_cunav());
+    CK_LAST("AC * 0 J rec=1 tx=7 type=NOTE name=containment_unavailable ref=0\n");
+    CK(T->st.ignored_events == 0);
+}
+
+static void T68_pos_null_arguments_e_arg(void)
+{
+    core_profile_t p = th_mirror();
+    core_config_t c = th_cfg();
+    core_manifest_t m = th_m1();
+    core_state_t keep;
+    core_event_t e = e_tick();
+    core_output_t o;
+    core_trace_t t;
+    char buf[256];
+    uint32_t r = 0xFFu;
+    core_snapshot_t s;
+    th_init_mirror();
+    keep = T->st;
+    CK(core_init(NULL, 7, 1, &p, &c, 0) == CORE_E_ARG);
+    CK(core_init(&T->st, 7, 1, NULL, &c, 0) == CORE_E_ARG);
+    CK(core_init(&T->st, 7, 1, &p, NULL, 0) == CORE_E_ARG);
+    CK(core_step(NULL, &e, 1, &o) == CORE_E_ARG);
+    CK(core_step(&T->st, NULL, 1, &o) == CORE_E_ARG);
+    CK(core_step(&T->st, &e, 1, NULL) == CORE_E_ARG);
+    CK(memcmp(&keep, &T->st, sizeof keep) == 0 && T->st.step_count == 0);
+    CK(core_config_valid(NULL) == 0 && core_profiles_valid(1, NULL) == 0);
+    CK(core_manifest_valid(NULL, &m) == 0 && core_manifest_valid(&T->st, NULL) == 0);
+    CK(core_signal_status(NULL, CORE_SIG_READY, 0, 1, &r) == CORE_UNKNOWN && r == CORE_R_NEVER_PUBLISHED);
+    CK(core_signal_status(NULL, CORE_SIG_READY, 0, 1, NULL) == CORE_UNKNOWN);
+    CK(core_set_status(NULL, CORE_SET_P, 1) == CORE_UNKNOWN);
+    CK(core_event_canon_cmp(NULL, &e) == 0 && core_event_canon_cmp(&e, NULL) == 0);
+    core_trace_begin(&t, buf, sizeof buf);
+    core_trace_step(NULL, 1, 1, &e, NULL);
+    core_trace_step(&t, 1, 1, NULL, NULL);
+    CK(t.len == 0 && buf[0] == '\0');
+    core_trace_step(&t, 1, 5, &e, NULL);
+    CK_STR(buf, "EV 1 5 TICK\n");
+    memset(&s, 0, sizeof s);
+    CK(core_invariant(2, &s, &r) == CORE_INV_NOT_EVALUABLE && r == CORE_IR_NO_STEP);
+    CK(core_invariant(1, &s, &r) == CORE_INV_NOT_EVALUABLE && r == CORE_IR_NO_WORLD);
+}
+static void T68_neg_valid_arguments_ok(void)
+{
+    core_profile_t p = th_mirror();
+    core_config_t c = th_cfg();
+    core_manifest_t m = th_m1();
+    core_state_t st;
+    core_event_t e = e_tick();
+    core_output_t o;
+    CK(core_init(&st, 7, 1, &p, &c, 0) == CORE_OK);
+    CK(core_step(&st, &e, 1, &o) == CORE_OK && st.step_count == 1);
+    CK(core_config_valid(&c) == 1 && core_profiles_valid(1, &p) == 1 && core_manifest_valid(&st, &m) == 1);
+}
+
+/* ---------------------------------------------------------------- D8: T-69 … T-76 */
+static void T69_pos_validate_mode_timeout_rolls_back(void)
+{
+    core_manifest_t m = th_m_drive_only();
+    th_init_mirror();
+    th_to_validate(&m);
+    th_feed(20000, 30001500); /* every signal fresh; the mode (ts 1500) is never re-sampled */
+    S(30001500, e_tick());
+    CK_LAST("ST * VALIDATE ROLLBACK\n"
+            "AC * 0 J rec=9 tx=7 type=DECISION name=rollback reason=mode_unavailable what=vehicle_mode fn=- m1=30000000 m2=30000000 m3=0 contain=pending route=not_needed stop=pending\n"
+            "AC * 1 EFF kind=contain tx=7 aid=4 deadline=30051500 arg=0\n"
+            "AC * 2 EFF kind=stop_graceful tx=7 aid=5 deadline=30201500 arg=0\n");
+}
+static void T69_neg_one_us_before_mode_timeout(void)
+{
+    core_manifest_t m = th_m_drive_only();
+    th_init_mirror();
+    th_to_validate(&m);
+    th_feed(20000, 30001499);
+    S(30001499, e_tick());
+    CK_LAST("AC * 0 J rec=9 tx=7 type=HOLD name=unknown what=vehicle_mode fn=- reason=mode_unavailable\n");
+    CK(T->st.state == CORE_VALIDATE);
+}
+static void T70_pos_watch_mode_timeout_rolls_back(void)
+{
+    core_manifest_t m = th_m_drive_only();
+    th_init_mirror();
+    th_to_watch(&m); /* the switch completion's seq 5 is not newer: mode_ts stays 1500 */
+    th_feed(1120000, 5001500);
+    S(5001500, e_tick());
+    CK_LAST("ST * WATCH ROLLBACK\n"
+            "AC * 0 J rec=12 tx=7 type=DECISION name=rollback reason=mode_unavailable what=vehicle_mode fn=- m1=5000000 m2=5000000 m3=0 contain=pending route=pending stop=pending\n"
+            "AC * 1 EFF kind=contain tx=7 aid=5 deadline=5051500 arg=0\n"
+            "AC * 2 EFF kind=route_restore tx=7 aid=6 deadline=5101500 arg=0\n"
+            "AC * 3 EFF kind=stop_graceful tx=7 aid=7 deadline=5201500 arg=0\n");
+}
+static void T70_neg_unrestricted_watch_no_mode_timeout(void)
+{
+    core_manifest_t m = th_m1();
+    th_init_mirror();
+    th_to_watch(&m);
+    th_feed(1120000, 5001500);
+    S(5001500, e_tick());
+    CK_LAST("");
+    CK(T->st.state == CORE_WATCH);
+}
+static void T71_pos_validate_stale_mode_holds_unknown(void)
+{
+    core_manifest_t m = th_m_drive_only();
+    th_init_mirror();
+    th_to_validate(&m);
+    th_feed(20000, 3001500);
+    S(3001500, e_tick()); /* mode age 3000000 = mode_max_age: stale */
+    CK_LAST("AC * 0 J rec=9 tx=7 type=HOLD name=unknown what=vehicle_mode fn=- reason=mode_unavailable\n");
+    CK(T->st.state == CORE_VALIDATE && T->st.hold_set == 0);
+    CK(core_set_status(&T->st, CORE_SET_P, 3001500) == CORE_UNKNOWN);
+}
+static void T71_neg_mode_one_us_before_stale_no_hold(void)
+{
+    core_manifest_t m = th_m_drive_only();
+    th_init_mirror();
+    th_to_validate(&m);
+    th_feed(20000, 3001499);
+    S(3001499, e_tick());
+    CK_LAST("");
+    CK(T->st.hold_set == 1 && T->st.hold_since_us == 3001499);
+    CK(core_set_status(&T->st, CORE_SET_P, 3001499) == CORE_PASS);
+}
+/* §10: the vehicle_mode member is PASS iff the mode is known and not stale. core_step never reaches VALIDATE with an
+ * unknown mode (CHECK requires it, mode_known never returns to 0), so the public core_set_status is probed directly. */
+static void T71_pos_member_unknown_when_mode_unknown(void)
+{
+    core_manifest_t m = th_m_drive_only();
+    core_state_t u;
+    th_init_mirror();
+    th_to_validate(&m);
+    th_feed(20000, 1000000);
+    S(1000000, e_tick());
+    CK(core_set_status(&T->st, CORE_SET_P, 1000000) == CORE_PASS);
+    u = T->st;
+    u.mode_known = 0;
+    CK(core_set_status(&u, CORE_SET_P, 1000000) == CORE_UNKNOWN);
+    CK(core_set_status(&u, CORE_SET_C, 1000000) == CORE_UNKNOWN);
+    u.man.allowed_modes = 6u; /* unrestricted: no vehicle_mode member */
+    CK(core_set_status(&u, CORE_SET_P, 1000000) == CORE_PASS);
+}
+static void T72_pos_watch_stale_mode_blocks_commit(void)
+{
+    core_manifest_t m = th_m_drive_only();
+    th_init_mirror();
+    th_to_watch(&m);
+    th_feed(1120000, 1120000);
+    S(1120000, e_tick());
+    CK(T->st.cpass_set == 1 && T->st.cpass_since_us == 1120000);
+    th_feed(1220000, 3001500);
+    S(3001500, e_tick());
+    CK_LAST("");
+    CK(T->st.state == CORE_WATCH && T->st.cpass_set == 0);
+}
+static void T72_neg_watch_fresh_mode_commits(void)
+{
+    core_manifest_t m = th_m_drive_only();
+    th_init_mirror();
+    th_to_watch(&m);
+    th_feed(1120000, 1120000);
+    S(1120000, e_tick());
+    th_feed(1220000, 2820000);
+    S(2900000, e_mode(CORE_MODE_DRIVE, 6, 2900000));
+    th_feed(2920000, 3001500);
+    S(3001500, e_tick());
+    CK_LAST("ST * WATCH COMMITTED\n"
+            "AC * 0 J rec=12 tx=7 type=DECISION name=commit pass_us=1881500 offcpu=0 ignored=0 suppressed=0\n"
+            "AC * 1 J rec=13 tx=7 type=INTENT name=remove_previous aid=5\n");
+}
+static void T73_pos_check_stale_mode_holds_unavailable(void)
+{
+    core_manifest_t m = th_m_drive_only();
+    th_init_mirror();
+    th_to_check(&m);
+    S(3001500, e_check(1, 1, 1, CORE_MODE_DRIVE, 5, 1500));
+    CK_LAST("AC * 0 J rec=2 tx=7 type=HOLD name=precondition what=- fn=- reason=mode_unavailable\n");
+    CK(T->st.state == CORE_CHECK && T->st.phase == CORE_PH_CHECK_HOLD && T->st.check_passed == 0);
+}
+static void T73_pos_start_stale_mode_holds(void)
+{
+    core_manifest_t m = th_m_drive_only();
+    th_init_mirror();
+    th_to_start_intent(&m);
+    S(3001500, e_jd(7)); /* START is in recheck; the mode (ts 1500) is stale */
+    CK_LAST("AC * 0 J rec=8 tx=7 type=HOLD name=precondition_changed what=- fn=- reason=mode_unavailable\n");
+    CK(T->st.phase == CORE_PH_PRE_HOLD && T->st.start_attempted == 0);
+}
+static void T73_pos_promote_stale_mode_holds(void)
+{
+    core_manifest_t m = th_m_drive_only();
+    th_init_mirror();
+    th_to_promote(&m);
+    S(3001500, e_jd(10)); /* PROMOTE is in recheck */
+    CK_LAST("AC * 0 J rec=11 tx=7 type=HOLD name=precondition_changed what=- fn=- reason=mode_unavailable\n");
+    CK(T->st.phase == CORE_PH_PRE_HOLD && T->st.route_switch_attempted == 0);
+}
+static void T73_neg_check_fresh_mode_passes(void)
+{
+    core_manifest_t m = th_m_drive_only();
+    th_init_mirror();
+    th_to_check(&m);
+    S(3001500, e_check(1, 1, 1, CORE_MODE_DRIVE, 5, 1501)); /* age 2999999 */
+    CK_LAST("ST * CHECK IMPORT\n"
+            "AC * 0 J rec=2 tx=7 type=DECISION name=check_passed mode=2 seq=5\n"
+            "AC * 1 J rec=3 tx=7 type=INTENT name=import aid=1\n");
+}
+static void T74_pos_unrestricted_stale_mode_ignored(void)
+{
+    core_manifest_t m = th_m1();
+    th_init_mirror();
+    th_to_check(&m);
+    S(3001500, e_check(1, 1, 1, CORE_MODE_DRIVE, 5, 1500));
+    CK_LAST("ST * CHECK IMPORT\n"
+            "AC * 0 J rec=2 tx=7 type=DECISION name=check_passed mode=2 seq=5\n"
+            "AC * 1 J rec=3 tx=7 type=INTENT name=import aid=1\n");
+    /* the age is never consulted for an unrestricted manifest, also not in VALIDATE */
+    th_init_mirror();
+    th_to_validate(&m);
+    th_feed(20000, 3001500);
+    S(3001500, e_tick());
+    CK_LAST("");
+    CK(T->st.hold_set == 1 && core_set_status(&T->st, CORE_SET_P, 3001500) == CORE_PASS);
+}
+static void T74_neg_restricted_stale_mode_holds(void)
+{
+    core_manifest_t m = th_m_drive_only();
+    th_init_mirror();
+    th_to_check(&m);
+    S(3001500, e_check(1, 1, 1, CORE_MODE_DRIVE, 5, 1500));
+    CK(T->st.phase == CORE_PH_CHECK_HOLD);
+}
+static void T75_pos_bad_policy_or_mode_age_refused(void)
+{
+    core_profile_t p = th_mirror();
+    core_config_t c = th_cfg();
+    core_state_t s;
+    c.policy_mode = 2;
+    CK(core_config_valid(&c) == 0 && core_init(&s, 7, 1, &p, &c, 0) == CORE_E_CONFIG);
+    c.policy_mode = 0xFFFFFFFFu;
+    CK(core_config_valid(&c) == 0);
+    c = th_cfg();
+    c.mode_max_age_ms = 0;
+    CK(core_config_valid(&c) == 0 && core_init(&s, 7, 1, &p, &c, 0) == CORE_E_CONFIG);
+    c.mode_max_age_ms = CORE_MS_MAX + 1;
+    CK(core_config_valid(&c) == 0);
+}
+static void T75_neg_valid_policy_values_accepted(void)
+{
+    core_profile_t p = th_mirror();
+    core_config_t c = th_cfg();
+    core_state_t s;
+    CK(c.policy_mode == CORE_POLICY_FULL && core_config_valid(&c) == 1);
+    c.policy_mode = CORE_POLICY_READINESS_ONLY;
+    CK(core_config_valid(&c) == 1 && core_init(&s, 7, 1, &p, &c, 0) == CORE_OK);
+    CK(s.cfg.policy_mode == CORE_POLICY_READINESS_ONLY);
+    c.mode_max_age_ms = 1;
+    CK(core_config_valid(&c) == 1);
+    c.mode_max_age_ms = CORE_MS_MAX;
+    CK(core_config_valid(&c) == 1);
+}
+static void T76_pos_mode_age_not_below_timeouts_invalid(void)
+{
+    core_profile_t p = th_mirror();
+    core_config_t c = th_cfg();
+    core_manifest_t m = th_m_drive_only(); /* watch_evidence_timeout_s 5, evidence_timeout_s 30 */
+    c.mode_max_age_ms = 5000;
+    th_init_cfg(&p, 1, &c);
+    CK(core_manifest_valid(&T->st, &m) == 0);
+    S(1000, e_start(&m));
+    CK_LAST("AC * 0 J rec=1 tx=7 type=NOTE name=invalid_manifest ref=0\n");
+    CK(T->st.state == CORE_IDLE);
+    m.watch_evidence_timeout_s = 30;
+    c.mode_max_age_ms = 30000; /* not < evidence_timeout_s × 1000 */
+    th_init_cfg(&p, 1, &c);
+    CK(core_manifest_valid(&T->st, &m) == 0);
+    c.mode_max_age_ms = 4999; /* boundary: valid with the drive-only manifest */
+    m = th_m_drive_only();
+    th_init_cfg(&p, 1, &c);
+    CK(core_manifest_valid(&T->st, &m) == 1);
+}
+static void T76_neg_unrestricted_any_mode_age_valid(void)
+{
+    core_profile_t p = th_mirror();
+    core_config_t c = th_cfg();
+    core_manifest_t m = th_m1();
+    c.mode_max_age_ms = CORE_MS_MAX;
+    th_init_cfg(&p, 1, &c);
+    CK(core_manifest_valid(&T->st, &m) == 1);
+    S(1000, e_start(&m));
+    CK(T->st.state == CORE_CHECK);
+}
+
+/* ---------------------------------------------------------------- D9: T-77 … T-80 */
+/* M2 (cpu 1) beside lka_steer: a deadline-miss window and a priority above the cap at 20000 */
+static void interference_validate(uint32_t policy)
+{
+    core_manifest_t m = th_m2();
+    init_lka_p(policy);
+    th_to_validate(&m);
+    S(20000, e_smp(CORE_SIG_READY, 0, 20000, CORE_READY, 0, 0));
+    S(20000, e_smp(CORE_SIG_ALIVE, 0, 20000, CORE_RUNNING, 0, 0));
+    S(20000, e_smp(CORE_SIG_PRIORITY, 0, 20000, CORE_OBSERVED, 70, 0));
+    S(20000, e_smp(CORE_SIG_ROUTE, 0, 20000, CORE_OBSERVED, CORE_BACKEND_PREV, 0));
+    S(20000, e_smp(CORE_SIG_FN, 0, 20000, 100, 3, 0));
+    S(20000, e_tick());
+}
+/* readiness, liveness and route only, every 500 ms up to 1020000 (no TICK at 1020000) */
+static void ro_feed_to_promote(void)
+{
+    int64_t t;
+    for (t = 520000; t <= 1020000; t += 500000) {
+        S(t, e_smp(CORE_SIG_READY, 0, t, CORE_READY, 0, 0));
+        S(t, e_smp(CORE_SIG_ALIVE, 0, t, CORE_RUNNING, 0, 0));
+        S(t, e_smp(CORE_SIG_ROUTE, 0, t, CORE_OBSERVED, CORE_BACKEND_PREV, 0));
+    }
+}
+static void T77_pos_readiness_only_promotes_despite_fn_fail(void)
+{
+    interference_validate(CORE_POLICY_READINESS_ONLY);
+    CK_LAST("");
+    CK(T->st.state == CORE_VALIDATE && T->st.hold_set == 1 && T->st.hold_since_us == 20000);
+    ro_feed_to_promote();
+    S(1020000, e_tick()); /* lka_steer silent since 20000 and its last window failed; priority FAIL: not consulted */
+    CK_LAST("ST * VALIDATE PROMOTE\n"
+            "AC * 0 J rec=9 tx=7 type=DECISION name=promote hold_us=1000000 f0=3/0/100\n"
+            "AC * 1 J rec=10 tx=7 type=INTENT name=route_switch aid=4\n");
+}
+static void T77_neg_full_same_inputs_rolls_back(void)
+{
+    interference_validate(CORE_POLICY_FULL);
+    CK_LAST("ST * VALIDATE ROLLBACK\n"
+            "AC * 0 J rec=9 tx=7 type=DECISION name=rollback reason=evidence_fail what=candidate_priority fn=- m1=70 m2=60 m3=0 contain=pending route=not_needed stop=pending\n"
+            "AC * 1 EFF kind=contain tx=7 aid=4 deadline=70000 arg=0\n"
+            "AC * 2 EFF kind=stop_graceful tx=7 aid=5 deadline=220000 arg=0\n");
+}
+/* WATCH with the candidate signals only: the co-located mirror_ctl goes silent after 1020000 */
+static void watch_without_functions(uint32_t policy)
+{
+    core_manifest_t m = th_m1();
+    init_mirror_p(policy);
+    th_to_watch(&m);
+    cand4(1120000);
+    S(1120000, e_tick());
+    cand4(1620000);
+    cand4(2120000);
+    S(2120000, e_tick());
+}
+static void T78_pos_readiness_only_commits_despite_fn_unknown(void)
+{
+    watch_without_functions(CORE_POLICY_READINESS_ONLY);
+    CK_LAST("ST * WATCH COMMITTED\n"
+            "AC * 0 J rec=12 tx=7 type=DECISION name=commit pass_us=1000000 offcpu=0 ignored=0 suppressed=0\n"
+            "AC * 1 J rec=13 tx=7 type=INTENT name=remove_previous aid=5\n");
+}
+static void T78_neg_full_same_inputs_rolls_back(void)
+{
+    watch_without_functions(CORE_POLICY_FULL);
+    CK_LAST("ST * WATCH ROLLBACK\n"
+            "AC * 0 J rec=12 tx=7 type=DECISION name=rollback reason=protected_evidence_unknown what=fn fn=0 m1=1100000 m2=500000 m3=0 contain=pending route=pending stop=pending\n"
+            "AC * 1 EFF kind=contain tx=7 aid=5 deadline=2170000 arg=0\n"
+            "AC * 2 EFF kind=route_restore tx=7 aid=6 deadline=2220000 arg=0\n"
+            "AC * 3 EFF kind=stop_graceful tx=7 aid=7 deadline=2320000 arg=0\n");
+}
+/* T-79: a rule of both policies gives the same step output under readiness_only as under full */
+static void alive_fail(void)
+{
+    core_manifest_t m = th_m1();
+    th_to_validate(&m);
+    th_all_pass(20000);
+    S(20000, e_tick());
+    S(30000, e_smp(CORE_SIG_ALIVE, 0, 30000, CORE_NOT_RUNNING, 0, 0));
+    S(30000, e_tick());
+}
+static void crash_at_start(void)
+{
+    core_manifest_t m = th_m1();
+    th_to_start_effect(&m);
+    S(10000, e_cmp(3, CORE_K_START, 1, 0, 0, 0, 0));
+}
+static void journal_failed_import(void)
+{
+    core_manifest_t m = th_m1();
+    th_to_import(&m);
+    S(2500, e_jf(3));
+}
+static void mode_precondition_start(void) { th_to_start_prehold(); }
+static void same_under_both(void (*scenario)(void), uint32_t want_state)
+{
+    init_mirror_p(CORE_POLICY_FULL);
+    scenario();
+    save_last();
+    CK(T->st.state == want_state);
+    init_mirror_p(CORE_POLICY_READINESS_ONLY);
+    scenario();
+    CK(T->st.state == want_state);
+    CK_STR(T->last, saved);
+}
+static void T79_pos_readiness_only_alive_fail_rolls_back(void)
+{
+    same_under_both(alive_fail, CORE_ROLLBACK);
+    CK(T->st.rb_reason == CORE_R_EVIDENCE_FAIL && strstr(T->last, "what=candidate_alive") != NULL);
+}
+static void T79_pos_readiness_only_crash_rolls_back(void)
+{
+    same_under_both(crash_at_start, CORE_ROLLBACK);
+    CK(T->st.rb_reason == CORE_R_CANDIDATE_CRASH);
+}
+static void T79_pos_readiness_only_readiness_timeout(void)
+{
+    core_manifest_t m = th_m1();
+    int64_t t;
+    init_mirror_p(CORE_POLICY_READINESS_ONLY);
+    th_to_validate(&m);
+    for (t = 20000; t <= 30011000; t += 500000) { /* alive and route only: readiness never answers */
+        S(t, e_smp(CORE_SIG_ALIVE, 0, t, CORE_RUNNING, 0, 0));
+        S(t, e_smp(CORE_SIG_ROUTE, 0, t, CORE_OBSERVED, CORE_BACKEND_PREV, 0));
+    }
+    S(30010999, e_tick());
+    CK(T->st.state == CORE_VALIDATE);
+    S(30011000, e_tick());
+    CK(T->st.state == CORE_ROLLBACK && T->st.rb_reason == CORE_R_READINESS_TIMEOUT);
+    CK(strstr(T->last, "reason=readiness_timeout what=candidate_ready fn=- m1=30000000 m2=30000000") != NULL);
+}
+static void T79_pos_readiness_only_journal_failed(void)
+{
+    same_under_both(journal_failed_import, CORE_ROLLED_BACK);
+    CK(T->st.rb_reason == CORE_R_JOURNAL_FAILED);
+}
+static void T79_pos_readiness_only_mode_precondition(void)
+{
+    same_under_both(mode_precondition_start, CORE_START);
+    CK(T->st.phase == CORE_PH_PRE_HOLD);
+}
+static void T79_neg_readiness_only_alive_pass_no_rollback(void)
+{
+    core_manifest_t m = th_m1();
+    init_mirror_p(CORE_POLICY_READINESS_ONLY);
+    th_to_validate(&m);
+    th_all_pass(20000);
+    S(20000, e_tick());
+    S(30000, e_smp(CORE_SIG_ALIVE, 0, 30000, CORE_RUNNING, 0, 0));
+    S(30000, e_smp(CORE_SIG_FN, 0, 30000, 20, 3, 0)); /* mirror misses above its budget: FAIL under full */
+    S(30000, e_tick());
+    CK_LAST("");
+    CK(T->st.state == CORE_VALIDATE && T->st.hold_set == 1);
+}
+static void T80_pos_init_line_names_readiness_only(void)
+{
+    core_trace_t t;
+    char buf[128];
+    init_mirror_p(CORE_POLICY_READINESS_ONLY);
+    CK(strncmp(T->full, "EV 0 0 INIT tx=7 nfn=1 policy=readiness_only\n", 45) == 0);
+    core_trace_begin(&t, buf, sizeof buf);
+    core_trace_init_line_p(&t, 5, 9, 2, CORE_POLICY_READINESS_ONLY);
+    CK_STR(buf, "EV 0 5 INIT tx=9 nfn=2 policy=readiness_only\n");
+}
+static void T80_neg_full_init_line_unchanged(void)
+{
+    core_trace_t t;
+    char buf[128];
+    init_mirror_p(CORE_POLICY_FULL);
+    CK(strcmp(T->full, "EV 0 0 INIT tx=7 nfn=1\n") == 0);
+    core_trace_begin(&t, buf, sizeof buf);
+    core_trace_init_line_p(&t, 5, 9, 2, CORE_POLICY_FULL);
+    CK_STR(buf, "EV 0 5 INIT tx=9 nfn=2\n");
+}
+
+/* ---------------------------------------------------------------- §13 under D9 */
+static core_state_t b_st, a_st;
+static core_event_t ev_k;
+static core_output_t out_k;
+static void step_keep(int64_t now, core_event_t e)
+{
+    b_st = T->st;
+    CK(S(now, e) == CORE_OK);
+    a_st = T->st;
+    ev_k = e;
+    out_k = T->out;
+}
+static core_snapshot_t snap(int64_t now)
+{
+    core_snapshot_t s;
+    memset(&s, 0, sizeof s);
+    s.before = &b_st;
+    s.after = &a_st;
+    s.event = &ev_k;
+    s.now_us = now;
+    s.output = &out_k;
+    return s;
+}
+static void inv_ro_bi2_bi8_not_evaluable(void)
+{
+    core_snapshot_t s;
+    core_inv_summary_t sum;
+    uint32_t r = 0;
+    interference_validate(CORE_POLICY_READINESS_ONLY);
+    ro_feed_to_promote();
+    step_keep(1020000, e_tick()); /* the readiness-only promotion of T77 */
+    CK(th_j(CORE_J_DECISION, CORE_D_PROMOTE) != NULL);
+    s = snap(1020000);
+    CK(core_invariant(2, &s, &r) == CORE_INV_NOT_EVALUABLE && r == CORE_IR_POLICY_READINESS_ONLY);
+    CK(core_invariant(8, &s, &r) == CORE_INV_NOT_EVALUABLE && r == CORE_IR_POLICY_READINESS_ONLY);
+    CK(core_invariant(3, &s, &r) == CORE_INV_PASS && core_invariant(5, &s, &r) == CORE_INV_PASS);
+    core_invariants_all(&s, &sum);
+    CK(sum.fail == 0 && sum.complete == 0 && sum.verified == 0);
+    CK(sum.reason[2] == CORE_IR_POLICY_READINESS_ONLY && sum.reason[8] == CORE_IR_POLICY_READINESS_ONLY);
+}
+static void inv_full_bi2_bi8_evaluated(void)
+{
+    core_manifest_t m = th_m1();
+    core_snapshot_t s;
+    uint32_t r = 0;
+    init_mirror_p(CORE_POLICY_FULL);
+    th_to_validate(&m);
+    th_feed(20000, 20000);
+    S(20000, e_tick());
+    th_feed(120000, 1020000);
+    step_keep(1020000, e_tick()); /* Example 1 step 32 */
+    CK(th_j(CORE_J_DECISION, CORE_D_PROMOTE) != NULL);
+    s = snap(1020000);
+    CK(core_invariant(2, &s, &r) == CORE_INV_PASS && r == CORE_IR_OK);
+    CK(core_invariant(8, &s, &r) == CORE_INV_PASS && r == CORE_IR_OK);
+}
+
+static const th_case_t cases[] = {
+    {"T36_pos_invalid_mode_changed_seq_rolls_back", T36_pos_invalid_mode_changed_seq_rolls_back},
+    {"T36_neg_invalid_mode_same_seq_confirms", T36_neg_invalid_mode_same_seq_confirms},
+    {"T67_pos_unknown_event_type_noted", T67_pos_unknown_event_type_noted},
+    {"T67_neg_known_event_types_not_unexpected", T67_neg_known_event_types_not_unexpected},
+    {"T68_pos_null_arguments_e_arg", T68_pos_null_arguments_e_arg},
+    {"T68_neg_valid_arguments_ok", T68_neg_valid_arguments_ok},
+    {"T69_pos_validate_mode_timeout_rolls_back", T69_pos_validate_mode_timeout_rolls_back},
+    {"T69_neg_one_us_before_mode_timeout", T69_neg_one_us_before_mode_timeout},
+    {"T70_pos_watch_mode_timeout_rolls_back", T70_pos_watch_mode_timeout_rolls_back},
+    {"T70_neg_unrestricted_watch_no_mode_timeout", T70_neg_unrestricted_watch_no_mode_timeout},
+    {"T71_pos_validate_stale_mode_holds_unknown", T71_pos_validate_stale_mode_holds_unknown},
+    {"T71_neg_mode_one_us_before_stale_no_hold", T71_neg_mode_one_us_before_stale_no_hold},
+    {"T71_pos_member_unknown_when_mode_unknown", T71_pos_member_unknown_when_mode_unknown},
+    {"T72_pos_watch_stale_mode_blocks_commit", T72_pos_watch_stale_mode_blocks_commit},
+    {"T72_neg_watch_fresh_mode_commits", T72_neg_watch_fresh_mode_commits},
+    {"T73_pos_check_stale_mode_holds_unavailable", T73_pos_check_stale_mode_holds_unavailable},
+    {"T73_pos_start_stale_mode_holds", T73_pos_start_stale_mode_holds},
+    {"T73_pos_promote_stale_mode_holds", T73_pos_promote_stale_mode_holds},
+    {"T73_neg_check_fresh_mode_passes", T73_neg_check_fresh_mode_passes},
+    {"T74_pos_unrestricted_stale_mode_ignored", T74_pos_unrestricted_stale_mode_ignored},
+    {"T74_neg_restricted_stale_mode_holds", T74_neg_restricted_stale_mode_holds},
+    {"T75_pos_bad_policy_or_mode_age_refused", T75_pos_bad_policy_or_mode_age_refused},
+    {"T75_neg_valid_policy_values_accepted", T75_neg_valid_policy_values_accepted},
+    {"T76_pos_mode_age_not_below_timeouts_invalid", T76_pos_mode_age_not_below_timeouts_invalid},
+    {"T76_neg_unrestricted_any_mode_age_valid", T76_neg_unrestricted_any_mode_age_valid},
+    {"T77_pos_readiness_only_promotes_despite_fn_fail", T77_pos_readiness_only_promotes_despite_fn_fail},
+    {"T77_neg_full_same_inputs_rolls_back", T77_neg_full_same_inputs_rolls_back},
+    {"T78_pos_readiness_only_commits_despite_fn_unknown", T78_pos_readiness_only_commits_despite_fn_unknown},
+    {"T78_neg_full_same_inputs_rolls_back", T78_neg_full_same_inputs_rolls_back},
+    {"T79_pos_readiness_only_alive_fail_rolls_back", T79_pos_readiness_only_alive_fail_rolls_back},
+    {"T79_pos_readiness_only_crash_rolls_back", T79_pos_readiness_only_crash_rolls_back},
+    {"T79_pos_readiness_only_readiness_timeout", T79_pos_readiness_only_readiness_timeout},
+    {"T79_pos_readiness_only_journal_failed", T79_pos_readiness_only_journal_failed},
+    {"T79_pos_readiness_only_mode_precondition", T79_pos_readiness_only_mode_precondition},
+    {"T79_neg_readiness_only_alive_pass_no_rollback", T79_neg_readiness_only_alive_pass_no_rollback},
+    {"T80_pos_init_line_names_readiness_only", T80_pos_init_line_names_readiness_only},
+    {"T80_neg_full_init_line_unchanged", T80_neg_full_init_line_unchanged},
+    {"inv_ro_bi2_bi8_not_evaluable", inv_ro_bi2_bi8_not_evaluable},
+    {"inv_full_bi2_bi8_evaluated", inv_full_bi2_bi8_evaluated},
+};
+
+int main(void) { return th_run("test_core_b2", cases, sizeof cases / sizeof cases[0]); }

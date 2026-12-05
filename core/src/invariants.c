@@ -221,6 +221,8 @@ uint32_t core_invariant(uint32_t bi, const core_snapshot_t *s, uint32_t *reason)
     case 13:
         if (!has_step(s))
             return res(CORE_INV_NOT_EVALUABLE, CORE_IR_NO_STEP, reason);
+        if ((bi == 2 || bi == 8) && (s->after ? s->after : s->before)->cfg.policy_mode == CORE_POLICY_READINESS_ONLY)
+            return res(CORE_INV_NOT_EVALUABLE, CORE_IR_POLICY_READINESS_ONLY, reason); /* D9, Q-37 */
         return bi == 2 ? bi2(s, reason) : bi == 3 ? bi3(s, reason) : bi == 4 ? bi4(s, reason)
                : bi == 5 ? bi5(s, reason) : bi == 6 ? bi6(s, reason) : bi == 8 ? bi8(s, reason) : bi13(s, reason);
     default: return res(CORE_INV_NOT_EVALUABLE, CORE_IR_BAD_ID, reason);

@@ -1,0 +1,46 @@
+# B2 Task 2 GREEN: core D7/D8/D9 implementation (E-H, host only)
+# date: 2026-12-05T08:09:22Z   base HEAD: dee5d80
+
+## Commands
+make -B build-core; make -B test-core-san; make verify-host (rc=0)
+
+## Per-suite results (make test-core, then make test-core-san: each line appears twice in verify-host)
+test_core_b2: 39 tests, 0 failed (393 checks, 0 failed)
+test_core_evidence: 25 tests, 0 failed (489 checks, 0 failed)
+test_core_golden: 4 tests, 0 failed (367 checks, 0 failed)
+test_core_invariants: 15 tests, 0 failed (449 checks, 0 failed)
+test_core_misc: 44 tests, 0 failed (545 checks, 0 failed)
+test_core_rollback: 101 tests, 0 failed (1157 checks, 0 failed)
+test_core_rows_a: 67 tests, 0 failed (520 checks, 0 failed)
+test_core_rows_b: 66 tests, 0 failed (873 checks, 0 failed)
+
+## B1 unchanged under policy full
+B1 suites: 67+66+25+101+44+4+15 = 322 tests; names and ok/FAIL results diffed against a 'git archive HEAD' build: identical
+check counts per B1 suite diffed against the HEAD build: identical
+R5 rows passing (strict build): 80; (ASan+UBSan build): 80
+Golden SPEC blocks (origin/main SPEC vs working SPEC; test_core_golden compares the produced traces to these):
+HEAD ### 14.3 3aaf5599350d4cad4a92b3f5e75697dd6c3a43418f8415d5c73ab4d8f13f7335
+HEAD ### 14.4 93a54f52dc62e97cf865ae2d9d95aac18ab7d017d9f980ec40b51479677448f2
+HEAD ### 14.5 ab19b4d6dd8e1083286e42b529ddba5206bb22926764826d6dc444153d8c166e
+work ### 14.3 3aaf5599350d4cad4a92b3f5e75697dd6c3a43418f8415d5c73ab4d8f13f7335
+work ### 14.4 93a54f52dc62e97cf865ae2d9d95aac18ab7d017d9f980ec40b51479677448f2
+work ### 14.5 ab19b4d6dd8e1083286e42b529ddba5206bb22926764826d6dc444153d8c166e
+
+## Gates
+verify-host: all host tests passed
+test-core-san: all core tests passed under ASan+UBSan
+tests/scripts/test-check-core-purity.sh: 36 checks, 0 failed
+OK: 7 sources, 2 headers: no forbidden include, type or call, no writable global or static
+tests/scripts/test_check_spec_trace.py: 20 checks, 0 failed
+OK: 24 plan §6.3 rows mapped, 80 T-rows with plan_ref, 13 invariants classified, 80 T-rows with positive and negative tests, 172 named C tests registered
+verify-host: vehicle tests, core tests (strict and sanitized), purity and SPEC/TRACE checks passed
+
+## Added during GREEN review (test first)
+Review found that the vehicle_mode member checked only staleness, while SPEC §10 says PASS iff known and not stale.
+Unreachable through core_step (CHECK requires a known mode; mode_known never returns to 0), reachable through the
+public core_set_status. Test T71_pos_member_unknown_when_mode_unknown written first; RED excerpt:
+    check failed core/tests/test_core_b2.c:219: core_set_status(&u, CORE_SET_P, 1000000) == CORE_UNKNOWN
+    check failed core/tests/test_core_b2.c:220: core_set_status(&u, CORE_SET_C, 1000000) == CORE_UNKNOWN
+FAIL T71_pos_member_unknown_when_mode_unknown
+Fix: cx_mode_member_unknown() = restricted && (!known || stale), used by core_set_status and the T-71 member check.
+test_core_b2 then 39 tests, 0 failed. TRACE T-71 row lists the new test.

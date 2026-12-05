@@ -1,0 +1,47 @@
+# B2 Task 2 RED: core/tests/test_core_b2.c against the B1 core + declarations + a pass-through stub of core_trace_init_line_p (E-H host)
+# summary: test_core_b2: 38 tests, 17 failed (382 checks, 38 failed)
+# B1 suites against the same build: test_core_rows_a: 67 tests, 0 failed ;test_core_rows_b: 66 tests, 0 failed ;test_core_evidence: 25 tests, 0 failed ;test_core_rollback: 101 tests, 0 failed ;test_core_misc: 44 tests, 0 failed ;test_core_golden: 4 tests, 0 failed ;test_core_invariants: 15 tests, 0 failed ;
+# failing at RED: 17; passing at RED: 21 (D7 rows pin existing B1 behaviour; negative tests describe the unchanged full behaviour; T-79 positives assert equality with full, which a policy-blind stub satisfies)
+# FAIL ids: T69_pos_validate_mode_timeout_rolls_back T69_neg_one_us_before_mode_timeout T70_pos_watch_mode_timeout_rolls_back T71_pos_validate_stale_mode_holds_unknown T72_pos_watch_stale_mode_blocks_commit T73_pos_check_stale_mode_holds_unavailable T73_pos_start_stale_mode_holds T73_pos_promote_stale_mode_holds T74_neg_restricted_stale_mode_holds T75_pos_bad_policy_or_mode_age_refused T76_pos_mode_age_not_below_timeouts_invalid T77_pos_readiness_only_promotes_despite_fn_fail T78_pos_readiness_only_commits_despite_fn_unknown T79_pos_readiness_only_readiness_timeout T79_neg_readiness_only_alive_pass_no_rollback T80_pos_init_line_names_readiness_only inv_ro_bi2_bi8_not_evaluable 
+# full output: 8755 bytes, sha256 879115c0623a5ac16d70dcc2194b9685e6cd90e04a08a99150d6f7983fbc0b2b (not committed)
+# first 40 lines:
+ok   T36_pos_invalid_mode_changed_seq_rolls_back
+ok   T36_neg_invalid_mode_same_seq_confirms
+ok   T67_pos_unknown_event_type_noted
+ok   T67_neg_known_event_types_not_unexpected
+ok   T68_pos_null_arguments_e_arg
+ok   T68_neg_valid_arguments_ok
+    text mismatch core/tests/test_core_b2.c:146
+    --- want
+ST * VALIDATE ROLLBACK
+AC * 0 J rec=9 tx=7 type=DECISION name=rollback reason=mode_unavailable what=vehicle_mode fn=- m1=30000000 m2=30000000 m3=0 contain=pending route=not_needed stop=pending
+AC * 1 EFF kind=contain tx=7 aid=4 deadline=30051500 arg=0
+AC * 2 EFF kind=stop_graceful tx=7 aid=5 deadline=30201500 arg=0
+    --- got
+    ---
+FAIL T69_pos_validate_mode_timeout_rolls_back
+    text mismatch core/tests/test_core_b2.c:158
+    --- want
+AC * 0 J rec=9 tx=7 type=HOLD name=unknown what=vehicle_mode fn=- reason=mode_unavailable
+    --- got
+    ---
+FAIL T69_neg_one_us_before_mode_timeout
+    text mismatch core/tests/test_core_b2.c:168
+    --- want
+ST * WATCH ROLLBACK
+AC * 0 J rec=12 tx=7 type=DECISION name=rollback reason=mode_unavailable what=vehicle_mode fn=- m1=5000000 m2=5000000 m3=0 contain=pending route=pending stop=pending
+AC * 1 EFF kind=contain tx=7 aid=5 deadline=5051500 arg=0
+AC * 2 EFF kind=route_restore tx=7 aid=6 deadline=5101500 arg=0
+AC * 3 EFF kind=stop_graceful tx=7 aid=7 deadline=5201500 arg=0
+    --- got
+    ---
+FAIL T70_pos_watch_mode_timeout_rolls_back
+ok   T70_neg_unrestricted_watch_no_mode_timeout
+    text mismatch core/tests/test_core_b2.c:191
+    --- want
+AC * 0 J rec=9 tx=7 type=HOLD name=unknown what=vehicle_mode fn=- reason=mode_unavailable
+    --- got
+    ---
+    check failed core/tests/test_core_b2.c:192: T->st.state == CORE_VALIDATE && T->st.hold_set == 0
+    check failed core/tests/test_core_b2.c:193: core_set_status(&T->st, CORE_SET_P, 3001500) == CORE_UNKNOWN
+FAIL T71_pos_validate_stale_mode_holds_unknown

@@ -38,7 +38,7 @@ static core_jrec_t *decision(cx_t *c, uint32_t name) { return cx_j(c, CORE_J_DEC
 static void hold_mode(cx_t *c, uint32_t name)
 {
     core_jrec_t *h = cx_j(c, CORE_J_HOLD, name);
-    h->reason = CORE_R_MODE_NOT_ALLOWED;
+    h->reason = cx_mode_hold_reason(c->s); /* §3.6: mode_not_allowed or (D8) mode_unavailable */
     c->s->pre_hold = 1;
     c->s->pre_hold_since_us = c->now;
 }
@@ -158,6 +158,8 @@ static int find_fail(const core_state_t *s, uint32_t set, int64_t now, cause_t *
         sig_of(i, &sig, &fn);
         if (sig == CORE_SIG_FN && set == CORE_SET_C && !cx_colocated(s, fn))
             continue;
+        if (!cx_consulted(s, sig)) /* D9 */
+            continue;
         if (core_signal_status(s, sig, fn, now, NULL) == CORE_FAIL) {
             const core_sig_t *g = cx_sig_c(s, sig, fn);
             set_cause(k, CORE_R_EVIDENCE_FAIL, sig, fn, g->m1, g->m2, g->m3);
@@ -171,6 +173,8 @@ static int find_fail(const core_state_t *s, uint32_t set, int64_t now, cause_t *
 static int find_fn_timer(const core_state_t *s, int colocated, int64_t thr, int64_t now, uint32_t reason, cause_t *k)
 {
     uint32_t f;
+    if (!cx_consulted(s, CORE_SIG_FN)) /* D9 */
+        return 0;
     for (f = 0; f < s->nfn; f++) {
         int64_t el;
         if ((cx_colocated(s, f) != 0) != (colocated != 0))
@@ -190,6 +194,8 @@ static int find_sig_timer(const core_state_t *s, uint32_t first, uint32_t last, 
     uint32_t sig;
     for (sig = first; sig <= last; sig++) {
         int64_t el = core_signal_elapsed(s, sig, 0, now);
+        if (!cx_consulted(s, sig)) /* D9 */
+            continue;
         if (el >= thr) {
             set_cause(k, reason, sig, 0, el, thr, 0);
             return 1;
@@ -220,7 +226,7 @@ static int find_cause(const core_state_t *s, int where, int64_t now, cause_t *k)
     int mode_rule = watch || (where == EV_PROMOTE && s->phase == CORE_PH_DONE_WAIT);
     if (find_fail(s, watch ? CORE_SET_C : CORE_SET_P, now, k))
         return 1;
-    { /* co-located functions: each with its own unknown_reaction_ms */
+    if (cx_consulted(s, CORE_SIG_FN)) { /* co-located functions: each with its own unknown_reaction_ms */
         uint32_t f;
         for (f = 0; f < s->nfn; f++) {
             int64_t thr = cx_ms(s->prof[f].unknown_reaction_ms), el;
@@ -249,6 +255,13 @@ static int find_cause(const core_state_t *s, int where, int64_t now, cause_t *k)
     } else if (find_sig_timer(s, CORE_SIG_READY, CORE_SIG_ROUTE, cx_s(m->watch_evidence_timeout_s), now,
                               CORE_R_WATCH_EVIDENCE_UNAVAILABLE, k)) {
         return 1;
+    }
+    if (cx_restricted(s) && s->mode_known) { /* T-69 (VALIDATE, PROMOTE via T-39), T-70 (WATCH): D8 */
+        int64_t thr = cx_s(watch ? m->watch_evidence_timeout_s : m->evidence_timeout_s), el = now - s->mode_ts_us;
+        if (el >= thr) {
+            set_cause(k, CORE_R_MODE_UNAVAILABLE, CORE_SIG_MODE, 0, el, thr, 0);
+            return 1;
+        }
     }
     if (pre_timeout && now - s->pre_hold_since_us >= cx_s(m->precondition_timeout_s)) {
         k->reason = CORE_R_PRECONDITION_TIMEOUT;
@@ -296,7 +309,7 @@ static void tick_validate(cx_t *c)
     pset = core_set_status(s, CORE_SET_P, now);
     hs = s->hold_set ? s->hold_since_us : now;
     promote_met = pset == CORE_PASS && now - hs >= cx_s(m->hold_down_s);
-    mode_ok = cx_mode_allowed(s);
+    mode_ok = cx_mode_usable(s, now);
     /* T-32 */
     if (s->pre_hold && mode_ok && !promote_met) {
         cx_note(c, CORE_N_PRECONDITION_RESTORED, 0);
@@ -305,10 +318,18 @@ static void tick_validate(cx_t *c)
     /* T-26 / T-27 */
     for (i = 0; i < CORE_NSIG_CAND + s->nfn; i++) {
         sig_of(i, &sig, &fn);
+        if (!cx_consulted(s, sig)) /* D9 */
+            continue;
         if (core_signal_status(s, sig, fn, now, &r) == CORE_UNKNOWN) {
             unk = 1;
             break;
         }
+    }
+    if (!unk && cx_mode_member_unknown(s, now)) { /* T-71: the vehicle_mode member, last in canonical order (D8) */
+        unk = 1;
+        sig = CORE_SIG_MODE;
+        fn = 0;
+        r = CORE_R_MODE_UNAVAILABLE;
     }
     if (unk) {
         uint32_t kfn = sig == CORE_SIG_FN ? fn : CORE_NONE;
@@ -368,8 +389,8 @@ static void tick_watch(cx_t *c)
         rollback_cause(c, &k);
         return;
     }
-    /* T-45: off-CPU functions are noted, never block */
-    for (f = 0; f < s->nfn; f++) {
+    /* T-45: off-CPU functions are noted, never block (not consulted under readiness_only, D9) */
+    for (f = 0; f < s->nfn && cx_consulted(s, CORE_SIG_FN); f++) {
         uint32_t bit = 1u << f;
         if (cx_colocated(s, f))
             continue;
@@ -421,7 +442,7 @@ static void tick_promote(cx_t *c)
         rollback_cause(c, &k);
         return;
     }
-    if (s->phase == CORE_PH_PRE_HOLD && cx_mode_allowed(s)) { /* T-12 */
+    if (s->phase == CORE_PH_PRE_HOLD && cx_mode_usable(s, c->now)) { /* T-12 */
         cx_note(c, CORE_N_PRECONDITION_RESTORED, 0);
         fwd_effect(c);
     }
@@ -476,7 +497,7 @@ static void on_tick(cx_t *c)
                     reject(c, CORE_R_CHECK_TIMEOUT); /* T-08 */
             } else if (now - s->pre_hold_since_us >= cx_s(s->man.precondition_timeout_s)) {
                 reject(c, CORE_R_PRECONDITION_TIMEOUT); /* T-07 */
-            } else if (cx_mode_allowed(s)) {
+            } else if (cx_mode_usable(s, now)) {
                 check_passed(c); /* T-06 */
             }
             break;
@@ -485,7 +506,7 @@ static void on_tick(cx_t *c)
                 if (now - s->pre_hold_since_us >= cx_s(s->man.precondition_timeout_s))
                     rollback_plain(c, CORE_R_PRECONDITION_TIMEOUT, now - s->pre_hold_since_us,
                                    cx_s(s->man.precondition_timeout_s)); /* T-13 */
-                else if (cx_mode_allowed(s)) { /* T-12 */
+                else if (cx_mode_usable(s, now)) { /* T-12 */
                     cx_note(c, CORE_N_PRECONDITION_RESTORED, 0);
                     fwd_effect(c);
                 }
@@ -515,7 +536,7 @@ static void on_durable(cx_t *c)
     if (s->awaiting && s->durable_upto >= s->awaited_rec) {
         s->awaiting = 0;
         if (cx_forward(s->state) && s->phase == CORE_PH_INTENT_WAIT) {
-            if (recheck_applies(s) && !cx_mode_allowed(s)) { /* T-11 */
+            if (recheck_applies(s) && !cx_mode_usable(s, c->now)) { /* T-11, T-73 */
                 hold_mode(c, CORE_H_PRECONDITION_CHANGED);
                 s->phase = CORE_PH_PRE_HOLD;
             } else {
@@ -767,7 +788,7 @@ static void on_check(cx_t *c, const core_event_t *e)
         reject(c, CORE_R_RUNNING_VERSION_MISMATCH);
     else if (e->digest_ok != 1u)
         reject(c, CORE_R_DIGEST_MISMATCH);
-    else if (cx_mode_allowed(s))
+    else if (cx_mode_usable(s, c->now))
         check_passed(c); /* T-03 */
     else {
         hold_mode(c, CORE_H_PRECONDITION); /* T-05 */

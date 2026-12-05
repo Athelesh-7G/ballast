@@ -79,6 +79,11 @@ r="$(mk "${SRC}int32_t ok_bad(void) { return undefined_symbol_zz; }
 ck "compile_error_is_exit_2" "$([ "${rc}" = 2 ]; echo $?)"
 mkdir -p "${T}/empty/core/src"; rc="$(run "${T}/empty")"
 ck "no_sources_is_exit_2" "$([ "${rc}" = 2 ]; echo $?)"
+# D7 (Prompt 19, SPEC §12.8): the public headers declare no recovery function (core_recover)
+r="$(mk "${SRC}")"; rc="$(run "${r}")"
+ck "header_declares_no_recover" "$([ "${rc}" = 0 ] && ! grep -q core_recover "${REPO}/core/include/ballast_core.h"; echo $?)"
+fails_with "fake_header_with_recover_refused" "${SRC}" "${HDR}int core_recover(ok_t *p);
+" "core/include/ok.h"
 rc="$(run "${REPO}")"
 ck "repository_core_passes" "$([ "${rc}" = 0 ]; echo $?)"; [ "${rc}" = 0 ] || sed 's/^/    | /' "${T}/out.txt" | head -20
 

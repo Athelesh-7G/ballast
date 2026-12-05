@@ -6,7 +6,7 @@ static const char *const STATE_NAMES[] = {"IDLE",     "CHECK",     "IMPORT",   "
                                           "VALIDATE", "PROMOTE",   "WATCH",    "COMMITTED",   "REJECTED",
                                           "ROLLBACK", "ROLLED_BACK", "ATTENTION"};
 static const char *const SIG_NAMES[] = {"candidate_ready", "candidate_alive", "candidate_priority", "route_confirmed",
-                                        "fn"};
+                                        "fn",              "vehicle_mode"};
 static const char *const KIND_NAMES[] = {"import",  "stage",         "start",         "route_switch", "remove_previous",
                                          "contain", "route_restore", "stop_graceful", "stop_forced"};
 static const char *const JTYPE_NAMES[] = {"INTENT", "DONE", "DECISION", "HOLD", "NOTE"};
@@ -30,7 +30,7 @@ static const char *const R_NAMES[] = {
     "evidence_unavailable", "watch_evidence_unavailable", "awaiting_first_sample", "never_published",
     "missing_heartbeat",    "stale_sample",           "probe_timeout",            "not_ready",
     "unavailable",          "incomplete",             "route_in_transition",      "mode_not_allowed",
-    "error",                "mismatch",               "timeout"};
+    "error",                "mismatch",               "timeout",                  "mode_unavailable"};
 static const char *const RES_NAMES[] = {"ok", "failed", "timeout", "unavailable"};
 static const char *const CAUSE_NAMES[] = {"-", "error", "mismatch", "candidate_crash", "timeout"};
 static const char *const CT_NAMES[] = {"not_needed", "pending", "done", "unavailable", "failed", "timeout"};
@@ -170,6 +170,21 @@ void core_trace_init_line(core_trace_t *t, int64_t now_us, uint32_t txid, uint32
     emit(t, &l);
 }
 
+/* Q-33: the INIT line names the policy only when it is readiness_only, so full traces stay byte-identical */
+void core_trace_init_line_p(core_trace_t *t, int64_t now_us, uint32_t txid, uint32_t nfn, uint32_t policy_mode)
+{
+    line_t l;
+    line_init(&l);
+    put_s(&l, "EV 0 ");
+    put_i(&l, now_us);
+    put_s(&l, " INIT");
+    kv_u(&l, "tx", txid);
+    kv_u(&l, "nfn", nfn);
+    if (policy_mode == CORE_POLICY_READINESS_ONLY)
+        kv_s(&l, "policy", "readiness_only");
+    emit(t, &l);
+}
+
 static void ev_line(line_t *l, uint64_t n, int64_t now, const core_event_t *e)
 {
     put_s(l, "EV ");
@@ -253,7 +268,7 @@ static void ev_line(line_t *l, uint64_t n, int64_t now, const core_event_t *e)
 static void what_fields(line_t *l, const core_jrec_t *j)
 {
     if (j->what_cls == CORE_WHAT_SIG)
-        kv_name(l, "what", SIG_NAMES, 5u, j->what);
+        kv_name(l, "what", SIG_NAMES, 6u, j->what); /* 5 = vehicle_mode (D8) */
     else if (j->what_cls == CORE_WHAT_KIND)
         kv_name(l, "what", KIND_NAMES, CORE_K_COUNT, j->what);
     else

@@ -36,9 +36,12 @@ enum core_phase { /* §3.10 */
 };
 enum { CORE_MODE_PARKED = 1, CORE_MODE_DRIVE = 2 };
 enum { CORE_RECHECK_START = 1, CORE_RECHECK_PROMOTE = 2 };
+enum { CORE_POLICY_FULL = 0, CORE_POLICY_READINESS_ONLY = 1 }; /* D9 (§3.1, §10) */
 enum { CORE_BACKEND_NONE = 0, CORE_BACKEND_PREV = 1, CORE_BACKEND_CAND = 2 };
 enum { CORE_PASS = 0, CORE_FAIL = 1, CORE_UNKNOWN = 2 };
 enum core_signal { CORE_SIG_READY = 0, CORE_SIG_ALIVE = 1, CORE_SIG_PRIORITY = 2, CORE_SIG_ROUTE = 3, CORE_SIG_FN = 4 };
+/* D8: the vehicle_mode evidence member (§3.1, §10); a HOLD / DECISION `what`, never a sample signal */
+#define CORE_SIG_MODE 5u
 #define CORE_NSIG_CAND 4u
 /* sample result codes (§4) */
 enum { CORE_READY = 1, CORE_NOT_READY = 2, CORE_PROBE_TIMEOUT = 3 };
@@ -84,7 +87,9 @@ enum core_reason {
     CORE_R_AWAITING_FIRST_SAMPLE, CORE_R_NEVER_PUBLISHED, CORE_R_MISSING_HEARTBEAT, CORE_R_STALE_SAMPLE,
     CORE_R_PROBE_TIMEOUT, CORE_R_NOT_READY, CORE_R_UNAVAILABLE, CORE_R_INCOMPLETE, CORE_R_ROUTE_IN_TRANSITION,
     /* HOLD reasons */
-    CORE_R_MODE_NOT_ALLOWED, CORE_R_ERROR, CORE_R_MISMATCH, CORE_R_TIMEOUT, CORE_R_COUNT
+    CORE_R_MODE_NOT_ALLOWED, CORE_R_ERROR, CORE_R_MISMATCH, CORE_R_TIMEOUT,
+    /* D8: rollback (T-69, T-70) and HOLD reason (T-71, T-73) */
+    CORE_R_MODE_UNAVAILABLE, CORE_R_COUNT
 };
 enum { CORE_RES_OK = 0, CORE_RES_FAILED, CORE_RES_TIMEOUT, CORE_RES_UNAVAILABLE };
 enum { CORE_CAUSE_NONE = 0, CORE_CAUSE_ERROR, CORE_CAUSE_MISMATCH, CORE_CAUSE_CANDIDATE_CRASH, CORE_CAUSE_TIMEOUT };
@@ -120,6 +125,8 @@ typedef struct {
     uint32_t contain_timeout_ms, route_restore_timeout_ms, stop_grace_ms, stop_forced_timeout_ms;
     uint32_t ready_max_age_ms;
     uint32_t ignored_note_cap, act_cap;
+    uint32_t mode_max_age_ms; /* D8 (§3.4, §3.6) */
+    uint32_t policy_mode;     /* D9: CORE_POLICY_FULL or CORE_POLICY_READINESS_ONLY */
 } core_config_t;
 
 typedef struct {
@@ -287,6 +294,8 @@ typedef struct {
 } core_trace_t;
 void core_trace_begin(core_trace_t *t, char *buf, size_t cap);
 void core_trace_init_line(core_trace_t *t, int64_t now_us, uint32_t txid, uint32_t nfn);
+/* the INIT line with the policy token of T-80 (" policy=readiness_only" only under readiness_only) */
+void core_trace_init_line_p(core_trace_t *t, int64_t now_us, uint32_t txid, uint32_t nfn, uint32_t policy_mode);
 void core_trace_step(core_trace_t *t, uint64_t step_no, int64_t now_us, const core_event_t *ev,
                      const core_output_t *out);
 /* "-" or "route_not_restored:<cause>,candidate_not_stopped:<cause>" (§8.3); returns the length written. */
@@ -300,7 +309,7 @@ enum core_inv_reason {
     CORE_IR_PROMOTE_HOLD_SHORT, CORE_IR_UNKNOWN_TO_PASS_WITHOUT_SAMPLE, CORE_IR_REMOVE_BEFORE_COMMIT_DURABLE,
     CORE_IR_SWITCH_OK_WITHOUT_CONFIRMATION, CORE_IR_PROMOTION_REPORTED_UNDURABLE, CORE_IR_REPORT_UNDURABLE,
     CORE_IR_FAILED_TRANSITION_ADVANCED, CORE_IR_ROLLED_BACK_WORLD_MISMATCH, CORE_IR_ATTENTION_SHORTFALL_MISMATCH,
-    CORE_IR_EFFECT_WITHOUT_CHECK
+    CORE_IR_EFFECT_WITHOUT_CHECK, CORE_IR_POLICY_READINESS_ONLY
 };
 typedef struct {
     uint32_t present;              /* 0 = no observed world (BI-1, BI-11 NOT_EVALUABLE) */

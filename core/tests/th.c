@@ -59,6 +59,7 @@ core_config_t th_cfg(void)
     c.ready_max_age_ms = 1000;
     c.ignored_note_cap = 16;
     c.act_cap = 16;
+    c.mode_max_age_ms = 3000; /* SPEC §14.2 [ASSUMPTION]; policy_mode = full (0) */
     return c;
 }
 
@@ -138,7 +139,7 @@ int th_init_cfg(const core_profile_t *prof, uint32_t nfn, const core_config_t *c
     T->rc = core_init(&T->st, 7, nfn, prof, cfg, 0);
     CK(T->rc == CORE_OK); /* every harness init is a valid configuration; invalid ones call core_init directly */
     core_trace_begin(&T->trace, T->full, sizeof T->full);
-    core_trace_init_line(&T->trace, 0, 7, nfn);
+    core_trace_init_line_p(&T->trace, 0, 7, nfn, cfg ? cfg->policy_mode : 0u);
     T->now = 0;
     return T->rc;
 }

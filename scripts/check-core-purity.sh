@@ -9,6 +9,7 @@
 #     must not contain "..";
 #   - types: float, double;
 #   - calls / identifiers: malloc calloc realloc free *printf fopen clock* time gettimeofday nanosleep;
+#   - headers under core/include: no recovery function `core_recover` (D7, SPEC §12.8: recovery is specified later);
 #   - writable storage: every core/src/*.c is compiled (-std=c11 -O0 -fno-common -fno-pic -fno-pie, so relocated const data
 #     stays in .rodata) and any object the symbol table
 #     places in .data/.bss/common (nm types B b C D d G g S s V v) is a non-const global or static (including static
@@ -53,6 +54,9 @@ for f in "${HDRS[@]}" "${SRCS[@]}"; do
     while IFS= read -r tok; do
         v "${r}" "forbidden identifier '${tok}'"
     done < <(grep -oE "${TOKRE}" "${W}/n.c" | sort -u)
+    if [[ "${r}" == core/include/* ]] && grep -qE '\bcore_recover\b' "${W}/n.c"; then
+        v "${r}" "declares the recovery function 'core_recover' (D7, SPEC §12.8: recovery is specified later)"
+    fi
 done
 
 for f in "${SRCS[@]}"; do

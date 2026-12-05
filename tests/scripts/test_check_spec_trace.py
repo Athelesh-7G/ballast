@@ -3,8 +3,10 @@
 It must fail when a SPEC transition row (T-id) has no plan_ref, when a plan §6.3 row has no T-id in the TRACE
 mapping (or the mapping's From cell differs from the plan's), when the mapping names a T-id that the SPEC does not
 define, when the mapping has a row for a plan row that does not exist, and when an invariant BI-1..BI-13 is
-unclassified, classified with an unknown class, or classified differently in SPEC and TRACE. A consistent fixture
-passes; the real repository files are checked by the last case."""
+unclassified, classified with an unknown class, or classified differently in SPEC and TRACE. B2 (Prompt 19 Task 2):
+it must also fail when a SPEC T-row has no positive or no negative test in a TRACE test table (rows "SPEC §6 T-nn"),
+or when a C test named in a SPEC row of a test table is not registered ({"name", ...}) in a .c file of --tests.
+A consistent fixture passes; the real repository files are checked by the last case."""
 import os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOL = os.path.join(HERE, "../../scripts/check-spec-trace.py")
@@ -60,16 +62,29 @@ TRACE = """# TRACE
 
 | BI | classification | where |
 |---|---|---|
-""" + "".join(f"| BI-{i} | {'CORE-EXECUTABLE' if i % 2 else 'EXTERNAL'} | w |\n" for i in range(1, 14))
+""" + "".join(f"| BI-{i} | {'CORE-EXECUTABLE' if i % 2 else 'EXTERNAL'} | w |\n" for i in range(1, 14)) + """
+## core tests
+
+| requirement | positive test | negative / boundary test | evidence |
+|---|---|---|---|
+| SPEC §6 T-01 | `t01_pos` | `t01_neg` | E-H |
+| SPEC §6 T-02 | `t02_pos`, `t02_pos_b` | `t02_neg` | E-H |
+| SPEC §6 T-03 | `t03_pos` | `t03_neg` | E-H |
+| SPEC §13 BI-2 | `inv_x` | `script.sh` `case_y` | E-H |
+"""
+TESTS_C = "static const th_case_t cases[] = {\n" + "".join(
+    f'    {{"{n}", {n}}},\n' for n in ("t01_pos", "t01_neg", "t02_pos", "t02_pos_b", "t02_neg", "t03_pos", "t03_neg", "inv_x")) + "};\n"
 
 
-def run(plan, spec, trace):
+def run(plan, spec, trace, tests_c=None):
     with tempfile.TemporaryDirectory() as d:
         paths = []
         for name, text in (("plan.md", plan), ("spec.md", spec), ("trace.md", trace)):
             p = os.path.join(d, name); open(p, "w").write(text); paths.append(p)
-        r = subprocess.run([sys.executable, TOOL, "--plan", paths[0], "--spec", paths[1], "--trace", paths[2]],
-                           capture_output=True, text=True)
+        td = os.path.join(d, "tests"); os.mkdir(td)
+        open(os.path.join(td, "test_x.c"), "w").write(TESTS_C if tests_c is None else tests_c)
+        r = subprocess.run([sys.executable, TOOL, "--plan", paths[0], "--spec", paths[1], "--trace", paths[2],
+                            "--tests", td], capture_output=True, text=True)
         return r.returncode, r.stdout + r.stderr
 
 
@@ -100,6 +115,19 @@ rc, out = run(PLAN.replace("| CHECK | any check fails | REJECTED (terminal) | no
 check("plan_with_fewer_rows_detected", rc == 1)
 rc, out = run(PLAN, SPEC.replace("| T-03 | ROLLBACK |", "| T-01 | X | dup | a | Y | §6.3 |\n| T-03 | ROLLBACK |"), TRACE)
 check("duplicate_t_id_fails", rc == 1 and "T-01" in out)
+rc, out = run(PLAN, SPEC, TRACE.replace("| SPEC §6 T-03 | `t03_pos` | `t03_neg` | E-H |\n", ""))
+check("t_row_without_test_row_fails", rc == 1 and "T-03" in out and "test" in out)
+rc, out = run(PLAN, SPEC, TRACE.replace("| `t01_pos` | `t01_neg` |", "| `t01_pos` |  |"))
+check("t_row_without_negative_test_fails", rc == 1 and "T-01" in out and "negative" in out)
+rc, out = run(PLAN, SPEC, TRACE.replace("| SPEC §6 T-02 | `t02_pos`, `t02_pos_b` |", "| SPEC §6 T-02 |  |"))
+check("t_row_without_positive_test_fails", rc == 1 and "T-02" in out and "positive" in out)
+rc, out = run(PLAN, SPEC, TRACE, TESTS_C.replace('    {"t02_pos_b", t02_pos_b},\n', ""))
+check("named_test_not_registered_fails", rc == 1 and "t02_pos_b" in out)
+rc, out = run(PLAN, SPEC, TRACE.replace("| SPEC §6 T-03 | `t03_pos` | `t03_neg` | E-H |\n",
+                                         "| SPEC §6 T-03 (part) | `t03_pos` | `t03_neg` | E-H |\n"))
+check("requirement_cell_with_suffix_counts", rc == 0)
+rc, out = run(PLAN, SPEC, TRACE, TESTS_C.replace('"inv_x"', '"inv_y"'))
+check("named_test_of_spec_13_row_checked", rc == 1 and "inv_x" in out)
 r = subprocess.run([sys.executable, TOOL], capture_output=True, text=True, cwd=REPO)
 check("repository_files_pass", r.returncode == 0)
 print(f"tests/scripts/test_check_spec_trace.py: {checks} checks, {fails} failed")

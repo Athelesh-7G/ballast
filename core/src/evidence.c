@@ -100,12 +100,16 @@ uint32_t core_set_status(const core_state_t *st, uint32_t set, int64_t now_us)
         uint32_t v;
         if (sig == CORE_SIG_FN && set == CORE_SET_C && !cx_colocated(st, fn))
             continue;
+        if (!cx_consulted(st, sig)) /* D9: P_R / C_R */
+            continue;
         v = core_signal_status(st, sig, fn, now_us, NULL);
         if (v == CORE_FAIL)
             any_fail = 1;
         else if (v != CORE_PASS)
             any_unk = 1;
     }
+    if (cx_mode_member_unknown(st, now_us)) /* D8: the vehicle_mode member of a restricted manifest */
+        any_unk = 1;
     return any_fail ? CORE_FAIL : any_unk ? CORE_UNKNOWN : CORE_PASS;
 }
 
@@ -255,3 +259,30 @@ int cx_mode_value_allowed(const core_state_t *s, uint32_t mode)
 }
 
 int cx_mode_allowed(const core_state_t *s) { return s->mode_known && cx_mode_value_allowed(s, s->mode); }
+
+/* D8 (§3.6): restricted manifest, stale mode, U(now), the HOLD reason */
+int cx_restricted(const core_state_t *s) { return s->man.allowed_modes != 6u; }
+
+int cx_mode_stale(const core_state_t *s, int64_t now)
+{
+    return cx_restricted(s) && s->mode_known && now - s->mode_ts_us >= cx_ms(s->cfg.mode_max_age_ms);
+}
+
+int cx_mode_usable(const core_state_t *s, int64_t now) { return cx_mode_allowed(s) && !cx_mode_stale(s, now); }
+
+/* §10: the vehicle_mode member of P and C is PASS iff the mode is known and not stale (its value is judged elsewhere) */
+int cx_mode_member_unknown(const core_state_t *s, int64_t now)
+{
+    return cx_restricted(s) && (!s->mode_known || cx_mode_stale(s, now));
+}
+
+uint32_t cx_mode_hold_reason(const core_state_t *s)
+{
+    return cx_mode_allowed(s) ? CORE_R_MODE_UNAVAILABLE : CORE_R_MODE_NOT_ALLOWED;
+}
+
+/* D9 (§10): readiness_only consults neither candidate_priority nor the protected functions */
+int cx_consulted(const core_state_t *s, uint32_t sig)
+{
+    return s->cfg.policy_mode != CORE_POLICY_READINESS_ONLY || (sig != CORE_SIG_PRIORITY && sig != CORE_SIG_FN);
+}

@@ -59,6 +59,14 @@ uint32_t cx_mode_class(const core_state_t *s, uint32_t mode, uint32_t seq, int64
 void cx_mode_set(core_state_t *s, uint32_t mode, uint32_t seq, int64_t ts);
 int cx_mode_allowed(const core_state_t *s);
 int cx_mode_value_allowed(const core_state_t *s, uint32_t mode);
+/* D8 (SPEC §3.6, §10) */
+int cx_restricted(const core_state_t *s);                    /* allowed_modes != 6 */
+int cx_mode_stale(const core_state_t *s, int64_t now);       /* restricted, known, age >= mode_max_age */
+int cx_mode_usable(const core_state_t *s, int64_t now);      /* U(now) */
+int cx_mode_member_unknown(const core_state_t *s, int64_t now); /* the vehicle_mode member of P/C is UNKNOWN */
+uint32_t cx_mode_hold_reason(const core_state_t *s);         /* mode_not_allowed or mode_unavailable */
+/* D9 (SPEC §10): 0 if the policy does not consult this signal (readiness_only: candidate_priority, functions) */
+int cx_consulted(const core_state_t *s, uint32_t sig);
 
 /* rollback (rollback.c) */
 void cx_rb_enter(cx_t *c, uint32_t reason, uint32_t what_cls, uint32_t what, uint32_t fn, int64_t m1, int64_t m2,

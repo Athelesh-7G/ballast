@@ -232,7 +232,7 @@ Tests in `core/tests/test_core_b2.c` (and the purity-gate script test for the he
 | SPEC §6 T-68 | `T68_pos_null_arguments_e_arg` | `T68_neg_valid_arguments_ok` | E-H `results/logs/b2-tests-green.txt` |
 | SPEC §6 T-69 | `T69_pos_validate_mode_timeout_rolls_back` | `T69_neg_one_us_before_mode_timeout` | E-H `results/logs/b2-tests-green.txt` |
 | SPEC §6 T-70 | `T70_pos_watch_mode_timeout_rolls_back` | `T70_neg_unrestricted_watch_no_mode_timeout` | E-H `results/logs/b2-tests-green.txt` |
-| SPEC §6 T-71 | `T71_pos_validate_stale_mode_holds_unknown` | `T71_neg_mode_one_us_before_stale_no_hold` | E-H `results/logs/b2-tests-green.txt` |
+| SPEC §6 T-71 | `T71_pos_validate_stale_mode_holds_unknown`, `T71_pos_member_unknown_when_mode_unknown` (§10 member: unknown mode) | `T71_neg_mode_one_us_before_stale_no_hold` | E-H `results/logs/b2-tests-green.txt` |
 | SPEC §6 T-72 | `T72_pos_watch_stale_mode_blocks_commit` | `T72_neg_watch_fresh_mode_commits` | E-H `results/logs/b2-tests-green.txt` |
 | SPEC §6 T-73 | `T73_pos_check_stale_mode_holds_unavailable`, `T73_pos_start_stale_mode_holds`, `T73_pos_promote_stale_mode_holds` | `T73_neg_check_fresh_mode_passes` | E-H `results/logs/b2-tests-green.txt` |
 | SPEC §6 T-74 | `T74_pos_unrestricted_stale_mode_ignored` | `T74_neg_restricted_stale_mode_holds` | E-H `results/logs/b2-tests-green.txt` |
