@@ -1,0 +1,171 @@
+# B2 Task 4 RED evidence (E-H host): each test written and run before the code it tests; full outputs not committed
+
+## parse/tests/test_manifest.c
+# what was run: the 47 tests against parse/src/manifest.c replaced by a RED stub in which every entry point refuses (mf_parse, mf_recheck, mf_to_core return MF_E_ARG; names "?")
+# summary: test_manifest: 47 tests, 47 failed (202 checks, 117 failed)
+# full output: 13279 bytes, sha256 8550ffb21cd2dcaa4e5769aee8f1efe95784b44bafd2c68889af2e4f70f6dee2
+# first 40 lines:
+    check failed parse/tests/test_manifest.c:95: parse() == MF_OK
+    check failed parse/tests/test_manifest.c:96: strcmp(M.update_id, "upd-1") == 0 && strcmp(M.service, "telematics-agent") == 0
+    check failed parse/tests/test_manifest.c:97: strcmp(M.version_from, "1.4.0") == 0 && strcmp(M.version_to, "1.5.0") == 0
+    check failed parse/tests/test_manifest.c:98: strcmp(M.image_ref, "local/ta:1.5.0") == 0 && strcmp(M.baseline, "ballast-ref-1") == 0
+    check failed parse/tests/test_manifest.c:99: M.mode_mask == 6u && M.cpu_affinity == 3u && M.priority_cap == 60u && M.run_as_user == 10u
+    check failed parse/tests/test_manifest.c:100: M.port == 18080u && strcmp(M.path, "/health") == 0 && M.probe_timeout_ms == 2000u
+    check failed parse/tests/test_manifest.c:101: M.readiness_timeout_s == 30u && M.window_ms == 1000u && M.precondition_timeout_s == 120u
+    check failed parse/tests/test_manifest.c:102: M.recheck_mask == 3u && M.hold_down_s == 10u && M.rollback_window_s == 60u
+    check failed parse/tests/test_manifest.c:103: M.evidence_timeout_s == 30u && M.watch_evidence_timeout_s == 5u
+FAIL M1_pos_parse_fills_output
+    check failed parse/tests/test_manifest.c:108: parse() == MF_E_RANGE && all_zero(&M)
+    check failed parse/tests/test_manifest.c:112: mf_parse((const uint8_t *)buf, blen, CPUS13, &M, NULL) == MF_OK
+FAIL M1_neg_error_zeroes_output_and_null_args
+    check failed parse/tests/test_manifest.c:118: parse_mask(0x8u) == MF_OK && M.cpu_affinity == 3u
+FAIL M2_pos_allowed_mask_from_caller
+    check failed parse/tests/test_manifest.c:123: parse_mask(0x2u) == MF_E_CPU && off == at("[3]")
+FAIL M2_neg_cpu_outside_caller_mask
+    check failed parse/tests/test_manifest.c:131: parse() == MF_OK
+FAIL M3_pos_exactly_max_size
+    check failed parse/tests/test_manifest.c:136: parse() == (MF_E_EMPTY) && off == (0u)
+    check failed parse/tests/test_manifest.c:140: parse() == (MF_E_TOO_LONG) && off == ((size_t)4096u)
+FAIL M3_neg_empty_and_too_long
+    check failed parse/tests/test_manifest.c:146: parse() == MF_OK
+FAIL M4_pos_tab_cr_lf_whitespace
+    check failed parse/tests/test_manifest.c:151: parse() == (MF_E_NON_ASCII) && off == (at("\xc3"))
+    check failed parse/tests/test_manifest.c:153: parse() == (MF_E_CTRL) && off == (at("\x01"))
+    check failed parse/tests/test_manifest.c:155: parse() == (MF_E_CTRL) && off == (at("\x7f"))
+    check failed parse/tests/test_manifest.c:157: parse() == (MF_E_NON_ASCII) && off == (at("\xff"))
+FAIL M4_neg_non_ascii_and_control
+    check failed parse/tests/test_manifest.c:163: parse() == MF_OK && M.priority_cap == 60u
+FAIL M5_pos_subset_accepted
+    check failed parse/tests/test_manifest.c:168: parse() == (MF_E_LITERAL) && off == (at("true"))
+    check failed parse/tests/test_manifest.c:170: parse() == (MF_E_LITERAL) && off == (at("null"))
+    check failed parse/tests/test_manifest.c:172: parse() == (MF_E_NUM) && off == (at(": -1") + 2u)
+    check failed parse/tests/test_manifest.c:174: parse() == (MF_E_NUM) && off == (at("6.0") + 1u)
+    check failed parse/tests/test_manifest.c:176: parse() == (MF_E_NUM) && off == (at("6e1") + 1u)
+    check failed parse/tests/test_manifest.c:178: parse() == (MF_E_NUM) && off == (at("060") + 1u)
+    check failed parse/tests/test_manifest.c:180: parse() == (MF_E_ESCAPE) && off == (at("\\"))
+    check failed parse/tests/test_manifest.c:182: parse() == (MF_E_SYNTAX) && off == (at("\"service\" ") + 10u)
+    check failed parse/tests/test_manifest.c:184: parse() == (MF_E_SYNTAX) && off == (at(",}") + 1u)
+
+## tests/scripts/test-check-core-purity.sh (--module)
+# what was run: the new module cases against the purity script before --module existed
+# summary: tests/scripts/test-check-core-purity.sh: 42 checks, 4 failed
+# full output: 1367 bytes, sha256 5ba7cbe69784e8692ccd7d298e30e45c27da8b594a5c7130873110bf38f26c90
+# first 40 lines:
+ok   clean_core_passes
+ok   core_tests_may_use_stdio
+ok   include_stdio.h_fails
+ok   include_stdlib.h_fails
+ok   include_time.h_fails
+ok   include_unistd.h_fails
+ok   include_sys_types.h_fails
+ok   include_pthread.h_fails
+ok   include_math.h_fails
+ok   include_in_header_fails
+ok   include_not_in_allowlist_fails
+ok   float_fails
+ok   double_fails
+ok   call_malloc_fails
+ok   call_calloc_fails
+ok   call_realloc_fails
+ok   call_free_fails
+ok   call_printf_fails
+ok   call_fopen_fails
+ok   call_clock_fails
+ok   call_clock_gettime_fails
+ok   call_time_fails
+ok   call_gettimeofday_fails
+ok   call_nanosleep_fails
+ok   snprintf_fails
+ok   nonconst_global_fails
+ok   nonconst_global_bss_fails
+ok   static_global_fails
+ok   static_local_fails
+ok   pointer_to_const_global_fails
+ok   const_pointer_const_table_passes
+ok   compile_error_is_exit_2
+ok   no_sources_is_exit_2
+ok   header_declares_no_recover
+ok   fake_header_with_recover_refused
+FAIL module_parse_clean_passes
+    | usage: scripts/check-core-purity.sh [ROOT]
+FAIL module_parse_malloc_refused
+    | usage: scripts/check-core-purity.sh [ROOT]
+FAIL module_parse_static_refused
+
+## tests/scripts/test_manifest_templates.py
+# what was run: the template comparison against a stub mfcheck that prints 'error ? 0' for every input
+# summary: FAIL telematics-1.5.0-rc2.comfort.json: rc=1 (stops at the first failed template, exit 1)
+# full output: 1530 bytes, sha256 4b9d47e1b72c4f44bc12e762ec9f732d4355df0234de6e77b52157b9b0b0be7a
+# first 40 lines:
+FAIL telematics-1.5.0-rc2.comfort.json: rc=1
+    want 'update_id=upd-a10-ta-1.5.0-rc2-comfort'
+    got  'error ? 0'
+    want 'service=telematics-agent'
+    got  ''
+    want 'version.from=1.4.0'
+    got  ''
+    want 'version.to=1.5.0-rc2'
+    got  ''
+    want 'package.file=@PACKAGE_FILE@'
+    got  ''
+    want 'package.sha256=@PACKAGE_SHA256@'
+    got  ''
+    want 'package.image_ref=local/telematics-agent-150rc2:1.5.0-rc2'
+    got  ''
+    want 'target.ecu_id=dc-sim-01'
+    got  ''
+    want 'target.arch=x86_64'
+    got  ''
+    want 'target.qnx=8.0.5'
+    got  ''
+    want 'target.baseline=ballast-ref-1'
+    got  ''
+    want 'requires.running_version=1.4.0'
+    got  ''
+    want 'requires.vehicle_mode_mask=6'
+    got  ''
+    want 'placement.cpu_affinity=3'
+    got  ''
+    want 'placement.priority_cap=60'
+    got  ''
+    want 'placement.security_context.run_as_user=10'
+    got  ''
+    want 'placement.security_context.run_as_group=10'
+    got  ''
+    want 'readiness.port=18080'
+    got  ''
+    want 'readiness.path=/health'
+    got  ''
+    want 'readiness.probe_timeout_ms=2000'
+
+## tests/scripts/test_check_spec_trace.py (--rules)
+# what was run: the new --rules fixture cases against check-spec-trace.py before --rules existed (argparse refuses the option, so every fixture case fails)
+# summary: tests/scripts/test_check_spec_trace.py: 25 checks, 24 failed
+# full output: 941 bytes, sha256 e43467f359013d73451b9ccea2fa6ded3b34549ee7036f8594622f9281157321
+# first 40 lines:
+FAIL consistent_fixture_passes
+FAIL t_row_without_plan_ref_fails
+FAIL plan_row_without_t_id_fails
+FAIL plan_row_with_empty_t_ids_fails
+FAIL from_cell_mismatch_fails
+FAIL unknown_t_id_in_mapping_fails
+FAIL mapping_row_for_missing_plan_row_fails
+FAIL bi_missing_in_trace_fails
+FAIL bi_unclassified_in_spec_fails
+FAIL bi_unknown_class_fails
+FAIL bi_class_differs_spec_trace_fails
+FAIL plan_with_fewer_rows_detected
+FAIL duplicate_t_id_fails
+FAIL t_row_without_test_row_fails
+FAIL t_row_without_negative_test_fails
+FAIL t_row_without_positive_test_fails
+FAIL named_test_not_registered_fails
+FAIL requirement_cell_with_suffix_counts
+FAIL named_test_of_spec_13_row_checked
+FAIL rule_without_trace_row_fails
+FAIL rule_without_negative_test_fails
+FAIL rule_without_positive_test_fails
+FAIL rule_test_not_registered_fails
+FAIL trace_row_for_undefined_rule_fails
+ok   repository_files_pass
+tests/scripts/test_check_spec_trace.py: 25 checks, 24 failed

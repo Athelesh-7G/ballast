@@ -6,6 +6,8 @@
 #   make build-core    B1 portable core + its tests, strict gcc flags (docs/SPEC.md; plan §5.3, §12)
 #   make test-core     run the core tests; test-core-san: the same tests under ASan + UBSan
 #   make check-core-purity / check-spec-trace   core purity gate and SPEC/TRACE checker, each with its own tests
+#   make build-parse / test-parse / test-parse-san   B2 manifest parser and journal codec (docs/MANIFEST_FORMAT.md,
+#                      docs/JOURNAL_FORMAT.md) with their tests, strict and under ASan + UBSan
 CC ?= cc
 CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L
 HOSTDIR := build/host
@@ -30,8 +32,17 @@ CORE_TESTS := test_core_rows_a test_core_rows_b test_core_evidence test_core_rol
 CORE_BINS := $(addprefix $(HOSTDIR)/core/,$(CORE_TESTS))
 CORE_SAN_BINS := $(addprefix $(HOSTDIR)/core-san/,$(CORE_TESTS))
 
+# ---- B2 parsers (parse/: pure C11 like the core; tests reuse core/tests/th.c) ----
+PARSE_SRC := $(sort $(wildcard parse/src/*.c))
+PARSE_HDR := $(wildcard parse/include/*.h) $(wildcard parse/src/*.h)
+PARSE_TESTS := test_manifest
+PARSE_BINS := $(addprefix $(HOSTDIR)/parse/,$(PARSE_TESTS))
+PARSE_SAN_BINS := $(addprefix $(HOSTDIR)/parse-san/,$(PARSE_TESTS))
+PARSE_INC := -Icore/include -Icore/tests -Iparse/include
+PARSE_DEPS := $(PARSE_SRC) $(PARSE_HDR) $(CORE_SRC) $(CORE_HDR) $(CORE_TH)
+
 .PHONY: build-host verify-host host-artifacts build-qnx clean-host build-core test-core test-core-san \
-        check-core-purity check-spec-trace
+        check-core-purity check-spec-trace build-parse test-parse test-parse-san
 build-host: $(PARAMS) $(TESTBINS) $(HOSTDIR)/plant_errtab
 
 $(HOSTDIR):
@@ -57,6 +68,26 @@ $(HOSTDIR)/core-san/%: core/tests/%.c $(CORE_SRC) $(CORE_HDR) $(CORE_TH) | $(HOS
 
 build-core: $(CORE_BINS)
 
+$(HOSTDIR)/parse $(HOSTDIR)/parse-san:
+	mkdir -p $@
+
+$(HOSTDIR)/parse/test_%: parse/tests/test_%.c $(PARSE_DEPS) | $(HOSTDIR)/parse
+	$(CORE_CC) $(CORE_CFLAGS) $(PARSE_INC) -o $@ $< core/tests/th.c $(PARSE_SRC) $(CORE_SRC)
+
+$(HOSTDIR)/parse-san/test_%: parse/tests/test_%.c $(PARSE_DEPS) | $(HOSTDIR)/parse-san
+	$(CORE_CC) $(CORE_SANFLAGS) $(PARSE_INC) -o $@ $< core/tests/th.c $(PARSE_SRC) $(CORE_SRC)
+
+$(HOSTDIR)/parse/mfcheck: parse/tools/mfcheck.c $(PARSE_DEPS) | $(HOSTDIR)/parse
+	$(CORE_CC) $(CORE_CFLAGS) $(PARSE_INC) -o $@ $< $(PARSE_SRC) $(CORE_SRC)
+
+build-parse: $(PARSE_BINS) $(HOSTDIR)/parse/mfcheck
+
+test-parse: build-parse
+	@set -e; for t in $(PARSE_BINS); do echo "== $$t"; $$t; done; echo "test-parse: all parser tests passed"
+
+test-parse-san: $(PARSE_SAN_BINS)
+	@set -e; for t in $(PARSE_SAN_BINS); do echo "== $$t"; $$t; done; echo "test-parse-san: all parser tests passed under ASan+UBSan"
+
 test-core: build-core
 	@set -e; for t in $(CORE_BINS); do echo "== $$t"; $$t; done; echo "test-core: all core tests passed"
 
@@ -66,6 +97,7 @@ test-core-san: $(CORE_SAN_BINS)
 check-core-purity:
 	tests/scripts/test-check-core-purity.sh
 	scripts/check-core-purity.sh
+	scripts/check-core-purity.sh --module parse
 
 check-spec-trace:
 	python3 tests/scripts/test_check_spec_trace.py
@@ -73,8 +105,8 @@ check-spec-trace:
 
 verify-host: build-host
 	@set -e; for t in $(TESTBINS); do echo "== $$t"; $$t $(PARAMS); done; echo "verify-host: all host tests passed"
-	@$(MAKE) --no-print-directory test-core test-core-san check-core-purity check-spec-trace
-	@echo "verify-host: vehicle tests, core tests (strict and sanitized), purity and SPEC/TRACE checks passed"
+	@$(MAKE) --no-print-directory test-core test-core-san test-parse test-parse-san check-core-purity check-spec-trace
+	@echo "verify-host: vehicle tests, core and parser tests (strict and sanitized), purity and SPEC/TRACE checks passed"
 
 host-artifacts: build-host
 	mkdir -p results/host/a8

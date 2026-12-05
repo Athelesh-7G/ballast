@@ -3,3 +3,4 @@ T0 | preflight: tree has only the allowed items; B1 verify-host + lock-diff gree
 T1 | SPEC-first: D7/D8/D9 rows T-67..T-80, Q decisions, Q-33..Q-38, TRACE planned tests (RED: 15 rows without tests), golden blocks unchanged | PASS | 45d6ed1
 T1b | SPEC fix D10: core_signal_status(NULL) reason never_published (§12.8), D10 table in SPEC_QUESTIONS | PASS | dee5d80
 T2 | D7/D8/D9 tests RED (17 of 38 failing) then core GREEN: 39 B2 tests + 322 B1 unchanged (80 R5, 3 golden), strict+san, purity, spec-trace | PASS | fb66e6e
+T3 | format docs JOURNAL_FORMAT (J-1..29), MANIFEST_FORMAT (M-1..23, mutation set 28704), SIM_SPEC (S-1..36), Q-39..Q-41; personal paths 0 | PASS | 3253682

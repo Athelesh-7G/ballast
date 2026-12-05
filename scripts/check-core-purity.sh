@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# scripts/check-core-purity.sh [ROOT]: purity gate of the portable core (CLAUDE.md §3, plan §5, §16.2; B1 Task 3.1).
+# scripts/check-core-purity.sh [--module NAME] [ROOT]: purity gate of the portable core (CLAUDE.md §3, plan §5,
+# §16.2; B1 Task 3.1) and, with --module, of another pure module (B2 Task 4: parse).
 #
-# Scans ROOT/core/include/**/*.h and ROOT/core/src/*.{c,h} (ROOT defaults to the repository; core/tests is not
-# scanned and may use stdio). Comments are removed with the compiler's own preprocessor and string literals are
+# Scans ROOT/NAME/include/**/*.h and ROOT/NAME/src/*.{c,h} (NAME defaults to core; ROOT defaults to the repository;
+# NAME/tests is not scanned and may use stdio). NAME is one directory name (no "/"); a missing ROOT/NAME/src is exit 2.
+# Sources of a module other than core are compiled with ROOT/core/include on the include path as well. Comments are removed with the compiler's own preprocessor and string literals are
 # blanked before the token checks, so a comment or a message text that mentions a word is not a violation.
 #   - include: <stdio.h> <stdlib.h> <time.h> <unistd.h> <sys/...> <pthread.h> <math.h> are forbidden, and any other
 #     <...> header outside the freestanding allowlist {stdint.h, stdbool.h, stddef.h, limits.h}; a "..." include
@@ -17,13 +19,20 @@
 # Exit 0 "OK: ..." when clean; 1 with one line per violation; 2 on usage error, no sources, or a compile error.
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+USAGE="usage: scripts/check-core-purity.sh [--module NAME] [ROOT]"
+MOD=core
+if [ "${1:-}" = "--module" ]; then
+    [ $# -ge 2 ] || { echo "${USAGE}" >&2; exit 2; }
+    MOD="$2"; shift 2
+fi
+[[ "${MOD}" =~ ^[A-Za-z0-9_-]+$ ]] || { echo "error: module name must be one directory name" >&2; exit 2; }
 ROOT="${1:-${REPO}}"; ROOT="${ROOT%/}"
 CCP="${CC_PURITY:-gcc}"
-[ $# -le 1 ] || { echo "usage: scripts/check-core-purity.sh [ROOT]" >&2; exit 2; }
-[ -d "${ROOT}/core/src" ] || { echo "error: no core/src under the given root" >&2; exit 2; }
-mapfile -t SRCS < <(find "${ROOT}/core/src" -maxdepth 1 -type f -name '*.c' | sort)
-mapfile -t HDRS < <({ find "${ROOT}/core/include" -type f -name '*.h' 2>/dev/null; find "${ROOT}/core/src" -maxdepth 1 -type f -name '*.h'; } | sort)
-[ "${#SRCS[@]}" -gt 0 ] || { echo "error: no core/src/*.c to check" >&2; exit 2; }
+[ $# -le 1 ] || { echo "${USAGE}" >&2; exit 2; }
+[ -d "${ROOT}/${MOD}/src" ] || { echo "error: no ${MOD}/src under the given root" >&2; exit 2; }
+mapfile -t SRCS < <(find "${ROOT}/${MOD}/src" -maxdepth 1 -type f -name '*.c' | sort)
+mapfile -t HDRS < <({ find "${ROOT}/${MOD}/include" -type f -name '*.h' 2>/dev/null; find "${ROOT}/${MOD}/src" -maxdepth 1 -type f -name '*.h'; } | sort)
+[ "${#SRCS[@]}" -gt 0 ] || { echo "error: no ${MOD}/src/*.c to check" >&2; exit 2; }
 W="$(mktemp -d)"
 cleanup() { rm -f "${W}/s.c" "${W}/n.c" "${W}/err" "${W}/o.o" "${W}/nm.txt"; rmdir "${W}"; }
 trap cleanup EXIT
@@ -61,7 +70,7 @@ done
 
 for f in "${SRCS[@]}"; do
     r="$(rel "${f}")"
-    if ! "${CCP}" -std=c11 -O0 -fno-common -fno-pic -fno-pie -I"${ROOT}/core/include" -I"${ROOT}/core/src" -c "${f}" -o "${W}/o.o" 2> "${W}/err"; then
+    if ! "${CCP}" -std=c11 -O0 -fno-common -fno-pic -fno-pie -I"${ROOT}/core/include" -I"${ROOT}/${MOD}/include" -I"${ROOT}/${MOD}/src" -c "${f}" -o "${W}/o.o" 2> "${W}/err"; then
         echo "error: ${r}: does not compile for the storage check"; sed "s|${ROOT}/||g; s/^/  /" "${W}/err"; exit 2
     fi
     nm "${W}/o.o" > "${W}/nm.txt" || { echo "error: nm failed on ${r}"; exit 2; }
@@ -73,4 +82,5 @@ done
 if [ "${viol}" -gt 0 ]; then
     echo "check-core-purity: ${viol} violation(s)"; exit 1
 fi
-echo "OK: ${#SRCS[@]} sources, ${#HDRS[@]} headers: no forbidden include, type or call, no writable global or static"
+[ "${MOD}" = core ] && LBL="" || LBL="${MOD}: "   # the core's OK line is unchanged from B1
+echo "OK: ${LBL}${#SRCS[@]} sources, ${#HDRS[@]} headers: no forbidden include, type or call, no writable global or static"

@@ -6,6 +6,8 @@ define, when the mapping has a row for a plan row that does not exist, and when 
 unclassified, classified with an unknown class, or classified differently in SPEC and TRACE. B2 (Prompt 19 Task 2):
 it must also fail when a SPEC T-row has no positive or no negative test in a TRACE test table (rows "SPEC §6 T-nn"),
 or when a C test named in a SPEC row of a test table is not registered ({"name", ...}) in a .c file of --tests.
+B2 Task 4 (--rules DOC:PREFIX:TESTDIR): every rule **PREFIX-n** that DOC defines needs a TRACE row "<DOC stem> PREFIX-n"
+with a positive and a negative test registered in TESTDIR, and a TRACE row may not name a rule DOC does not define.
 A consistent fixture passes; the real repository files are checked by the last case."""
 import os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -74,17 +76,30 @@ TRACE = """# TRACE
 """
 TESTS_C = "static const th_case_t cases[] = {\n" + "".join(
     f'    {{"{n}", {n}}},\n' for n in ("t01_pos", "t01_neg", "t02_pos", "t02_pos_b", "t02_neg", "t03_pos", "t03_neg", "inv_x")) + "};\n"
+FMT = "# FMT\n- **X-1** first rule.\n- **X-2** second rule.\n"
+TRACE += """
+## fmt tests
+
+| requirement | positive test | negative test | evidence |
+|---|---|---|---|
+| FMT X-1 | `x1_pos` | `x1_neg` | E-H |
+| FMT X-2 (detail) | `x2_pos` | `x2_neg`, `x2_neg_b` | E-H |
+"""
+RULES_C = "static const th_case_t cases[] = {\n" + "".join(
+    f'    {{"{n}", {n}}},\n' for n in ("x1_pos", "x1_neg", "x2_pos", "x2_neg", "x2_neg_b")) + "};\n"
 
 
-def run(plan, spec, trace, tests_c=None):
+def run(plan, spec, trace, tests_c=None, fmt=FMT, rules_c=RULES_C):
     with tempfile.TemporaryDirectory() as d:
         paths = []
-        for name, text in (("plan.md", plan), ("spec.md", spec), ("trace.md", trace)):
+        for name, text in (("plan.md", plan), ("spec.md", spec), ("trace.md", trace), ("FMT.md", fmt)):
             p = os.path.join(d, name); open(p, "w").write(text); paths.append(p)
         td = os.path.join(d, "tests"); os.mkdir(td)
         open(os.path.join(td, "test_x.c"), "w").write(TESTS_C if tests_c is None else tests_c)
+        rd = os.path.join(d, "rtests"); os.mkdir(rd)
+        open(os.path.join(rd, "test_r.c"), "w").write(rules_c)
         r = subprocess.run([sys.executable, TOOL, "--plan", paths[0], "--spec", paths[1], "--trace", paths[2],
-                            "--tests", td], capture_output=True, text=True)
+                            "--tests", td, "--rules", f"{paths[3]}:X:{rd}"], capture_output=True, text=True)
         return r.returncode, r.stdout + r.stderr
 
 
@@ -128,6 +143,16 @@ rc, out = run(PLAN, SPEC, TRACE.replace("| SPEC §6 T-03 | `t03_pos` | `t03_neg`
 check("requirement_cell_with_suffix_counts", rc == 0)
 rc, out = run(PLAN, SPEC, TRACE, TESTS_C.replace('"inv_x"', '"inv_y"'))
 check("named_test_of_spec_13_row_checked", rc == 1 and "inv_x" in out)
+rc, out = run(PLAN, SPEC, TRACE, fmt=FMT + "- **X-3** a third rule.\n")
+check("rule_without_trace_row_fails", rc == 1 and "X-3" in out)
+rc, out = run(PLAN, SPEC, TRACE.replace("| `x1_pos` | `x1_neg` |", "| `x1_pos` |  |"))
+check("rule_without_negative_test_fails", rc == 1 and "X-1" in out and "negative" in out)
+rc, out = run(PLAN, SPEC, TRACE.replace("| FMT X-2 (detail) | `x2_pos` |", "| FMT X-2 (detail) |  |"))
+check("rule_without_positive_test_fails", rc == 1 and "X-2" in out and "positive" in out)
+rc, out = run(PLAN, SPEC, TRACE, rules_c=RULES_C.replace('    {"x2_neg_b", x2_neg_b},\n', ""))
+check("rule_test_not_registered_fails", rc == 1 and "x2_neg_b" in out)
+rc, out = run(PLAN, SPEC, TRACE + "| FMT X-9 | `x1_pos` | `x1_neg` | E-H |\n")
+check("trace_row_for_undefined_rule_fails", rc == 1 and "X-9" in out)
 r = subprocess.run([sys.executable, TOOL], capture_output=True, text=True, cwd=REPO)
 check("repository_files_pass", r.returncode == 0)
 print(f"tests/scripts/test_check_spec_trace.py: {checks} checks, {fails} failed")

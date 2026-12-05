@@ -1,0 +1,81 @@
+# B2 Task 4 GREEN: manifest parser, tests, template comparison, gates (E-H, host only)
+# date: 2026-12-05T08:35:50Z   base HEAD: 3253682
+
+## Commands
+make -B build-parse; build/host/parse/test_manifest; make -B test-parse-san; tests/scripts/test_manifest_templates.py;
+make check-core-purity; make check-spec-trace; tests/scripts/test-check-core-purity.sh; tests/scripts/test_check_spec_trace.py; make verify-host (rc=0)
+
+## Results
+strict:      test_manifest: 47 tests, 0 failed (249 checks, 0 failed)
+ASan/UBSan:  test_manifest: 47 tests, 0 failed (249 checks, 0 failed)
+templates:   tests/scripts/test_manifest_templates.py: 9 templates, 0 failed
+purity:      OK: 7 sources, 2 headers: no forbidden include, type or call, no writable global or static
+purity:      OK: parse: 1 sources, 1 headers: no forbidden include, type or call, no writable global or static
+spec-trace:  OK: 24 plan §6.3 rows mapped, 80 T-rows with plan_ref, 13 invariants classified, 80 T-rows with positive and negative tests, 172 named C tests registered; 23 MANIFEST_FORMAT rules with positive and negative tests (46 named, registered)
+gate tests:  tests/scripts/test-check-core-purity.sh: 42 checks, 0 failed
+gate tests:  tests/scripts/test_check_spec_trace.py: 25 checks, 0 failed
+verify-host: test-parse: all parser tests passed
+test-parse-san: all parser tests passed under ASan+UBSan
+verify-host: vehicle tests, core and parser tests (strict and sanitized), purity and SPEC/TRACE checks passed
+
+## Template comparison (C mfcheck dump vs Python json, every field)
+ok   telematics-1.5.0-rc2.comfort.json: 28 fields equal
+ok   telematics-1.5.0-rc2.steering.json: 28 fields equal
+ok   telematics-1.5.0-rc3.comfort.json: 28 fields equal
+ok   telematics-1.5.0-rc3.steering.json: 28 fields equal
+ok   telematics-1.5.0-rc4.json: 28 fields equal
+ok   telematics-1.5.0-rc5.json: 28 fields equal
+ok   telematics-1.5.0-tampered.json: 28 fields equal
+ok   telematics-1.5.0.json: 28 fields equal
+ok   telematics-2.0.0.parked.json: 28 fields equal
+tests/scripts/test_manifest_templates.py: 9 templates, 0 failed
+
+## test_manifest (strict) per-test lines
+ok   M1_pos_parse_fills_output
+ok   M1_neg_error_zeroes_output_and_null_args
+ok   M2_pos_allowed_mask_from_caller
+ok   M2_neg_cpu_outside_caller_mask
+ok   M3_pos_exactly_max_size
+ok   M3_neg_empty_and_too_long
+ok   M4_pos_tab_cr_lf_whitespace
+ok   M4_neg_non_ascii_and_control
+ok   M5_pos_subset_accepted
+ok   M5_neg_literals_numbers_escapes_syntax
+ok   M6_pos_surrounding_whitespace
+ok   M6_neg_trailing_and_non_object
+ok   M7_pos_depth_three
+ok   M7_neg_depth_four
+ok   M8_pos_127_bytes
+ok   M8_neg_128_bytes
+ok   M9_pos_largest_uint_reaches_field_rule
+ok   M9_neg_above_uint32
+ok   M10_pos_four_elements_reach_field_rule
+ok   M10_neg_five_elements
+ok   M11_pos_same_name_in_different_objects
+ok   M11_neg_duplicate_key
+ok   M12_pos_any_key_order
+ok   M12_neg_unknown_and_missing_key
+ok   M13_pos_example_types
+ok   M13_neg_wrong_types
+ok   M14_pos_boundaries
+ok   M14_neg_out_of_range
+ok   M15_pos_one_character
+ok   M15_neg_empty_string
+ok   M16_pos_modes_and_stages
+ok   M16_neg_bad_modes_and_stages
+ok   M17_pos_single_allowed_cpu
+ok   M17_neg_multi_empty_or_forbidden
+ok   M18_pos_non_root_10
+ok   M18_neg_root_or_other
+ok   M19_pos_placeholders_or_filled
+ok   M19_neg_mixed_or_malformed
+ok   M20_pos_slash_path
+ok   M20_neg_relative_path
+ok   M21_pos_migration_rules_met
+ok   M21_neg_migration_rules_broken
+ok   M22_pos_conversion_to_core
+ok   M22_neg_unknown_id_refused
+ok   M23_pos_parsed_manifest_rechecks
+ok   M23_neg_tampered_struct_refused
+ok   names_and_classes
+test_manifest: 47 tests, 0 failed (249 checks, 0 failed)

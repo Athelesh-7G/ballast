@@ -84,8 +84,32 @@ r="$(mk "${SRC}")"; rc="$(run "${r}")"
 ck "header_declares_no_recover" "$([ "${rc}" = 0 ] && ! grep -q core_recover "${REPO}/core/include/ballast_core.h"; echo $?)"
 fails_with "fake_header_with_recover_refused" "${SRC}" "${HDR}int core_recover(ok_t *p);
 " "core/include/ok.h"
+# B2 Task 4: the same gate on another module (--module NAME scans ROOT/NAME/{include,src}; default: core)
+mkm() {  # mkm MODULE SRC_BODY -> prints the root of a new tree with ROOT/core (clean) and ROOT/MODULE
+    local r; r="$(mk "${SRC}")"
+    mkdir -p "${r}/$1/include" "${r}/$1/src"
+    printf '%s' "${HDR}" > "${r}/$1/include/m.h"
+    printf '%s' "$2" | sed 's/"ok.h"/"m.h"/' > "${r}/$1/src/m.c"
+    echo "${r}"
+}
+runm() { "${TOOL}" --module "$1" "$2" > "${T}/out.txt" 2>&1; echo $?; }
+r="$(mkm parse "${SRC}")"; rc="$(runm parse "${r}")"
+ck "module_parse_clean_passes" "$([ "${rc}" = 0 ] && grep -q '^OK' "${T}/out.txt"; echo $?)"; [ "${rc}" = 0 ] || sed 's/^/    | /' "${T}/out.txt"
+r="$(mkm parse "${SRC}void m_use(void) { malloc(0); }
+")"; rc="$(runm parse "${r}")"
+ck "module_parse_malloc_refused" "$([ "${rc}" = 1 ] && grep -q 'parse/src/m.c' "${T}/out.txt"; echo $?)"; [ "${rc}" = 1 ] || sed 's/^/    | /' "${T}/out.txt"
+r="$(mkm parse "${SRC}static int32_t m_hidden = 1;
+int32_t m_get(void) { return m_hidden++; }
+")"; rc="$(runm parse "${r}")"
+ck "module_parse_static_refused" "$([ "${rc}" = 1 ] && grep -q 'parse/src/m.c' "${T}/out.txt"; echo $?)"
+r="$(mk "${SRC}")"; rc="$(runm nosuchmod "${r}")"
+ck "module_missing_is_exit_2" "$([ "${rc}" = 2 ]; echo $?)"
+rc="$("${TOOL}" --module "../core" "${r}" > "${T}/out.txt" 2>&1; echo $?)"
+ck "module_name_with_slash_is_exit_2" "$([ "${rc}" = 2 ]; echo $?)"
 rc="$(run "${REPO}")"
 ck "repository_core_passes" "$([ "${rc}" = 0 ]; echo $?)"; [ "${rc}" = 0 ] || sed 's/^/    | /' "${T}/out.txt" | head -20
+rc="$(runm parse "${REPO}")"
+ck "repository_parse_passes" "$([ "${rc}" = 0 ]; echo $?)"; [ "${rc}" = 0 ] || sed 's/^/    | /' "${T}/out.txt" | head -20
 
 # Remove only the mktemp tree created above (checked to lie under the temp root): files, then the empty dirs.
 find "${T}" -type f -delete; find "${T}" -depth -type d -exec rmdir {} +

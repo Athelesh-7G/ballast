@@ -244,3 +244,33 @@ Tests in `core/tests/test_core_b2.c` (and the purity-gate script test for the he
 | SPEC §6 T-80 | `T80_pos_init_line_names_readiness_only` | `T80_neg_full_init_line_unchanged` | E-H `results/logs/b2-tests-green.txt` |
 | SPEC §13 BI-2, BI-8 under D9 | `inv_ro_bi2_bi8_not_evaluable` | `inv_full_bi2_bi8_evaluated` | E-H `results/logs/b2-tests-green.txt` |
 | SPEC §12.8 no `core_recover` (D7) | `test-check-core-purity.sh` `header_declares_no_recover` | `test-check-core-purity.sh` `fake_header_with_recover_refused` | E-H `results/logs/b2-tests-green.txt` |
+
+## B2 manifest parser tests (Prompt 19 Task 4: rules M-1..M-23 of `docs/MANIFEST_FORMAT.md`; tests written before the parser)
+
+Tests in `parse/tests/test_manifest.c`, built strict and with ASan/UBSan (`make test-parse test-parse-san`). `scripts/check-spec-trace.py --rules` checks that every rule **M-n** in the format document has a row here with a positive and a negative test registered in `parse/tests/`. The template comparison (`tests/scripts/test_manifest_templates.py`) and the differential (`scripts/manifest-differential.py`) are recorded separately in `results/logs/b2-manifest-diff-part1.txt`.
+
+| requirement | positive test | negative / boundary test | evidence |
+|---|---|---|---|
+| MANIFEST_FORMAT M-1 | `M1_pos_parse_fills_output` | `M1_neg_error_zeroes_output_and_null_args` | E-H `results/logs/b2-parse-green.txt` |
+| MANIFEST_FORMAT M-2 | `M2_pos_allowed_mask_from_caller` | `M2_neg_cpu_outside_caller_mask` | E-H `results/logs/b2-parse-green.txt` |
+| MANIFEST_FORMAT M-3 | `M3_pos_exactly_max_size` | `M3_neg_empty_and_too_long` | E-H `results/logs/b2-parse-green.txt` |
+| MANIFEST_FORMAT M-4 | `M4_pos_tab_cr_lf_whitespace` | `M4_neg_non_ascii_and_control` | E-H `results/logs/b2-parse-green.txt` |
+| MANIFEST_FORMAT M-5 | `M5_pos_subset_accepted` | `M5_neg_literals_numbers_escapes_syntax` | E-H `results/logs/b2-parse-green.txt` |
+| MANIFEST_FORMAT M-6 | `M6_pos_surrounding_whitespace` | `M6_neg_trailing_and_non_object` | E-H `results/logs/b2-parse-green.txt` |
+| MANIFEST_FORMAT M-7 | `M7_pos_depth_three` | `M7_neg_depth_four` | E-H `results/logs/b2-parse-green.txt` |
+| MANIFEST_FORMAT M-8 | `M8_pos_127_bytes` | `M8_neg_128_bytes` | E-H `results/logs/b2-parse-green.txt` |
+| MANIFEST_FORMAT M-9 | `M9_pos_largest_uint_reaches_field_rule` | `M9_neg_above_uint32` | E-H `results/logs/b2-parse-green.txt` |
+| MANIFEST_FORMAT M-10 | `M10_pos_four_elements_reach_field_rule` | `M10_neg_five_elements` | E-H `results/logs/b2-parse-green.txt` |
+| MANIFEST_FORMAT M-11 | `M11_pos_same_name_in_different_objects` | `M11_neg_duplicate_key` | E-H `results/logs/b2-parse-green.txt` |
+| MANIFEST_FORMAT M-12 | `M12_pos_any_key_order` | `M12_neg_unknown_and_missing_key` | E-H `results/logs/b2-parse-green.txt` |
+| MANIFEST_FORMAT M-13 | `M13_pos_example_types` | `M13_neg_wrong_types` | E-H `results/logs/b2-parse-green.txt` |
+| MANIFEST_FORMAT M-14 | `M14_pos_boundaries` | `M14_neg_out_of_range` | E-H `results/logs/b2-parse-green.txt` |
+| MANIFEST_FORMAT M-15 | `M15_pos_one_character` | `M15_neg_empty_string` | E-H `results/logs/b2-parse-green.txt` |
+| MANIFEST_FORMAT M-16 | `M16_pos_modes_and_stages` | `M16_neg_bad_modes_and_stages` | E-H `results/logs/b2-parse-green.txt` |
+| MANIFEST_FORMAT M-17 | `M17_pos_single_allowed_cpu` | `M17_neg_multi_empty_or_forbidden` | E-H `results/logs/b2-parse-green.txt` |
+| MANIFEST_FORMAT M-18 | `M18_pos_non_root_10` | `M18_neg_root_or_other` | E-H `results/logs/b2-parse-green.txt` |
+| MANIFEST_FORMAT M-19 | `M19_pos_placeholders_or_filled` | `M19_neg_mixed_or_malformed` | E-H `results/logs/b2-parse-green.txt` |
+| MANIFEST_FORMAT M-20 | `M20_pos_slash_path` | `M20_neg_relative_path` | E-H `results/logs/b2-parse-green.txt` |
+| MANIFEST_FORMAT M-21 | `M21_pos_migration_rules_met` | `M21_neg_migration_rules_broken` | E-H `results/logs/b2-parse-green.txt` |
+| MANIFEST_FORMAT M-22 | `M22_pos_conversion_to_core` | `M22_neg_unknown_id_refused` | E-H `results/logs/b2-parse-green.txt` |
+| MANIFEST_FORMAT M-23 | `M23_pos_parsed_manifest_rechecks` | `M23_neg_tampered_struct_refused` | E-H `results/logs/b2-parse-green.txt` |
