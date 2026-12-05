@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../../vehicle/telemetry/tl_logic.h"
+#include "../../vehicle/common/bv_params.h"
 #include "bvtest.h"
 
 static int P(tl_cfg *c, int n, char **a) { char e[160]; return tl_parse_args(n, a, c, e, sizeof e); }
@@ -99,4 +100,102 @@ TEST(attach_counts_header_rejections) {
     CHECK(tl_frame_drops(buf, sizeof buf, &x, 1, &st, 1, 0, 0) > 0 && strstr(buf, "\"attached\":1,\"header_errors\":3}"));
     free(r);
 }
-int main(void) { RUN(args); RUN(framing); RUN(queue); RUN(backoff); RUN(drops_record); RUN(attach_counts_header_rejections); DONE(); }
+/* ---- vehicle_mode record (A12 Task 2; P-A11-1 (b)) ---- */
+static bv_region MR;
+static void mode_region(void) { CHECK(bv_region_init(&MR, sizeof MR, 64, 0) == BV_REGION_OK); }
+static void plant_pub(int64_t ts, int64_t mode, int64_t seq) {
+    bv_plant_state p;
+    memset(&p, 0, sizeof p);
+    p.plant_ts_us = ts; p.mode = mode; p.mode_seq = seq; p.v = 20.0;
+    bv_sec_write(&MR.plant, &p, sizeof p);
+}
+TEST(mode_read_states) {
+    bv_plant_state st; uint64_t g = 0;
+    CHECK(tl_mode_read(NULL, sizeof MR, &st, &g) == TL_MODE_ABSENT);                 /* plant section absent: no region */
+    memset(&MR, 0, sizeof MR);
+    CHECK(tl_mode_read(&MR, sizeof MR, &st, &g) == TL_MODE_ABSENT);                  /* mapped but not READY */
+    mode_region();
+    CHECK(tl_mode_read(&MR, sizeof MR - 8, &st, &g) == TL_MODE_ABSENT);              /* wrong size */
+    CHECK(tl_mode_read(&MR, sizeof MR, &st, &g) == BV_READ_INVALID);                 /* plant never published */
+    plant_pub(5000, BV_MODE_DRIVE, 0);
+    CHECK(tl_mode_read(&MR, sizeof MR, &st, &g) == BV_READ_OK && st.mode == BV_MODE_DRIVE && st.mode_seq == 0 && st.plant_ts_us == 5000 && g == 1);
+    MR.magic ^= 1u;
+    CHECK(tl_mode_read(&MR, sizeof MR, &st, &g) == TL_MODE_ABSENT);                  /* bad header */
+    MR.magic ^= 1u;
+    MR.ring.capacity = 32;                                                           /* header/ring disagree */
+    CHECK(tl_mode_read(&MR, sizeof MR, &st, &g) == TL_MODE_ABSENT);
+    MR.ring.capacity = 64;
+    CHECK(tl_mode_read(&MR, sizeof MR, &st, &g) == BV_READ_OK);
+}
+TEST(mode_read_is_read_only) {
+    static bv_region before;
+    bv_plant_state st; uint64_t g;
+    mode_region();
+    plant_pub(7000, BV_MODE_PARKED, 3);
+    memcpy(&before, &MR, sizeof MR);
+    for (int i = 0; i < 100; i++) CHECK(tl_mode_read(&MR, sizeof MR, &st, &g) == BV_READ_OK);
+    CHECK(memcmp(&before, &MR, sizeof MR) == 0);                                     /* not one byte changed */
+    atomic_store(&MR.plant.seq, atomic_load(&MR.plant.seq) + 1u);                    /* writer mid-write */
+    memcpy(&before, &MR, sizeof MR);
+    CHECK(tl_mode_read(&MR, sizeof MR, &st, &g) == BV_READ_UNAVAILABLE);
+    CHECK(memcmp(&before, &MR, sizeof MR) == 0);
+}
+TEST(mode_watch_emits_once_per_change) {
+    tl_modew w; bv_plant_state st; uint64_t g;
+    tl_modew_init(&w);
+    mode_region();
+    CHECK(tl_modew_step(&w, tl_mode_read(NULL, 0, &st, &g), &st) == 0 && w.absent == 1);      /* absent: no emit */
+    CHECK(tl_modew_step(&w, tl_mode_read(&MR, sizeof MR, &st, &g), &st) == 0 && w.invalid == 1); /* gen 0: no emit */
+    plant_pub(1000, BV_MODE_DRIVE, 0);
+    CHECK(tl_modew_step(&w, tl_mode_read(&MR, sizeof MR, &st, &g), &st) == 1 && w.emitted == 1); /* first OK read */
+    for (int i = 0; i < 50; i++) {                                                   /* plant keeps publishing, same mode */
+        plant_pub(1000 + 1000 * (i + 1), BV_MODE_DRIVE, 0);
+        CHECK(tl_modew_step(&w, tl_mode_read(&MR, sizeof MR, &st, &g), &st) == 0);
+    }
+    CHECK(w.emitted == 1 && w.unchanged == 50);
+    plant_pub(60000, BV_MODE_PARKED, 1);
+    CHECK(tl_modew_step(&w, tl_mode_read(&MR, sizeof MR, &st, &g), &st) == 1 && st.mode_seq == 1 && st.mode == BV_MODE_PARKED);
+    CHECK(tl_modew_step(&w, tl_mode_read(&MR, sizeof MR, &st, &g), &st) == 0);       /* same seq again: no emit */
+    atomic_store(&MR.plant.seq, atomic_load(&MR.plant.seq) + 1u);                    /* mid-write: no emit, counted */
+    CHECK(tl_modew_step(&w, tl_mode_read(&MR, sizeof MR, &st, &g), &st) == 0 && w.unavailable == 1);
+    atomic_store(&MR.plant.seq, atomic_load(&MR.plant.seq) + 1u);
+    CHECK(tl_modew_step(&w, BV_READ_INVALID, NULL) == 0 && w.invalid == 2);          /* st not touched unless OK */
+    CHECK(w.emitted == 2);
+}
+TEST(mode_watch_volume_bound) {
+    /* emits == number of distinct mode_seq values observed; at most one per poll; a missed intermediate seq is
+     * reported as the newest one (the record carries mode_seq, so a gap is visible to the receiver). */
+    tl_modew w; bv_plant_state st; uint64_t g; uint64_t polls = 0, ones = 0;
+    tl_modew_init(&w);
+    mode_region();
+    int64_t seq = 0;
+    for (int k = 0; k < 1000; k++) {
+        if (k % 10 == 0) seq++;
+        if (k % 100 == 0) seq += 2;                                                  /* two changes between polls */
+        plant_pub(k, (seq & 1) ? BV_MODE_PARKED : BV_MODE_DRIVE, seq);
+        int e = tl_modew_step(&w, tl_mode_read(&MR, sizeof MR, &st, &g), &st);
+        CHECK(e == 0 || e == 1);
+        polls++; ones += (uint64_t)e;
+    }
+    CHECK(ones == w.emitted && w.emitted == 100 && w.emitted + w.unchanged == polls);
+}
+TEST(mode_framing) {
+    tl_ctx x = {"mode", "0123456789abcdef0123456789abcdef", "run-9", "none", "none", "none"};
+    bv_plant_state p; memset(&p, 0, sizeof p);
+    p.plant_ts_us = 123456; p.mode = BV_MODE_PARKED; p.mode_seq = 4;
+    char b[1024];
+    int n = tl_frame_mode(b, sizeof b, &x, 2, 123999, &p);
+    CHECK(n > 0 && b[n - 1] == '\n' && (size_t)n == strlen(b));
+    const char *need[] = {"\"src\":\"mode\"", "\"kind\":\"vehicle_mode\"", "\"boot_id\":\"0123456789abcdef0123456789abcdef\"",
+                          "\"ts_monotonic_us\":123456", "\"txid\":\"none\"", "\"candidate_version\":\"none\"", "\"placement_cpu\":\"none\"",
+                          "\"run_id\":\"run-9\"", "\"index\":2", "\"mode\":\"PARKED\"", "\"mode_seq\":4", "\"plant_ts_us\":123456", "\"observed_us\":123999"};
+    for (size_t i = 0; i < sizeof need / sizeof *need; i++) CHECK(strstr(b, need[i]) != NULL);
+    CHECK(tl_frame_mode(b, 60, &x, 2, 123999, &p) == -1);                           /* does not fit */
+    p.mode = BV_MODE_DRIVE;
+    CHECK(tl_frame_mode(b, sizeof b, &x, 3, 1, &p) > 0 && strstr(b, "\"mode\":\"DRIVE\"") != NULL);
+    p.mode = 7;
+    CHECK(tl_frame_mode(b, sizeof b, &x, 4, 1, &p) > 0 && strstr(b, "\"mode\":\"?\"") != NULL);  /* unknown mode */
+}
+
+int main(void) { RUN(args); RUN(framing); RUN(queue); RUN(backoff); RUN(drops_record); RUN(attach_counts_header_rejections); RUN(mode_read_states); RUN(mode_read_is_read_only);
+    RUN(mode_watch_emits_once_per_change); RUN(mode_watch_volume_bound); RUN(mode_framing); DONE(); }

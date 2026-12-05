@@ -3,7 +3,8 @@
 Each line must be a JSON object with the contract fields (src, kind, boot_id, ts_monotonic_us, txid, candidate_version,
 placement_cpu, run_id, index) and the fields of its kind. Per source: ts_monotonic_us non-decreasing; record indexes
 increasing (the gateway's two kinds share one index); gaps between indexes are counted (records the reader dropped).
-boot_id must stay constant within a run. Violations are counted per type with the first example kept."""
+boot_id must stay constant within a run.
+vehicle_mode (A12, P-A11-1 (b)): mode is PARKED or DRIVE (else bad_mode), mode_seq/plant_ts_us/observed_us integers. Violations are counted per type with the first example kept."""
 import json
 
 REQ = ("src", "kind", "boot_id", "ts_monotonic_us", "txid", "candidate_version", "placement_cpu", "run_id", "index")
@@ -11,7 +12,9 @@ KIND = {"function_cycle": ("fn", "cycle", "release_us", "compute_us", "cmd_seq")
         "gateway_verdict": ("fn", "cycle", "e2e_us", "fresh", "late", "warn"),
         "actuator": ("cmd_seq", "fresh", "applied_delta", "fn_state"),
         "plant": ("plant_ts_us", "plant_age_ms", "plant_lag", "e_y", "e_psi", "s", "delta_applied", "tlc_ms"),
+        "vehicle_mode": ("mode", "mode_seq", "plant_ts_us", "observed_us"),
         "drops": ("sources", "reconnects", "queue_drops_total")}
+MODES = ("PARKED", "DRIVE")  # vehicle_mode values (vehicle/common/bv_mode.c bv_mode_name; "?" = unknown is a violation)
 
 
 class Validator:
@@ -41,6 +44,11 @@ class Validator:
             self._v("missing_field", f"{miss}: {text}"); return
         if not isinstance(d["ts_monotonic_us"], int) or not isinstance(d["index"], int):
             self._v("bad_type", text); return
+        if k == "vehicle_mode":
+            if not all(isinstance(d[f], int) for f in ("mode_seq", "plant_ts_us", "observed_us")):
+                self._v("bad_type", text); return
+            if d["mode"] not in MODES:
+                self._v("bad_mode", text)
         src = d["src"]
         self.by_src.setdefault(src, {}).setdefault(k, 0)
         self.by_src[src][k] += 1

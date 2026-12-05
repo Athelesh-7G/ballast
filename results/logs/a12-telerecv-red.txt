@@ -1,0 +1,20 @@
+# RED run of tests/scripts/test_telerecv.py before the vehicle_mode contract (A12 Task 2); the repository path is shown as <repo>/
+ok   clean_stream_no_violations
+ok   counts_per_src_kind
+ok   boot_id_constant
+ok   last_drops_record_kept
+ok   gw_two_kinds_same_index_not_a_gap
+ok   ts_decrease_is_violation
+ok   boot_change_is_violation
+ok   missing_required_field
+ok   missing_kind_field
+ok   bad_json_and_non_object
+ok   unknown_kind
+ok   index_gaps_and_order
+ok   ts_type_checked
+FAIL vehicle_mode_accepted
+Traceback (most recent call last):
+  File "<repo>/tests/scripts/test_telerecv.py", line 64, in <module>
+    check("vehicle_mode_missing_field", v.summary()["violations"]["missing_field"]["count"] == 1 and "mode_seq" in v.summary()["violations"]["missing_field"]["first"])
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+KeyError: 'missing_field'

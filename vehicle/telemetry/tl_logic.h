@@ -49,4 +49,24 @@ void tl_queue_consume(tl_queue *q, size_t n);
 /* Capped exponential backoff: next = min(max, 2 * cur), cur 0 -> min. */
 int64_t tl_backoff_next(int64_t cur_ms, int64_t min_ms, int64_t max_ms);
 
+/* ---- vehicle_mode record (A12 Task 2; P-A11-1 option (b), ACCEPTED) ----
+ * ballast-telemetry maps the harness region read-only and polls the plant section (section 3, writer vehicle_plant).
+ * When it reads a mode_seq it has not seen, it emits one "vehicle_mode" record. The region is never written. */
+#include "../common/bv_shm.h"
+enum { TL_MODE_ABSENT = -1 };
+/* Reads the plant section of a mapped harness region with loads only. The header is checked with
+ * bv_region_validate against the region's own ring capacity (telemetry does not load the harness params).
+ * Returns BV_READ_OK (*out, *gen set), BV_READ_INVALID (never written), BV_READ_UNAVAILABLE (writer mid-write
+ * for BV_SEQ_RETRIES attempts), or TL_MODE_ABSENT (region NULL, wrong size, not ready, or a bad header). */
+int tl_mode_read(const void *region, size_t size, bv_plant_state *out, uint64_t *gen);
+/* Mode watcher: emits on the first OK read and then once per new mode_seq; counts every other outcome. */
+typedef struct { int have; int64_t last_seq; uint64_t emitted, unchanged, unavailable, invalid, absent; } tl_modew;
+void tl_modew_init(tl_modew *w);
+/* read_rc is a tl_mode_read result; st is read only when read_rc == BV_READ_OK. Returns 1 when a record must be
+ * emitted for st (at most one per call), else 0. */
+int tl_modew_step(tl_modew *w, int read_rc, const bv_plant_state *st);
+/* {"src":"mode","kind":"vehicle_mode",<common fields>,"mode":"DRIVE","mode_seq":N,"plant_ts_us":T,"observed_us":O}
+ * ts_monotonic_us = plant_ts_us (the plant's publication time); observed_us = when telemetry read it. */
+int tl_frame_mode(char *buf, size_t n, const tl_ctx *x, uint64_t index, int64_t observed_us, const bv_plant_state *st);
+
 #endif

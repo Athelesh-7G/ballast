@@ -1,0 +1,45 @@
+FAIL tests/vehicle/test_telemetry.c:114: tl_mode_read(NULL, sizeof MR, &st, &g) == TL_MODE_ABSENT
+FAIL tests/vehicle/test_telemetry.c:116: tl_mode_read(&MR, sizeof MR, &st, &g) == TL_MODE_ABSENT
+FAIL tests/vehicle/test_telemetry.c:118: tl_mode_read(&MR, sizeof MR - 8, &st, &g) == TL_MODE_ABSENT
+FAIL tests/vehicle/test_telemetry.c:119: tl_mode_read(&MR, sizeof MR, &st, &g) == BV_READ_INVALID
+FAIL tests/vehicle/test_telemetry.c:121: tl_mode_read(&MR, sizeof MR, &st, &g) == BV_READ_OK && st.mode == BV_MODE_DRIVE && st.mode_seq == 0 && st.plant_ts_us == 5000 && g == 1
+FAIL tests/vehicle/test_telemetry.c:123: tl_mode_read(&MR, sizeof MR, &st, &g) == TL_MODE_ABSENT
+FAIL tests/vehicle/test_telemetry.c:126: tl_mode_read(&MR, sizeof MR, &st, &g) == TL_MODE_ABSENT
+FAIL tests/vehicle/test_telemetry.c:140: tl_mode_read(&MR, sizeof MR, &st, &g) == BV_READ_UNAVAILABLE
+FAIL tests/vehicle/test_telemetry.c:147: tl_modew_step(&w, tl_mode_read(NULL, 0, &st, &g), &st) == 0 && w.absent == 1
+FAIL tests/vehicle/test_telemetry.c:148: tl_modew_step(&w, tl_mode_read(&MR, sizeof MR, &st, &g), &st) == 0 && w.invalid == 1
+FAIL tests/vehicle/test_telemetry.c:150: tl_modew_step(&w, tl_mode_read(&MR, sizeof MR, &st, &g), &st) == 1 && w.emitted == 1
+FAIL tests/vehicle/test_telemetry.c:155: w.emitted == 1 && w.unchanged == 50
+FAIL tests/vehicle/test_telemetry.c:157: tl_modew_step(&w, tl_mode_read(&MR, sizeof MR, &st, &g), &st) == 1 && st.mode_seq == 1 && st.mode == BV_MODE_PARKED
+FAIL tests/vehicle/test_telemetry.c:160: tl_modew_step(&w, tl_mode_read(&MR, sizeof MR, &st, &g), &st) == 0 && w.unavailable == 1
+FAIL tests/vehicle/test_telemetry.c:162: tl_modew_step(&w, BV_READ_INVALID, NULL) == 0 && w.invalid == 2
+FAIL tests/vehicle/test_telemetry.c:163: w.emitted == 2
+FAIL tests/vehicle/test_telemetry.c:180: ones == w.emitted && w.emitted == 100 && w.emitted + w.unchanged == polls
+FAIL tests/vehicle/test_telemetry.c:188: n > 0 && b[n - 1] == '\n' && (size_t)n == strlen(b)
+FAIL tests/vehicle/test_telemetry.c:192: strstr(b, need[i]) != NULL
+FAIL tests/vehicle/test_telemetry.c:192: strstr(b, need[i]) != NULL
+FAIL tests/vehicle/test_telemetry.c:192: strstr(b, need[i]) != NULL
+FAIL tests/vehicle/test_telemetry.c:192: strstr(b, need[i]) != NULL
+FAIL tests/vehicle/test_telemetry.c:192: strstr(b, need[i]) != NULL
+FAIL tests/vehicle/test_telemetry.c:192: strstr(b, need[i]) != NULL
+FAIL tests/vehicle/test_telemetry.c:192: strstr(b, need[i]) != NULL
+FAIL tests/vehicle/test_telemetry.c:192: strstr(b, need[i]) != NULL
+FAIL tests/vehicle/test_telemetry.c:192: strstr(b, need[i]) != NULL
+FAIL tests/vehicle/test_telemetry.c:192: strstr(b, need[i]) != NULL
+FAIL tests/vehicle/test_telemetry.c:192: strstr(b, need[i]) != NULL
+FAIL tests/vehicle/test_telemetry.c:192: strstr(b, need[i]) != NULL
+FAIL tests/vehicle/test_telemetry.c:192: strstr(b, need[i]) != NULL
+FAIL tests/vehicle/test_telemetry.c:195: tl_frame_mode(b, sizeof b, &x, 3, 1, &p) > 0 && strstr(b, "\"mode\":\"DRIVE\"") != NULL
+FAIL tests/vehicle/test_telemetry.c:197: tl_frame_mode(b, sizeof b, &x, 4, 1, &p) > 0 && strstr(b, "\"mode\":\"?\"") != NULL
+ok   args
+ok   framing
+ok   queue
+ok   backoff
+ok   drops_record
+ok   attach_counts_header_rejections
+FAIL mode_read_states
+FAIL mode_read_is_read_only
+FAIL mode_watch_emits_once_per_change
+FAIL mode_watch_volume_bound
+FAIL mode_framing
+tests/vehicle/test_telemetry.c: 1244 checks, 33 failed

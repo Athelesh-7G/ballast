@@ -1,5 +1,6 @@
 /* tl_logic: pure logic of ballast-telemetry (A10). See tl_logic.h. */
 #include "tl_logic.h"
+#include "../common/bv_mode.h"
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -161,4 +162,39 @@ void tl_queue_consume(tl_queue *q, size_t n) {
 int64_t tl_backoff_next(int64_t cur_ms, int64_t min_ms, int64_t max_ms) {
     if (cur_ms <= 0) return min_ms;
     return cur_ms * 2 > max_ms ? max_ms : cur_ms * 2;
+}
+
+/* ---- vehicle_mode record (A12 Task 2; P-A11-1 (b)) ---- */
+int tl_mode_read(const void *region, size_t size, bv_plant_state *out, uint64_t *gen) {
+    const bv_region *r = region;
+    if (!r || size != sizeof(bv_region)) return TL_MODE_ABSENT;
+    /* READY (acquire) first, so the header loads below see the initialised values; the cast drops const only
+     * because C11 atomic_load takes a non-const pointer: it is a load */
+    if (atomic_load_explicit(&((bv_region *)r)->init_state, memory_order_acquire) != BV_INIT_READY) return TL_MODE_ABSENT;
+    if (bv_region_validate(r, size, r->ring_capacity) != BV_REGION_OK) return TL_MODE_ABSENT;
+    return bv_sec_read(&r->plant, out, sizeof *out, BV_SEQ_RETRIES, gen);
+}
+
+void tl_modew_init(tl_modew *w) { memset(w, 0, sizeof *w); }
+
+int tl_modew_step(tl_modew *w, int read_rc, const bv_plant_state *st) {
+    switch (read_rc) {
+    case BV_READ_OK: break;
+    case BV_READ_INVALID: w->invalid++; return 0;
+    case BV_READ_UNAVAILABLE: w->unavailable++; return 0;
+    default: w->absent++; return 0;
+    }
+    if (w->have && st->mode_seq == w->last_seq) { w->unchanged++; return 0; }
+    w->have = 1;
+    w->last_seq = st->mode_seq;
+    w->emitted++;
+    return 1;
+}
+
+int tl_frame_mode(char *b, size_t n, const tl_ctx *x, uint64_t index, int64_t observed_us, const bv_plant_state *st) {
+    int k = head(b, n, x, "vehicle_mode", st->plant_ts_us, index);
+    if (k < 0 || (size_t)k >= n) return -1;
+    int m = snprintf(b + k, n - (size_t)k, ",\"mode\":\"%s\",\"mode_seq\":%lld,\"plant_ts_us\":%lld,\"observed_us\":%lld}\n",
+                     bv_mode_name(st->mode), (long long)st->mode_seq, (long long)st->plant_ts_us, (long long)observed_us);
+    return finish(b, n, k, m);
 }

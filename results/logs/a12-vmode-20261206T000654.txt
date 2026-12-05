@@ -1,0 +1,98 @@
+# A12 Task 2 vehicle_mode record smoke vmode-20261206T000654 2026-12-06T00:06:54+05:30; pin verify: TIMING-READY (results/logs/pin-20261206-000654-verify-63969.txt); functional only, no timing claim
+git HEAD e990f7e
+04cd52a1eb4a6f90309d78ff44e66153651b7aaa0292334a2e713960f8486461  lka_steer
+24303180c365025923521b0a55ca5d06879b171dad67fded553bd84cb8c1fb65  lka_steer_test
+65482b108978f3e13cd2ebdd564cf56bcb07e922732215e5a1a51a4e27c8a1b1  actuator_gw
+317cb97babc255423f8cba1baa04a756b8b03396fb05cb82c7ee66e80b2b15f4  vehicle_plant
+775c2e76387ea7566a7d7dbac24d8b5e1908fa275bfc4acb06df1fb4af7229c7  vmode
+2b6d278192d4e575b04a8a235b6b8f4148cfa8bd620c2094ab2365492dea8cf8  vstatus
+109405fc702295e3ddb4c05d449fb2f8a7194c4f1c43c69b789119f4b2801ec4  a8.params
+e2d97bc0bfad875e8a385bad677445fcacb879a921ba72beb8ccf08991ec89cb  mirror_ctl
+f50ef1525cd824e35a0a8679d88399127df9b9b1e42be49f54f86fa05eafd932  ballast_telemetry
+target copies verified (sha256)
+receiver listening on 172.31.1.1:18300
+a12 vmode run vmode-20261206T000654 dur 20s; boot_id edf72adc9c30e29cfd81207f5d048d16
+started plant=1118235 gw=1118236 lka=1118237 mirror=1118238 telemetry=1118234
+--- S0 initial
+vmode: mode=DRIVE mode_seq=0 plant_ts_us=1280766907
+vmode get exit=0
+--- S1 set DRIVE (no change expected)
+vmode: set DRIVE req_seq=1 at 1280772958 us; plant published mode=DRIVE mode_seq=0 at plant_ts_us=1280774907 (+1949 us)
+vmode set exit=0
+vmode: mode=DRIVE mode_seq=0 plant_ts_us=1282782907
+vmode get exit=0
+--- S2 set PARKED
+vmode: set PARKED req_seq=2 at 1282785945 us; plant published mode=PARKED mode_seq=1 at plant_ts_us=1282786907 (+962 us)
+vmode set exit=0
+vmode: mode=PARKED mode_seq=1 plant_ts_us=1284791907
+vmode get exit=0
+--- S3 set DRIVE
+vmode: set DRIVE req_seq=3 at 1284795919 us; plant published mode=DRIVE mode_seq=2 at plant_ts_us=1284797907 (+1988 us)
+vmode set exit=0
+vmode: mode=DRIVE mode_seq=2 plant_ts_us=1286803907
+vmode get exit=0
+mirror_ctl exit=0
+--- end of steps
+lka_steer exit=0
+actuator_gw exit=0
+vehicle_plant exit=0
+ballast_telemetry exit=0
+--- plant output
+vehicle_plant: rows=13597 drops=0 lag_events=0 csv=ok meta=ok
+--- gw output
+actuator_gw: rows=2000 fresh=2000 late=0 state=ACTIVE csv=ok meta=ok
+--- lka output
+lka_steer: rows=2000 cmd_lost=0 stale=0 pulse_errors=0 csv=ok meta=ok
+--- mirror output
+mirror_ctl: placement uid=0 cpu=3 prio=50 runmask_set=0(EOK) run=0x8 inherit=0x8 setsched=0(EOK) policy=FIFO prio=50 -> OK
+mirror_ctl: rows=400 late=0 warn=0 csv=ok meta=ok
+--- tele output
+ballast_telemetry: placement uid=0 cpu=2 prio=10 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=10 -> OK
+ballast_telemetry: started mlockall=EOK host=172.31.1.1 port=18300 duration_s=28 queue_bytes=1048576 txid=none candidate_version=none placement_cpu=none
+ballast_telemetry: done connects=1 reconnects=0 bytes_sent=6993747 queue_left=0 queue_dropped_lines=0
+ballast_telemetry: src=lka attached=1 emitted=2000 dropped=0 lapped_events=0 torn=0 queue_drops=0 head=2000 header_errors=0
+ballast_telemetry: src=gw attached=1 emitted=2000 dropped=0 lapped_events=0 torn=0 queue_drops=0 head=2000 header_errors=0
+ballast_telemetry: src=plant attached=1 emitted=13597 dropped=0 lapped_events=0 torn=0 queue_drops=0 head=13597 header_errors=0
+ballast_telemetry: src=mirror attached=1 emitted=400 dropped=0 lapped_events=0 torn=0 queue_drops=0 head=400 header_errors=0
+ballast_telemetry: src=mode maps=1 emitted=3 unchanged=8955 unavailable=0 invalid=0 absent=0 queue_drops=0 last_mode_seq=2
+region and telemetry rings removed
+--- leftovers (listing 1)
+no processes
+no objects
+--- leftovers (listing 2)
+no processes
+--- outputs
+SHA2-256(/dev/shmem/ballast_run_vmode-20261206T000654_actuator_gw.csv)= e4f759991355fa5615531a3877e2d1fe13a525dab0d5a7eae8aa7720656673ef
+SHA2-256(/dev/shmem/ballast_run_vmode-20261206T000654_actuator_gw.meta)= a14ce4cc7ef55f7f5c8949bf67e1d21cc2194eed519bfede9c8279c2824c35b0
+SHA2-256(/dev/shmem/ballast_run_vmode-20261206T000654_lka_steer.csv)= db167a15c6f5affceef1105874c26825239dce7a141b36dc74821b19ba4c5bab
+SHA2-256(/dev/shmem/ballast_run_vmode-20261206T000654_lka_steer.meta)= 6ff82aeee5da579389c72c2ac7ae85bf3d9a7efaaa90726d7ae981c7d887d106
+SHA2-256(/dev/shmem/ballast_run_vmode-20261206T000654_mirror_ctl.csv)= 54ae74ca88ca7fcb1695c8da1dcd65ae4ed23636e3337b76d0da0e9112dce39c
+SHA2-256(/dev/shmem/ballast_run_vmode-20261206T000654_mirror_ctl.csv.meta)= 246b47f3049d5f80ef9f7cc6dae7a41e93033702d5e57be23bc556e1f3fb1d8c
+SHA2-256(/dev/shmem/ballast_run_vmode-20261206T000654_vehicle_plant.csv)= aabbac94a9eef70a548e55ce65fc80e63243d51be28a6f7fbee446adcd5d8228
+SHA2-256(/dev/shmem/ballast_run_vmode-20261206T000654_vehicle_plant.meta)= 59b997b8ef652822eb03886485f99526cb288717303137bb3ea5183bbd4d31c3
+target script exit 0
+receiver exit 0
+{"boot_ids": ["edf72adc9c30e29cfd81207f5d048d16"], "connections": 1, "listen": "172.31.1.1:18300", "records": 20028, "violations_total": 0}
+fetched 8 output files (sha256 verified; target copies removed)
+check: processes:
+  none
+check: objects:
+  none
+--- vehicle_mode records in the stream (src mode):
+vehicle_mode index=0 mode=DRIVE mode_seq=0 plant_ts_us=1278778907 observed_us=1278778927 run_id=vmode-20261206T000654
+vehicle_mode index=1 mode=PARKED mode_seq=1 plant_ts_us=1282786907 observed_us=1282786949 run_id=vmode-20261206T000654
+vehicle_mode index=2 mode=DRIVE mode_seq=2 plant_ts_us=1284797907 observed_us=1284798932 run_id=vmode-20261206T000654
+vehicle_mode records: 3
+--- S0 initial
+vmode: mode=DRIVE mode_seq=0 plant_ts_us=1280766907
+--- S1 set DRIVE (no change expected)
+vmode: set DRIVE req_seq=1 at 1280772958 us; plant published mode=DRIVE mode_seq=0 at plant_ts_us=1280774907 (+1949 us)
+vmode: mode=DRIVE mode_seq=0 plant_ts_us=1282782907
+--- S2 set PARKED
+vmode: set PARKED req_seq=2 at 1282785945 us; plant published mode=PARKED mode_seq=1 at plant_ts_us=1282786907 (+962 us)
+vmode: mode=PARKED mode_seq=1 plant_ts_us=1284791907
+--- S3 set DRIVE
+vmode: set DRIVE req_seq=3 at 1284795919 us; plant published mode=DRIVE mode_seq=2 at plant_ts_us=1284797907 (+1988 us)
+vmode: mode=DRIVE mode_seq=2 plant_ts_us=1286803907
+ballast_telemetry: src=mode maps=1 emitted=3 unchanged=8955 unavailable=0 invalid=0 absent=0 queue_drops=0 last_mode_seq=2
+run vmode-20261206T000654 done; raw results/raw/a12/vmode-20261206T000654; log results/logs/a12-vmode-20261206T000654.txt

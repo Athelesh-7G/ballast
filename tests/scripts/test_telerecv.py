@@ -22,6 +22,7 @@ def rec(src="lka", kind="function_cycle", ts=1000, idx=0, boot=B, **kw):
              "gateway_verdict": {"fn": "lka_steer", "cycle": idx, "e2e_us": 1300, "fresh": 1, "late": 0, "warn": 0},
              "actuator": {"cycle": idx, "cmd_seq": idx + 1, "fresh": 1, "applied_delta": 0.1, "fn_state": 0},
              "plant": {"plant_ts_us": ts - 10, "plant_age_ms": 0.01, "plant_lag": 0, "e_y": 0.1, "e_psi": 0.0, "s": 1.0, "delta_applied": 0.0, "tlc_ms": 9.0},
+             "vehicle_mode": {"mode": "DRIVE", "mode_seq": idx, "plant_ts_us": ts, "observed_us": ts + 50},
              "drops": {"sources": {"lka": {"emitted": 3, "dropped": 0, "lapped_events": 0, "torn": 0, "queue_drops": 0, "attached": 1}}, "reconnects": 0, "queue_drops_total": 0}}.get(kind, {})
     d.update(extra); d.update(kw)
     return json.dumps(d)
@@ -55,5 +56,15 @@ x = v.summary()["index"]["lka"]
 check("index_gaps_and_order", x["gaps"] == 3 and x["out_of_order"] == 1 and v.summary()["violations"]["index_not_increasing"]["count"] == 1)
 v = T.Validator(); v.line(rec(ts_monotonic_us="12"))
 check("ts_type_checked", v.summary()["violations"]["bad_type"]["count"] == 1)
+# vehicle_mode (A12 Task 2; P-A11-1 (b))
+v = T.Validator(); v.line(rec(src="mode", kind="vehicle_mode", idx=0, ts=1000)); v.line(rec(src="mode", kind="vehicle_mode", idx=1, ts=2000, mode="PARKED", mode_seq=1))
+s = v.summary()
+check("vehicle_mode_accepted", s["violations_total"] == 0 and s["by_src"]["mode"]["vehicle_mode"] == 2 and s["index"]["mode"]["gaps"] == 0)
+v = T.Validator(); d = json.loads(rec(src="mode", kind="vehicle_mode")); del d["mode_seq"]; v.line(json.dumps(d))
+check("vehicle_mode_missing_field", v.summary()["violations"]["missing_field"]["count"] == 1 and "mode_seq" in v.summary()["violations"]["missing_field"]["first"])
+v = T.Validator(); v.line(rec(src="mode", kind="vehicle_mode", mode="?")); v.line(rec(src="mode", kind="vehicle_mode", idx=1, ts=1001, mode="REVERSE"))
+check("vehicle_mode_bad_mode_value", v.summary()["violations"].get("bad_mode", {}).get("count") == 2)
+v = T.Validator(); v.line(rec(src="mode", kind="vehicle_mode", mode_seq="3"))
+check("vehicle_mode_seq_type_checked", v.summary()["violations"].get("bad_type", {}).get("count") == 1)
 print(f"tests/scripts/test_telerecv.py: {checks} checks, {fails} failed")
 sys.exit(1 if fails else 0)

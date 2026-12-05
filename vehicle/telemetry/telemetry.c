@@ -9,7 +9,10 @@
  * over a non-blocking TCP connection through a bounded queue (a line that does not fit is dropped and counted);
  * a lost connection is retried with capped exponential backoff; the reader loop never waits for the network.
  * A "drops" record with every counter is sent every --drops-interval-ms and at the end. txid, candidate_version and
- * placement_cpu come from the arguments (default "none"; the supervisor supplies them from step D). */
+ * placement_cpu come from the arguments (default "none"; the supervisor supplies them from step D).
+ * A12 (P-A11-1 (b)): it also maps the harness region BV_SHM_NAME O_RDONLY/PROT_READ (retrying until it exists and is
+ * READY), reads the plant section once per poll (tl_mode_read: seqlock loads only) and emits one "vehicle_mode" record
+ * (src "mode") on the first consistent read and whenever mode_seq changes (tl_modew_step). Never writes the region. */
 #define _QNX_SOURCE
 #include <arpa/inet.h>
 #include <errno.h>
@@ -60,6 +63,10 @@ int main(int argc, char **argv) {
     int64_t backoff = 0, next_connect = 0;
     uint64_t reconnects = 0, connects = 0, bytes_sent = 0;
     char line[1024];
+    /* A12: vehicle_mode watcher state (the region is mapped read-only; bvq_tring_map_ro is a generic O_RDONLY map) */
+    const void *vreg = NULL; size_t vreg_bytes = 0; int64_t vreg_next_us = 0; uint64_t vmode_index = 0, vreg_maps = 0, vmode_qdrops = 0;
+    tl_modew MW;
+    tl_modew_init(&MW);
     int64_t now = bvq_now_us(), end = now + C.duration_s * 1000000, next_drops = now + C.drops_interval_ms * 1000;
     printf("ballast_telemetry: started mlockall=%s host=%s port=%d duration_s=%lld queue_bytes=%zu txid=%s candidate_version=%s placement_cpu=%s\n",
            mlock_rc ? strerror(mlock_rc) : "EOK", C.host, C.port, (long long)C.duration_s, C.queue_bytes, C.txid, C.candidate_version, C.placement_cpu);
@@ -102,6 +109,23 @@ int main(int argc, char **argv) {
                 s->st.header_errors++;
                 printf("ballast_telemetry: header changed after attach src=%s: detached\n", SRC[i]); fflush(stdout);
                 bvq_tring_unmap(s->r, s->bytes); s->r = NULL; s->next_attach_us = now + C.drops_interval_ms * 1000;
+            }
+        }
+        /* 1b. A12: vehicle mode (plant section, read-only); at most one record per poll */
+        if (!vreg && now >= vreg_next_us) {
+            if (bvq_tring_map_ro(BV_SHM_NAME, &vreg, &vreg_bytes, err, sizeof err)) { vreg = NULL; vreg_next_us = now + C.drops_interval_ms * 1000; }
+            else vreg_maps++;
+        }
+        if (vreg) {
+            bv_plant_state ps;
+            int mr = tl_mode_read(vreg, vreg_bytes, &ps, NULL);
+            if (tl_modew_step(&MW, mr, &ps)) {
+                tl_ctx mx = {"mode", boot_id, S[2].r ? S[2].run_id : "none", C.txid, C.candidate_version, C.placement_cpu};
+                int n = tl_frame_mode(line, sizeof line, &mx, vmode_index++, now, &ps);
+                if (n < 0 || tl_queue_push(&Q, line, (size_t)n)) vmode_qdrops++; /* counted; the index gap shows it to the receiver */
+            }
+            if (mr == TL_MODE_ABSENT) { /* mapped but not READY or a bad header: unmap, retry no sooner than drops_interval_ms */
+                bvq_tring_unmap(vreg, vreg_bytes); vreg = NULL; vreg_next_us = now + C.drops_interval_ms * 1000;
             }
         }
         /* 2. periodic drops record (and a last one at the end) */
@@ -157,5 +181,9 @@ int main(int argc, char **argv) {
                (unsigned long long)S[i].st.lapped_events, (unsigned long long)S[i].st.torn, (unsigned long long)S[i].st.queue_drops,
                S[i].r ? (unsigned long long)atomic_load_explicit(&S[i].r->head, memory_order_acquire) : 0ULL,
                (unsigned long long)S[i].st.header_errors);
+    printf("ballast_telemetry: src=mode maps=%llu emitted=%llu unchanged=%llu unavailable=%llu invalid=%llu absent=%llu queue_drops=%llu last_mode_seq=%lld\n",
+           (unsigned long long)vreg_maps, (unsigned long long)MW.emitted, (unsigned long long)MW.unchanged, (unsigned long long)MW.unavailable,
+           (unsigned long long)MW.invalid, (unsigned long long)MW.absent, (unsigned long long)vmode_qdrops, MW.have ? (long long)MW.last_seq : -1LL);
+    if (vreg) bvq_tring_unmap(vreg, vreg_bytes);
     return 0;
 }

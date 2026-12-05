@@ -1,0 +1,12 @@
+ok   args
+ok   framing
+ok   queue
+ok   backoff
+ok   drops_record
+ok   attach_counts_header_rejections
+ok   mode_read_states
+ok   mode_read_is_read_only
+ok   mode_watch_emits_once_per_change
+ok   mode_watch_volume_bound
+ok   mode_framing
+tests/vehicle/test_telemetry.c: 1244 checks, 0 failed
