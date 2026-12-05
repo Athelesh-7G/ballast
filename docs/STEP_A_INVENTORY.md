@@ -210,7 +210,7 @@ Evidence class of everything in B2: **E-H (host)**. Every time in the simulator 
   - rows T-67 … T-80 for D7 (undeclared behaviours), D8 (mode max age) and D9 (`policy_mode`);
   - SPEC fix D10;
   - row T-81 and the T-17 text for the Q-42 candidate evidence epoch.
-- `docs/SPEC_QUESTIONS.md`: Q-33 … Q-45. Q-44 is open as a serious issue with no default; Q-45 is open with low priority.
+- `docs/SPEC_QUESTIONS.md`: Q-33 … Q-46. All decided by the user in PROMPT 19-D: Q-44 (BI-11 observation-based, PASS_WITH_UNKNOWN), Q-46 (late confirmations, option (a)), Q-41 with them, Q-43 (P-B2-1 (a) accepted, (b) deferred to step D), Q-33 … Q-38 accepted, Q-39 and Q-40 defaults kept for steps C and D, Q-45 deferred.
 - `core/`: D7/D8/D9 and the Q-42 epoch. Their tests are in `core/tests/test_core_b2.c`. B2 changed two B1 test files: `th.c` gained the D8 config field `mode_max_age_ms` and writes the D9 INIT line, and one expected value in `test_core_evidence.c` moved from 8000 to 11000, the timer origin of `candidate_alive`, which is the decided Q-42 epoch (b3de30a). The SPEC §14 golden traces are byte-identical (P-8).
 - Formats:
   - `docs/MANIFEST_FORMAT.md` (M-1 … M-23);
@@ -236,8 +236,8 @@ Evidence class of everything in B2: **E-H (host)**. Every time in the simulator 
 **Result:** `make verify-host` on a clean build gives `# verify-host: FAIL 11 props` after steps 1–10 PASS. The cause is P-1 (BI-11), the open serious issue Q-44. The run is recorded in `results/logs/b2-verify-host.txt` and `docs/VERIFY.md`.
 
 **Open after B2:**
-- Q-44 (serious): BI-11 compared with the §8 shortfall rule. It needs a decision; until then P-1, `make props` and verify-host step 11 fail.
-- The open SPEC_QUESTIONS entries whose defaults were applied (Q-33 … Q-41, Q-43), and Q-45.
+- Q-44 was decided in PROMPT 19-D (BI-11 observation-based; `docs/INVARIANTS.md`); the evaluator change and the re-run follow in the next commits.
+- Deferred by decision: recovery (Q-39, step C), the vehicle-mode publisher (Q-40, step D), late confirmations journaled or a follow-up record (Q-41, Q-46 options (b), (c), step D), the CHECK precondition (P-B2-1 (b), step D), Q-45.
 - BI-7, BI-9, BI-10 and BI-12 stay NOT_EVALUABLE in the core (steps C, D, G).
 - Step D requirement from the window analysis: `(P − 1 µs) + J + C ≤ 5000 µs` for the supervisor's evaluation period (`docs/SIM_SPEC.md` S-38; `docs/PLAN_CHANGE_PROPOSALS.md`). It has to be measured on QNX.
 - The QNX-only rows of plan §9.2. The recovery specification (D7, BI-7; Q-39 is a simulator-only default).

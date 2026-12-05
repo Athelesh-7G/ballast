@@ -153,7 +153,10 @@ that instant. Exception: the S-37 sweep mode.
   the core's trace already defines several lines per step (one `EV` plus its `ST`/`AC` lines), and the simulator keeps
   that format unchanged so the simulator, the B1 golden traces and the step C reference model compare on one format.
 - **S-24** Footer: `# end steps=<n> now=<us> state=<STATE> reported=<0|1>`, then one line per invariant
-  `# inv BI-<k> pass=<n> fail=<n> ne=<n> [<reason>=<n> …]`, then `# inv total pass=<n> fail=<n> ne=<n>`.
+  `# inv BI-<k> pass=<n> fail=<n> ne=<n> [pwu=<n>] [<reason>=<n> …]`, then `# inv total pass=<n> fail=<n> ne=<n> [pwu=<n>]`.
+  `pwu` counts PASS_WITH_UNKNOWN (B2, Q-44: BI-11 with an UNCONFIRMED item); it is printed when it is not 0, so a
+  trace without an UNCONFIRMED item is byte-identical to one written before Q-44. The run result keeps the count in
+  every case, and campaign, property and verify-host summaries always print it.
 - **S-25** All numbers are decimal integers; no wall-clock value, address or path outside the repository appears.
 
 ## 5. Candidate models and faults
@@ -203,7 +206,7 @@ that instant. Exception: the S-37 sweep mode.
 
 - **S-33** After every `core_step` the simulator builds the snapshot (state before and after, event, `now`, output and
   the S-10 world) and calls `core_invariants_all`. Each of BI-1 … BI-13 is counted as PASS, FAIL or NOT_EVALUABLE with
-  its reason (`docs/INVARIANTS.md`); NOT_EVALUABLE is never counted as PASS. The world makes BI-1 and BI-11 evaluable
+  its reason (`docs/INVARIANTS.md`), or PASS_WITH_UNKNOWN (BI-11, Q-44); NOT_EVALUABLE and PASS_WITH_UNKNOWN are never counted as PASS. The world makes BI-1 and BI-11 evaluable
   (they are NOT_EVALUABLE `NO_WORLD` in B1). BI-7, BI-9, BI-10 and BI-12 stay NOT_EVALUABLE in the core by design
   (SPECIFIED_LATER / EXTERNAL); BI-9 is checked separately by S-19 and the reader tests; under `readiness_only`,
   BI-2 and BI-8 are NOT_EVALUABLE `POLICY_READINESS_ONLY` (D9).
@@ -268,7 +271,7 @@ that instant. Exception: the S-37 sweep mode.
 | F-19 | mode not allowed | sim-injectable | plan definition (START or VALIDATE, HOLD at the next boundary, previous serving, ROLLBACK after `precondition_timeout_s`), PARKED-only 2.0.0 manifest: `F-19-start` (`mode:DRIVE` at START entry: SPEC T-11 HOLD, the start effect is never issued, T-13 rollback) and `F-19-validate` (`mode:DRIVE` 300 ms into VALIDATE: T-31 HOLD at the VALIDATE→PROMOTE boundary, T-33 rollback). Separate CHECK-hold case `F-19-check` (`mode:PARKED` at 2 s with DRIVE at CHECK: SPEC T-05 HOLD, T-06 `DECISION check_passed`, no `precondition_restored`) |
 | F-19b | mode change at the switch | sim-injectable | `mode_at_switch` → `mode_changed_at_switch`, route restored |
 | F-20 | guest reboot (cross-boot) | sim-injectable, partial | `--crash CP-8 power`: new `boot_id`, the recovery input flags cross-boot, proxy CLOSED then PREV; re-validation of the candidate is step C/D |
-| F-21 | a signal never publishes | sim-injectable | `never:<signal>` for `candidate_alive`, `candidate_priority` and `lka_steer`; S-34. For the candidate signals `t_sub` is the VALIDATE entry (SPEC Q-42 epoch). For `lka_steer` the plan window is outside by design (S-38, SPEC_QUESTIONS Q-43) |
+| F-21 | a signal never publishes | sim-injectable | `never:<signal>` for `candidate_alive`, `candidate_priority` and `lka_steer`; S-34. For the candidate signals `t_sub` is the VALIDATE entry (SPEC Q-42 epoch). For `lka_steer` (a protected heartbeat silent from the supervisor's start) the plan window as written is outside by design (S-38); the clarified window (SPEC_QUESTIONS Q-43, P-B2-1 (a) accepted, `docs/PLAN_REVISION_LIST.md` row 24) is [max(`t_sub` + reaction, VALIDATE entry), +5 ms] for the `DECISION rollback`, checked by `F21_lka_clarified_window_q43` |
 
 - **S-38** Reaction-window analysis `[R5 of PROMPT 19-B]`: the TICK period is a setup parameter (`--tick-us`, default
   `SIM_TICK_US`; any other value is for this analysis only) and the plan window width is fixed at 5 ms
@@ -318,7 +321,7 @@ fields. `make props` runs seeds 1 … 100 (strict), `make props-long` seeds 1 �
 | ID | Property (exact check) |
 |---|---|
 | P-0 | every S-39 class was injected at least once (the campaign is not vacuous) |
-| P-1 | invariant FAIL = 0 (S-33, BI-1 … BI-13), no simulator internal error, and every S-39 NULL call returned `E_ARG` with the state unchanged |
+| P-1 | invariant FAIL = 0 (S-33, BI-1 … BI-13), no simulator internal error, and every S-39 NULL call returned `E_ARG` with the state unchanged; the result line also prints the number of runs with a BI-11 PASS_WITH_UNKNOWN (zero FAIL never means everything was confirmed) |
 | P-2 | the same seed and setup run twice give byte-identical traces (and digests) |
 | P-3 | every forward effect (import, stage, start, route_switch, remove_previous) and its `DONE` record only after its `INTENT` record is durable; `REPORT promotion_successful` only after `DONE route_switch` is durable; a terminal `REPORT` only after its terminal record is durable and no `JF` was accepted. Durability is derived by the oracle from the `JD` / `JF` events with SPEC §12.5 |
 | P-4 | `DECISION promote` only in VALIDATE with every member of P (P_R under readiness_only) PASS at that evaluation and all-PASS at every event since at least `hold_down_s`; `DECISION commit` only in WATCH with C (C_R) all-PASS for at least `rollback_window_s`. The oracle's "since" is set at the first all-PASS event and reset at any event with a member not PASS, so it is never later than the core's TICK-set `hold_since` (a lower bound) |

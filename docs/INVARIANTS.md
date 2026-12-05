@@ -6,9 +6,9 @@ Status: B1 (Prompt 18 rev 2 S5 + rev 3 R6). Evidence class of every check in B1:
 
 ## API (SPEC §13)
 
-- Each invariant returns `PASS`, `FAIL` or `NOT_EVALUABLE`, with a reason code.
-- The summary over BI-1…BI-13 returns separate counts `pass`, `fail`, `not_evaluable` and `complete = (not_evaluable == 0)`.
-- "All invariants verified" may be claimed **only if** `fail == 0` and `complete`. A NOT_EVALUABLE result is never counted as a pass.
+- Each invariant returns `PASS`, `FAIL` or `NOT_EVALUABLE`, with a reason code; BI-11 can also return `PASS_WITH_UNKNOWN` (B2, Q-44): a distinct result, never counted as PASS.
+- The summary over BI-1…BI-13 returns separate counts `pass`, `fail`, `not_evaluable`, `pass_with_unknown` and `complete = (not_evaluable == 0)`.
+- "All invariants verified" may be claimed **only if** `fail == 0`, `pass_with_unknown == 0` and `complete`. A NOT_EVALUABLE or PASS_WITH_UNKNOWN result is never counted as a pass; zero FAIL never means that everything was confirmed.
 - A CORE-EXECUTABLE invariant whose inputs are missing (for example, no observed world for BI-1 and BI-11) returns NOT_EVALUABLE.
 
 ## Classification
@@ -31,7 +31,7 @@ The classes must match `docs/SPEC.md` §13 and `docs/TRACE.md` ("B1 BI-n → cla
 | BI-8 | any failed or uncertain transition fails closed, never promotes | CORE-EXECUTABLE | `core/src/invariants.c`, step predicate |
 | BI-9 | journal append-only, sequence monotonic, CRC chain valid | EXTERNAL | B2 journal-record parser and fuzzing; step D journal adapter |
 | BI-10 | rollback path independent of candidate, console, AI | EXTERNAL | step D supervisor structure, F-16, mutant M-09 |
-| BI-11 | after ROLLED_BACK previous routed and candidate stopped, or ATTENTION with the exact shortfall | CORE-EXECUTABLE | `core/src/invariants.c`, observed world (rev 3 R6) |
+| BI-11 | after ROLLED_BACK previous routed and candidate stopped, or ATTENTION with the exact shortfall | CORE-EXECUTABLE | `core/src/invariants.c`, observed world, observation-based (rev 3 R6; B2 Q-44, Q-46; section below) |
 | BI-12 | every number the explainer or console states exists in the journal | EXTERNAL | explainer and console tests (steps D/G) |
 | BI-13 | no candidate imported or activated unless CHECK passed for this update | CORE-EXECUTABLE | `core/src/invariants.c`, step predicate |
 
@@ -57,6 +57,12 @@ NOT_EVALUABLE reasons returned by the core:
 
 Hence one snapshot gives at most 9 PASS (with an observed world) or 7 PASS (without), and `complete = 0`, `verified = 0` in B1.
 
+PASS_WITH_UNKNOWN reasons (B2, Q-44):
+
+| reason | when |
+|---|---|
+| `UNCONFIRMED_ITEM` | BI-11 in ATTENTION, sound and complete, with at least one UNCONFIRMED item (a `timeout` or `error` shortfall), whether or not the world has that leftover |
+
 ## B2 additions (E-H)
 
 - **D9 (`policy_mode`):** under `readiness_only` BI-2 and BI-8 return NOT_EVALUABLE with reason `POLICY_READINESS_ONLY` (table above). The other invariants are evaluated as under `full`.
@@ -65,4 +71,18 @@ Hence one snapshot gives at most 9 PASS (with an observed world) or 7 PASS (with
 - **D7:** no recovery function is declared, so BI-7 stays SPECIFIED-LATER.
 - **BI-9 (EXTERNAL):** the B2 journal codec and reader (`docs/JOURNAL_FORMAT.md`, rules J-n) check append-only order, monotonic sequence and the CRC chain on journal bytes, on the host. This is evidence for the codec, not for the `/data` journal on QNX (step D).
 - **BI-1, BI-11:** the B2 simulator provides an observed world (`docs/SIM_SPEC.md`), so these are evaluable in simulator runs. In the core's own tests without a world they stay NOT_EVALUABLE (`NO_WORLD`).
-- **BI-11 and Q-44 (open):** the B2 property campaign (SIM_SPEC §12) finds BI-11 FAIL whenever a restore or stop is resolved as `failed` or `timeout` (SPEC §8.2) while the observed world is already safe (late or missing completion, or a switch that never took effect): the core reports an ATTENTION shortfall the world does not have. The predicate and the core are unchanged until Q-44 is decided.
+- **BI-11, observation-based (Q-44, Q-41, Q-46 decided by the user, PROMPT 19-D).** A shortfall is a claim about what the core knows, not an equality with the world. Items: route and stop (SPEC §8.1). Each item of the terminal record is
+  - **CONFIRMED** when an `out=1` completion observed its state: route `restored`; stop `graceful_done` or `done`; or a `mismatch` shortfall (the completion observed the leftover);
+  - **UNCONFIRMED** when it was resolved as `timeout` (no completion by the deadline) or `failed` with cause `error` (an `out=2` completion carries no observation, SPEC §5.3; its `backend` / `running` fields are never read), including an item whose confirming completion arrived late (after the item's timeout DONE or after the terminal record) and was discarded by SPEC §12.3 rows 4 and 6 (fail-closed, Q-46);
+  - **not applicable** when `not_needed` (never attempted).
+
+  Only action completions count as confirmations; samples such as `route_confirmed` or `candidate_alive` do not. World leftovers: route `authoritative[PREV] ≠ 1`; candidate `candidate_running = 1`.
+
+  | state | FAIL (reason) | PASS_WITH_UNKNOWN (reason) | PASS |
+  |---|---|---|---|
+  | ROLLED_BACK | world not (`authoritative[PREV] = 1`, `authoritative[CAND] = 0`, `candidate_running = 0`) (`ROLLED_BACK_WORLD_MISMATCH`, unchanged) | never (every item is CONFIRMED or `not_needed`, SPEC §8.3) | otherwise |
+  | ATTENTION | (1) soundness: a CONFIRMED item the world contradicts; (2) completeness: a world leftover whose item is `not_needed` (`ATTENTION_SHORTFALL_MISMATCH`) | (3) visibility: sound, complete, and an item is UNCONFIRMED (`UNCONFIRMED_ITEM`), with or without that leftover in the world | sound, complete, every item CONFIRMED or `not_needed` |
+  | any other state | — | — | always |
+
+  NOT_EVALUABLE: `NO_WORLD`, `NO_STEP` as before. Scope: the leftovers judged are the two of the SPEC shortfall; the image and container left behind are reported in the terminal record's `left` from history (SPEC §8.1, Q-13) and are not in the §3.11 world snapshot, so BI-11 does not judge them.
+  S1 classification of the 111 earlier P-1 failures (seeds 1..2000, both policies): all class A (UNCONFIRMED only), none B, C or D (`docs/SPEC_QUESTIONS.md` Q-44, `results/logs/b2-q44-classify-19d.txt`).
