@@ -8,6 +8,9 @@
 #   make check-core-purity / check-spec-trace   core purity gate and SPEC/TRACE checker, each with its own tests
 #   make build-parse / test-parse / test-parse-san   B2 manifest parser and journal codec (docs/MANIFEST_FORMAT.md,
 #                      docs/JOURNAL_FORMAT.md) with their tests, strict and under ASan + UBSan
+#   make build-sim / test-sim / test-sim-san   B2 simulator library (sim/src, pure; docs/SIM_SPEC.md) and its tests
+#   make fuzz-quick / fuzz-long   B2 seeded fuzz harness (tests/fuzz/, docs/FUZZ.md) under ASan + UBSan; fuzz-quick is
+#                      part of verify-host, fuzz-long is not
 CC ?= cc
 CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L
 HOSTDIR := build/host
@@ -40,9 +43,21 @@ PARSE_BINS := $(addprefix $(HOSTDIR)/parse/,$(PARSE_TESTS))
 PARSE_SAN_BINS := $(addprefix $(HOSTDIR)/parse-san/,$(PARSE_TESTS))
 PARSE_INC := -Icore/include -Icore/tests -Iparse/include
 PARSE_DEPS := $(PARSE_SRC) $(PARSE_HDR) $(CORE_SRC) $(CORE_HDR) $(CORE_TH)
+# ---- B2 simulator library (sim/src: pure C11; links the parsers and the core) ----
+SIM_SRC := $(sort $(wildcard sim/src/*.c))
+SIM_HDR := $(wildcard sim/include/*.h) $(wildcard sim/src/*.h)
+SIM_TESTS := test_prng
+SIM_BINS := $(addprefix $(HOSTDIR)/sim/,$(SIM_TESTS))
+SIM_SAN_BINS := $(addprefix $(HOSTDIR)/sim-san/,$(SIM_TESTS))
+SIM_INC := $(PARSE_INC) -Isim/include
+SIM_DEPS := $(SIM_SRC) $(SIM_HDR) $(PARSE_DEPS)
+# ---- B2 fuzz harness (tests/fuzz/: a host tool, not pure; built strict and with ASan + UBSan) ----
+FUZZ_DEPS := tests/fuzz/fuzz.c $(SIM_DEPS)
+FUZZ_LINK := $(SIM_SRC) $(PARSE_SRC) $(CORE_SRC)
 
 .PHONY: build-host verify-host host-artifacts build-qnx clean-host build-core test-core test-core-san \
-        check-core-purity check-spec-trace build-parse test-parse test-parse-san
+        check-core-purity check-spec-trace build-parse test-parse test-parse-san build-sim test-sim test-sim-san \
+        build-fuzz fuzz-quick fuzz-long
 build-host: $(PARAMS) $(TESTBINS) $(HOSTDIR)/plant_errtab
 
 $(HOSTDIR):
@@ -88,6 +103,48 @@ test-parse: build-parse
 test-parse-san: $(PARSE_SAN_BINS)
 	@set -e; for t in $(PARSE_SAN_BINS); do echo "== $$t"; $$t; done; echo "test-parse-san: all parser tests passed under ASan+UBSan"
 
+$(HOSTDIR)/sim $(HOSTDIR)/sim-san:
+	mkdir -p $@
+
+$(HOSTDIR)/sim/test_%: sim/tests/test_%.c $(SIM_DEPS) | $(HOSTDIR)/sim
+	$(CORE_CC) $(CORE_CFLAGS) $(SIM_INC) -o $@ $< core/tests/th.c $(SIM_SRC) $(PARSE_SRC) $(CORE_SRC)
+
+$(HOSTDIR)/sim-san/test_%: sim/tests/test_%.c $(SIM_DEPS) | $(HOSTDIR)/sim-san
+	$(CORE_CC) $(CORE_SANFLAGS) $(SIM_INC) -o $@ $< core/tests/th.c $(SIM_SRC) $(PARSE_SRC) $(CORE_SRC)
+
+build-sim: $(SIM_BINS)
+
+test-sim: build-sim
+	@set -e; for t in $(SIM_BINS); do echo "== $$t"; $$t; done; echo "test-sim: all simulator tests passed"
+
+test-sim-san: $(SIM_SAN_BINS)
+	@set -e; for t in $(SIM_SAN_BINS); do echo "== $$t"; $$t; done; echo "test-sim-san: all simulator tests passed under ASan+UBSan"
+
+$(HOSTDIR)/fuzz $(HOSTDIR)/fuzz-san:
+	mkdir -p $@
+
+$(HOSTDIR)/fuzz/fuzz: $(FUZZ_DEPS) | $(HOSTDIR)/fuzz
+	$(CORE_CC) $(CORE_CFLAGS) $(SIM_INC) -o $@ tests/fuzz/fuzz.c $(FUZZ_LINK)
+
+$(HOSTDIR)/fuzz-san/fuzz: $(FUZZ_DEPS) | $(HOSTDIR)/fuzz-san
+	$(CORE_CC) $(CORE_SANFLAGS) $(SIM_INC) -o $@ tests/fuzz/fuzz.c $(FUZZ_LINK)
+
+build-fuzz: $(HOSTDIR)/fuzz/fuzz $(HOSTDIR)/fuzz-san/fuzz
+
+# Fixed seed sets (docs/FUZZ.md). A failing input goes to results/logs/fuzz-fail-*.hex and the run exits non-zero.
+FUZZ_QUICK := --replay tests/corpus --seeds 1..4 --iters 5000
+FUZZ_LONG := --replay tests/corpus --seeds 1..64 --iters 100000
+
+fuzz-quick: build-fuzz
+	tests/scripts/test_fuzz.sh $(HOSTDIR)/fuzz-san/fuzz
+	$(HOSTDIR)/fuzz-san/fuzz $(FUZZ_QUICK)
+	$(HOSTDIR)/fuzz/fuzz $(FUZZ_QUICK)
+	@echo "fuzz-quick: harness tests, corpus replay and fixed seeds passed (strict and ASan+UBSan)"
+
+fuzz-long: build-fuzz
+	$(HOSTDIR)/fuzz-san/fuzz $(FUZZ_LONG)
+	@echo "fuzz-long: corpus replay and seeds 1..64 x 100000 passed under ASan+UBSan"
+
 test-core: build-core
 	@set -e; for t in $(CORE_BINS); do echo "== $$t"; $$t; done; echo "test-core: all core tests passed"
 
@@ -98,6 +155,7 @@ check-core-purity:
 	tests/scripts/test-check-core-purity.sh
 	scripts/check-core-purity.sh
 	scripts/check-core-purity.sh --module parse
+	scripts/check-core-purity.sh --module sim
 
 check-spec-trace:
 	python3 tests/scripts/test_check_spec_trace.py
@@ -105,8 +163,9 @@ check-spec-trace:
 
 verify-host: build-host
 	@set -e; for t in $(TESTBINS); do echo "== $$t"; $$t $(PARAMS); done; echo "verify-host: all host tests passed"
-	@$(MAKE) --no-print-directory test-core test-core-san test-parse test-parse-san check-core-purity check-spec-trace
-	@echo "verify-host: vehicle tests, core and parser tests (strict and sanitized), purity and SPEC/TRACE checks passed"
+	@$(MAKE) --no-print-directory test-core test-core-san test-parse test-parse-san test-sim test-sim-san \
+	    check-core-purity check-spec-trace fuzz-quick
+	@echo "verify-host: vehicle tests, core, parser and simulator tests (strict and sanitized), purity and SPEC/TRACE checks and fuzz-quick passed"
 
 host-artifacts: build-host
 	mkdir -p results/host/a8

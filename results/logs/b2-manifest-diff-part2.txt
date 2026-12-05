@@ -1,0 +1,82 @@
+# manifest differential: C parser (mfcheck) vs scripts/lib/manifest_check.py
+allowed candidate CPUs [1, 3] (config/functions.json) -> mask 0xa
+
+| Template | bytes | mutations generated | documented (§10) |
+|---|---|---|---|
+| `telematics-1.5.0-rc2.comfort.json` | 1070 | 3219 | 3219 |
+| `telematics-1.5.0-rc2.steering.json` | 1071 | 3222 | 3222 |
+| `telematics-1.5.0-rc3.comfort.json` | 1070 | 3219 | 3219 |
+| `telematics-1.5.0-rc3.steering.json` | 1071 | 3222 | 3222 |
+| `telematics-1.5.0-rc4.json` | 1062 | 3195 | 3195 |
+| `telematics-1.5.0-rc5.json` | 1062 | 3195 | 3195 |
+| `telematics-1.5.0-tampered.json` | 1056 | 3177 | 3177 |
+| `telematics-1.5.0.json` | 1047 | 3150 | 3150 |
+| `telematics-2.0.0.parked.json` | 1032 | 3105 | 3105 |
+| **all** | | **28704** | **28704** |
+
+extra corpus tests/corpus/manifest: 27 inputs
+
+## Accept / reject by input set
+
+| Set | C accept / Py accept | C reject / Py reject | C reject / Py accept | C accept / Py reject | total |
+|---|---|---|---|---|---|
+| template | 9 | 0 | 0 | 0 | 9 |
+| negative | 0 | 15 | 20 | 0 | 35 |
+| mutation | 5270 | 23164 | 270 | 0 | 28704 |
+| corpus | 1 | 26 | 0 | 0 | 27 |
+| **all** | 5280 | 23205 | 290 | 0 | 28775 |
+
+## Disagreements: C rejects, Python accepts (each must fall into a §9 row)
+
+| Row | Class (§9) | C codes | Count | Examples | Decision |
+|---|---|---|---|---|---|
+| P-D1 | duplicate key | MF_E_DUP_KEY | 10 | telematics-1.5.0-rc2.comfort.json:S1-duplicate-key (MF_E_DUP_KEY@24); telematics-1.5.0-rc2.steering.json:S1-duplicate-key (MF_E_DUP_KEY@24) | C stricter, fail closed; plan silent or plan wins (§9); no proposal |
+| P-D2 | non-ASCII text | MF_E_NON_ASCII | 1 | N02-non-ascii-service (MF_E_NON_ASCII@52) | C stricter, fail closed; plan silent or plan wins (§9); no proposal |
+| P-D3 | escape sequence | MF_E_ESCAPE | 1 | N03-escape (MF_E_ESCAPE@61) | C stricter, fail closed; plan silent or plan wins (§9); no proposal |
+| P-D4 | string over 127 bytes | MF_E_STR_LONG | 10 | telematics-1.5.0-rc2.comfort.json:S5-string-length (MF_E_STR_LONG@369); telematics-1.5.0-rc2.steering.json:S5-string-length (MF_E_STR_LONG@370) | C stricter, fail closed; plan silent or plan wins (§9); no proposal |
+| P-D5 | input over 4096 bytes | MF_E_TOO_LONG | 1 | N05-too-long (MF_E_TOO_LONG@4096) | C stricter, fail closed; plan silent or plan wins (§9); no proposal |
+| P-D6 | type of an unchecked field | MF_E_TYPE | 4 | N06-service-number (MF_E_TYPE@50); N07-window-string (MF_E_TYPE@816) | C stricter, fail closed; plan silent or plan wins (§9); no proposal |
+| P-D7 | range of an unchecked number | MF_E_NUM_RANGE,MF_E_RANGE | 21 | telematics-1.5.0-rc2.comfort.json:del@800 (MF_E_RANGE@800); telematics-1.5.0-rc2.comfort.json:del@1026 (MF_E_RANGE@1026) | C stricter, fail closed; plan silent or plan wins (§9); no proposal |
+| P-D8 | number form or literal | MF_E_LITERAL,MF_E_NUM | 4 | N11-window-negative (MF_E_NUM@816); N12-window-fraction (MF_E_NUM@817) | C stricter, fail closed; plan silent or plan wins (§9); no proposal |
+| P-D9 | precondition_recheck contents | MF_E_RECHECK | 218 | telematics-1.5.0-rc2.comfort.json:del@917 (MF_E_RECHECK@916); telematics-1.5.0-rc2.comfort.json:del@918 (MF_E_RECHECK@916) | C stricter, fail closed; plan silent or plan wins (§9); no proposal |
+| P-D10 | empty string | MF_E_EMPTY_STR | 1 | N17-empty-service (MF_E_EMPTY_STR@50) | C stricter, fail closed; plan silent or plan wins (§9); no proposal |
+| P-D11 | path without '/' | MF_E_PATH | 19 | telematics-1.5.0-rc2.comfort.json:del@733 (MF_E_PATH@732); telematics-1.5.0-rc2.comfort.json:flip@733 (MF_E_PATH@732) | C stricter, fail closed; plan silent or plan wins (§9); no proposal |
+
+Unexplained C-reject / Python-accept inputs: 0
+C-accept / Python-reject inputs (must be 0): 0
+
+## Both reject: C class vs Python classes (informational: C reports the first error in byte order, Python every violation)
+
+| C class | Python classes | agreement | count |
+|---|---|---|---|
+| SYNTAX | SYNTAX | same | 14675 |
+| KEY | KEY | same | 5549 |
+| PACKAGE | PACKAGE | same | 541 |
+| ENCODING | SYNTAX | differs | 496 |
+| KEY | KEY,RUN_AS | same | 414 |
+| KEY | SYNTAX | differs | 300 |
+| KEY | CAP,KEY | same | 216 |
+| KEY | KEY,TYPE | same | 216 |
+| MODE | MODE | same | 177 |
+| KEY | CAP,KEY,TYPE | same | 162 |
+| TYPE | SYNTAX | differs | 154 |
+| KEY | KEY,MIGRATION | same | 78 |
+| RUN_AS | RUN_AS | same | 55 |
+| RANGE | CAP | same | 28 |
+| MIGRATION | MIGRATION | same | 22 |
+| SIZE | SYNTAX | differs | 21 |
+| CPU | CPU | same | 20 |
+| RUN_AS | SYNTAX | differs | 19 |
+| MODE | MIGRATION,MODE | same | 12 |
+| VALUE | SYNTAX | differs | 12 |
+| ENCODING | ENCODING | same | 11 |
+| LIMIT | CAP | differs | 9 |
+| TYPE | RUN_AS | differs | 9 |
+| LIMIT | SYNTAX | differs | 3 |
+| TYPE | TYPE | same | 2 |
+| CPU | SYNTAX | differs | 1 |
+| MODE | SYNTAX | differs | 1 |
+| PACKAGE | SYNTAX | differs | 1 |
+| RANGE | SYNTAX | differs | 1 |
+
+# manifest-differential: PASS (28775 inputs)

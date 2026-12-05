@@ -5,3 +5,4 @@ T1b | SPEC fix D10: core_signal_status(NULL) reason never_published (§12.8), D1
 T2 | D7/D8/D9 tests RED (17 of 38 failing) then core GREEN: 39 B2 tests + 322 B1 unchanged (80 R5, 3 golden), strict+san, purity, spec-trace | PASS | fb66e6e
 T3 | format docs JOURNAL_FORMAT (J-1..29), MANIFEST_FORMAT (M-1..23, mutation set 28704), SIM_SPEC (S-1..36), Q-39..Q-41; personal paths 0 | PASS | 3253682
 T4 | manifest parser parse/ (M-1..M-23, 47 tests strict+san), templates 9/9, differential part 1 PASS 28748 inputs, check-spec-trace --rules | PASS | b5910e6
+T5 | journal codec/reader/sync gate/recovery input/Q-39 default (J-1..J-29), 60 tests strict+san (RED 60/60 vs stub), truncation+bit-flip+chain sweeps, core round trip, mutation spot-check 7/7 caught | PASS | 3acc4a5

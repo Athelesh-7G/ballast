@@ -1,0 +1,74 @@
+# B2 Task 6 GREEN evidence (E-H host, gcc; strict build and ASan+UBSan build); docs/FUZZ.md
+# date: 2026-12-05 commit base: 3acc4a5 (Task 6 files uncommitted at the time of the run)
+#
+# (1) make test-sim test-sim-san; tests/scripts/prng_kat.py (the C expected values are pasted from it)
+== build/host/sim/test_prng
+ok   PRNG_kat_splitmix64
+ok   PRNG_kat_xoshiro_state_1234
+ok   PRNG_kat_streams
+ok   PRNG_kat_uniform
+ok   PRNG_neg_components_independent
+ok   PRNG_neg_lo_above_hi_no_draw
+test_prng: 6 tests, 0 failed (47 checks, 0 failed)
+test-sim: all simulator tests passed
+== build/host/sim-san/test_prng
+ok   PRNG_kat_splitmix64
+ok   PRNG_kat_xoshiro_state_1234
+ok   PRNG_kat_streams
+ok   PRNG_kat_uniform
+ok   PRNG_neg_components_independent
+ok   PRNG_neg_lo_above_hi_no_draw
+test_prng: 6 tests, 0 failed (47 checks, 0 failed)
+test-sim-san: all simulator tests passed under ASan+UBSan
+prng_kat.py output sha256 39fd64f6dd6bd4a8dbc2051f8e139b1976bda326fbae27f756473bc3b9effaf8  -
+#
+# (2) make fuzz-quick (part of make verify-host)
+tests/scripts/test_fuzz.sh build/host/fuzz-san/fuzz
+ok   binary_exists
+ok   oracle_failure_writes_hex_and_exits_1
+ok   crash_writes_hex_and_exits_nonzero
+fuzz: slowest input 0.376 ms (manifest), 0.169 ms (journal); limit 1000 ms
+fuzz: slowest input 0.198 ms (manifest), 0.170 ms (journal); limit 1000 ms
+fuzz: slowest input 0.154 ms (manifest), 0.154 ms (journal); limit 1000 ms
+ok   same_seed_same_summary
+ok   usage_error_exits_2
+ok   corpus_out_refuses_non_empty_dir
+tests/scripts/test_fuzz.sh: 6 checks, 0 failed
+build/host/fuzz-san/fuzz --replay tests/corpus --seeds 1..4 --iters 5000
+fuzz: slowest input 0.216 ms (manifest), 0.349 ms (journal); limit 1000 ms
+# fuzz: seeds=1..4 iters=5000 manifest inputs=20027 accepted=254 replayed=27 | journal inputs=20026 clean=478 replayed=26 | digest=0xacd415f25a69ae12
+build/host/fuzz/fuzz --replay tests/corpus --seeds 1..4 --iters 5000
+fuzz: slowest input 0.029 ms (manifest), 0.150 ms (journal); limit 1000 ms
+# fuzz: seeds=1..4 iters=5000 manifest inputs=20027 accepted=254 replayed=27 | journal inputs=20026 clean=478 replayed=26 | digest=0xacd415f25a69ae12
+fuzz-quick: harness tests, corpus replay and fixed seeds passed (strict and ASan+UBSan)
+#
+# (3) make fuzz-long (not part of verify-host); /usr/bin/time wall time
+build/host/fuzz-san/fuzz --replay tests/corpus --seeds 1..64 --iters 100000
+fuzz: slowest input 5.535 ms (manifest), 5.416 ms (journal); limit 1000 ms
+# fuzz: seeds=1..64 iters=100000 manifest inputs=6400027 accepted=84273 replayed=27 | journal inputs=6400026 clean=152776 replayed=26 | digest=0x444b71896eb572d4
+fuzz-long: corpus replay and seeds 1..64 x 100000 passed under ASan+UBSan
+wall=214.58s
+rc=0
+#
+# (4) corpus: tests/corpus regenerated with the final binary into an empty scratch directory; diff -r against the
+#     checked-in tests/corpus: identical (directory name below is the scratch directory, shortened)
+# corpus: 53 files, 36994 bytes of hex text in corp3
+# fuzz: seeds=1..8 iters=20000 manifest inputs=160000 accepted=2096 replayed=0 | journal inputs=160000 clean=3856 replayed=0 | digest=0xf91ac6b5ef924ec4
+#     files: manifest 27, journal 26; bytes: 36994
+#     manifest classes: MF_E_ARRAY_LONG MF_E_CPU MF_E_CTRL MF_E_DEPTH MF_E_DUP_KEY MF_E_EMPTY MF_E_EMPTY_STR MF_E_ESCAPE MF_E_LITERAL MF_E_MIGRATION MF_E_MISSING_KEY MF_E_MODE MF_E_NON_ASCII MF_E_NUM MF_E_NUM_RANGE MF_E_PACKAGE MF_E_PATH MF_E_RANGE MF_E_RECHECK MF_E_RUN_AS MF_E_STR_LONG MF_E_SYNTAX MF_E_TOO_LONG MF_E_TRAILING MF_E_TYPE MF_E_UNKNOWN_KEY MF_OK 
+#     journal classes: CLEAN-ok CORRUPT-chain CORRUPT-crc CORRUPT-enum CORRUPT-fmt CORRUPT-kind CORRUPT-len CORRUPT-magic CORRUPT-name CORRUPT-nslots CORRUPT-rec CORRUPT-seq CORRUPT-time CORRUPT-ts CORRUPT-txid DUP_HEADER-dup_header EMPTY-ok NO_HEADER-crc NO_HEADER-fmt NO_HEADER-header NO_HEADER-kind NO_HEADER-len NO_HEADER-magic NO_HEADER-no_header NO_HEADER-ts TORN-torn 
+#
+# (5) mutation spot-check: the fuzzer (ASan+UBSan, the fuzz-quick seed set) built against a deliberately broken
+#     copy of parse/src/journal.c or parse/src/manifest.c (scratch copies; the tracked files unchanged)
+#     JM1-no-crc-check: J-12 CRC comparison disabled
+#     JM2-no-chain-check: J-13 prev_crc comparison disabled (entries)
+#     JM3-seq-skip-allowed: J-15 'seq = last + 1' weakened to 'seq > last'
+#     MM1-no-range-check: the lo/hi range check of uint_err() (numeric manifest fields) disabled
+#     MM2-strlen-off-by-one: M-8 'k >= MF_STR_MAX' weakened to 'k > MF_STR_MAX' (writes past the 128-byte string)
+JM1-no-crc-check: oracle=returned_record_with_bad_crc first failing input fuzz-fail-journal-s0-i2.hex
+JM2-no-chain-check: oracle=returned_record_breaks_chain_seq_or_header first failing input fuzz-fail-journal-s1-i5.hex
+JM3-seq-skip-allowed: oracle=returned_record_breaks_chain_seq_or_header first failing input fuzz-fail-journal-s1-i384.hex
+MM1-no-range-check: oracle=accepted_value_outside_plan_limits first failing input fuzz-fail-manifest-s1-i1330.hex
+MM2-strlen-off-by-one: oracle=crash first failing input fuzz-fail-manifest-s1-i92.hex
+#     (seed 0 in a file name = corpus replay, iteration = file index; JM1 is caught by the checked-in corpus)
+#     result: 5 of 5 mutants caught

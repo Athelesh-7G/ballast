@@ -1,0 +1,57 @@
+# B2 Task 6 RED evidence (E-H host): tests run before the code existed; full outputs not committed
+# (1) sim/tests/test_prng.c against a RED stub of sim/src/prng.c: sim_splitmix64 and sim_rng_next return 0,
+#     sim_uniform returns lo without drawing, sim_rng_streams writes nothing
+# summary: test_prng: 6 tests, 5 failed (47 checks, 41 failed)
+#   PRNG_neg_lo_above_hi_no_draw passes against the stub: the stub's 'return lo, no draw' happens to be the
+#   specified behaviour for lo > hi and lo == hi; the test guards that rule against later regressions
+# full output: 3864 bytes, sha256 38a8e5d9af0d0d425c3f3600f2984a325ec9639982e0cc916bf4b88ed35f4644
+# first 40 lines:
+    check failed sim/tests/test_prng.c:19: sim_splitmix64(&x) == w0[i]
+    check failed sim/tests/test_prng.c:20: sim_splitmix64(&y) == w1[i]
+    check failed sim/tests/test_prng.c:19: sim_splitmix64(&x) == w0[i]
+    check failed sim/tests/test_prng.c:20: sim_splitmix64(&y) == w1[i]
+    check failed sim/tests/test_prng.c:19: sim_splitmix64(&x) == w0[i]
+    check failed sim/tests/test_prng.c:20: sim_splitmix64(&y) == w1[i]
+    check failed sim/tests/test_prng.c:19: sim_splitmix64(&x) == w0[i]
+    check failed sim/tests/test_prng.c:20: sim_splitmix64(&y) == w1[i]
+FAIL PRNG_kat_splitmix64
+    check failed sim/tests/test_prng.c:31: sim_rng_next(&g) == w[i]
+    check failed sim/tests/test_prng.c:31: sim_rng_next(&g) == w[i]
+    check failed sim/tests/test_prng.c:31: sim_rng_next(&g) == w[i]
+FAIL PRNG_kat_xoshiro_state_1234
+    check failed sim/tests/test_prng.c:57: sim_rng_next(&g[k]) == s1[k][0] && sim_rng_next(&g[k]) == s1[k][1]
+    check failed sim/tests/test_prng.c:58: sim_rng_next(&h[k]) == s42[k][0] && sim_rng_next(&h[k]) == s42[k][1]
+    check failed sim/tests/test_prng.c:57: sim_rng_next(&g[k]) == s1[k][0] && sim_rng_next(&g[k]) == s1[k][1]
+    check failed sim/tests/test_prng.c:58: sim_rng_next(&h[k]) == s42[k][0] && sim_rng_next(&h[k]) == s42[k][1]
+    check failed sim/tests/test_prng.c:57: sim_rng_next(&g[k]) == s1[k][0] && sim_rng_next(&g[k]) == s1[k][1]
+    check failed sim/tests/test_prng.c:58: sim_rng_next(&h[k]) == s42[k][0] && sim_rng_next(&h[k]) == s42[k][1]
+    check failed sim/tests/test_prng.c:57: sim_rng_next(&g[k]) == s1[k][0] && sim_rng_next(&g[k]) == s1[k][1]
+    check failed sim/tests/test_prng.c:58: sim_rng_next(&h[k]) == s42[k][0] && sim_rng_next(&h[k]) == s42[k][1]
+    check failed sim/tests/test_prng.c:57: sim_rng_next(&g[k]) == s1[k][0] && sim_rng_next(&g[k]) == s1[k][1]
+    check failed sim/tests/test_prng.c:58: sim_rng_next(&h[k]) == s42[k][0] && sim_rng_next(&h[k]) == s42[k][1]
+    check failed sim/tests/test_prng.c:57: sim_rng_next(&g[k]) == s1[k][0] && sim_rng_next(&g[k]) == s1[k][1]
+    check failed sim/tests/test_prng.c:58: sim_rng_next(&h[k]) == s42[k][0] && sim_rng_next(&h[k]) == s42[k][1]
+    check failed sim/tests/test_prng.c:57: sim_rng_next(&g[k]) == s1[k][0] && sim_rng_next(&g[k]) == s1[k][1]
+    check failed sim/tests/test_prng.c:58: sim_rng_next(&h[k]) == s42[k][0] && sim_rng_next(&h[k]) == s42[k][1]
+FAIL PRNG_kat_streams
+    check failed sim/tests/test_prng.c:70: sim_uniform(&g[0], 50000, 200000) == w[i]
+    check failed sim/tests/test_prng.c:70: sim_uniform(&g[0], 50000, 200000) == w[i]
+    check failed sim/tests/test_prng.c:70: sim_uniform(&g[0], 50000, 200000) == w[i]
+    check failed sim/tests/test_prng.c:70: sim_uniform(&g[0], 50000, 200000) == w[i]
+    check failed sim/tests/test_prng.c:70: sim_uniform(&g[0], 50000, 200000) == w[i]
+    check failed sim/tests/test_prng.c:72: sim_uniform(&g[0], 0, UINT64_MAX) == UINT64_C(0x15780b2e0c2ec716)
+    check failed sim/tests/test_prng.c:75: sim_uniform(&g[4], 1, 9) == w9[i]
+    check failed sim/tests/test_prng.c:75: sim_uniform(&g[4], 1, 9) == w9[i]
+    check failed sim/tests/test_prng.c:75: sim_uniform(&g[4], 1, 9) == w9[i]
+    check failed sim/tests/test_prng.c:75: sim_uniform(&g[4], 1, 9) == w9[i]
+    check failed sim/tests/test_prng.c:75: sim_uniform(&g[4], 1, 9) == w9[i]
+    check failed sim/tests/test_prng.c:75: sim_uniform(&g[4], 1, 9) == w9[i]
+#
+# (2) tests/scripts/test_fuzz.sh against a RED stub of tests/fuzz/fuzz.c that accepts every argument, fuzzes nothing
+#     and exits 0 (the script stops at the first failed step)
+# summary: tests/scripts/test_fuzz.sh: 2 checks, 1 failed
+# full output: 116 bytes, sha256 636a60fc6fcae454359d84fb0bb206c06e96385c063e9857146bbdd83eb938c6
+# first 40 lines:
+ok   binary_exists
+FAIL oracle_failure_writes_hex_and_exits_1 (rc=0)
+tests/scripts/test_fuzz.sh: 2 checks, 1 failed

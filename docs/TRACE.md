@@ -310,3 +310,14 @@ Tests in `parse/tests/test_journal.c`, built strict and with ASan/UBSan (`make t
 | JOURNAL_FORMAT J-27 | `J27_pos_jd_carries_core_rec` | `J27_neg_rec_zero_or_not_increasing_refused` | E-H `results/logs/b2-journal-green.txt` |
 | JOURNAL_FORMAT J-28 | `J28_pos_recovery_input_fields` | `J28_neg_tail_and_earlier_tx_not_counted` | E-H `results/logs/b2-journal-green.txt` |
 | JOURNAL_FORMAT J-29 | `J29_pos_q39_restores_prev_and_stops_candidate` | `J29_neg_q39_no_action_when_terminal_or_no_tx` | E-H `results/logs/b2-journal-green.txt` |
+
+## B2 simulator PRNG and fuzz harness tests (Prompt 19 Task 6; `docs/FUZZ.md`; tests written before the code)
+
+PRNG tests in `sim/tests/test_prng.c` (`make test-sim test-sim-san`); every expected value is pasted from `tests/scripts/prng_kat.py` (independent Python). Fuzz harness: `tests/fuzz/fuzz.c`, its own tests in `tests/scripts/test_fuzz.sh`, both run by `make fuzz-quick` (part of `make verify-host`); the oracles are listed in `docs/FUZZ.md` §4.
+
+| requirement | positive test | negative / boundary test | evidence |
+|---|---|---|---|
+| SIM_SPEC S-2 (xoshiro256\*\* seeded by splitmix64; `uniform`) | `PRNG_kat_splitmix64`, `PRNG_kat_xoshiro_state_1234`, `PRNG_kat_uniform` | `PRNG_neg_lo_above_hi_no_draw` | E-H `results/logs/b2-fuzz-green.txt` |
+| SIM_SPEC S-3 (one stream per component, seeding order) | `PRNG_kat_streams` | `PRNG_neg_components_independent` | E-H `results/logs/b2-fuzz-green.txt` |
+| plan §9 L1: manifest parser fuzzed (no crash, no overrun; accepted manifests re-validate) | `fuzz --target manifest` over the fixed seeds and `tests/corpus/manifest/`; `same_seed_same_summary` | `oracle_failure_writes_hex_and_exits_1`, `crash_writes_hex_and_exits_nonzero`, `usage_error_exits_2`, `corpus_out_refuses_non_empty_dir` | E-H `results/logs/b2-fuzz-green.txt`, `results/logs/b2-manifest-diff-part2.txt` |
+| plan §9 L1: journal reader fuzzed (no crash, no overrun, never a record with a bad CRC or past the first bad one) | `fuzz --target journal` over the fixed seeds and `tests/corpus/journal/` | the same harness tests (the crash self-test runs on the journal target) | E-H `results/logs/b2-fuzz-green.txt` |
