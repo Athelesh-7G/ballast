@@ -1,0 +1,970 @@
+# a12-progress: PROMPT 20 (Rev 2) Step A12+A13. Checkpoints, one line per task; resume from the last line.
+T0 | 2026-12-05T18:26:50Z | preflight: HEAD 4b8a847, target root uid=0 OK; pin-qemu.sh --verify: threads 7 mismatching 0 but 'VERDICT: NOT-READY (0 mismatching threads; profile=balanced)'; extra untracked results/logs/pin-20261205-234603-apply-55116.txt (bring-up APPLY log, left alone) | STOPPED (not TIMING-READY; user to re-run bring-up / pin-qemu.sh) | -
+T0 | 2026-12-05T18:33:47Z | re-verify after user bring-up: results/logs/pin-20261205-235859-verify-60079.txt 'VERDICT: TIMING-READY'; target root uid=0; extra untracked pin-20261205-235807-apply-59609.txt / -verify-59702.txt / 235627-verify-58924.txt left alone | DONE | -
+== A12-1 commit procedure
+ M docs/PLAN_CHANGE_PROPOSALS.md
+ M docs/PLAN_REVISION_LIST.md
+ M results/logs/b2-progress.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a12-progress.txt
+ docs/PLAN_CHANGE_PROPOSALS.md | 10 ++++++++++
+ docs/PLAN_REVISION_LIST.md    |  4 +++-
+ 2 files changed, 13 insertions(+), 1 deletion(-)
+docs/PLAN_CHANGE_PROPOSALS.md
+docs/PLAN_REVISION_LIST.md
+usage: scripts/find-personal-paths.sh [--repo DIR] [--cached] [--markdown | --doc]
+-- personal paths (cached, staged files):
+-- end
+A12-1: proposals P-A11-1(b) accepted, P-A12-1 pilot-scale execution of the 10.2 protocol
+
+D-1: P-A11-1 is ACCEPTED as option (b): ballast-telemetry emits a separate
+vehicle_mode record when it reads a new mode_seq from the plant section
+(read-only, low volume, one new record kind; plant record unchanged).
+
+D-2: new P-A12-1, ACCEPTED: the full plan 10.2 protocol is automated but
+executed at PILOT scale in Step A (3 blocks x 2 trials per condition, C0, C1,
+C2, C3, R0-cpu3; R0-cpu1 = C2 reused); PILOT label, no confidence intervals;
+the 30-trial campaign moves to Step F. PLAN_REVISION_LIST rows 25 and 26
+("Step A exit: C0-C3 automated per 10.2, pilot-scale executed; 30-trial
+campaign in Step F").
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+commit e990f7ec277710dfd0b03fec1e55593c96c2d9d6
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    A12-1: proposals P-A11-1(b) accepted, P-A12-1 pilot-scale execution of the 10.2 protocol
+
+ docs/PLAN_CHANGE_PROPOSALS.md | 10 ++++++++++
+ docs/PLAN_REVISION_LIST.md    |  4 +++-
+ 2 files changed, 13 insertions(+), 1 deletion(-)
+ M results/logs/b2-progress.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a12-progress.txt
+T1 | 2026-12-05T18:34:01Z | proposals P-A11-1 ACCEPTED (b), P-A12-1 ACCEPTED, revision rows 25/26 | DONE | e990f7e
+== A12-2 commit procedure
+ M docs/VEHICLE_HARNESS.md
+ M scripts/lib/telerecv.py
+ M tests/scripts/test_telerecv.py
+ M tests/vehicle/test_telemetry.c
+ M vehicle/telemetry/telemetry.c
+ M vehicle/telemetry/tl_logic.c
+ M vehicle/telemetry/tl_logic.h
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a12-progress.txt
+?? results/logs/a12-telerecv-green.txt
+?? results/logs/a12-telerecv-red.txt
+?? results/logs/a12-vmode-20261206T000654.txt
+?? results/logs/a12-vmode-green.txt
+?? results/logs/a12-vmode-red.txt
+?? scripts/a12-vmode.sh
+?? scripts/target/a12-vmode.sh
+ docs/VEHICLE_HARNESS.md                    |   2 +
+ results/logs/a12-telerecv-green.txt        |  18 +++++
+ results/logs/a12-telerecv-red.txt          |  20 ++++++
+ results/logs/a12-vmode-20261206T000654.txt |  98 ++++++++++++++++++++++++++++
+ results/logs/a12-vmode-green.txt           |  12 ++++
+ results/logs/a12-vmode-red.txt             |  45 +++++++++++++
+ scripts/a12-vmode.sh                       |  77 ++++++++++++++++++++++
+ scripts/lib/telerecv.py                    |  10 ++-
+ scripts/target/a12-vmode.sh                |  60 +++++++++++++++++
+ tests/scripts/test_telerecv.py             |  11 ++++
+ tests/vehicle/test_telemetry.c             | 101 ++++++++++++++++++++++++++++-
+ vehicle/telemetry/telemetry.c              |  30 ++++++++-
+ vehicle/telemetry/tl_logic.c               |  36 ++++++++++
+ vehicle/telemetry/tl_logic.h               |  20 ++++++
+ 14 files changed, 537 insertions(+), 3 deletions(-)
+docs/VEHICLE_HARNESS.md
+results/logs/a12-telerecv-green.txt
+results/logs/a12-telerecv-red.txt
+results/logs/a12-vmode-20261206T000654.txt
+results/logs/a12-vmode-green.txt
+results/logs/a12-vmode-red.txt
+scripts/a12-vmode.sh
+scripts/lib/telerecv.py
+scripts/target/a12-vmode.sh
+tests/scripts/test_telerecv.py
+tests/vehicle/test_telemetry.c
+vehicle/telemetry/telemetry.c
+vehicle/telemetry/tl_logic.c
+vehicle/telemetry/tl_logic.h
+-- personal paths in staged files:
+-- end
+A12-2: ballast-telemetry vehicle_mode record (P-A11-1 b) with tests and contract update
+
+ballast-telemetry maps the harness region read-only and polls the plant
+section with seqlock loads (tl_mode_read); tl_modew_step emits one
+"vehicle_mode" record (src "mode": mode, mode_seq, plant_ts_us,
+observed_us) on the first consistent read and once per new mode_seq; no
+record while unchanged, on a mid-write, a never-written section or an
+absent/not-READY region (each counted, printed at the end). Producers and
+the plant record are unchanged; no plant timing path change.
+
+Tests first (RED log a12-vmode-red.txt, 5 new tests failing; GREEN
+a12-vmode-green.txt, 1244 checks 0 failed; also clean under ASan+UBSan):
+read states incl. absent/not ready/bad header, read-only (byte-identical
+region after 100 reads and on mid-write), emit once per change, volume
+bound (emits = distinct mode_seq values, <= 1 per poll), framing.
+Receiver contract (telerecv.py) gains the kind with bad_mode/bad_type
+checks (RED/GREEN logs). VEHICLE_HARNESS section 17 documents the stream
+contract.
+
+QNX smoke (E-Q, functional only), scripts/a12-vmode.sh run
+vmode-20261206T000654: set DRIVE (no change) -> 0 records; set PARKED ->
+1 record mode_seq 1; set DRIVE -> 1 record mode_seq 2; 3 records in
+total (incl. the initial DRIVE seq 0), receiver violations 0.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+commit 7ecb02ef3e657ccf5aed8291152864ebba515ea8
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    A12-2: ballast-telemetry vehicle_mode record (P-A11-1 b) with tests and contract update
+
+ docs/VEHICLE_HARNESS.md                    |   2 +
+ results/logs/a12-telerecv-green.txt        |  18 +++++
+ results/logs/a12-telerecv-red.txt          |  20 ++++++
+ results/logs/a12-vmode-20261206T000654.txt |  98 ++++++++++++++++++++++++++++
+ results/logs/a12-vmode-green.txt           |  12 ++++
+ results/logs/a12-vmode-red.txt             |  45 +++++++++++++
+ scripts/a12-vmode.sh                       |  77 ++++++++++++++++++++++
+ scripts/lib/telerecv.py                    |  10 ++-
+ scripts/target/a12-vmode.sh                |  60 +++++++++++++++++
+ tests/scripts/test_telerecv.py             |  11 ++++
+ tests/vehicle/test_telemetry.c             | 101 ++++++++++++++++++++++++++++-
+ vehicle/telemetry/telemetry.c              |  30 ++++++++-
+ vehicle/telemetry/tl_logic.c               |  36 ++++++++++
+ vehicle/telemetry/tl_logic.h               |  20 ++++++
+ 14 files changed, 537 insertions(+), 3 deletions(-)
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a12-progress.txt
+T2 | 2026-12-05T18:38:21Z | vehicle_mode record: RED->GREEN (1244/0), telerecv 17/0, QNX smoke vmode-20261206T000654 3 records (DRIVE 0, PARKED 1, DRIVE 2), 0 violations; build/a10 telemetry sha f50ef152 | DONE | 7ecb02e
+A12-3a start 2026-12-05T18:46:51Z
+T3 | 2026-12-05T18:50:10Z | (a) trial a12val-b0-s1-20261206T001655/t01-C0-on INVALID: thermal_throttle package 0->125 (all CPUs), core cpu2/3 0->123, cpu4/5 0->2; pkg 72->84 C; receiver records 90404 violations 0. (c) idle a12-idle-20261206T001839: no counter increased over 63 s. SERIOUS ISSUE: timing parts (3a, 3b, A13 ladder, block 1) STOPPED pending user decision | BLOCKED | -
+T4 | 2026-12-05T18:54:11Z | rc2/rc3 rebuilt (lock: rc2 sha256:1f6317fe..., rc3 sha256:453d347d...), stale target images removed by ref and imported, verify-only --all exit 0; a13-cand-check rc2/rc3 0x2 0x8 all PASS (FIFO 60, uid 10, health 200, prio70 EPERM); first rc2 check log 002111 failed on a check-script bug (fixed, not committed). rc3 ladder NOT run (timing blocked) | PARTIAL | -
+T5 | 2026-12-05T18:54:11Z | variant Z FAILED: mkdir /dev/shmem/telematics ENOSYS (Function not implemented); fallback F needs a writable location in the container (root.readonly=true, A7) [VERIFY]; STOPPED pending user decision | BLOCKED | -
+T3 | 2026-12-05T19:03:18Z | user decision: cool-down gate T_gate 70 C [ASSUMPTION, no evidence], poll 10 s, bound 600 s, rule unchanged; rerun 3(a) | RESUMED | -
+T3 | 2026-12-05T19:05:12Z | gated rerun a12val-b0-s1-20261206T003318/t01-C0-on: gate pass 10 s (72->52 C), start 68 C, end 83 C, peak 86 C; package_throttle +138 all CPUs, core +138 cpu6/7 -> INVALID. STOP timing per user instruction (no retry, rule unchanged). Timing parts 3a/3b, D-6, rc3 ladder, block 1 NOT run | BLOCKED | -
+T3 | 2026-12-05T19:10:42Z | results/qnx/a12-validation.md written: (a) INVALID x2 (throttle), (b) not run, D-4 not decided, (c) idle passed; pre-commit tests results/logs/a12-3-tests.txt all pass | DONE (validation NOT passed) | A12-3 next
+=== COMMIT PROCEDURE 2026-12-06T00:40:42+05:30: A12-3: rebuilt-harness validation, telemetry on/off decision, thermal idle check
+--- (a) git status --short
+ M config/functions.json
+ M docs/PLATFORM_FACTS.md
+ M docs/VEHICLE_HARNESS.md
+ M results/logs/b2-progress.txt
+ M scripts/a11-validate.sh
+ M scripts/a7-wlat.sh
+ M scripts/build-container-image.sh
+ M scripts/lib/candidate-configs.py
+ M scripts/run-a8e.sh
+ M scripts/run-wake.sh
+ M tests/scripts/test_candidate_configs.py
+ M workloads/images.def
+ M workloads/images.lock.json
+?? config/a13.json
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a11-prepare-Z-20261206T002231.txt
+?? results/logs/a12-3-tests.txt
+?? results/logs/a12-idle-20261206T001839.txt
+?? results/logs/a12-progress.txt
+?? results/logs/a12-thermal-gate-tests.txt
+?? results/logs/a12val-b0-s1-20261206T001655.txt
+?? results/logs/a12val-b0-s1-20261206T003318.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002129.txt
+?? results/logs/a13-cand-check-150rc3-20261206T002142.txt
+?? results/logs/a13-candidates-import-20261206T002042.txt
+?? results/logs/a13-candidates-rebuild-20261206T002028.txt
+?? results/logs/a13-summarize-green.txt
+?? results/logs/a13-summarize-red.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc2-20261206-002028.txt
+?? results/logs/build-container-telematics-agent-150rc3-20261206-002029.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/import-images-2026-12-06.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-001655-verify-69522.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-003318-verify-82033.txt
+?? results/qnx/a12-validation.md
+?? scripts/a13-cand-check.sh
+?? scripts/lib/thermal-gate.sh
+?? scripts/run-conditions.sh
+?? scripts/summarize.py
+?? scripts/target/cond-trial.sh
+?? scripts/thermal-gate.py
+?? tests/scripts/test_summarize.py
+?? tests/scripts/test_thermal_gate.py
+?? workloads/telematics-agent/rootfs-extras/
+--- (b) git add -- results/qnx/a12-validation.md config/functions.json docs/VEHICLE_HARNESS.md docs/PLATFORM_FACTS.md scripts/thermal-gate.py scripts/lib/thermal-gate.sh tests/scripts/test_thermal_gate.py results/logs/a12-thermal-gate-tests.txt scripts/run-a8e.sh scripts/run-wake.sh scripts/a7-wlat.sh scripts/run-conditions.sh scripts/target/cond-trial.sh config/a13.json results/logs/a12val-b0-s1-20261206T001655.txt results/logs/a12val-b0-s1-20261206T003318.txt results/logs/pin-20261206-001655-verify-69522.txt results/logs/pin-20261206-003318-verify-82033.txt results/logs/a12-idle-20261206T001839.txt results/logs/a12-3-tests.txt
+--- (c) git diff --cached --stat
+ config/a13.json                                   |  90 ++++++
+ config/functions.json                             |   2 +-
+ docs/PLATFORM_FACTS.md                            |   3 +
+ docs/VEHICLE_HARNESS.md                           |   4 +-
+ results/logs/a12-3-tests.txt                      |  36 +++
+ results/logs/a12-idle-20261206T001839.txt         |  17 ++
+ results/logs/a12-thermal-gate-tests.txt           |  11 +
+ results/logs/a12val-b0-s1-20261206T001655.txt     |  17 ++
+ results/logs/a12val-b0-s1-20261206T003318.txt     |  20 ++
+ results/logs/pin-20261206-001655-verify-69522.txt |  17 ++
+ results/logs/pin-20261206-003318-verify-82033.txt |  17 ++
+ results/qnx/a12-validation.md                     |  88 ++++++
+ scripts/a7-wlat.sh                                |   4 +
+ scripts/lib/thermal-gate.sh                       |  19 ++
+ scripts/run-a8e.sh                                |   6 +-
+ scripts/run-conditions.sh                         | 342 ++++++++++++++++++++++
+ scripts/run-wake.sh                               |   4 +
+ scripts/target/cond-trial.sh                      |  66 +++++
+ scripts/thermal-gate.py                           |  86 ++++++
+ tests/scripts/test_thermal_gate.py                |  54 ++++
+ 20 files changed, 899 insertions(+), 4 deletions(-)
+--- (c) --name-only
+config/a13.json
+config/functions.json
+docs/PLATFORM_FACTS.md
+docs/VEHICLE_HARNESS.md
+results/logs/a12-3-tests.txt
+results/logs/a12-idle-20261206T001839.txt
+results/logs/a12-thermal-gate-tests.txt
+results/logs/a12val-b0-s1-20261206T001655.txt
+results/logs/a12val-b0-s1-20261206T003318.txt
+results/logs/pin-20261206-001655-verify-69522.txt
+results/logs/pin-20261206-003318-verify-82033.txt
+results/qnx/a12-validation.md
+scripts/a7-wlat.sh
+scripts/lib/thermal-gate.sh
+scripts/run-a8e.sh
+scripts/run-conditions.sh
+scripts/run-wake.sh
+scripts/target/cond-trial.sh
+scripts/thermal-gate.py
+tests/scripts/test_thermal_gate.py
+--- (d) personal-path check (staged files)
+pre-existing hits (not increased): docs/PLATFORM_FACTS.md 3
+3	docs/PLATFORM_FACTS.md
+no new personal paths in staged files
+--- (e) git commit -F -
+[main 8886af5] A12-3: rebuilt-harness validation, telemetry on/off decision, thermal idle check
+ 20 files changed, 899 insertions(+), 4 deletions(-)
+ create mode 100644 config/a13.json
+ create mode 100644 results/logs/a12-3-tests.txt
+ create mode 100644 results/logs/a12-idle-20261206T001839.txt
+ create mode 100644 results/logs/a12-thermal-gate-tests.txt
+ create mode 100644 results/logs/a12val-b0-s1-20261206T001655.txt
+ create mode 100644 results/logs/a12val-b0-s1-20261206T003318.txt
+ create mode 100644 results/logs/pin-20261206-001655-verify-69522.txt
+ create mode 100644 results/logs/pin-20261206-003318-verify-82033.txt
+ create mode 100644 results/qnx/a12-validation.md
+ create mode 100644 scripts/lib/thermal-gate.sh
+ create mode 100755 scripts/run-conditions.sh
+ create mode 100644 scripts/target/cond-trial.sh
+ create mode 100755 scripts/thermal-gate.py
+ create mode 100644 tests/scripts/test_thermal_gate.py
+--- (f)
+A12-3: rebuilt-harness validation, telemetry on/off decision, thermal idle check
+
+Validation NOT passed: both C0 validation trials (200 + 6000 cycles, 63 s, TIMING-READY) were INVALID by the
+unchanged A8f rule (host thermal_throttle counters increased), the second one after the user-approved pre-trial
+cool-down gate had passed. Timing stopped per the user's instruction. Part (b) (3 ON / 3 OFF) was not run, so D-4
+(telemetry on/off) is NOT decided; config/a13.json keeps "on" only as the existing default. Part (c), the 63 s
+thermal idle check, passed (no counter increased). Summary: results/qnx/a12-validation.md.
+
+- Permanent pre-trial thermal gate (user decision): scripts/thermal-gate.py (gate/sample/peak) with
+  tests/scripts/test_thermal_gate.py (10 checks), scripts/lib/thermal-gate.sh; wired into run-conditions.sh,
+  run-a8e.sh, run-wake.sh and a7-wlat.sh; T_gate 70 C [ASSUMPTION] (no earlier valid trial with counters), poll
+  10 s, bound 600 s, block abort on overrun; gate result and package temperatures recorded per trial.
+- scripts/run-conditions.sh + scripts/target/cond-trial.sh + config/a13.json: the plan 10.2 condition runner
+  (TASK 6 tool), committed here because the validation run used it.
+- run.max_duration_s 60 -> 63 s so one run holds 200 + 6000 cycles (functions.json, VEHICLE_HARNESS rows).
+- docs/PLATFORM_FACTS.md: A12 throttling row, plus the A13 variant Z and rc2/rc3 rows (same file, not split).
+- Logs: the two validation runs with their pin verify logs, the idle check, the gate tests, pre-commit tests.
+
+Evidence: E-Q (trials, emulated system) and E-H (host thermal counters). No latency claim.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+commit 8886af5f95d26c2a9f48b3ea3bd7bf4529576ea3
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    A12-3: rebuilt-harness validation, telemetry on/off decision, thermal idle check
+
+ config/a13.json                                   |  90 ++++++
+ config/functions.json                             |   2 +-
+ docs/PLATFORM_FACTS.md                            |   3 +
+ docs/VEHICLE_HARNESS.md                           |   4 +-
+ results/logs/a12-3-tests.txt                      |  36 +++
+ results/logs/a12-idle-20261206T001839.txt         |  17 ++
+ results/logs/a12-thermal-gate-tests.txt           |  11 +
+ results/logs/a12val-b0-s1-20261206T001655.txt     |  17 ++
+ results/logs/a12val-b0-s1-20261206T003318.txt     |  20 ++
+ results/logs/pin-20261206-001655-verify-69522.txt |  17 ++
+ results/logs/pin-20261206-003318-verify-82033.txt |  17 ++
+ results/qnx/a12-validation.md                     |  88 ++++++
+ scripts/a7-wlat.sh                                |   4 +
+ scripts/lib/thermal-gate.sh                       |  19 ++
+ scripts/run-a8e.sh                                |   6 +-
+ scripts/run-conditions.sh                         | 342 ++++++++++++++++++++++
+ scripts/run-wake.sh                               |   4 +
+ scripts/target/cond-trial.sh                      |  66 +++++
+ scripts/thermal-gate.py                           |  86 ++++++
+ tests/scripts/test_thermal_gate.py                |  54 ++++
+ 20 files changed, 899 insertions(+), 4 deletions(-)
+--- (g) git status --short
+ M results/logs/b2-progress.txt
+ M scripts/a11-validate.sh
+ M scripts/build-container-image.sh
+ M scripts/lib/candidate-configs.py
+ M tests/scripts/test_candidate_configs.py
+ M workloads/images.def
+ M workloads/images.lock.json
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a11-prepare-Z-20261206T002231.txt
+?? results/logs/a12-progress.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002129.txt
+?? results/logs/a13-cand-check-150rc3-20261206T002142.txt
+?? results/logs/a13-candidates-import-20261206T002042.txt
+?? results/logs/a13-candidates-rebuild-20261206T002028.txt
+?? results/logs/a13-summarize-green.txt
+?? results/logs/a13-summarize-red.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc2-20261206-002028.txt
+?? results/logs/build-container-telematics-agent-150rc3-20261206-002029.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/import-images-2026-12-06.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? scripts/a13-cand-check.sh
+?? scripts/summarize.py
+?? tests/scripts/test_summarize.py
+?? workloads/telematics-agent/rootfs-extras/
+T4 | 2026-12-05T19:11:17Z | results/qnx/a13-rc3-tuning.md: rebuild + functional checks DONE; D-6 freeze, rc3 ladder, final rc3 rebuild NOT DONE (no valid C0 trial); a13-warn-us.md deliberately not created | PARTIAL | A13-1 next
+=== COMMIT PROCEDURE 2026-12-06T00:41:17+05:30: A13-1: rc2/rc3 rebuilt on the final harness, rc3 tuning from C0 data
+--- (a) git status --short
+ M results/logs/b2-progress.txt
+ M scripts/a11-validate.sh
+ M scripts/build-container-image.sh
+ M scripts/lib/candidate-configs.py
+ M tests/scripts/test_candidate_configs.py
+ M workloads/images.def
+ M workloads/images.lock.json
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a11-prepare-Z-20261206T002231.txt
+?? results/logs/a12-progress.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002129.txt
+?? results/logs/a13-cand-check-150rc3-20261206T002142.txt
+?? results/logs/a13-candidates-import-20261206T002042.txt
+?? results/logs/a13-candidates-rebuild-20261206T002028.txt
+?? results/logs/a13-summarize-green.txt
+?? results/logs/a13-summarize-red.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc2-20261206-002028.txt
+?? results/logs/build-container-telematics-agent-150rc3-20261206-002029.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/import-images-2026-12-06.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/qnx/a13-rc3-tuning.md
+?? scripts/a13-cand-check.sh
+?? scripts/summarize.py
+?? tests/scripts/test_summarize.py
+?? workloads/telematics-agent/rootfs-extras/
+--- (b) git add -- workloads/images.lock.json results/qnx/a13-rc3-tuning.md scripts/a13-cand-check.sh results/logs/a13-cand-check-150rc2-20261206T002129.txt results/logs/a13-cand-check-150rc3-20261206T002142.txt results/logs/a13-candidates-rebuild-20261206T002028.txt results/logs/a13-candidates-import-20261206T002042.txt results/logs/build-container-telematics-agent-150rc2-20261206-002028.txt results/logs/build-container-telematics-agent-150rc3-20261206-002029.txt
+--- (c) git diff --cached --stat
+ .../logs/a13-cand-check-150rc2-20261206T002129.txt | 45 ++++++++++++
+ .../logs/a13-cand-check-150rc3-20261206T002142.txt | 45 ++++++++++++
+ .../logs/a13-candidates-import-20261206T002042.txt | 55 +++++++++++++++
+ .../a13-candidates-rebuild-20261206T002028.txt     | 15 ++++
+ ...ner-telematics-agent-150rc2-20261206-002028.txt | 81 ++++++++++++++++++++++
+ ...ner-telematics-agent-150rc3-20261206-002029.txt | 81 ++++++++++++++++++++++
+ results/qnx/a13-rc3-tuning.md                      | 44 ++++++++++++
+ scripts/a13-cand-check.sh                          | 53 ++++++++++++++
+ workloads/images.lock.json                         | 48 ++++++++-----
+ 9 files changed, 449 insertions(+), 18 deletions(-)
+--- (c) --name-only
+results/logs/a13-cand-check-150rc2-20261206T002129.txt
+results/logs/a13-cand-check-150rc3-20261206T002142.txt
+results/logs/a13-candidates-import-20261206T002042.txt
+results/logs/a13-candidates-rebuild-20261206T002028.txt
+results/logs/build-container-telematics-agent-150rc2-20261206-002028.txt
+results/logs/build-container-telematics-agent-150rc3-20261206-002029.txt
+results/qnx/a13-rc3-tuning.md
+scripts/a13-cand-check.sh
+workloads/images.lock.json
+--- (d) personal-path check (staged files)
+no new personal paths in staged files
+--- (e) git commit -F -
+[main 40abf1d] A13-1: rc2/rc3 rebuilt on the final harness, rc3 tuning from C0 data
+ 9 files changed, 449 insertions(+), 18 deletions(-)
+ create mode 100644 results/logs/a13-cand-check-150rc2-20261206T002129.txt
+ create mode 100644 results/logs/a13-cand-check-150rc3-20261206T002142.txt
+ create mode 100644 results/logs/a13-candidates-import-20261206T002042.txt
+ create mode 100644 results/logs/a13-candidates-rebuild-20261206T002028.txt
+ create mode 100644 results/logs/build-container-telematics-agent-150rc2-20261206-002028.txt
+ create mode 100644 results/logs/build-container-telematics-agent-150rc3-20261206-002029.txt
+ create mode 100644 results/qnx/a13-rc3-tuning.md
+ create mode 100755 scripts/a13-cand-check.sh
+--- (f)
+A13-1: rc2/rc3 rebuilt on the final harness, rc3 tuning from C0 data
+
+Partial. Done: telematics-agent-150rc2 and -150rc3 rebuilt from the current agent sources (lock: new image IDs,
+archives and source_deps), stale target images replaced by reference and imported, verify-only --all exit 0; the
+in-container check (scripts/a13-cand-check.sh, masks 0x2 and 0x8) passed every check for both: start, worker
+SCHED_FIFO 60 with the declared runmask (its own readback), uid 10, /health 200, /version, priority 70 refused
+for uid 10 (PROCMGR_AID_PRIORITY not held, plan 5.2), no process after stop.
+
+Not done: the D-6 warn_us freeze, the rc3 busy_us ladder and the final rc3 rebuild. All need VALID TIMING-READY
+C0 trials, and none exist (A12-3: both C0 trials INVALID by host thermal throttling). results/qnx/a13-warn-us.md
+is deliberately not created; rc3 keeps busy_us 3500 [ASSUMPTION]. Status and resume steps:
+results/qnx/a13-rc3-tuning.md.
+
+Evidence: E-Q, functional only; no timing claim.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+commit 40abf1dc1caf8dccb6df5cafd0848b6b2e38173c
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    A13-1: rc2/rc3 rebuilt on the final harness, rc3 tuning from C0 data
+
+ .../logs/a13-cand-check-150rc2-20261206T002129.txt | 45 ++++++++++++
+ .../logs/a13-cand-check-150rc3-20261206T002142.txt | 45 ++++++++++++
+ .../logs/a13-candidates-import-20261206T002042.txt | 55 +++++++++++++++
+ .../a13-candidates-rebuild-20261206T002028.txt     | 15 ++++
+ ...ner-telematics-agent-150rc2-20261206-002028.txt | 81 ++++++++++++++++++++++
+ ...ner-telematics-agent-150rc3-20261206-002029.txt | 81 ++++++++++++++++++++++
+ results/qnx/a13-rc3-tuning.md                      | 44 ++++++++++++
+ scripts/a13-cand-check.sh                          | 53 ++++++++++++++
+ workloads/images.lock.json                         | 48 ++++++++-----
+ 9 files changed, 449 insertions(+), 18 deletions(-)
+--- (g) git status --short
+ M results/logs/b2-progress.txt
+ M scripts/a11-validate.sh
+ M scripts/build-container-image.sh
+ M scripts/lib/candidate-configs.py
+ M tests/scripts/test_candidate_configs.py
+ M workloads/images.def
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a11-prepare-Z-20261206T002231.txt
+?? results/logs/a12-progress.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/a13-summarize-green.txt
+?? results/logs/a13-summarize-red.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/import-images-2026-12-06.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? scripts/summarize.py
+?? tests/scripts/test_summarize.py
+?? workloads/telematics-agent/rootfs-extras/
+=== COMMIT PROCEDURE 2026-12-06T00:41:27+05:30: A13-2a: optional rootfs extras in the container image builder (P-A9-1 probe variant 1)
+--- (a) git status --short
+ M results/logs/b2-progress.txt
+ M scripts/a11-validate.sh
+ M scripts/build-container-image.sh
+ M scripts/lib/candidate-configs.py
+ M tests/scripts/test_candidate_configs.py
+ M workloads/images.def
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a11-prepare-Z-20261206T002231.txt
+?? results/logs/a12-progress.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/a13-summarize-green.txt
+?? results/logs/a13-summarize-red.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/import-images-2026-12-06.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? scripts/summarize.py
+?? tests/scripts/test_summarize.py
+?? workloads/telematics-agent/rootfs-extras/
+--- (b) git add -- scripts/build-container-image.sh workloads/images.def workloads/telematics-agent/rootfs-extras/v140.txt workloads/telematics-agent/rootfs-extras/v200.txt
+--- (c) git diff --cached --stat
+ scripts/build-container-image.sh                  | 47 ++++++++++++++++++++++-
+ workloads/images.def                              |  6 ++-
+ workloads/telematics-agent/rootfs-extras/v140.txt |  6 +++
+ workloads/telematics-agent/rootfs-extras/v200.txt |  9 +++++
+ 4 files changed, 64 insertions(+), 4 deletions(-)
+--- (c) --name-only
+scripts/build-container-image.sh
+workloads/images.def
+workloads/telematics-agent/rootfs-extras/v140.txt
+workloads/telematics-agent/rootfs-extras/v200.txt
+--- (d) personal-path check (staged files)
+no new personal paths in staged files
+--- (e) git commit -F -
+[main 579786f] A13-2a: optional rootfs extras in the container image builder (P-A9-1 probe variant 1)
+ 4 files changed, 64 insertions(+), 4 deletions(-)
+ create mode 100644 workloads/telematics-agent/rootfs-extras/v140.txt
+ create mode 100644 workloads/telematics-agent/rootfs-extras/v200.txt
+--- (f)
+A13-2a: optional rootfs extras in the container image builder (P-A9-1 probe variant 1)
+
+Preparation for A13-2 (user decision: P-A9-1 probe variant 1 needs /data/telematics owned by 10:10 inside the
+1.4.0 and 2.0.0 images). It is committed separately because build-container-image.sh only builds from a committed
+source closure, and the extras spec is part of that closure.
+
+- scripts/build-container-image.sh: optional 8th images.def column naming a spec of extra dirs/files with mode
+  and numeric owner. Files are copied only after a SHA-256 check. Root-owned entries go into the normal
+  deterministic tar; the others are excluded from it and appended per owner (same options, --no-recursion,
+  sorted). The lock records rootfs_extras (spec sha256 and entries). Images without the column are unchanged.
+- workloads/telematics-agent/rootfs-extras/v140.txt: /data, /data/telematics 0755 10:10.
+- workloads/telematics-agent/rootfs-extras/v200.txt: the same, plus the v1 snapshot of 1.4.0's data for fallback
+  F (the deterministic host reference v1 cache, sha256 fixed in the spec).
+- workloads/images.def: the 140 and 200 lines name their spec.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+commit 579786f0a83567a730238f6a93381dfe71d7724c
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    A13-2a: optional rootfs extras in the container image builder (P-A9-1 probe variant 1)
+
+ scripts/build-container-image.sh                  | 47 ++++++++++++++++++++++-
+ workloads/images.def                              |  6 ++-
+ workloads/telematics-agent/rootfs-extras/v140.txt |  6 +++
+ workloads/telematics-agent/rootfs-extras/v200.txt |  9 +++++
+ 4 files changed, 64 insertions(+), 4 deletions(-)
+--- (g) git status --short
+ M results/logs/b2-progress.txt
+ M scripts/a11-validate.sh
+ M scripts/lib/candidate-configs.py
+ M tests/scripts/test_candidate_configs.py
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a11-prepare-Z-20261206T002231.txt
+?? results/logs/a12-progress.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/a13-summarize-green.txt
+?? results/logs/a13-summarize-red.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/import-images-2026-12-06.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? scripts/summarize.py
+?? tests/scripts/test_summarize.py
+T5 | 2026-12-05T22:44:14Z | variant Z FAILED (ENOSYS); probe variant 1 WORKS (rootfs writable by uid 10 although bundle root.readonly=true; variant 2 not needed); fallback F implemented; plan 13-A migration test 15/15 PASS (results/logs/a13-f-migration-20261206T041226.txt); docs: PLATFORM_FACTS 2 rows, proposals outcome, revision row 27, CLAIMS/TRACE/CANDIDATES | DONE | A13-2 next
+=== COMMIT PROCEDURE 2026-12-06T04:14:36+05:30: A13-2: P-A9-1 persistent data outcome (variant Z / fallback F) and 2.0.0 migration test
+--- (a) git status --short
+ M docs/CANDIDATES.md
+ M docs/CLAIMS.md
+ M docs/PLAN_CHANGE_PROPOSALS.md
+ M docs/PLAN_REVISION_LIST.md
+ M docs/PLATFORM_FACTS.md
+ M docs/TRACE.md
+ M results/logs/b2-progress.txt
+ M scripts/a11-validate.sh
+ M scripts/lib/candidate-configs.py
+ M tests/scripts/test_candidate_configs.py
+ M workloads/images.lock.json
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a11-prepare-Z-20261206T002231.txt
+?? results/logs/a12-progress.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/a13-f-migration-20261206T041226.txt
+?? results/logs/a13-p1-import-20261206T041031.txt
+?? results/logs/a13-p1-probe-20261206T041117.txt
+?? results/logs/a13-p1-rebuild-20261206T004133.txt
+?? results/logs/a13-summarize-green.txt
+?? results/logs/a13-summarize-red.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-140-20261206-004133.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261206-004134.txt
+?? results/logs/import-images-2026-12-06.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-041009-apply-6828.txt
+?? results/logs/pin-20261206-041009-verify-6924.txt
+?? scripts/a13-f-migration.sh
+?? scripts/a13-p1-probe.sh
+?? scripts/summarize.py
+?? tests/scripts/test_summarize.py
+--- (b) git add -- docs/CANDIDATES.md docs/CLAIMS.md docs/PLAN_CHANGE_PROPOSALS.md docs/PLAN_REVISION_LIST.md docs/PLATFORM_FACTS.md docs/TRACE.md scripts/a11-validate.sh scripts/lib/candidate-configs.py tests/scripts/test_candidate_configs.py workloads/images.lock.json results/logs/a11-prepare-Z-20261206T002231.txt results/logs/a13-f-migration-20261206T041226.txt results/logs/a13-p1-import-20261206T041031.txt results/logs/a13-p1-probe-20261206T041117.txt results/logs/a13-p1-rebuild-20261206T004133.txt results/logs/build-container-telematics-agent-140-20261206-004133.txt results/logs/build-container-telematics-agent-200-20261206-004134.txt results/logs/import-images-2026-12-06.txt scripts/a13-p1-probe.sh scripts/a13-f-migration.sh results/logs/pin-20261206-041009-apply-6828.txt results/logs/pin-20261206-041009-verify-6924.txt
+--- (c) git diff --cached --stat
+ docs/CANDIDATES.md                                 |   2 +-
+ docs/CLAIMS.md                                     |   4 +-
+ docs/PLAN_CHANGE_PROPOSALS.md                      |   2 +
+ docs/PLAN_REVISION_LIST.md                         |   3 +-
+ docs/PLATFORM_FACTS.md                             |   4 +-
+ docs/TRACE.md                                      |   2 +-
+ results/logs/a11-prepare-Z-20261206T002231.txt     |   8 +
+ results/logs/a13-f-migration-20261206T041226.txt   |  87 ++++++++
+ results/logs/a13-p1-import-20261206T041031.txt     |  43 ++++
+ results/logs/a13-p1-probe-20261206T041117.txt      |  54 +++++
+ results/logs/a13-p1-rebuild-20261206T004133.txt    | 230 +++++++++++++++++++++
+ ...tainer-telematics-agent-140-20261206-004133.txt | 104 ++++++++++
+ ...tainer-telematics-agent-200-20261206-004134.txt | 122 +++++++++++
+ results/logs/import-images-2026-12-06.txt          |  95 +++++++++
+ results/logs/pin-20261206-041009-apply-6828.txt    |  19 ++
+ results/logs/pin-20261206-041009-verify-6924.txt   |  18 ++
+ scripts/a11-validate.sh                            |   6 +-
+ scripts/a13-f-migration.sh                         |  96 +++++++++
+ scripts/a13-p1-probe.sh                            |  67 ++++++
+ scripts/lib/candidate-configs.py                   |   7 +-
+ tests/scripts/test_candidate_configs.py            |   5 +-
+ workloads/images.lock.json                         |  98 +++++++--
+ 22 files changed, 1048 insertions(+), 28 deletions(-)
+--- (c) --name-only
+docs/CANDIDATES.md
+docs/CLAIMS.md
+docs/PLAN_CHANGE_PROPOSALS.md
+docs/PLAN_REVISION_LIST.md
+docs/PLATFORM_FACTS.md
+docs/TRACE.md
+results/logs/a11-prepare-Z-20261206T002231.txt
+results/logs/a13-f-migration-20261206T041226.txt
+results/logs/a13-p1-import-20261206T041031.txt
+results/logs/a13-p1-probe-20261206T041117.txt
+results/logs/a13-p1-rebuild-20261206T004133.txt
+results/logs/build-container-telematics-agent-140-20261206-004133.txt
+results/logs/build-container-telematics-agent-200-20261206-004134.txt
+results/logs/import-images-2026-12-06.txt
+results/logs/pin-20261206-041009-apply-6828.txt
+results/logs/pin-20261206-041009-verify-6924.txt
+scripts/a11-validate.sh
+scripts/a13-f-migration.sh
+scripts/a13-p1-probe.sh
+scripts/lib/candidate-configs.py
+tests/scripts/test_candidate_configs.py
+workloads/images.lock.json
+--- (d) personal-path check (staged files)
+pre-existing hits (not increased): docs/PLATFORM_FACTS.md 3
+3	docs/PLATFORM_FACTS.md
+no new personal paths in staged files
+--- (e) git commit -F -
+[main 60034b5] A13-2: P-A9-1 persistent data outcome (variant Z / fallback F) and 2.0.0 migration test
+ 22 files changed, 1048 insertions(+), 28 deletions(-)
+ create mode 100644 results/logs/a11-prepare-Z-20261206T002231.txt
+ create mode 100644 results/logs/a13-f-migration-20261206T041226.txt
+ create mode 100644 results/logs/a13-p1-import-20261206T041031.txt
+ create mode 100644 results/logs/a13-p1-probe-20261206T041117.txt
+ create mode 100644 results/logs/a13-p1-rebuild-20261206T004133.txt
+ create mode 100644 results/logs/build-container-telematics-agent-140-20261206-004133.txt
+ create mode 100644 results/logs/build-container-telematics-agent-200-20261206-004134.txt
+ create mode 100644 results/logs/import-images-2026-12-06.txt
+ create mode 100644 results/logs/pin-20261206-041009-apply-6828.txt
+ create mode 100644 results/logs/pin-20261206-041009-verify-6924.txt
+ create mode 100755 scripts/a13-f-migration.sh
+ create mode 100755 scripts/a13-p1-probe.sh
+--- (f)
+A13-2: P-A9-1 persistent data outcome (variant Z / fallback F) and 2.0.0 migration test
+
+Variant Z (D-3) failed: mkdir /dev/shmem/telematics -> "Function not implemented" (results/logs/
+a11-prepare-Z-20261206T002231.txt). Following the user's probe decision, variant 1 rebuilt 1.4.0 and 2.0.0 with
+/data/telematics owned by 10:10 in the image (A13-2a builder support). uid 10 could then write inside its own
+container rootfs, although the bundle says root.readonly: true. Variant 2 (root.readonly=false) was therefore not
+needed. Containment note: the readonly flag did not block writes on this platform; cause not investigated.
+
+Fallback F implemented. 2.0.0 ships a build-time snapshot of 1.4.0's v1 data and migrates it in its own rootfs;
+on the target, the snapshot's SHA-256 equals what 1.4.0 wrote. Plan 13-A migration test (scripts/a13-f-migration.sh):
+15/15 checks PASS, no leftovers. 1.4.0 creates v1; 2.0.0 beside it migrates (v1 unchanged, v2 created);
+2.0.0 restart gives already_present; 1.4.0 restarts on its own unchanged data. Checksums are root-side: /health has
+no checksum (deviation; changing the agent would make every image stale). Data lives as long as the container
+object: the bundle directory is removed with the container.
+
+- scripts/a13-p1-probe.sh, scripts/a13-f-migration.sh (new) and their logs; rebuild and import logs; lock entries
+  for 140 and 200 (new image IDs, rootfs_extras).
+- scripts/lib/candidate-configs.py + test (variant Z, 32 checks), scripts/a11-validate.sh (accepts Z).
+- docs: PLATFORM_FACTS (variant 1 and F rows; the Z row's [VERIFY] answered), PLAN_CHANGE_PROPOSALS (P-A9-1
+  resolved by F), PLAN_REVISION_LIST row 27, CLAIMS, TRACE, CANDIDATES.
+
+Evidence: E-Q, functional; applies only to the 1.4.0/2.0.0 test containers.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+commit 60034b533019cb7e60410f2a32a7a8379b190ea8
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    A13-2: P-A9-1 persistent data outcome (variant Z / fallback F) and 2.0.0 migration test
+
+ docs/CANDIDATES.md                                 |   2 +-
+ docs/CLAIMS.md                                     |   4 +-
+ docs/PLAN_CHANGE_PROPOSALS.md                      |   2 +
+ docs/PLAN_REVISION_LIST.md                         |   3 +-
+ docs/PLATFORM_FACTS.md                             |   4 +-
+ docs/TRACE.md                                      |   2 +-
+ results/logs/a11-prepare-Z-20261206T002231.txt     |   8 +
+ results/logs/a13-f-migration-20261206T041226.txt   |  87 ++++++++
+ results/logs/a13-p1-import-20261206T041031.txt     |  43 ++++
+ results/logs/a13-p1-probe-20261206T041117.txt      |  54 +++++
+ results/logs/a13-p1-rebuild-20261206T004133.txt    | 230 +++++++++++++++++++++
+ ...tainer-telematics-agent-140-20261206-004133.txt | 104 ++++++++++
+ ...tainer-telematics-agent-200-20261206-004134.txt | 122 +++++++++++
+ results/logs/import-images-2026-12-06.txt          |  95 +++++++++
+ results/logs/pin-20261206-041009-apply-6828.txt    |  19 ++
+ results/logs/pin-20261206-041009-verify-6924.txt   |  18 ++
+ scripts/a11-validate.sh                            |   6 +-
+ scripts/a13-f-migration.sh                         |  96 +++++++++
+ scripts/a13-p1-probe.sh                            |  67 ++++++
+ scripts/lib/candidate-configs.py                   |   7 +-
+ tests/scripts/test_candidate_configs.py            |   5 +-
+ workloads/images.lock.json                         |  98 +++++++--
+ 22 files changed, 1048 insertions(+), 28 deletions(-)
+--- (g) git status --short
+ M results/logs/b2-progress.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a12-progress.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/a13-summarize-green.txt
+?? results/logs/a13-summarize-red.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? scripts/summarize.py
+?? tests/scripts/test_summarize.py
+T6 | 2026-12-05T22:45:58Z | summarize.py + tests (38/0, red->green) commit with block-1 status doc results/qnx/a13-pilot-block1.md (NOT RUN: no valid trials); seed 20261206 fixed; summarize refuses the INVALID trial (exit 1) | PARTIAL | A13-3 next
+T7 | 2026-12-05T22:45:58Z | results/logs/a13-blocks-2-3-commands.txt written (bring-up, validation, D-4, block 1, D-6, rc3 ladder, blocks 2-3, final summarize; marked DO NOT RUN timing until the throttling decision) | DONE | -
+=== COMMIT PROCEDURE 2026-12-06T04:15:58+05:30: A13-3: scripted C0-C3 + R0 protocol runner, summarize.py with tests, pilot block 1 summary
+--- (a) git status --short
+ M docs/TRACE.md
+ M results/logs/b2-progress.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a12-progress.txt
+?? results/logs/a13-blocks-2-3-commands.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/a13-summarize-green.txt
+?? results/logs/a13-summarize-red.txt
+?? results/logs/a13-summarize-smoke-invalid.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/qnx/a13-pilot-block1.md
+?? scripts/summarize.py
+?? tests/scripts/test_summarize.py
+--- (b) git add -- scripts/summarize.py tests/scripts/test_summarize.py results/logs/a13-summarize-red.txt results/logs/a13-summarize-green.txt results/logs/a13-summarize-smoke-invalid.txt results/qnx/a13-pilot-block1.md results/logs/a13-blocks-2-3-commands.txt docs/TRACE.md results/logs/a12-progress.txt

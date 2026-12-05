@@ -1,0 +1,50 @@
+# A13 Task 7 hand-off: commands for the remaining pilot timing work (PROMPT 20 Rev 2; P-A12-1 pilot scale).
+#
+# STATUS (2026-12-06): DO NOT RUN THE TIMING STEPS YET. Both A12 C0 validation trials were INVALID because the host
+# throttled (results/qnx/a12-validation.md); the second one ran after the cool-down gate had passed. Until a decision
+# on how to get valid trials on this host exists, every timing step below will stop at its first trial. Steps 0-1 are
+# safe at any time.
+# The user runs every sudo step and starts QEMU. Run from the repo root: cd ~/ballast
+#
+# --- 0. Bring-up (after any host reboot) ---
+sudo scripts/host-net-up.sh --apply
+scripts/host-net-check.sh
+scripts/run-qemu.sh                         # in its own terminal; leave it running
+scripts/pin-qemu.sh                         # after every QEMU start (also sets the power profile)
+scripts/pin-qemu.sh --verify                # must say TIMING-READY before any timing run
+scripts/target.sh ssh root 'id'
+#
+# --- 1. Images (after any QNX image rebuild; must exit 0) ---
+scripts/import-images.sh --verify-only --all
+#
+# --- 2. Thermal idle check (optional; 63 s, no workload) ---
+scripts/run-conditions.sh --thermal-idle
+#
+# --- 3. TASK 3 C0 validation (must give a VALID trial first) ---
+scripts/pin-qemu.sh --verify
+scripts/run-conditions.sh --seed 1 --block 0 --trials-per-condition 1 --conditions C0 --tag a12val
+#
+# --- 4. TASK 3(b) D-4: 3 ON / 3 OFF interleaved, then the decision (max(ON) <= max(OFF)) ---
+scripts/pin-qemu.sh --verify
+scripts/run-conditions.sh --seed 2 --block 0 --trials-per-condition 3 --conditions C0:on,C0:off --tag a12d4
+scripts/summarize.py --warn-us 3000 --d4 C0:on C0:off results/raw/a12d4-b0-s2-*     # 3000 = the harness warn threshold (lka warn 3000 us); D-6 comes later
+#
+# --- 5. Pilot block 1 (seed 20261206 fixed before any data; order in results/qnx/a13-pilot-block1.md) ---
+scripts/pin-qemu.sh --verify
+scripts/run-conditions.sh --seed 20261206 --block 1 --trials-per-condition 2 --conditions C0,C1,C2,C3,R0-cpu3
+#
+# --- 6. D-6 freeze (all VALID C0 cycles: step 3 + block 1), then write results/qnx/a13-warn-us.md and record its sha256 ---
+scripts/summarize.py --warn-us 3000 --out-json results/qnx/a13-c0-pool.json results/raw/a12val-b0-s1-* results/raw/a13-b1-s20261206-*
+#   warn_us = max(1.25 x pooled C0 p99.9, 1.1 x pooled C0 max), rounded up to the next 100 us; must be < 5000 us
+#
+# --- 7. rc3 ladder (2 trials each beside lka_steer on CPU 1), then 2 confirmation trials at the chosen busy_us ---
+scripts/run-conditions.sh --seed 7 --block 0 --trials-per-condition 2 --conditions RC3-2500,RC3-3000,RC3-3500,RC3-4000 --tag a13rc3
+#
+# --- 8. Pilot blocks 2 and 3 (same seed, other block numbers -> other orders) ---
+scripts/pin-qemu.sh --verify
+scripts/run-conditions.sh --seed 20261206 --block 2 --trials-per-condition 2 --conditions C0,C1,C2,C3,R0-cpu3
+scripts/pin-qemu.sh --verify
+scripts/run-conditions.sh --seed 20261206 --block 3 --trials-per-condition 2 --conditions C0,C1,C2,C3,R0-cpu3
+#
+# --- 9. Final pilot summary (W = the frozen warn_us from results/qnx/a13-warn-us.md) ---
+scripts/summarize.py --warn-us W --out-md results/qnx/a13-pilot.md --out-json results/qnx/a13-pilot.json results/raw/a13-b1-s20261206-* results/raw/a13-b2-s20261206-* results/raw/a13-b3-s20261206-*
