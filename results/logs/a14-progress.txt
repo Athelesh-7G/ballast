@@ -397,3 +397,316 @@ Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
 ?? vehicle/diag/cp_logic.c
 ?? vehicle/diag/cp_logic.h
 --- (b) git add -- results/qnx/a14-p0.md results/qnx/a14-p0.json scripts/p0-analyze.py tests/scripts/test_p0_analyze.py results/logs/a14p0-b1-s241206-20261206T155126.txt results/logs/a14p0-b1-s241206-20261206T125541.txt results/logs/a14p0-b1-s241206-20261206T155047.txt results/logs/a14p0-rerun-console.txt results/logs/a14p0-rerun2-console.txt results/logs/smokep0-b1-s1-20261206T125303.txt results/logs/a14-progress.txt
+--- (c) git diff --cached --stat
+ results/logs/a14-progress.txt                     |   306 +
+ results/logs/a14p0-b1-s241206-20261206T125541.txt |   103 +
+ results/logs/a14p0-b1-s241206-20261206T155047.txt |    14 +
+ results/logs/a14p0-b1-s241206-20261206T155126.txt |   194 +
+ results/logs/a14p0-rerun-console.txt              |    18 +
+ results/logs/a14p0-rerun2-console.txt             |   198 +
+ results/logs/smokep0-b1-s1-20261206T125303.txt    |    34 +
+ results/qnx/a14-p0.json                           | 22340 ++++++++++++++++++++
+ results/qnx/a14-p0.md                             |   159 +
+ scripts/p0-analyze.py                             |    53 +-
+ tests/scripts/test_p0_analyze.py                  |    28 +
+ 11 files changed, 23437 insertions(+), 10 deletions(-)
+--- (c) --name-only
+results/logs/a14-progress.txt
+results/logs/a14p0-b1-s241206-20261206T125541.txt
+results/logs/a14p0-b1-s241206-20261206T155047.txt
+results/logs/a14p0-b1-s241206-20261206T155126.txt
+results/logs/a14p0-rerun-console.txt
+results/logs/a14p0-rerun2-console.txt
+results/logs/smokep0-b1-s1-20261206T125303.txt
+results/qnx/a14-p0.json
+results/qnx/a14-p0.md
+scripts/p0-analyze.py
+tests/scripts/test_p0_analyze.py
+--- (d) personal-path check (staged files)
+no new personal paths in staged files
+--- (e) git commit -F -
+[main ae847a1] A14-2: P0 pilot results (PILOT, host turbo OFF)
+ 11 files changed, 23437 insertions(+), 10 deletions(-)
+ create mode 100644 results/logs/a14p0-b1-s241206-20261206T125541.txt
+ create mode 100644 results/logs/a14p0-b1-s241206-20261206T155047.txt
+ create mode 100644 results/logs/a14p0-b1-s241206-20261206T155126.txt
+ create mode 100644 results/logs/a14p0-rerun-console.txt
+ create mode 100644 results/logs/a14p0-rerun2-console.txt
+ create mode 100644 results/logs/smokep0-b1-s1-20261206T125303.txt
+ create mode 100644 results/qnx/a14-p0.json
+ create mode 100644 results/qnx/a14-p0.md
+--- (f)
+A14-2: P0 pilot results (PILOT, host turbo OFF)
+
+PROMPT 24 E2. 18 trials (6 per condition: P0-C0, P0-rc2-cpu1, P0-rc2-cpu2
+DIAGNOSTIC), seed 241206, one boot (47e1f555...), 0 INVALID, E-Q.
+results/qnx/a14-p0.{md,json}: per trial and pooled percentiles, threshold
+counts, skipped releases, histograms, wake-to-wake intervals, clustering
+near multiples of 1000 us, the F-21 line (informational), CPU 2 residents,
+p50 against trial order (OBSERVED; cause UNVERIFIED, Q-47).
+User decision 2026-12-06: the first block, interrupted after slot 9 by the
+session end and a host reboot (boot 3a756b66...), is kept as evidence and
+analysed separately as a supplementary dataset, never pooled.
+scripts/p0-analyze.py: --supplementary and the order trend (tests first).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+commit ae847a19f06ed8aa0303001a3afd9a927bd1a7ee
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    A14-2: P0 pilot results (PILOT, host turbo OFF)
+
+ results/logs/a14-progress.txt                     |   306 +
+ results/logs/a14p0-b1-s241206-20261206T125541.txt |   103 +
+ results/logs/a14p0-b1-s241206-20261206T155047.txt |    14 +
+ results/logs/a14p0-b1-s241206-20261206T155126.txt |   194 +
+ results/logs/a14p0-rerun-console.txt              |    18 +
+ results/logs/a14p0-rerun2-console.txt             |   198 +
+ results/logs/smokep0-b1-s1-20261206T125303.txt    |    34 +
+ results/qnx/a14-p0.json                           | 22340 ++++++++++++++++++++
+ results/qnx/a14-p0.md                             |   159 +
+ scripts/p0-analyze.py                             |    53 +-
+ tests/scripts/test_p0_analyze.py                  |    28 +
+ 11 files changed, 23437 insertions(+), 10 deletions(-)
+--- (g) git status --short
+ M Makefile
+ M docs/SPEC_QUESTIONS.md
+ M results/logs/a12-progress.txt
+ M results/logs/a14-progress.txt
+ M results/logs/b2-progress.txt
+ M results/logs/import-images-2026-12-06.txt
+ M results/logs/stepc-progress.txt
+ M scripts/run-conditions.sh
+ M scripts/verify-diag.sh
+?? config/a15-containment.json
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/a15-probe-smoke-20261206T154638.txt
+?? results/logs/a15-probe-smoke-20261206T154715.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc3-20261206-055509.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-052641-verify-81678.txt
+?? results/logs/pin-20261206-123638-apply-368775.txt
+?? results/logs/pin-20261206-123638-verify-368871.txt
+?? results/logs/pin-20261206-124114-verify-371226.txt
+?? results/logs/pin-20261206-125251-verify-376397.txt
+?? results/logs/pin-20261206-125303-verify-376623.txt
+?? results/logs/pin-20261206-125434-verify-379012.txt
+?? results/logs/pin-20261206-125440-verify-379836.txt
+?? results/logs/pin-20261206-125541-verify-380730.txt
+?? results/logs/pin-20261206-125708-verify-382503.txt
+?? results/logs/pin-20261206-125837-verify-384749.txt
+?? results/logs/pin-20261206-130007-verify-386939.txt
+?? results/logs/pin-20261206-130136-verify-390298.txt
+?? results/logs/pin-20261206-130306-verify-392518.txt
+?? results/logs/pin-20261206-130431-verify-394023.txt
+?? results/logs/pin-20261206-130557-verify-395543.txt
+?? results/logs/pin-20261206-130723-verify-397040.txt
+?? results/logs/pin-20261206-130853-verify-399227.txt
+?? results/logs/pin-20261206-154003-apply-7368.txt
+?? results/logs/pin-20261206-154003-verify-7473.txt
+?? results/logs/pin-20261206-154219-verify-8514.txt
+?? results/logs/pin-20261206-155000-verify-16698.txt
+?? results/logs/pin-20261206-155044-verify-17074.txt
+?? results/logs/pin-20261206-155047-verify-17228.txt
+?? results/logs/pin-20261206-155126-verify-18480.txt
+?? results/logs/pin-20261206-155253-verify-20431.txt
+?? results/logs/pin-20261206-155422-verify-22638.txt
+?? results/logs/pin-20261206-155551-verify-24813.txt
+?? results/logs/pin-20261206-155720-verify-27009.txt
+?? results/logs/pin-20261206-155849-verify-29146.txt
+?? results/logs/pin-20261206-160015-verify-30675.txt
+?? results/logs/pin-20261206-160140-verify-32216.txt
+?? results/logs/pin-20261206-160306-verify-33741.txt
+?? results/logs/pin-20261206-160436-verify-35922.txt
+?? results/logs/pin-20261206-160601-verify-37428.txt
+?? results/logs/pin-20261206-160731-verify-39603.txt
+?? results/logs/pin-20261206-160900-verify-41750.txt
+?? results/logs/pin-20261206-161030-verify-43912.txt
+?? results/logs/pin-20261206-161159-verify-46058.txt
+?? results/logs/pin-20261206-161329-verify-48211.txt
+?? results/logs/pin-20261206-161454-verify-49728.txt
+?? results/logs/pin-20261206-161623-verify-51882.txt
+?? results/logs/pin-20261206-161753-verify-54047.txt
+?? results/logs/pin-20261206-161758-verify-54872.txt
+?? results/qnx/a14-platform-facts-audit.md
+?? scripts/a15-probe-smoke.sh
+?? scripts/contain-analyze.py
+?? scripts/run-a15.sh
+?? tests/scripts/test_contain_analyze.py
+?? tests/vehicle/test_cp.c
+?? vehicle/diag/contain_probe.c
+?? vehicle/diag/cp_logic.c
+?? vehicle/diag/cp_logic.h
+=== E3 runner smoke 2026-12-06 (boot B, host turbo OFF; tag smokek, not result data)
+- smoke 1 K-kill-planned (results/logs/smokek-b1-s1-20261206T161938.txt): probe OK gone_us 1468, but INVALID: my runner called contain-analyze --classify before trial.json existed (Errno 2). Fix, tests first: --classify DIR --run-id RUN (red 1 failed -> 32/0); runner passes --run-id. The same data re-classified: R-eff=EFFECTIVE before=1 after=0, windows complete; lifecycle summary id same, RUNNING->EXITED, exit 9 signaled 1, no restart
+- smoke 2 K-kill-planned (smokek-b1-s1-20261206T162104): valid; R-op OK op_us 1084; R-eff EFFECTIVE before=13 after=0
+- smoke 3 K-schedset-planned (smokek-b1-s1-20261206T162206): probe OK op_us 34, R-eff EFFECTIVE before=6 after=0, but the scripted cleanup `qcmctl container stop -T 5` -> "Request failed '[Call timed out]'", state Running, pid not gone, remove refused ('[Invalid state of function or object]'); container Exited only after the keep-hot spinners (FIFO 1, CPU 1) stopped. OBSERVED (one occurrence); cause SUPPORTED INFERENCE: the contained threads (priority 1, CPU 1) did not run while the FIFO 1 spinner held CPU 1. Leftover container ballast-a13-ta-ed-on-162213 and pod ballast-a13-pod-ed-on-162213 removed by name (exit 0 each; lists empty after)
+- runner fix: K trials stop keep-hot before the scripted candidate stop (after both measurement windows); smoke 4 K-schedset-planned (smokek-b1-s1-20261206T162356): valid, R-op OK op_us 97, R-eff EFFECTIVE before=4 after=0, stop exit 0, Exited, pid gone
+=== COMMIT PROCEDURE 2026-12-06T16:25:13+05:30: A15-1: containment probe program, runner, tests (smoke)
+--- (a) git status --short
+ M Makefile
+ M docs/SPEC_QUESTIONS.md
+ M results/logs/a12-progress.txt
+ M results/logs/a14-progress.txt
+ M results/logs/b2-progress.txt
+ M results/logs/import-images-2026-12-06.txt
+ M results/logs/stepc-progress.txt
+ M scripts/run-conditions.sh
+ M scripts/verify-diag.sh
+?? config/a15-containment.json
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/a15-probe-smoke-20261206T154638.txt
+?? results/logs/a15-probe-smoke-20261206T154715.txt
+?? results/logs/a15-smoke-console-1.txt
+?? results/logs/a15-smoke-console-2.txt
+?? results/logs/a15-smoke-console-3.txt
+?? results/logs/a15-smoke-console-4.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc3-20261206-055509.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-052641-verify-81678.txt
+?? results/logs/pin-20261206-123638-apply-368775.txt
+?? results/logs/pin-20261206-123638-verify-368871.txt
+?? results/logs/pin-20261206-124114-verify-371226.txt
+?? results/logs/pin-20261206-125251-verify-376397.txt
+?? results/logs/pin-20261206-125303-verify-376623.txt
+?? results/logs/pin-20261206-125434-verify-379012.txt
+?? results/logs/pin-20261206-125440-verify-379836.txt
+?? results/logs/pin-20261206-125541-verify-380730.txt
+?? results/logs/pin-20261206-125708-verify-382503.txt
+?? results/logs/pin-20261206-125837-verify-384749.txt
+?? results/logs/pin-20261206-130007-verify-386939.txt
+?? results/logs/pin-20261206-130136-verify-390298.txt
+?? results/logs/pin-20261206-130306-verify-392518.txt
+?? results/logs/pin-20261206-130431-verify-394023.txt
+?? results/logs/pin-20261206-130557-verify-395543.txt
+?? results/logs/pin-20261206-130723-verify-397040.txt
+?? results/logs/pin-20261206-130853-verify-399227.txt
+?? results/logs/pin-20261206-154003-apply-7368.txt
+?? results/logs/pin-20261206-154003-verify-7473.txt
+?? results/logs/pin-20261206-154219-verify-8514.txt
+?? results/logs/pin-20261206-155000-verify-16698.txt
+?? results/logs/pin-20261206-155044-verify-17074.txt
+?? results/logs/pin-20261206-155047-verify-17228.txt
+?? results/logs/pin-20261206-155126-verify-18480.txt
+?? results/logs/pin-20261206-155253-verify-20431.txt
+?? results/logs/pin-20261206-155422-verify-22638.txt
+?? results/logs/pin-20261206-155551-verify-24813.txt
+?? results/logs/pin-20261206-155720-verify-27009.txt
+?? results/logs/pin-20261206-155849-verify-29146.txt
+?? results/logs/pin-20261206-160015-verify-30675.txt
+?? results/logs/pin-20261206-160140-verify-32216.txt
+?? results/logs/pin-20261206-160306-verify-33741.txt
+?? results/logs/pin-20261206-160436-verify-35922.txt
+?? results/logs/pin-20261206-160601-verify-37428.txt
+?? results/logs/pin-20261206-160731-verify-39603.txt
+?? results/logs/pin-20261206-160900-verify-41750.txt
+?? results/logs/pin-20261206-161030-verify-43912.txt
+?? results/logs/pin-20261206-161159-verify-46058.txt
+?? results/logs/pin-20261206-161329-verify-48211.txt
+?? results/logs/pin-20261206-161454-verify-49728.txt
+?? results/logs/pin-20261206-161623-verify-51882.txt
+?? results/logs/pin-20261206-161753-verify-54047.txt
+?? results/logs/pin-20261206-161758-verify-54872.txt
+?? results/logs/pin-20261206-161938-verify-55920.txt
+?? results/logs/pin-20261206-162029-verify-58134.txt
+?? results/logs/pin-20261206-162104-verify-59168.txt
+?? results/logs/pin-20261206-162156-verify-61368.txt
+?? results/logs/pin-20261206-162201-verify-62074.txt
+?? results/logs/pin-20261206-162206-verify-62325.txt
+?? results/logs/pin-20261206-162308-verify-64670.txt
+?? results/logs/pin-20261206-162356-verify-65871.txt
+?? results/logs/pin-20261206-162447-verify-68094.txt
+?? results/logs/pin-20261206-162452-verify-68782.txt
+?? results/logs/smokek-b1-s1-20261206T161938.txt
+?? results/logs/smokek-b1-s1-20261206T162104.txt
+?? results/logs/smokek-b1-s1-20261206T162206.txt
+?? results/logs/smokek-b1-s1-20261206T162356.txt
+?? results/qnx/a14-platform-facts-audit.md
+?? scripts/a15-probe-smoke.sh
+?? scripts/contain-analyze.py
+?? scripts/run-a15.sh
+?? tests/scripts/test_contain_analyze.py
+?? tests/vehicle/test_cp.c
+?? vehicle/diag/contain_probe.c
+?? vehicle/diag/cp_logic.c
+?? vehicle/diag/cp_logic.h
+--- (b) git add -- vehicle/diag/cp_logic.h vehicle/diag/cp_logic.c vehicle/diag/contain_probe.c tests/vehicle/test_cp.c Makefile scripts/contain-analyze.py tests/scripts/test_contain_analyze.py config/a15-containment.json scripts/run-conditions.sh scripts/run-a15.sh scripts/a15-probe-smoke.sh scripts/verify-diag.sh results/logs/a15-probe-smoke-20261206T154638.txt results/logs/a15-probe-smoke-20261206T154715.txt results/logs/smokek-b1-s1-20261206T161938.txt results/logs/smokek-b1-s1-20261206T162104.txt results/logs/smokek-b1-s1-20261206T162206.txt results/logs/smokek-b1-s1-20261206T162356.txt results/logs/a15-smoke-console-1.txt results/logs/a15-smoke-console-2.txt results/logs/a15-smoke-console-3.txt results/logs/a15-smoke-console-4.txt results/logs/a14-progress.txt

@@ -1,0 +1,36 @@
+# order (seed 1, block 1, random.Random("1:1").shuffle): K-kill-planned
+host turbo check: {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true} (exit 0)
+# run-conditions smokek-b1-s1-20261206T161938 2026-12-06T16:19:38+05:30: seed 1 block 1 trials/condition 1 conditions K-kill-planned telemetry default on
+# order: K-kill-planned
+host turbo check before the block: {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true}
+pin verify before the block: TIMING-READY (results/logs/pin-20261206-161938-verify-55920.txt); power profile: performance
+contain_probe copied and verified (sha256 d7afa74e7a41c960971c67edd057afa933b073c1203d2b0fcda92df45ce5f0ac); harness 24 s, op at >= 5 s, wait for a late verdict <= 9 s, probe CPU 2 FIFO 70
+target copies verified (sha256); spinhot 9a5fc9e99358edb6414bc9a78cbecb7b717cb026362dec47ab3800c4dad2fc29
+check: processes:
+  none
+check: objects:
+  none
+check: spinhot:
+  none
+candidate images verified on the target: telematics-agent-150rc2 
+environment: { "qemu_version": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)", "qemu_cmdline": "qemu-system-x86_64 -smp 4 --enable-kvm --cpu host -m 4G -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 -netdev bridge,br=br0,id=net0 -device virtio-net-pci,netdev=net0,mac=52:54:00:0b:c8:d5 -pidfile output/qemu.pid -nographic -kernel output/ifs.bin -serial mon:stdio -object rng-random,filename=/dev/
+thermal gate: T_gate 70 C, poll 10 s, bound 600 s (evidence: config/a13.json thermal_gate._evidence); in-trial package sampler every 5 s
+
+== trial 01/1 attempt 1 K-kill-planned (telemetry on) run smokekb1t01-K-kill-planned-on-161944 2026-12-06T16:19:44+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 49.0, "temp_pass_c": 49.0, "lowest_c": 49.0, "samples": 1}
+candidate ballast-a13-ta-ed-on-161944 variant 150rc2 mask 0x2 pid 54054938 ip 172.17.0.22: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+K: late verdict seen: cycle 144 e2e_us -1 ts_monotonic_us 2403255566; host +5.04 s after the harness launch
+K: contain_probe exit 0: op_result=OK t_start_us=2406281102 t_done_us=2406282570 op_us=1468 zombie_us=-1 gone_us=1468 
+in-trial package temperature: peak_c=53.0 samples=7
+candidate state at the end of the measurement: Exited
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 38893, "violations_total": 0}
+TRIAL FAILURE: K: classify failed (contain-analyze: [Errno 2] No such file or directory: 'results/raw/smokek-b1-s1-20261206T161938/t01-K-kill-planned-on/trial.json')
+K: contain-analyze: [Errno 2] No such file or directory: 'results/raw/smokek-b1-s1-20261206T161938/t01-K-kill-planned-on/trial.json'
+TRIAL FAILURE: K: a BEFORE/AFTER window is not inside the measured cycles
+STOP: trial 01 K-kill-planned attempt 1 INVALID: K: classify failed (contain-analyze: [Errno 2] No such file or directory: 'results/raw/smokek-b1-s1-20261206T161938/t01-K-kill-planned-on/trial.json') (raw results/raw/smokek-b1-s1-20261206T161938/t01-K-kill-planned-on); policy: stop --no-repeat: an INVALID trial stops the block (policy would have said: repeat slot 1 invalid once; repeated once (1 INVALID in the block so far))
+-- a7 cleanup: containers=() pods=() staged=2
+-- a7 leftovers (prefix ballast-a13-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+# exit 1
+rc=1

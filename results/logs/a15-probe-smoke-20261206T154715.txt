@@ -1,0 +1,117 @@
+# a15-probe-smoke 2026-12-06T15:47:15+05:30 (functional; not a timing run)
+boot_id 47e1f5554d61f75bd71df99e9800eed5
+
+== case 1: op schedset abilities planned
+   config ballast-a15s-pod-1: {"config":{"metadata":{"name":"ballast-a15s-pod-1"},"qnx":{"network_namespace":0},"hostname":"ballast-a15s-pod-1"}}
+   pod create ballast-a15s-pod-1 exit=0 -> bf0fab34982eaf55e6c4b55ab2aa38a2e6286480f14b08bae0a072b58676c68a
+   config ballast-a15s-ta-1: {"pod_sandbox_id":"bf0fab34982eaf55e6c4b55ab2aa38a2e6286480f14b08bae0a072b58676c68a","config":{"metadata":{"name":"ballast-a15s-ta-1"},"image":{"image":"local/telematics-agent-150rc2:1.5.0-rc2"},"command":["/telematics_agent"],"args":["--port","18080","--worker","on","--worker-prio","60","--worker-period-us","10050","--worker-busy-us","6000","--selftest-prio-70"],"envs":[{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"resources":{"cpu_affinity":"0x2"},"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a15s-ta-1 exit=0 -> 7e491901cff928d4cda422da1f58bcb5983cb621f5920bf56dd4bd21e1770cd0
+ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+state before: Running pid 4579354
+  contain_probe run=a15s1 boot_id=47e1f5554d61f75bd71df99e9800eed5 euid=0 op=schedset abilities=planned pid=4579354
+  placement=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK
+  abilities_call=procmgr_ability(0, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_PRIORITY, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SCHEDULE, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SIGNAL, EOL) rc=0(EOK)
+  target open_rc=0(EOK) info_rc=0(EOK) uid=10 euid=10 num_threads=2 flags=0x49010a00
+  before tid=1 policy=RR prio=10
+  before tid=2 policy=FIFO prio=60
+  before threads=2 end_rc=3(No such process)
+  thread tid=1 before_policy=RR before_prio=10 set_rc=0(EOK) after_policy=RR after_prio=1
+  thread tid=2 before_policy=FIFO before_prio=60 set_rc=0(EOK) after_policy=FIFO after_prio=1
+  schedset open_rc=0(EOK) threads=2 enum_end_rc=3(No such process) to_prio=1
+  op_result=OK
+  t_start_us=448953864 t_done_us=448953883 op_us=19
+state after: Running; pid check: alive
+       pid tid name               prio STATE         
+   4579354   1 telematics_agent     1r REPLY         
+   4579354   2 telematics_agent     1f NANOSLEEP     
+   stop ballast-a15s-ta-1 skipped (state Exited)
+   container remove ballast-a15s-ta-1 exit=0
+   pod remove ballast-a15s-pod-1 exit=0
+
+== case 2: op schedset abilities noschedule
+   config ballast-a15s-pod-2: {"config":{"metadata":{"name":"ballast-a15s-pod-2"},"qnx":{"network_namespace":0},"hostname":"ballast-a15s-pod-2"}}
+   pod create ballast-a15s-pod-2 exit=0 -> b2d4e3560bcd5af401a5e9602327ead6a5e058045adfc25b9ab486cb8ed4661a
+   config ballast-a15s-ta-2: {"pod_sandbox_id":"b2d4e3560bcd5af401a5e9602327ead6a5e058045adfc25b9ab486cb8ed4661a","config":{"metadata":{"name":"ballast-a15s-ta-2"},"image":{"image":"local/telematics-agent-150rc2:1.5.0-rc2"},"command":["/telematics_agent"],"args":["--port","18080","--worker","on","--worker-prio","60","--worker-period-us","10050","--worker-busy-us","6000","--selftest-prio-70"],"envs":[{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"resources":{"cpu_affinity":"0x2"},"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a15s-ta-2 exit=0 -> 66e8a783bbdddbcfd844bca95fd04300fc6cdfde9600ee071dede3f9bc1d9edc
+ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+state before: Running pid 5312538
+  contain_probe run=a15s2 boot_id=47e1f5554d61f75bd71df99e9800eed5 euid=0 op=schedset abilities=noschedule pid=5312538
+  placement=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK
+  abilities_call=procmgr_ability(0, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_PRIORITY, ADN_ROOT|ADN_NONROOT|AOP_DENY|AOP_LOCK|AID_SCHEDULE, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SIGNAL, EOL) rc=0(EOK)
+  target open_rc=0(EOK) info_rc=0(EOK) uid=10 euid=10 num_threads=2 flags=0x49010a00
+  before tid=1 policy=RR prio=10
+  before tid=2 policy=FIFO prio=60
+  before threads=2 end_rc=3(No such process)
+  thread tid=1 before_policy=RR before_prio=10 set_rc=1(Operation not permitted) after_policy=ERR after_prio=-1 readback_err=Operation not permitted
+  thread tid=2 before_policy=FIFO before_prio=60 set_rc=1(Operation not permitted) after_policy=ERR after_prio=-1 readback_err=Operation not permitted
+  schedset open_rc=0(EOK) threads=2 enum_end_rc=3(No such process) to_prio=1
+  op_result=FAIL op_error=Operation not permitted step=SchedSet tid=1
+  t_start_us=455594709 t_done_us=455594724 op_us=15
+state after: Running; pid check: alive
+       pid tid name               prio STATE         
+   5312538   1 telematics_agent    10r REPLY         
+   5312538   2 telematics_agent    60f RUNNING       
+   stop ballast-a15s-ta-2 skipped (state Exited)
+   container remove ballast-a15s-ta-2 exit=0
+   pod remove ballast-a15s-pod-2 exit=0
+
+== case 3: op kill abilities nosignal
+   config ballast-a15s-pod-3: {"config":{"metadata":{"name":"ballast-a15s-pod-3"},"qnx":{"network_namespace":0},"hostname":"ballast-a15s-pod-3"}}
+   pod create ballast-a15s-pod-3 exit=0 -> 626a9110a86076580d5d55ccbc81bc8665939a149828cfb54519805c0221d26b
+   config ballast-a15s-ta-3: {"pod_sandbox_id":"626a9110a86076580d5d55ccbc81bc8665939a149828cfb54519805c0221d26b","config":{"metadata":{"name":"ballast-a15s-ta-3"},"image":{"image":"local/telematics-agent-150rc2:1.5.0-rc2"},"command":["/telematics_agent"],"args":["--port","18080","--worker","on","--worker-prio","60","--worker-period-us","10050","--worker-busy-us","6000","--selftest-prio-70"],"envs":[{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"resources":{"cpu_affinity":"0x2"},"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a15s-ta-3 exit=0 -> a09938902fcdb59e68f052d72cde2dab643e0e86241014ed9a9eba8f2ded3615
+ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+state before: Running pid 6045722
+  contain_probe run=a15s3 boot_id=47e1f5554d61f75bd71df99e9800eed5 euid=0 op=kill abilities=nosignal pid=6045722
+  placement=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK
+  abilities_call=procmgr_ability(0, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_PRIORITY, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SCHEDULE, ADN_ROOT|ADN_NONROOT|AOP_DENY|AOP_LOCK|AID_SIGNAL, EOL) rc=0(EOK)
+  target open_rc=0(EOK) info_rc=0(EOK) uid=10 euid=10 num_threads=2 flags=0x49010a00
+  before tid=1 policy=RR prio=10
+  before tid=2 policy=FIFO prio=60
+  before threads=2 end_rc=3(No such process)
+  kill sig=9(SIGKILL) rc=1(Operation not permitted)
+  kill_track t_zombie_us=-1 t_gone_us=-1 polls=0 timeout=0 timeout_ms=5000 poll_interval=1ms(nanosleep)
+  op_result=FAIL op_error=Operation not permitted step=kill
+  t_start_us=462367092 t_done_us=-1 op_us=-1 zombie_us=-1 gone_us=-1
+state after: Running; pid check: alive
+       pid tid name               prio STATE         
+   6045722   1 telematics_agent    10r REPLY         
+   6045722   2 telematics_agent    60f RUNNING       
+   stop ballast-a15s-ta-3 skipped (state Exited)
+   container remove ballast-a15s-ta-3 exit=0
+   pod remove ballast-a15s-pod-3 exit=0
+
+== case 4: op kill abilities planned
+   config ballast-a15s-pod-4: {"config":{"metadata":{"name":"ballast-a15s-pod-4"},"qnx":{"network_namespace":0},"hostname":"ballast-a15s-pod-4"}}
+   pod create ballast-a15s-pod-4 exit=0 -> 06b06832e80e3f7edef7f674d43b845186495ec715135e19736e5d4d015f88e8
+   config ballast-a15s-ta-4: {"pod_sandbox_id":"06b06832e80e3f7edef7f674d43b845186495ec715135e19736e5d4d015f88e8","config":{"metadata":{"name":"ballast-a15s-ta-4"},"image":{"image":"local/telematics-agent-150rc2:1.5.0-rc2"},"command":["/telematics_agent"],"args":["--port","18080","--worker","on","--worker-prio","60","--worker-period-us","10050","--worker-busy-us","6000","--selftest-prio-70"],"envs":[{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"resources":{"cpu_affinity":"0x2"},"security_context":{"run_as_user":10,"run_as_group":10}}}}
+   container create ballast-a15s-ta-4 exit=0 -> e351d86fffeaa72fea1bb61906bcec36bd0329a5751c8792fd305b811fe1d3d1
+ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+state before: Running pid 6778906
+  contain_probe run=a15s4 boot_id=47e1f5554d61f75bd71df99e9800eed5 euid=0 op=kill abilities=planned pid=6778906
+  placement=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK
+  abilities_call=procmgr_ability(0, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_PRIORITY, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SCHEDULE, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SIGNAL, EOL) rc=0(EOK)
+  target open_rc=0(EOK) info_rc=0(EOK) uid=10 euid=10 num_threads=2 flags=0x49010a00
+  before tid=1 policy=RR prio=10
+  before tid=2 policy=FIFO prio=60
+  before threads=2 end_rc=3(No such process)
+  kill sig=9(SIGKILL) rc=0(EOK)
+  kill_track t_zombie_us=-1 t_gone_us=469154983 polls=2 timeout=0 timeout_ms=5000 poll_interval=1ms(nanosleep)
+  op_result=OK
+  t_start_us=469153782 t_done_us=469154983 op_us=1201 zombie_us=-1 gone_us=1201
+state after: Exited; pid check: gone
+       pid tid name               prio STATE         
+   stop ballast-a15s-ta-4 skipped (state Exited)
+   container remove ballast-a15s-ta-4 exit=0
+   pod remove ballast-a15s-pod-4 exit=0
+-- a7 cleanup: containers=() pods=() staged=8
+-- a7 leftovers (prefix ballast-a15s-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+
+a15-probe-smoke: all steps passed (operation results above are results, not pass/fail)
+-- a7 cleanup: containers=() pods=() staged=0
+-- a7 leftovers (prefix ballast-a15s-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+# exit 0

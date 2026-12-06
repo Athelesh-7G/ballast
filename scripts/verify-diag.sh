@@ -32,5 +32,6 @@ echo "== tests/scripts/test_a9_parse.py"; python3 tests/scripts/test_a9_parse.py
 echo "== tests/scripts/test_e2e_stats.py"; python3 tests/scripts/test_e2e_stats.py | tail -1
 echo "== tests/scripts/test_p0_analyze.py (A14 P0 analysis)"; python3 tests/scripts/test_p0_analyze.py | tail -1
 echo "== tests/scripts/test_pidin_residents.py (A14 CPU 2 residents)"; python3 tests/scripts/test_pidin_residents.py | tail -1
+echo "== tests/scripts/test_contain_analyze.py (A15 containment analysis)"; python3 tests/scripts/test_contain_analyze.py | tail -1
 echo "== make verify-host"; make -s verify-host
 echo "verify-diag: all A8b, A8c, A8d, A8e, A8f, A9 and A8 host tests passed"

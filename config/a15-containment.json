@@ -1,0 +1,22 @@
+{
+  "_note": "PROMPT 24 E3: containment probe (plan 4A.7, 5.2, 7.2) run by scripts/run-a15.sh through scripts/run-conditions.sh (conditions K-<op>-<abilities>). The probe is vehicle/diag/contain_probe.c (build/a14/contain_probe), root, CPU 2, FIFO 70. REPORT ONLY.",
+  "_assumptions": ["harness_duration_s", "min_before_s", "max_wait_s", "lifecycle_after_s", "gone_timeout_ms", "window_s (2 s suggested by the prompt)"],
+  "harness_duration_s": 24,
+  "_min_before_s": "earliest operation start after the harness launch: 2 s warm-up (200 cycles) + the 2 s BEFORE window + 1 s start-up margin",
+  "min_before_s": 5,
+  "_max_wait_s": "after the harness launch, the runner waits at most until this for the first live late gateway verdict (telemetry, e2e_us > 5000) before the operation; the operation then runs anyway and a BEFORE count of 0 makes the slot UNINFORMATIVE",
+  "max_wait_s": 9,
+  "window_s": 2,
+  "late_us": 5000,
+  "_lifecycle_after_s": "the runner's 'after' lifecycle snapshot (qcmctl status, pid check) is taken this long after the probe returns, i.e. outside the AFTER window",
+  "lifecycle_after_s": 2.5,
+  "cpu": 2,
+  "prio": 70,
+  "to_prio": 1,
+  "gone_timeout_ms": 5000,
+  "candidate": "150rc2 0x2",
+  "reps_planned": 30,
+  "reps_matrix": 3,
+  "matrix_abilities": ["nopriority", "noschedule", "nosignal"],
+  "_matrix": "the ability matrix row 'planned' is the 30-repetition planned series of each operation; the other rows are 3 repetitions per operation"
+}
