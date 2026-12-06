@@ -103,13 +103,36 @@ with tempfile.TemporaryDirectory() as d:
     check("cli_supplementary_ok", cp.returncode == 0)
     js = json.load(open(sj)) if os.path.exists(sj) else {}
     main_c0 = next((x for x in js.get("conditions", []) if x["condition"] == "P0-C0"), {})
-    sup_j = js.get("supplementary") or {}
+    sup_j = (js.get("supplementary") or [{}])[0]
     sup_c0 = next((x for x in sup_j.get("conditions", []) if x["condition"] == "P0-C0"), {})
     check("supplementary_not_pooled", main_c0.get("pooled", {}).get("max") == 10 and sup_c0.get("pooled", {}).get("max") == 9000)
     check("supplementary_label_and_boot", sup_j.get("label") == "boot A, partial" and sup_j.get("boot_ids") == ["bootA"] and js.get("boot_ids") == ["abc"])
     check("supplementary_incomplete_listed", [x["dir"] for x in sup_j.get("incomplete", [])] == ["t02-P0-C0-on"])
     md = open(sm).read() if os.path.exists(sm) else ""
     check("supplementary_md_section", "Supplementary dataset: boot A, partial" in md and md.index("Supplementary") > md.index("F-21"))
+    # two supplementary datasets (user decision 2026-12-06, after the power audit): each analysed SEPARATELY, in the given
+    # order, never pooled with the main result or with each other; --label names the main result
+    sup2 = os.path.join(d, "a14p0-b1-s7-MID"); td = os.path.join(sup2, "t01-P0-C0-on"); os.makedirs(td)
+    json.dump({"trial_id": "mid/t01", "run_id": "m1", "condition": "P0-C0", "valid": True, "environment": {"guest_boot_id": "bootB"}},
+              open(os.path.join(td, "trial.json"), "w"))
+    open(os.path.join(td, "ballast_p0_m1.csv"), "w").write(csv_text([3, 4444]))
+    tj, tm = os.path.join(d, "t.json"), os.path.join(d, "t.md")
+    cp = subprocess.run([sys.executable, SCRIPT, "--out-json", tj, "--out-md", tm, "--label", "MAIN on AC",
+                         "--supplementary", "power source UNVERIFIED", sup2, "--", "--supplementary", "boot A, partial", sup, "--", blk],
+                        capture_output=True, text=True)
+    check("cli_two_supplementary_ok", cp.returncode == 0)
+    jt = json.load(open(tj)) if os.path.exists(tj) else {}
+    sl = jt.get("supplementary") or []
+    mx = lambda a: next((x for x in a.get("conditions", []) if x["condition"] == "P0-C0"), {}).get("pooled", {}).get("max")
+    check("two_supplementary_separate_in_order", [x.get("label") for x in sl] == ["power source UNVERIFIED", "boot A, partial"]
+          and mx(jt) == 10 and [mx(x) for x in sl] == [4444, 9000] and [x.get("boot_ids") for x in sl] == [["bootB"], ["bootA"]])
+    check("main_label", jt.get("label") == "MAIN on AC")
+    mt = open(tm).read() if os.path.exists(tm) else ""
+    check("two_supplementary_md_sections", "### P0 reaction probe: MAIN on AC" in mt
+          and mt.index("Supplementary dataset: power source UNVERIFIED") < mt.index("Supplementary dataset: boot A, partial"))
+    cp = subprocess.run([sys.executable, SCRIPT, "--out-json", os.path.join(d, "y.json"), "--out-md", os.path.join(d, "y.md"),
+                         "--supplementary", "only a label", "--", blk], capture_output=True, text=True)
+    check("supplementary_without_block_exit2", cp.returncode == 2 and not os.path.exists(os.path.join(d, "y.json")))
     cp = subprocess.run([sys.executable, SCRIPT, "--out-json", os.path.join(d, "x.json"), "--out-md", os.path.join(d, "x.md"),
                          os.path.join(d, "missing")], capture_output=True, text=True)
     check("cli_bad_input_exit2", cp.returncode == 2)

@@ -3,7 +3,9 @@
 pass/fail threshold is applied.
 
   p0-analyze.py --out-json FILE --out-md FILE RAWBLOCK [RAWBLOCK ...]
-      [--supplementary LABEL BLOCK... --]: a second dataset analysed separately, never pooled (user decision 2026-12-06)
+      [--label TEXT]: the main result's label (default "PILOT, host turbo OFF, single boot")
+      [--supplementary LABEL BLOCK... --] (repeatable): a further dataset analysed separately, in the given order, never
+      pooled with the main result or with another dataset (user decisions 2026-12-06); JSON key "supplementary" = list
       RAWBLOCK = results/raw/<block-run-id> written by scripts/run-p0.sh (scripts/run-conditions.sh --p0): one directory
       per trial attempt with trial.json and ballast_p0_<run_id>.csv (vehicle/diag/p0stub.c). Only VALID trials are
       analysed; INVALID attempts are listed. Refuses to overwrite an output (exit 3); bad input exit 2.
@@ -208,29 +210,45 @@ def render(a, title=None):
     L += [f"- {x['trial_id']} ({x['dir']}): {x['reason']}" for x in a["invalid"]] or ["- none"]
     L += ["", "#### Incomplete attempts (no trial.json)", ""]
     L += [f"- {x['block']}/{x['dir']}: {x['reason']}" for x in a["incomplete"]] or ["- none"]
-    if a.get("supplementary"):
-        sp = a["supplementary"]
-        L += ["", "---", ""] + render(sp, f"### Supplementary dataset: {sp['label']} (analysed separately; NOT pooled with the result above)").splitlines()
+    for sp in a.get("supplementary") or []:
+        L += ["", "---", ""] + render(sp, f"### Supplementary dataset: {sp['label']} (analysed separately; NOT pooled with any other dataset)").splitlines()
     return "\n".join(L) + "\n"
 
 
+def split_supplementary(argv):
+    """pull every "--supplementary LABEL BLOCK... --" group out of argv (argparse would treat a second
+    --supplementary after a "--" as a positional); the closing "--" is required unless the group ends argv"""
+    rest, groups, i = [], [], 0
+    while i < len(argv):
+        if argv[i] == "--supplementary":
+            j = i + 1
+            while j < len(argv) and argv[j] != "--":
+                j += 1
+            groups.append(argv[i + 1:j]); i = j + 1
+        else:
+            rest.append(argv[i]); i += 1
+    return rest, groups
+
+
 def main(argv):
+    argv, sups = split_supplementary(list(argv))
     ap = argparse.ArgumentParser()
     ap.add_argument("--out-json", required=True); ap.add_argument("--out-md", required=True)
-    ap.add_argument("--supplementary", nargs="+", metavar="LABEL_THEN_BLOCKS",
-                    help="LABEL BLOCK...: a dataset analysed SEPARATELY (never pooled) and rendered after the main result; end with --")
+    ap.add_argument("--label", default="PILOT, host turbo OFF, single boot")
     ap.add_argument("blocks", nargs="+")
     a = ap.parse_args(argv)
+    a.supplementary = sups
     for o in (a.out_json, a.out_md):
         if os.path.exists(o):
             print(f"p0-analyze: {o} exists (not overwritten)", file=sys.stderr)
             return 3
     try:
-        res = analyse(a.blocks)
-        if a.supplementary:
-            if len(a.supplementary) < 2:
+        res = analyse(a.blocks, label=a.label)
+        for sp in a.supplementary or []:
+            if len(sp) < 2:
                 raise ValueError("--supplementary needs LABEL and at least one BLOCK")
-            res["supplementary"] = analyse(a.supplementary[1:], label=a.supplementary[0])
+        if a.supplementary:
+            res["supplementary"] = [analyse(sp[1:], label=sp[0]) for sp in a.supplementary]
     except (OSError, ValueError, KeyError, TypeError) as e:
         print(f"p0-analyze: {e}", file=sys.stderr)
         return 2

@@ -1,0 +1,22 @@
+# read-only journal audit 2026-12-06T16:38:35+05:30 (no sudo); host: power-source evidence for PROMPT 24 user decision 2026-12-06
+$ journalctl --list-boots --no-pager | tail -4
+ -3 5fd5690746a74716bd883b829ede835d Sat 2026-12-05 17:23:47 IST Sat 2026-12-05 19:12:00 IST
+ -2 ee26c40ca5c640b594d66a41526479e6 Sat 2026-12-05 22:20:41 IST Sun 2026-12-06 00:46:46 IST
+ -1 56a46fc1535b43cab26708935a277a74 Sun 2026-12-06 04:07:55 IST Sun 2026-12-06 13:09:10 IST
+  0 b13dd4c68a374d23b6998714d523eedb Sun 2026-12-06 15:31:36 IST Sun 2026-12-06 16:38:33 IST
+$ journalctl -b -3 --no-pager -o short-iso | grep -iE 'AC Adapter|on-line|off-line|LOW Battery|on battery|discharg|power source|line power'
+2026-12-05T17:23:47+05:30 kernel: ACPI: AC: AC Adapter [ADP1] (on-line)
+$ journalctl --user -b -3 --no-pager -o short-iso | grep -iE 'battery|on-line|off-line|power source|line power'
+$ journalctl -b -2 --no-pager -o short-iso | grep -iE 'AC Adapter|on-line|off-line|LOW Battery|on battery|discharg|power source|line power'
+2026-12-05T22:20:41+05:30 kernel: ACPI: AC: AC Adapter [ADP1] (off-line)
+2026-12-05T23:46:10+05:30 tracker-miner-f[3313]: Running on LOW Battery, pausing
+$ journalctl --user -b -2 --no-pager -o short-iso | grep -iE 'battery|on-line|off-line|power source|line power'
+2026-12-05T23:46:10+05:30 tracker-miner-f[3313]: Running on LOW Battery, pausing
+$ journalctl -b -1 --no-pager -o short-iso | grep -iE 'AC Adapter|on-line|off-line|LOW Battery|on battery|discharg|power source|line power'
+2026-12-06T04:07:55+05:30 kernel: ACPI: AC: AC Adapter [ADP1] (on-line)
+$ journalctl --user -b -1 --no-pager -o short-iso | grep -iE 'battery|on-line|off-line|power source|line power'
+$ journalctl -b 0 --no-pager -o short-iso | grep -iE 'AC Adapter|on-line|off-line|LOW Battery|on battery|discharg|power source|line power'
+2026-12-06T15:31:36+05:30 kernel: ACPI: AC: AC Adapter [ADP1] (off-line)
+2026-12-06T16:29:00+05:30 tracker-miner-f[3310]: Running on LOW Battery, pausing
+$ journalctl --user -b 0 --no-pager -o short-iso | grep -iE 'battery|on-line|off-line|power source|line power'
+2026-12-06T16:29:00+05:30 tracker-miner-f[3310]: Running on LOW Battery, pausing
