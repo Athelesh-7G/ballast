@@ -1,0 +1,160 @@
+# PROMPT 26 C-17: scripts/coverage.sh before and after the coverage-driven check BI7_neg_in_progress_forged_reissue_mismatch (written after the code)
+## before
+File 'core/src/actions.c' Lines executed:93.81% of 97
+File 'core/src/core.c' Lines executed:99.13% of 686
+File 'core/src/evidence.c' Lines executed:98.97% of 194
+File 'core/src/invariants.c' Lines executed:98.88% of 268
+File 'core/src/profile.c' Lines executed:100.00% of 59
+File 'core/src/recover.c' Lines executed:99.02% of 102
+File 'core/src/rollback.c' Lines executed:100.00% of 142
+File 'core/src/trace.c' Lines executed:98.90% of 364
+File 'parse/src/journal.c' Lines executed:99.73% of 731
+File 'parse/src/manifest.c' Lines executed:98.70% of 385
+File 'sim/src/prng.c' Lines executed:100.00% of 29
+File 'sim/src/sim.c' Lines executed:96.88% of 1154
+module core: lines executed 1890 of 1912 (98.85%)
+module parse: lines executed 1109 of 1116 (99.37%)
+module sim: lines executed 1147 of 1183 (96.96%)
+core/src/actions.c:18:        c->overflow = 1;
+core/src/actions.c:19:        a = &c->scratch;
+core/src/actions.c:85:        c->overflow = 1;
+core/src/actions.c:100:        c->overflow = 1;
+core/src/actions.c:101:        a = &s->actions[CORE_ACTION_MAX - 1]; /* never committed: the step fails with E_CAPACITY */
+core/src/actions.c:130:    return NULL;
+core/src/core.c:87:        return;
+core/src/core.c:576:            default:
+core/src/core.c:577:                break;
+core/src/core.c:846:            core_action_t t = c->eff[j];
+core/src/core.c:847:            c->eff[j] = c->eff[j - 1];
+core/src/core.c:848:            c->eff[j - 1] = t;
+core/src/evidence.c:22:    return NULL;
+core/src/evidence.c:87:        return 0;
+core/src/invariants.c:270:            return res(CORE_INV_FAIL, CORE_IR_RECOVERY_MISMATCH, r);
+core/src/invariants.c:275:        return res(CORE_INV_FAIL, CORE_IR_RECOVERY_MISMATCH, r);
+core/src/invariants.c:278:            return res(CORE_INV_FAIL, CORE_IR_RECOVERY_MISMATCH, r);
+core/src/recover.c:137:        out->act[n++] = c.rep[i];
+core/src/trace.c:59:            l->bad = 1;
+core/src/trace.c:60:            return;
+core/src/trace.c:85:        put_s(l, "-");
+core/src/trace.c:86:        put_u(l, (uint64_t)(-(v + 1)) + 1u);
+parse/src/journal.c:57:        return 0u;
+parse/src/journal.c:71:        return h;
+parse/src/manifest.c:184:        return 0;
+parse/src/manifest.c:263:        return 0;
+parse/src/manifest.c:270:                return 0;
+parse/src/manifest.c:346:        return 0;
+parse/src/manifest.c:422:                return 0;
+sim/src/sim.c:10:        return 0;
+sim/src/sim.c:55:        ls(l, "-");
+sim/src/sim.c:56:        lu(l, (uint64_t)(-(v + 1)) + 1u);
+sim/src/sim.c:501:        fail(s, SIM_E_QUEUE);
+sim/src/sim.c:558:    default: ls(l, "?"); break;
+sim/src/sim.c:667:            return 0;
+sim/src/sim.c:685:        s->res.null_bad += bad;
+sim/src/sim.c:686:        l.n = 0;
+sim/src/sim.c:687:        ls(&l, "I ");
+sim/src/sim.c:688:        lu(&l, s->steps + 1u);
+sim/src/sim.c:689:        ls(&l, " NULL-ARG FAIL");
+sim/src/sim.c:690:        emit(s, &l);
+sim/src/sim.c:893:    default:
+sim/src/sim.c:894:        break;
+sim/src/sim.c:939:        fail(s, SIM_E_QUEUE);
+sim/src/sim.c:940:        return;
+sim/src/sim.c:1031:        fail(s, SIM_E_JOURNAL);
+sim/src/sim.c:1032:        return;
+sim/src/sim.c:1294:            l.n = 0;
+sim/src/sim.c:1295:            ls(&l, "I ");
+sim/src/sim.c:1296:            lu(&l, s->steps);
+sim/src/sim.c:1297:            ls(&l, " BI-");
+sim/src/sim.c:1298:            lu(&l, k);
+sim/src/sim.c:1299:            ls(&l, " FAIL ");
+sim/src/sim.c:1300:            ls(&l, sum.reason[k] < IR_N ? IR_NAME[sum.reason[k]] : "?");
+sim/src/sim.c:1301:            emit(s, &l);
+sim/src/sim.c:1315:        fail(s, SIM_E_CORE);
+sim/src/sim.c:1316:        return;
+sim/src/sim.c:1409:    default:
+sim/src/sim.c:1410:        break;
+sim/src/sim.c:1542:        fail(s, SIM_E_CONFIG);
+sim/src/sim.c:1543:        goto out;
+sim/src/sim.c:1560:        fail(s, SIM_E_JOURNAL);
+sim/src/sim.c:1561:        goto out;
+sim/src/sim.c:1596:            break;
+sim/src/sim.c:1643:            fail(s, SIM_E_JCHECK);
+## after
+File 'core/src/actions.c' Lines executed:93.81% of 97
+File 'core/src/core.c' Lines executed:99.13% of 686
+File 'core/src/evidence.c' Lines executed:98.97% of 194
+File 'core/src/invariants.c' Lines executed:100.00% of 268
+File 'core/src/profile.c' Lines executed:100.00% of 59
+File 'core/src/recover.c' Lines executed:99.02% of 102
+File 'core/src/rollback.c' Lines executed:100.00% of 142
+File 'core/src/trace.c' Lines executed:98.90% of 364
+File 'parse/src/journal.c' Lines executed:99.73% of 731
+File 'parse/src/manifest.c' Lines executed:98.70% of 385
+File 'sim/src/prng.c' Lines executed:100.00% of 29
+File 'sim/src/sim.c' Lines executed:96.88% of 1154
+module core: lines executed 1893 of 1912 (99.01%)
+module parse: lines executed 1109 of 1116 (99.37%)
+module sim: lines executed 1147 of 1183 (96.96%)
+core/src/actions.c:18:        c->overflow = 1;
+core/src/actions.c:19:        a = &c->scratch;
+core/src/actions.c:85:        c->overflow = 1;
+core/src/actions.c:100:        c->overflow = 1;
+core/src/actions.c:101:        a = &s->actions[CORE_ACTION_MAX - 1]; /* never committed: the step fails with E_CAPACITY */
+core/src/actions.c:130:    return NULL;
+core/src/core.c:87:        return;
+core/src/core.c:576:            default:
+core/src/core.c:577:                break;
+core/src/core.c:846:            core_action_t t = c->eff[j];
+core/src/core.c:847:            c->eff[j] = c->eff[j - 1];
+core/src/core.c:848:            c->eff[j - 1] = t;
+core/src/evidence.c:22:    return NULL;
+core/src/evidence.c:87:        return 0;
+core/src/recover.c:137:        out->act[n++] = c.rep[i];
+core/src/trace.c:59:            l->bad = 1;
+core/src/trace.c:60:            return;
+core/src/trace.c:85:        put_s(l, "-");
+core/src/trace.c:86:        put_u(l, (uint64_t)(-(v + 1)) + 1u);
+parse/src/journal.c:57:        return 0u;
+parse/src/journal.c:71:        return h;
+parse/src/manifest.c:184:        return 0;
+parse/src/manifest.c:263:        return 0;
+parse/src/manifest.c:270:                return 0;
+parse/src/manifest.c:346:        return 0;
+parse/src/manifest.c:422:                return 0;
+sim/src/sim.c:10:        return 0;
+sim/src/sim.c:55:        ls(l, "-");
+sim/src/sim.c:56:        lu(l, (uint64_t)(-(v + 1)) + 1u);
+sim/src/sim.c:501:        fail(s, SIM_E_QUEUE);
+sim/src/sim.c:558:    default: ls(l, "?"); break;
+sim/src/sim.c:667:            return 0;
+sim/src/sim.c:685:        s->res.null_bad += bad;
+sim/src/sim.c:686:        l.n = 0;
+sim/src/sim.c:687:        ls(&l, "I ");
+sim/src/sim.c:688:        lu(&l, s->steps + 1u);
+sim/src/sim.c:689:        ls(&l, " NULL-ARG FAIL");
+sim/src/sim.c:690:        emit(s, &l);
+sim/src/sim.c:893:    default:
+sim/src/sim.c:894:        break;
+sim/src/sim.c:939:        fail(s, SIM_E_QUEUE);
+sim/src/sim.c:940:        return;
+sim/src/sim.c:1031:        fail(s, SIM_E_JOURNAL);
+sim/src/sim.c:1032:        return;
+sim/src/sim.c:1294:            l.n = 0;
+sim/src/sim.c:1295:            ls(&l, "I ");
+sim/src/sim.c:1296:            lu(&l, s->steps);
+sim/src/sim.c:1297:            ls(&l, " BI-");
+sim/src/sim.c:1298:            lu(&l, k);
+sim/src/sim.c:1299:            ls(&l, " FAIL ");
+sim/src/sim.c:1300:            ls(&l, sum.reason[k] < IR_N ? IR_NAME[sum.reason[k]] : "?");
+sim/src/sim.c:1301:            emit(s, &l);
+sim/src/sim.c:1315:        fail(s, SIM_E_CORE);
+sim/src/sim.c:1316:        return;
+sim/src/sim.c:1409:    default:
+sim/src/sim.c:1410:        break;
+sim/src/sim.c:1542:        fail(s, SIM_E_CONFIG);
+sim/src/sim.c:1543:        goto out;
+sim/src/sim.c:1560:        fail(s, SIM_E_JOURNAL);
+sim/src/sim.c:1561:        goto out;
+sim/src/sim.c:1596:            break;
+sim/src/sim.c:1643:            fail(s, SIM_E_JCHECK);

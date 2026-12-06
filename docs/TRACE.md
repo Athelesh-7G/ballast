@@ -268,18 +268,18 @@ Trace vocabulary added by the decision (appended after the existing values, so e
 | NOTE name (informational, not capped) | `recovery` (`ref` = the `last_rec` of the journal prefix) | SPEC §12.8 RV-4, §12.4; plan §7.3 step 4 "`NOTE:recovery`" |
 | rollback reason | `recovery` (`what=-`, `m1` = `intent_mask`, `m2` = `max_aid`) | SPEC §11, §12.8 RV-4 |
 | core entry | `core_recover(st, in, now, out)` with input `core_recovery_in_t` | SPEC §12.8 RV-1 … RV-10 (RV-10 since C-16) |
-| trace line | `EV n now RECOVER tx= last= aid= intents= terminal= recovery=` | SPEC §14.1 |
+| trace line | `EV n now RECOVER tx= last= aid= intents= terminal= recovery= route_restore= stop_graceful= stop_forced=` (the last three since C-16/C-17) | SPEC §14.1 |
 | invariant reasons | `NO_RECOVERY` (NOT_EVALUABLE), `RECOVERY_MISMATCH`, `RECOVERY_NOT_IDEMPOTENT` (FAIL) | SPEC §13 BI-7, `docs/INVARIANTS.md` |
 
 Requirement rows (tests written first in C-12, `core/tests/test_core_recover.c`; red run `results/logs/stepc-recovery-r2-red.txt`, green run `results/logs/stepc-recovery-r2-green.txt`):
 
 | requirement | positive test | negative / boundary test | evidence |
 |---|---|---|---|
-| SPEC §12.8 RV-2 no action: empty journal, terminal record, earlier recovery | `RV2_pos_empty_journal_no_action`, `RV2_pos_terminal_record_no_action`, `RV2_pos_earlier_recovery_no_action` | `RV2_neg_non_terminal_transaction_acts` | E-H `results/logs/stepc-recovery-r2-green.txt` |
+| SPEC §12.8 RV-2 no action: empty journal, terminal record (C-17: the earlier-recovery case (c) is replaced by RV-10; test renamed `RV2_pos_completed_recovery_no_action`) | `RV2_pos_empty_journal_no_action`, `RV2_pos_terminal_record_no_action`, `RV2_pos_completed_recovery_no_action` | `RV2_neg_non_terminal_transaction_acts` | E-H `results/logs/stepc-recovery-r2-green.txt` |
 | SPEC §12.8 RV-3, RV-4 fixed record sequence: start INTENT only; route_switch and start INTENTs; no INTENT | `RV4_pos_start_intent_only_note_decision_contain_stop`, `RV4_pos_route_switch_and_start_restore_and_stop`, `RV4_pos_no_intent_rolled_back_at_once`, `RV4_pos_import_stage_left_behind`, `RV4_pos_rollback_continues_by_core_step` | `RV4_neg_start_only_no_route_restore`, `RV4_neg_no_start_no_contain_no_stop` | E-H `results/logs/stepc-recovery-r2-green.txt` |
 | SPEC §12.8 RV-5 in-flight WATCH and `commit_lost_by_design` rolled back; a rollback in progress | `RV5_pos_inflight_watch_rolled_back`, `RV5_pos_commit_lost_by_design_rolled_back`, `RV5_pos_rollback_in_progress_recovered_with_reason_recovery` | `RV5_neg_commit_durable_no_action` | E-H `results/logs/stepc-recovery-r2-green.txt` |
 | SPEC §12.8 RV-6 (Q-50) recovery never emits import, stage, start or remove_previous | `RV6_pos_never_emits_forward_effects` | `RV6_neg_remove_previous_intent_sets_nothing` | E-H `results/logs/stepc-recovery-r2-green.txt` |
-| SPEC §12.8 RV-7 determinism and idempotence | `RV7_pos_idempotent_on_own_output`, `RV7_pos_deterministic` | `RV7_neg_extension_without_recovery_flag_acts_again`, `RV7_neg_different_now_changes_only_deadlines` | E-H `results/logs/stepc-recovery-r2-green.txt`; P-7 on every simulator journal prefix `results/logs/stepc-recovery-r2-props.txt` |
+| SPEC §12.8 RV-7 determinism (C-17: idempotence restated as convergence, rows below; test renamed `RV7_pos_rerun_on_own_output`) | `RV7_pos_rerun_on_own_output`, `RV7_pos_deterministic` | `RV7_neg_extension_without_recovery_flag_acts_again`, `RV7_neg_different_now_changes_only_deadlines` | E-H `results/logs/stepc-recovery-r2-green.txt`; P-7 on every simulator journal prefix `results/logs/stepc-recovery-r2-props.txt` |
 | SPEC §12.8 RV-8 errors | `RV8_pos_null_arguments_e_arg`, `RV8_pos_boundary_values_accepted` | `RV8_neg_invalid_inputs_e_arg_state_unchanged`, `RV8_neg_capacity_e_capacity_state_unchanged` | E-H `results/logs/stepc-recovery-r2-green.txt` |
 | SPEC §12.8 C-12 purity gate: `core_recover` declared and accepted, its body held to the purity rules | `test-check-core-purity.sh` `header_declares_recover`, `fake_header_with_recover_accepted` | `test-check-core-purity.sh` `recover_body_with_stdio_refused` | E-H `results/logs/stepc-recovery-r2-green.txt` |
 | SPEC §13 BI-7 recovery-step predicate | `BI7_pos_recovery_steps_pass_all_inputs` | `BI7_neg_forged_output_mismatch`, `BI7_neg_each_field_forged_mismatch`, `BI7_neg_forged_output_not_idempotent`, `BI7_neg_no_recovery_input_not_evaluable` | E-H `results/logs/stepc-recovery-r2-green.txt` |
@@ -288,17 +288,19 @@ Requirement rows (tests written first in C-12, `core/tests/test_core_recover.c`;
 
 No new record type, NOTE name, reason or invariant reason. The recovery input and the RECOVER trace line gain the
 rollback items' `DONE` records after the last `DECISION rollback` (`route_restore=`, `stop_graceful=`, `stop_forced=`,
-values `result:cause` of the existing DONE vocabulary; SPEC §12.8 RV-1, §14.1; J-28). Requirement rows (tests written
-first in C-17; names filled in then):
+values `result:cause` of the existing DONE vocabulary; SPEC §12.8 RV-1, §14.1; J-28). Requirement rows (C-17: the
+model and its tests first, `tests/ref/test_model_recover.py`; then the core tests, red on the unchanged core
+`results/logs/stepc-q57-red.txt`; green `results/logs/stepc-q57-green.txt`; comparison
+`results/logs/stepc-q57-refcheck.txt`):
 
 | requirement | positive test | negative / boundary test | evidence |
 |---|---|---|---|
-| SPEC §12.8 RV-10 recovery in progress: contain always re-issued; route_restore and stop by their DONE records; stop_forced resumes a failed graceful stop; no NOTE and no DECISION rollback | C-17 | C-17 | C-17 |
-| SPEC §12.8 RV-10 nothing pending (no start INTENT): DECISION terminal only | C-17 | C-17 | C-17 |
-| SPEC §12.8 RV-2 a completed recovery (terminal record) yields nothing | C-17 | C-17 | C-17 |
-| SPEC §12.8 RV-7 convergence, result identical (every crash point inside a recovery, chains of two further crashes) | C-17 | C-17 | C-17 |
-| SPEC §13 BI-7 restated: (1) per-step evaluator, (2) convergence property | C-17 | C-17 | C-17 |
-| JOURNAL_FORMAT J-28 rollback-item DONEs after the last DECISION rollback | C-17 | C-17 | C-17 |
+| SPEC §12.8 RV-10 recovery in progress: contain always re-issued; route_restore and stop by their DONE records; stop_forced resumes a failed graceful stop; no NOTE and no DECISION rollback | `RV10_pos_in_progress_reissues_contain_route_stop`, `RV10_pos_route_done_not_reissued`, `RV10_pos_graceful_done_not_reissued`, `RV10_pos_contain_always_reissued`, `RV10_pos_failed_graceful_resumes_forced`, `RV10_pos_forced_done_resolves_stop`, `RV10_pos_start_only_contain_and_stop`, `RV10_pos_terminal_carries_journal_resolutions`, `RV10_pos_commit_lost_by_design_interrupted`; model test RV10_pos_* (tests/ref/test_model_recover.py) | `RV10_neg_no_note_no_decision_no_forward_effect`, `RV10_neg_failed_route_never_retried`; model test RV10_neg_no_note_no_decision_no_forward (tests/ref/test_model_recover.py) | E-H `results/logs/stepc-q57-green.txt`; ref-check sources rec2, ir1t, ir1, ir2t, ir2 `results/logs/stepc-q57-refcheck.txt` |
+| SPEC §12.8 RV-10 nothing pending (no start INTENT): DECISION terminal only | `RV10_pos_nothing_pending_terminal_only`; model test RV10_pos_nothing_pending_terminal_only (tests/ref/test_model_recover.py) | `RV10_neg_no_note_no_decision_no_forward_effect` (masks without start) | E-H `results/logs/stepc-q57-green.txt` |
+| SPEC §12.8 RV-2 a completed recovery (terminal record) yields nothing | `RV2_pos_completed_recovery_no_action`; model test RV2_pos_completed_recovery_nothing (tests/ref/test_model_recover.py) | `RV2_neg_non_terminal_transaction_acts` | E-H `results/logs/stepc-q57-green.txt`; `completed_prefix` in P-7 and `--conv` |
+| SPEC §12.8 RV-7 convergence, result identical (every crash point inside a recovery, chains of two further crashes) | `RV7_pos_converges_every_crash_point` (success and timeout completions, depth 2), `RV7_pos_rerun_on_own_output`; P-7 interrupted recovery (real writer and reader, depth 2, cap 50000); `recprefix.py --conv` on ir1, ir2; model test RV7_pos_converges_result_identical (tests/ref/test_model_recover.py) | `RV7_neg_extension_without_recovery_flag_acts_again` | E-H `results/logs/stepc-q57-green.txt`; `results/logs/stepc-q57-refcheck.txt` |
+| SPEC §13 BI-7 restated: (1) per-step evaluator, (2) convergence property | `BI7_pos_recovery_steps_pass_all_inputs`, `RV10_neg_no_note_no_decision_no_forward_effect` (BI-7 PASS on 160 in-progress inputs); (2) as the RV-7 row | `BI7_neg_forged_output_not_idempotent` (NOTE recovery, DECISION rollback prepended to an in-progress output), `BI7_neg_in_progress_forged_reissue_mismatch` (coverage-driven, after the code), `BI7_neg_forged_output_mismatch`, `BI7_neg_each_field_forged_mismatch` | E-H `results/logs/stepc-q57-green.txt`; `bi7_pass` on every recovery step of ref-check and P-7 |
+| JOURNAL_FORMAT J-28 rollback-item DONEs after the last DECISION rollback | `J28_pos_rollback_dones_after_last_decision` | `J28_neg_rollback_dones_reset_by_decision_tx_and_tail` | E-H `results/logs/stepc-q57-green.txt`; red `results/logs/stepc-q57-red.txt`; `recprefix.py --check` equals the reader on sc, cp0, cp1 |
 
 ## B2 manifest parser tests (Prompt 19 Task 4: rules M-1..M-23 of `docs/MANIFEST_FORMAT.md`; tests written before the parser)
 

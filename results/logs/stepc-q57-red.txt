@@ -1,0 +1,136 @@
+# PROMPT 26 Q3: new core tests on the UNCHANGED core (core/src/recover.c, invariants.c, trace.c not yet modified)
+# command: make build-core && build/host/core/test_core_recover
+2026-12-06T15:53:18Z
+    text mismatch core/tests/test_core_recover.c:110
+    --- want
+EV 1 10000 RECOVER tx=- last=0 aid=0 intents=- terminal=0 recovery=0 route_restore=- stop_graceful=- stop_forced=-
+    --- got
+EV 1 10000 RECOVER tx=- last=0 aid=0 intents=- terminal=0 recovery=0
+    ---
+FAIL RV2_pos_empty_journal_no_action
+    text mismatch core/tests/test_core_recover.c:123
+    --- want
+EV 1 10000 RECOVER tx=7 last=14 aid=5 intents=import,stage,start,route_switch,remove_previous terminal=1 recovery=0 route_restore=- stop_graceful=- stop_forced=-
+    --- got
+EV 1 10000 RECOVER tx=7 last=14 aid=5 intents=import,stage,start,route_switch,remove_previous terminal=1 recovery=0
+    ---
+FAIL RV2_pos_terminal_record_no_action
+    text mismatch core/tests/test_core_recover.c:134
+    --- want
+EV 1 10000 RECOVER tx=7 last=13 aid=4 intents=import,stage,start,route_switch terminal=1 recovery=1 route_restore=ok:- stop_graceful=- stop_forced=-
+    --- got
+EV 1 10000 RECOVER tx=7 last=13 aid=4 intents=import,stage,start,route_switch terminal=1 recovery=1
+    ---
+FAIL RV2_pos_completed_recovery_no_action
+ok   RV2_neg_non_terminal_transaction_acts
+ok   RV4_pos_start_intent_only_note_decision_contain_stop
+ok   RV4_neg_start_only_no_route_restore
+ok   RV4_pos_route_switch_and_start_restore_and_stop
+ok   RV4_neg_no_start_no_contain_no_stop
+ok   RV4_pos_no_intent_rolled_back_at_once
+ok   RV4_pos_import_stage_left_behind
+ok   RV4_pos_rollback_continues_by_core_step
+ok   RV5_pos_inflight_watch_rolled_back
+ok   RV5_pos_commit_lost_by_design_rolled_back
+ok   RV5_neg_commit_durable_no_action
+ok   RV5_pos_rollback_in_progress_recovered_with_reason_recovery
+ok   RV6_pos_never_emits_forward_effects
+ok   RV6_neg_remove_previous_intent_sets_nothing
+    check failed core/tests/test_core_recover.c:357: bad == 0
+    check failed core/tests/test_core_recover.c:358: acted == 64
+FAIL RV7_pos_rerun_on_own_output
+ok   RV7_neg_extension_without_recovery_flag_acts_again
+ok   RV7_pos_deterministic
+ok   RV7_neg_different_now_changes_only_deadlines
+    check failed core/tests/test_core_recover.c:422: effs_only(3, k, 5)
+    check failed core/tests/test_core_recover.c:423: T->st.state == CORE_ROLLBACK && T->out.n_trans == 1 && T->out.trans[0].from == CORE_IDLE && T->out.trans[0].to == CORE_ROLLBACK
+    check failed core/tests/test_core_recover.c:425: T->st.next_rec == 16 && T->st.next_aid == 8 && T->st.rb_contain == CORE_CT_PENDING && T->st.rb_route == CORE_RT_PENDING && T->st.rb_stop == CORE_SP_PENDING
+    text mismatch core/tests/test_core_recover.c:427
+    --- want
+EV 1 10000 RECOVER tx=7 last=15 aid=4 intents=import,stage,start,route_switch terminal=0 recovery=1 route_restore=- stop_graceful=- stop_forced=-
+ST 1 IDLE ROLLBACK
+AC 1 0 EFF kind=contain tx=7 aid=5 deadline=60000 arg=0
+AC 1 1 EFF kind=route_restore tx=7 aid=6 deadline=110000 arg=0
+AC 1 2 EFF kind=stop_graceful tx=7 aid=7 deadline=210000 arg=0
+    --- got
+EV 1 10000 RECOVER tx=7 last=15 aid=4 intents=import,stage,start,route_switch terminal=0 recovery=1
+    ---
+FAIL RV10_pos_in_progress_reissues_contain_route_stop
+    check failed core/tests/test_core_recover.c:439: fresh_R(10000, &in) == CORE_OK && effs_only(2, k, 5)
+    check failed core/tests/test_core_recover.c:440: T->st.rb_route == CORE_RT_RESTORED && T->st.rb_stop == CORE_SP_PENDING
+FAIL RV10_pos_route_done_not_reissued
+    check failed core/tests/test_core_recover.c:447: fresh_R(10000, &in) == CORE_OK && effs_only(2, k, 5) && th_eff(CORE_K_ROUTE_RESTORE) == NULL
+    check failed core/tests/test_core_recover.c:448: T->st.rb_route == CORE_RT_FAILED && T->st.rb_route_cause == CORE_CAUSE_ERROR
+    check failed core/tests/test_core_recover.c:450: fresh_R(10000, &in) == CORE_OK && effs_only(2, k, 5) && T->st.rb_route == CORE_RT_TIMEOUT
+FAIL RV10_neg_failed_route_never_retried
+    check failed core/tests/test_core_recover.c:457: fresh_R(10000, &in) == CORE_OK && effs_only(2, k, 5)
+    check failed core/tests/test_core_recover.c:458: T->st.rb_stop == CORE_SP_GRACEFUL_DONE && th_eff(CORE_K_STOP_GRACEFUL) == NULL
+FAIL RV10_pos_graceful_done_not_reissued
+    check failed core/tests/test_core_recover.c:467: fresh_R(10000, &in) == CORE_OK && effs_only(1, k, 5)
+    check failed core/tests/test_core_recover.c:468: T->st.state == CORE_ROLLBACK && T->st.rb_contain == CORE_CT_PENDING && n_j(&T->out) == 0
+FAIL RV10_pos_contain_always_reissued
+    check failed core/tests/test_core_recover.c:478: fresh_R(10000, &in) == CORE_OK && effs_only(3, k, 5)
+    check failed core/tests/test_core_recover.c:479: T->st.rb_stop == CORE_SP_FORCED_PENDING && th_eff(CORE_K_STOP_GRACEFUL) == NULL
+    check failed core/tests/test_core_recover.c:478: fresh_R(10000, &in) == CORE_OK && effs_only(3, k, 5)
+    check failed core/tests/test_core_recover.c:479: T->st.rb_stop == CORE_SP_FORCED_PENDING && th_eff(CORE_K_STOP_GRACEFUL) == NULL
+    check failed core/tests/test_core_recover.c:478: fresh_R(10000, &in) == CORE_OK && effs_only(3, k, 5)
+    check failed core/tests/test_core_recover.c:479: T->st.rb_stop == CORE_SP_FORCED_PENDING && th_eff(CORE_K_STOP_GRACEFUL) == NULL
+    check failed core/tests/test_core_recover.c:481: strstr(RT, "AC 1 2 EFF kind=stop_forced tx=7 aid=7 deadline=60000 arg=0") != NULL
+FAIL RV10_pos_failed_graceful_resumes_forced
+    check failed core/tests/test_core_recover.c:489: fresh_R(10000, &in) == CORE_OK && effs_only(2, k, 5) && T->st.rb_stop == CORE_SP_DONE
+    check failed core/tests/test_core_recover.c:491: fresh_R(10000, &in) == CORE_OK && effs_only(2, k, 5) && T->st.rb_stop == CORE_SP_FAILED && T->st.rb_stop_cause == CORE_CAUSE_ERROR
+    check failed core/tests/test_core_recover.c:494: fresh_R(10000, &in) == CORE_OK && effs_only(2, k, 5) && T->st.rb_stop == CORE_SP_TIMEOUT
+FAIL RV10_pos_forced_done_resolves_stop
+    check failed core/tests/test_core_recover.c:500: fresh_R(10000, &in) == CORE_OK && effs_only(2, k, 5) && T->st.rb_route == CORE_RT_NOT_NEEDED
+    check failed core/tests/test_core_recover.c:502: fresh_R(10000, &in) == CORE_OK && effs_only(2, k, 5) && T->st.rb_route == CORE_RT_NOT_NEEDED
+FAIL RV10_pos_start_only_contain_and_stop
+    check failed core/tests/test_core_recover.c:508: fresh_R(10000, &in) == CORE_OK && T->out.n_act == 1u && n_j(&T->out) == 1
+    check failed core/tests/test_core_recover.c:510: t != NULL && t->j.rec == 16 && t->j.outcome == CORE_ROLLED_BACK && t->j.contain == CORE_CT_NOT_NEEDED && t->j.route == CORE_RT_NOT_NEEDED && t->j.stop == CORE_SP_NOT_NEEDED && t->j.left == (CORE_LEFT_IMAGE | CORE_LEFT_CONTAINER)
+    check failed core/tests/test_core_recover.c:513: T->st.state == CORE_ROLLED_BACK && T->out.n_trans == 2
+FAIL RV10_pos_nothing_pending_terminal_only
+    check failed core/tests/test_core_recover.c:522: fresh_R(10000, &in) == CORE_OK && T->st.state == CORE_ROLLBACK
+    check failed core/tests/test_core_recover.c:525: t != NULL && t->j.outcome == CORE_ATTENTION && t->j.contain == CORE_CT_DONE && t->j.route == CORE_RT_FAILED && t->j.route_short == CORE_CAUSE_MISMATCH && t->j.stop == CORE_SP_GRACEFUL_DONE && t->j.stop_short == CORE_CAUSE_NONE && T->st.state == CORE_ATTENTION
+FAIL RV10_pos_terminal_carries_journal_resolutions
+    check failed core/tests/test_core_recover.c:554: fresh_R(4000000, &x) == CORE_OK && effs_only(3, k, caid + 1u)
+FAIL RV10_pos_commit_lost_by_design_interrupted
+ok   RV10_neg_no_note_no_decision_no_forward_effect
+    check failed core/tests/test_core_recover.c:730: CV_BAD == 0
+     RV7 convergence: 270 resumed recoveries (crash chains up to 3 deep), 200 bad
+FAIL RV7_pos_converges_every_crash_point
+ok   RV8_pos_null_arguments_e_arg
+    check failed core/tests/test_core_recover.c:793: fresh_R(10000, &in) == CORE_E_ARG
+    check failed core/tests/test_core_recover.c:794: unchanged_after(T->rc)
+    check failed core/tests/test_core_recover.c:793: fresh_R(10000, &in) == CORE_E_ARG
+    check failed core/tests/test_core_recover.c:794: unchanged_after(T->rc)
+    check failed core/tests/test_core_recover.c:793: fresh_R(10000, &in) == CORE_E_ARG
+    check failed core/tests/test_core_recover.c:794: unchanged_after(T->rc)
+    check failed core/tests/test_core_recover.c:793: fresh_R(10000, &in) == CORE_E_ARG
+    check failed core/tests/test_core_recover.c:794: unchanged_after(T->rc)
+    check failed core/tests/test_core_recover.c:793: fresh_R(10000, &in) == CORE_E_ARG
+    check failed core/tests/test_core_recover.c:794: unchanged_after(T->rc)
+    check failed core/tests/test_core_recover.c:793: fresh_R(10000, &in) == CORE_E_ARG
+    check failed core/tests/test_core_recover.c:794: unchanged_after(T->rc)
+FAIL RV8_neg_invalid_inputs_e_arg_state_unchanged
+    check failed core/tests/test_core_recover.c:821: fresh_R(CORE_NOW_MAX_US, &in) == CORE_OK && T->st.next_aid == 0xFFFFFFF4u && n_j(&T->out) == 0
+FAIL RV8_pos_boundary_values_accepted
+ok   RV8_neg_capacity_e_capacity_state_unchanged
+ok   BI7_pos_recovery_steps_pass_all_inputs
+ok   BI7_neg_forged_output_mismatch
+ok   BI7_neg_each_field_forged_mismatch
+    check failed core/tests/test_core_recover.c:972: T->out.n_act == 3u && keep.n_act == 5u
+FAIL BI7_neg_forged_output_not_idempotent
+ok   BI7_neg_no_recovery_input_not_evaluable
+test_core_recover: 43 tests, 19 failed (1907 checks, 51 failed)
+
+# J-28 reader tests on the UNCHANGED parse/src/journal.c (field added to the header only); command: make test-parse
+test_manifest: 50 tests, 0 failed (270 checks, 0 failed)
+    check failed parse/tests/test_journal.c:1284: v.rb_route_restore.present == 1 && v.rb_route_restore.result == CORE_RES_FAILED && v.rb_route_restore.cause == CORE_CAUSE_ERROR
+    check failed parse/tests/test_journal.c:1286: v.rb_stop_graceful.present == 1 && v.rb_stop_graceful.result == CORE_RES_TIMEOUT && v.rb_stop_graceful.cause == CORE_CAUSE_TIMEOUT && v.rb_stop_forced.present == 0
+    check failed parse/tests/test_journal.c:1300: v.rb_route_restore.present == 1 && v.rb_route_restore.result == CORE_RES_OK && v.rb_route_restore.cause == CORE_CAUSE_NONE
+    check failed parse/tests/test_journal.c:1302: v.rb_stop_graceful.present == 1 && v.rb_stop_graceful.result == CORE_RES_FAILED && v.rb_stop_graceful.cause == CORE_CAUSE_MISMATCH
+    check failed parse/tests/test_journal.c:1304: v.rb_stop_forced.present == 1 && v.rb_stop_forced.result == CORE_RES_OK && v.max_aid == 12
+    check failed parse/tests/test_journal.c:1308: j_recovery_input(XJ.b, XJ.len, BA, &v) == J_OK && v.rb_stop_forced.result == CORE_RES_TIMEOUT && v.rb_stop_forced.cause == CORE_CAUSE_TIMEOUT
+FAIL J28_pos_rollback_dones_after_last_decision
+    check failed parse/tests/test_journal.c:1320: j_recovery_input(XJ.b, XJ.len - 5, BA, &v) == J_OK && v.status == J_ST_TORN && v.rb_route_restore.present && !v.rb_stop_forced.present
+FAIL J28_neg_rollback_dones_reset_by_decision_tx_and_tail
+test_journal: 69 tests, 2 failed (478 checks, 7 failed)

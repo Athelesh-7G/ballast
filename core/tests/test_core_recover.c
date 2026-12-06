@@ -69,13 +69,25 @@ static int has_j(const core_output_t *o, uint32_t type, uint32_t name, uint32_t 
             return 1;
     return 0;
 }
+static core_rb_done_t dn(uint32_t result, uint32_t cause)
+{
+    core_rb_done_t d;
+    d.present = 1;
+    d.result = result;
+    d.cause = cause;
+    return d;
+}
 /* RV-7: the input extended by the step's own journal records */
 static core_recovery_in_t extend(const core_recovery_in_t *in, const core_output_t *o)
 {
     core_recovery_in_t x = *in;
     x.last_rec = in->last_rec + (uint32_t)n_j(o);
-    if (has_j(o, CORE_J_DECISION, CORE_D_ROLLBACK, CORE_R_RECOVERY))
-        x.has_recovery = 1;
+    if (has_j(o, CORE_J_DECISION, CORE_D_ROLLBACK, CORE_R_RECOVERY)) {
+        x.has_recovery = 1; /* J-28: the new DECISION rollback ends the earlier rollback's DONEs */
+        memset(&x.route_restore, 0, sizeof x.route_restore);
+        memset(&x.stop_graceful, 0, sizeof x.stop_graceful);
+        memset(&x.stop_forced, 0, sizeof x.stop_forced);
+    }
     if (has_j(o, CORE_J_DECISION, CORE_D_TERMINAL, CORE_NONE))
         x.has_terminal = 1;
     return x;
@@ -99,7 +111,7 @@ static void RV2_pos_empty_journal_no_action(void)
     CK(fresh_R(10000, &in) == CORE_OK);
     CK(no_action());
     CK(T->st.step_count == 1 && T->st.last_now_us == 10000);
-    CK_RT("EV 1 10000 RECOVER tx=- last=0 aid=0 intents=- terminal=0 recovery=0\n");
+    CK_RT("EV 1 10000 RECOVER tx=- last=0 aid=0 intents=- terminal=0 recovery=0 route_restore=- stop_graceful=- stop_forced=-\n");
 }
 static void RV2_pos_terminal_record_no_action(void)
 {
@@ -113,15 +125,18 @@ static void RV2_pos_terminal_record_no_action(void)
         core_recovery_in_t in = rin(1, 14, 5, M_IMPORT | M_STAGE | M_START | M_SWITCH | M_REMOVE, 1, 0);
         fresh_R(10000, &in);
         CK_RT("EV 1 10000 RECOVER tx=7 last=14 aid=5 intents=import,stage,start,route_switch,remove_previous "
-              "terminal=1 recovery=0\n");
+              "terminal=1 recovery=0 route_restore=- stop_graceful=- stop_forced=-\n");
     }
 }
-static void RV2_pos_earlier_recovery_no_action(void)
+static void RV2_pos_completed_recovery_no_action(void)
 {
-    core_recovery_in_t in = rin(1, 13, 4, M_IMPORT | M_STAGE | M_START | M_SWITCH, 0, 1);
+    /* C-16 (Q-57 (b)): an earlier recovery WITH its terminal record yields nothing (was: any earlier recovery) */
+    core_recovery_in_t in = rin(1, 13, 4, M_IMPORT | M_STAGE | M_START | M_SWITCH, 1, 1);
+    in.route_restore = dn(CORE_RES_OK, CORE_CAUSE_NONE);
     CK(fresh_R(10000, &in) == CORE_OK);
     CK(no_action());
-    CK_RT("EV 1 10000 RECOVER tx=7 last=13 aid=4 intents=import,stage,start,route_switch terminal=0 recovery=1\n");
+    CK_RT("EV 1 10000 RECOVER tx=7 last=13 aid=4 intents=import,stage,start,route_switch terminal=1 recovery=1 "
+          "route_restore=ok:- stop_graceful=- stop_forced=-\n");
 }
 static void RV2_neg_non_terminal_transaction_acts(void)
 {
@@ -135,7 +150,7 @@ static void RV4_pos_start_intent_only_note_decision_contain_stop(void)
 {
     core_recovery_in_t in = rin(1, 8, 3, M_IMPORT | M_STAGE | M_START, 0, 0);
     CK(fresh_R(10000, &in) == CORE_OK);
-    CK_RT("EV 1 10000 RECOVER tx=7 last=8 aid=3 intents=import,stage,start terminal=0 recovery=0\n"
+    CK_RT("EV 1 10000 RECOVER tx=7 last=8 aid=3 intents=import,stage,start terminal=0 recovery=0 route_restore=- stop_graceful=- stop_forced=-\n"
           "ST 1 IDLE ROLLBACK\n"
           "AC 1 0 J rec=9 tx=7 type=NOTE name=recovery ref=8\n"
           "AC 1 1 J rec=10 tx=7 type=DECISION name=rollback reason=recovery what=- fn=- m1=7 m2=3 m3=0 "
@@ -155,7 +170,7 @@ static void RV4_pos_route_switch_and_start_restore_and_stop(void)
 {
     core_recovery_in_t in = rin(1, 11, 4, M_IMPORT | M_STAGE | M_START | M_SWITCH, 0, 0);
     CK(fresh_R(10000, &in) == CORE_OK);
-    CK_RT("EV 1 10000 RECOVER tx=7 last=11 aid=4 intents=import,stage,start,route_switch terminal=0 recovery=0\n"
+    CK_RT("EV 1 10000 RECOVER tx=7 last=11 aid=4 intents=import,stage,start,route_switch terminal=0 recovery=0 route_restore=- stop_graceful=- stop_forced=-\n"
           "ST 1 IDLE ROLLBACK\n"
           "AC 1 0 J rec=12 tx=7 type=NOTE name=recovery ref=11\n"
           "AC 1 1 J rec=13 tx=7 type=DECISION name=rollback reason=recovery what=- fn=- m1=15 m2=4 m3=0 "
@@ -175,7 +190,7 @@ static void RV4_pos_no_intent_rolled_back_at_once(void)
 {
     core_recovery_in_t in = rin(1, 2, 0, 0, 0, 0);
     CK(fresh_R(10000, &in) == CORE_OK);
-    CK_RT("EV 1 10000 RECOVER tx=7 last=2 aid=0 intents=- terminal=0 recovery=0\n"
+    CK_RT("EV 1 10000 RECOVER tx=7 last=2 aid=0 intents=- terminal=0 recovery=0 route_restore=- stop_graceful=- stop_forced=-\n"
           "ST 1 IDLE ROLLBACK\n"
           "ST 1 ROLLBACK ROLLED_BACK\n"
           "AC 1 0 J rec=3 tx=7 type=NOTE name=recovery ref=2\n"
@@ -303,25 +318,49 @@ static void RV6_neg_remove_previous_intent_sets_nothing(void)
 }
 
 /* ---------------------------------------------------------------- RV-7: determinism and idempotence */
-static void RV7_pos_idempotent_on_own_output(void)
+static void RV7_pos_rerun_on_own_output(void)
 {
-    uint32_t tx, m, term, rec, bad = 0, acted = 0;
+    /* C-16 (Q-57 (b); was "idempotent: no action"): recovery on the input extended by its own records yields nothing
+     * when that output completed the recovery (terminal record), and otherwise re-issues exactly the same effect
+     * kinds with no J record (nothing resolved yet) */
+    uint32_t tx, m, term, rec, i, bad = 0, acted = 0, resumed = 0;
     for (tx = 0; tx < 2u; tx++)
         for (m = 0; m < 32u; m++)
             for (term = 0; term < 2u; term++)
                 for (rec = 0; rec < 2u; rec++) {
                     core_recovery_in_t in = rin(tx, 9, 4, m, term, rec), x;
                     core_output_t o;
+                    uint32_t k1[8], k2[8], n1 = 0, n2 = 0;
                     fresh_R(10000, &in);
                     o = T->out;
                     if (o.n_act)
                         acted++;
+                    for (i = 0; i < o.n_act; i++)
+                        if (o.act[i].cls == CORE_ACT_EFF && n1 < 8u)
+                            k1[n1++] = o.act[i].eff.kind;
                     x = extend(&in, &o);
-                    if (fresh_R(20000, &x) != CORE_OK || !no_action())
+                    if (fresh_R(20000, &x) != CORE_OK) {
+                        bad++;
+                        continue;
+                    }
+                    if (x.has_terminal || !x.has_tx) {
+                        if (!no_action())
+                            bad++;
+                        continue;
+                    }
+                    resumed++;
+                    for (i = 0; i < T->out.n_act; i++) {
+                        if (T->out.act[i].cls == CORE_ACT_EFF && n2 < 8u)
+                            k2[n2++] = T->out.act[i].eff.kind;
+                        if (T->out.act[i].cls == CORE_ACT_J)
+                            bad++;
+                    }
+                    if (n1 != n2 || memcmp(k1, k2, n1 * sizeof k1[0]) != 0)
                         bad++;
                 }
     CK(bad == 0);
-    CK(acted == 32); /* has_tx = 1, no terminal, no earlier recovery: every mask acts */
+    CK(acted == 64); /* has_tx = 1 and no terminal: 32 first recoveries and 32 recoveries in progress act */
+    CK(resumed > 0);
 }
 static void RV7_neg_extension_without_recovery_flag_acts_again(void)
 {
@@ -357,6 +396,344 @@ static void RV7_neg_different_now_changes_only_deadlines(void)
     CK(strstr(RT, "deadline=60000") != NULL);
     fresh_R(20000, &in);
     CK(strstr(RT, "deadline=70000") != NULL && strstr(RT, "name=recovery ref=8") != NULL);
+}
+
+/* ---------------------------------------------------------------- RV-10: a recovery in progress (C-16, Q-57 (b)) */
+#define ALL4 (M_IMPORT | M_STAGE | M_START | M_SWITCH)
+static core_snapshot_t rsnap(const core_recovery_in_t *in);
+static int fresh_snap_R(int64_t now, const core_recovery_in_t *in);
+static core_recovery_in_t inprog(uint32_t mask) { return rin(1, 15, 4, mask, 0, 1); }
+/* the output is exactly these effects (kind, aid = first_aid + i) and no J record */
+static int effs_only(uint32_t n, const uint32_t *kinds, uint32_t first_aid)
+{
+    uint32_t i, k = 0;
+    if (T->rc != CORE_OK)
+        return 0;
+    for (i = 0; i < T->out.n_act; i++) {
+        const core_action_t *a = &T->out.act[i];
+        if (a->cls != CORE_ACT_EFF || k >= n || a->eff.kind != kinds[k] || a->eff.aid != first_aid + k ||
+            a->eff.txid != 7u)
+            return 0;
+        k++;
+    }
+    return k == n;
+}
+static void RV10_pos_in_progress_reissues_contain_route_stop(void)
+{
+    static const uint32_t k[] = {CORE_K_CONTAIN, CORE_K_ROUTE_RESTORE, CORE_K_STOP_GRACEFUL};
+    core_recovery_in_t in = inprog(ALL4);
+    CK(fresh_R(10000, &in) == CORE_OK);
+    CK(effs_only(3, k, 5));
+    CK(T->st.state == CORE_ROLLBACK && T->out.n_trans == 1 && T->out.trans[0].from == CORE_IDLE &&
+       T->out.trans[0].to == CORE_ROLLBACK);
+    CK(T->st.next_rec == 16 && T->st.next_aid == 8 && T->st.rb_contain == CORE_CT_PENDING &&
+       T->st.rb_route == CORE_RT_PENDING && T->st.rb_stop == CORE_SP_PENDING);
+    CK_RT("EV 1 10000 RECOVER tx=7 last=15 aid=4 intents=import,stage,start,route_switch terminal=0 recovery=1 "
+          "route_restore=- stop_graceful=- stop_forced=-\n"
+          "ST 1 IDLE ROLLBACK\n"
+          "AC 1 0 EFF kind=contain tx=7 aid=5 deadline=60000 arg=0\n"
+          "AC 1 1 EFF kind=route_restore tx=7 aid=6 deadline=110000 arg=0\n"
+          "AC 1 2 EFF kind=stop_graceful tx=7 aid=7 deadline=210000 arg=0\n");
+}
+static void RV10_pos_route_done_not_reissued(void)
+{
+    static const uint32_t k[] = {CORE_K_CONTAIN, CORE_K_STOP_GRACEFUL};
+    core_recovery_in_t in = inprog(ALL4);
+    in.route_restore = dn(CORE_RES_OK, CORE_CAUSE_NONE);
+    CK(fresh_R(10000, &in) == CORE_OK && effs_only(2, k, 5));
+    CK(T->st.rb_route == CORE_RT_RESTORED && T->st.rb_stop == CORE_SP_PENDING);
+}
+static void RV10_neg_failed_route_never_retried(void)
+{
+    static const uint32_t k[] = {CORE_K_CONTAIN, CORE_K_STOP_GRACEFUL};
+    core_recovery_in_t in = inprog(ALL4);
+    in.route_restore = dn(CORE_RES_FAILED, CORE_CAUSE_ERROR); /* §8.2: the core never retries a route restore */
+    CK(fresh_R(10000, &in) == CORE_OK && effs_only(2, k, 5) && th_eff(CORE_K_ROUTE_RESTORE) == NULL);
+    CK(T->st.rb_route == CORE_RT_FAILED && T->st.rb_route_cause == CORE_CAUSE_ERROR);
+    in.route_restore = dn(CORE_RES_TIMEOUT, CORE_CAUSE_TIMEOUT);
+    CK(fresh_R(10000, &in) == CORE_OK && effs_only(2, k, 5) && T->st.rb_route == CORE_RT_TIMEOUT);
+}
+static void RV10_pos_graceful_done_not_reissued(void)
+{
+    static const uint32_t k[] = {CORE_K_CONTAIN, CORE_K_ROUTE_RESTORE};
+    core_recovery_in_t in = inprog(ALL4);
+    in.stop_graceful = dn(CORE_RES_OK, CORE_CAUSE_NONE);
+    CK(fresh_R(10000, &in) == CORE_OK && effs_only(2, k, 5));
+    CK(T->st.rb_stop == CORE_SP_GRACEFUL_DONE && th_eff(CORE_K_STOP_GRACEFUL) == NULL);
+}
+static void RV10_pos_contain_always_reissued(void)
+{
+    static const uint32_t k[] = {CORE_K_CONTAIN};
+    core_recovery_in_t in = inprog(ALL4);
+    in.route_restore = dn(CORE_RES_OK, CORE_CAUSE_NONE);
+    in.stop_graceful = dn(CORE_RES_OK, CORE_CAUSE_NONE);
+    /* every item but contain resolved: contain is still re-issued and the rollback waits for it (not terminal) */
+    CK(fresh_R(10000, &in) == CORE_OK && effs_only(1, k, 5));
+    CK(T->st.state == CORE_ROLLBACK && T->st.rb_contain == CORE_CT_PENDING && n_j(&T->out) == 0);
+}
+static void RV10_pos_failed_graceful_resumes_forced(void)
+{
+    static const uint32_t k[] = {CORE_K_CONTAIN, CORE_K_ROUTE_RESTORE, CORE_K_STOP_FORCED};
+    uint32_t i;
+    for (i = 0; i < 3u; i++) {
+        core_recovery_in_t in = inprog(ALL4);
+        in.stop_graceful = i == 0 ? dn(CORE_RES_TIMEOUT, CORE_CAUSE_TIMEOUT)
+                                  : dn(CORE_RES_FAILED, i == 1 ? CORE_CAUSE_ERROR : CORE_CAUSE_MISMATCH);
+        CK(fresh_R(10000, &in) == CORE_OK && effs_only(3, k, 5));
+        CK(T->st.rb_stop == CORE_SP_FORCED_PENDING && th_eff(CORE_K_STOP_GRACEFUL) == NULL);
+    }
+    CK(strstr(RT, "AC 1 2 EFF kind=stop_forced tx=7 aid=7 deadline=60000 arg=0") != NULL);
+}
+static void RV10_pos_forced_done_resolves_stop(void)
+{
+    static const uint32_t k[] = {CORE_K_CONTAIN, CORE_K_ROUTE_RESTORE};
+    core_recovery_in_t in = inprog(ALL4);
+    in.stop_graceful = dn(CORE_RES_FAILED, CORE_CAUSE_MISMATCH);
+    in.stop_forced = dn(CORE_RES_OK, CORE_CAUSE_NONE);
+    CK(fresh_R(10000, &in) == CORE_OK && effs_only(2, k, 5) && T->st.rb_stop == CORE_SP_DONE);
+    in.stop_forced = dn(CORE_RES_FAILED, CORE_CAUSE_ERROR);
+    CK(fresh_R(10000, &in) == CORE_OK && effs_only(2, k, 5) && T->st.rb_stop == CORE_SP_FAILED &&
+       T->st.rb_stop_cause == CORE_CAUSE_ERROR);
+    in.stop_forced = dn(CORE_RES_TIMEOUT, CORE_CAUSE_TIMEOUT);
+    CK(fresh_R(10000, &in) == CORE_OK && effs_only(2, k, 5) && T->st.rb_stop == CORE_SP_TIMEOUT);
+}
+static void RV10_pos_start_only_contain_and_stop(void)
+{
+    static const uint32_t k[] = {CORE_K_CONTAIN, CORE_K_STOP_GRACEFUL};
+    core_recovery_in_t in = inprog(M_IMPORT | M_STAGE | M_START);
+    CK(fresh_R(10000, &in) == CORE_OK && effs_only(2, k, 5) && T->st.rb_route == CORE_RT_NOT_NEEDED);
+    in.route_restore = dn(CORE_RES_FAILED, CORE_CAUSE_ERROR); /* not applicable without a route_switch INTENT */
+    CK(fresh_R(10000, &in) == CORE_OK && effs_only(2, k, 5) && T->st.rb_route == CORE_RT_NOT_NEEDED);
+}
+static void RV10_pos_nothing_pending_terminal_only(void)
+{
+    core_recovery_in_t in = inprog(M_IMPORT | M_STAGE);
+    const core_action_t *t;
+    CK(fresh_R(10000, &in) == CORE_OK && T->out.n_act == 1u && n_j(&T->out) == 1);
+    t = th_j(CORE_J_DECISION, CORE_D_TERMINAL);
+    CK(t != NULL && t->j.rec == 16 && t->j.outcome == CORE_ROLLED_BACK && t->j.contain == CORE_CT_NOT_NEEDED &&
+       t->j.route == CORE_RT_NOT_NEEDED && t->j.stop == CORE_SP_NOT_NEEDED &&
+       t->j.left == (CORE_LEFT_IMAGE | CORE_LEFT_CONTAINER));
+    CK(T->st.state == CORE_ROLLED_BACK && T->out.n_trans == 2);
+    CK(!has_j(&T->out, CORE_J_DECISION, CORE_D_ROLLBACK, CORE_NONE) && !th_note(CORE_N_RECOVERY));
+}
+static void RV10_pos_terminal_carries_journal_resolutions(void)
+{
+    core_recovery_in_t in = inprog(ALL4);
+    const core_action_t *t;
+    in.route_restore = dn(CORE_RES_FAILED, CORE_CAUSE_MISMATCH);
+    in.stop_graceful = dn(CORE_RES_OK, CORE_CAUSE_NONE);
+    CK(fresh_R(10000, &in) == CORE_OK && T->st.state == CORE_ROLLBACK);
+    S(11000, e_cmp(5, CORE_K_CONTAIN, 1, 0, 0, 0, 0));
+    t = th_j(CORE_J_DECISION, CORE_D_TERMINAL);
+    CK(t != NULL && t->j.outcome == CORE_ATTENTION && t->j.contain == CORE_CT_DONE && t->j.route == CORE_RT_FAILED &&
+       t->j.route_short == CORE_CAUSE_MISMATCH && t->j.stop == CORE_SP_GRACEFUL_DONE &&
+       t->j.stop_short == CORE_CAUSE_NONE && T->st.state == CORE_ATTENTION);
+}
+static void RV10_pos_commit_lost_by_design_interrupted(void)
+{
+    /* COMMITTED in the crashed process, commit record lost; the first recovery is killed after DONE contain */
+    core_manifest_t m = th_m1();
+    core_recovery_in_t in, x;
+    uint32_t commit_rec, caid;
+    th_init_mirror();
+    th_to_watch(&m);
+    th_feed(1120000, 1120000);
+    S(1120000, e_tick());
+    th_feed(1220000, 2120000);
+    S(2120000, e_tick());
+    CK(T->st.state == CORE_COMMITTED);
+    commit_rec = T->st.term_rec;
+    in = in_of(&T->st, commit_rec - 1u);
+    CK(fresh_R(3000000, &in) == CORE_OK && T->st.state == CORE_ROLLBACK && th_eff(CORE_K_CONTAIN) != NULL);
+    caid = th_eff(CORE_K_CONTAIN)->eff.aid;
+    x = extend(&in, &T->out);
+    S(3001000, e_cmp(caid, CORE_K_CONTAIN, 1, 0, 0, 0, 0));
+    CK(th_j(CORE_J_DONE, CORE_K_CONTAIN) != NULL);
+    x.last_rec = th_j(CORE_J_DONE, CORE_K_CONTAIN)->j.rec;
+    x.max_aid = caid; /* the DONE's aid; route_restore and stop_graceful aids were never journaled */
+    CK(x.has_recovery == 1 && x.has_terminal == 0);
+    {
+        static const uint32_t k[] = {CORE_K_CONTAIN, CORE_K_ROUTE_RESTORE, CORE_K_STOP_GRACEFUL};
+        CK(fresh_R(4000000, &x) == CORE_OK && effs_only(3, k, caid + 1u)); /* contain re-applied */
+    }
+}
+static void RV10_neg_no_note_no_decision_no_forward_effect(void)
+{
+    uint32_t m, v, i, bad = 0, n = 0, r = 0;
+    for (m = 0; m < 32u; m++)
+        for (v = 0; v < 5u; v++) {
+            core_recovery_in_t in = inprog(m);
+            core_snapshot_t s;
+            if (v == 1)
+                in.route_restore = dn(CORE_RES_OK, CORE_CAUSE_NONE);
+            if (v == 2)
+                in.stop_graceful = dn(CORE_RES_TIMEOUT, CORE_CAUSE_TIMEOUT);
+            if (v == 3) {
+                in.stop_graceful = dn(CORE_RES_FAILED, CORE_CAUSE_ERROR);
+                in.stop_forced = dn(CORE_RES_OK, CORE_CAUSE_NONE);
+            }
+            if (v == 4) {
+                in.route_restore = dn(CORE_RES_FAILED, CORE_CAUSE_MISMATCH);
+                in.stop_graceful = dn(CORE_RES_OK, CORE_CAUSE_NONE);
+            }
+            if (fresh_snap_R(10000, &in) != CORE_OK) {
+                bad++;
+                continue;
+            }
+            n++;
+            for (i = 0; i < T->out.n_act; i++) {
+                const core_action_t *a = &T->out.act[i];
+                if (a->cls == CORE_ACT_EFF && a->eff.kind < CORE_K_CONTAIN) /* import, stage, start, switch, remove */
+                    bad++;
+                if (a->cls == CORE_ACT_J && !(a->j.type == CORE_J_DECISION && a->j.name == CORE_D_TERMINAL))
+                    bad++; /* no NOTE recovery, no DECISION rollback, nothing else */
+            }
+            s = rsnap(&in);
+            if (core_invariant(7, &s, &r) != CORE_INV_PASS)
+                bad++;
+        }
+    CK(bad == 0 && n == 160);
+}
+
+/* ---- RV-7 convergence (BI-7 (2)): every crash point inside a recovery, chains of two further crashes ---- */
+typedef struct {
+    core_jrec_t r[64];
+    uint32_t n;
+} jlog_t;
+static uint32_t CV_RUNS, CV_BAD;
+static void jlog_add(jlog_t *L)
+{
+    uint32_t i;
+    for (i = 0; i < T->out.n_act; i++)
+        if (T->out.act[i].cls == CORE_ACT_J && L->n < 64u)
+            L->r[L->n++] = T->out.act[i].j;
+}
+/* the J-28 facts of the journal: base (the prefix before the first recovery) + L->r[0 .. k) */
+static core_recovery_in_t facts(const core_recovery_in_t *base, const jlog_t *L, uint32_t k)
+{
+    core_recovery_in_t x = *base;
+    uint32_t i;
+    for (i = 0; i < k; i++) {
+        const core_jrec_t *j = &L->r[i];
+        x.last_rec = j->rec;
+        if ((j->type == CORE_J_INTENT || j->type == CORE_J_DONE) && j->aid > x.max_aid)
+            x.max_aid = j->aid;
+        if (j->type == CORE_J_DECISION && j->name == CORE_D_ROLLBACK) {
+            x.has_recovery = j->reason == CORE_R_RECOVERY;
+            memset(&x.route_restore, 0, sizeof x.route_restore);
+            memset(&x.stop_graceful, 0, sizeof x.stop_graceful);
+            memset(&x.stop_forced, 0, sizeof x.stop_forced);
+        }
+        if (j->type == CORE_J_DECISION &&
+            (j->name == CORE_D_TERMINAL || j->name == CORE_D_COMMIT || j->name == CORE_D_REJECT))
+            x.has_terminal = 1;
+        if (j->type == CORE_J_DONE && j->name == CORE_K_ROUTE_RESTORE)
+            x.route_restore = dn(j->result, j->cause);
+        if (j->type == CORE_J_DONE && j->name == CORE_K_STOP_GRACEFUL)
+            x.stop_graceful = dn(j->result, j->cause);
+        if (j->type == CORE_J_DONE && j->name == CORE_K_STOP_FORCED)
+            x.stop_forced = dn(j->result, j->cause);
+    }
+    return x;
+}
+/* the effects' completions: mode 0 every effect succeeds (one CMP per issued effect, 1 ms apart, in issue order);
+ * mode 1 none (TICKs 10 s apart, every item times out). Runs to the terminal state; records appended to L. */
+static void drive(jlog_t *L, int mode, int64_t now)
+{
+    uint32_t qk[32], qa[32], nq = 0, h = 0, guard = 0, i;
+    for (;;) {
+        for (i = 0; i < T->out.n_act; i++)
+            if (T->out.act[i].cls == CORE_ACT_EFF && nq < 32u) {
+                qk[nq] = T->out.act[i].eff.kind;
+                qa[nq++] = T->out.act[i].eff.aid;
+            }
+        if (T->st.state != CORE_ROLLBACK || guard++ > 32u)
+            return;
+        if (mode == 0 && h < nq) {
+            now += 1000;
+            S(now, e_cmp(qa[h], qk[h], 1, CORE_BACKEND_PREV, 0, 0, 0));
+            h++;
+        } else {
+            now += 10000000;
+            S(now, e_tick());
+        }
+        jlog_add(L);
+    }
+}
+static const core_jrec_t *last_terminal(const jlog_t *L)
+{
+    uint32_t i;
+    for (i = L->n; i-- > 0;)
+        if (L->r[i].type == CORE_J_DECISION && L->r[i].name == CORE_D_TERMINAL)
+            return &L->r[i];
+    return NULL;
+}
+static int same_result(const core_jrec_t *a, const core_jrec_t *b)
+{
+    return a && b && a->outcome == b->outcome && a->contain == b->contain && a->route == b->route &&
+           a->stop == b->stop && a->route_short == b->route_short && a->stop_short == b->stop_short &&
+           a->left == b->left;
+}
+static void resume_from(const core_recovery_in_t *base, const jlog_t *P, uint32_t k, int mode, int depth,
+                        const core_jrec_t *ref, int64_t now)
+{
+    jlog_t L;
+    core_recovery_in_t x = facts(base, P, k);
+    uint32_t i, k2, ndec = 0;
+    memcpy(L.r, P->r, k * sizeof L.r[0]);
+    L.n = k;
+    CV_RUNS++;
+    th_init_mirror();
+    if (R(now, &x) != CORE_OK) {
+        CV_BAD++;
+        return;
+    }
+    jlog_add(&L);
+    drive(&L, mode, now);
+    for (i = 0; i < L.n; i++)
+        if (L.r[i].type == CORE_J_DECISION && L.r[i].name == CORE_D_ROLLBACK && L.r[i].reason == CORE_R_RECOVERY)
+            ndec++;
+    if (!same_result(last_terminal(&L), ref) || ndec != 1u)
+        CV_BAD++;
+    if (depth > 0)
+        for (k2 = k + 1u; k2 < L.n; k2++)
+            resume_from(base, &L, k2, mode, depth - 1, ref, now + 100000000);
+}
+static void RV7_pos_converges_every_crash_point(void)
+{
+    static const uint32_t masks[] = {ALL4, M_IMPORT | M_STAGE | M_START, M_IMPORT | M_STAGE,
+                                     ALL4 | M_REMOVE, M_START | M_SWITCH};
+    uint32_t mi, k, refs = 0;
+    int mode;
+    CV_RUNS = CV_BAD = 0;
+    for (mi = 0; mi < sizeof masks / sizeof masks[0]; mi++)
+        for (mode = 0; mode < 2; mode++) {
+            core_recovery_in_t base = rin(1, 15, 4, masks[mi], 0, 0);
+            jlog_t L0;
+            const core_jrec_t *ref;
+            core_jrec_t refc;
+            L0.n = 0;
+            th_init_mirror();
+            R(10000, &base);
+            jlog_add(&L0);
+            drive(&L0, mode, 10000);
+            ref = last_terminal(&L0);
+            if (!ref) {
+                CV_BAD++;
+                continue;
+            }
+            refc = *ref;
+            refs++;
+            if (mode == 0 && (masks[mi] & M_START) && refc.outcome != CORE_ROLLED_BACK)
+                CV_BAD++; /* the effects succeed: the uninterrupted recovery ends ROLLED_BACK */
+            for (k = 0; k <= L0.n; k++) /* crash after k records (k = n: the completed recovery) */
+                resume_from(&base, &L0, k, mode, 2, &refc, 50000000);
+        }
+    CK(refs == 10u);
+    CK(CV_BAD == 0);
+    CK(CV_RUNS > 100u);
+    printf("     RV7 convergence: %u resumed recoveries (crash chains up to 3 deep), %u bad\n", CV_RUNS, CV_BAD);
 }
 
 /* ---------------------------------------------------------------- RV-8: errors */
@@ -406,6 +783,20 @@ static void RV8_neg_invalid_inputs_e_arg_state_unchanged(void)
         CK(fresh_R(now, &in) == CORE_E_ARG);
         CK(unchanged_after(T->rc));
     }
+    /* C-16: the rollback-kind DONE fields (RV-8) */
+    for (i = 0; i < 6; i++) {
+        in = rin(1, 9, 4, M_IMPORT | M_STAGE | M_START | M_SWITCH, 0, 1);
+        switch (i) {
+        case 0: in.route_restore.present = 2; break;
+        case 1: in.stop_graceful = dn(CORE_RES_UNAVAILABLE, CORE_CAUSE_NONE); break;
+        case 2: in.stop_forced = dn(7, CORE_CAUSE_NONE); break;
+        case 3: in.route_restore = dn(CORE_RES_FAILED, CORE_CAUSE_CANDIDATE_CRASH); break;
+        case 4: in.stop_graceful = dn(CORE_RES_FAILED, 9); break;
+        default: in.stop_forced.present = 0xFFFFFFFFu; break;
+        }
+        CK(fresh_R(10000, &in) == CORE_E_ARG);
+        CK(unchanged_after(T->rc));
+    }
     /* now below the state's last_now_us */
     {
         core_profile_t p = th_mirror();
@@ -430,6 +821,8 @@ static void RV8_pos_boundary_values_accepted(void)
     core_recovery_in_t in = rin(1, 0xFFFFFFF0u, 0xFFFFFFF0u, 31u, 0, 0);
     CK(fresh_R(CORE_NOW_MAX_US, &in) == CORE_OK);
     CK(T->st.state == CORE_ROLLBACK && T->st.next_aid == 0xFFFFFFF4u);
+    in = rin(1, 0xFFFFFFF0u, 0xFFFFFFF0u, 31u, 0, 1); /* recovery in progress at the bounds: 3 aids */
+    CK(fresh_R(CORE_NOW_MAX_US, &in) == CORE_OK && T->st.next_aid == 0xFFFFFFF4u && n_j(&T->out) == 0);
     in = rin(0, 0, 0, 0, 0, 0);
     in.txid = 99; /* without a transaction the txid is not compared */
     CK(fresh_R(10000, &in) == CORE_OK && no_action());
@@ -569,17 +962,67 @@ static void BI7_neg_each_field_forged_mismatch(void)
 }
 static void BI7_neg_forged_output_not_idempotent(void)
 {
-    core_recovery_in_t in = rin(1, 11, 4, M_IMPORT | M_STAGE | M_START | M_SWITCH, 0, 0);
+    /* C-16 (BI-7 restated): a recovery in progress whose output holds a NOTE recovery or a DECISION rollback writes a
+     * second recovery record sequence (was: a first recovery without its DECISION) */
+    core_recovery_in_t in = rin(1, 11, 4, M_IMPORT | M_STAGE | M_START | M_SWITCH, 0, 1);
+    core_recovery_in_t first = rin(1, 11, 4, M_IMPORT | M_STAGE | M_START | M_SWITCH, 0, 0);
+    core_output_t keep;
     core_snapshot_t s;
-    uint32_t r = 0;
+    uint32_t r = 0, i;
+    fresh_snap_R(10000, &first);
+    keep = T->out; /* NOTE, DECISION rollback, 3 effects */
     fresh_snap_R(10000, &in);
-    if (T->out.n_act != 5u) {
-        CK(T->out.n_act == 5u);
+    if (T->out.n_act != 3u || keep.n_act != 5u) {
+        CK(T->out.n_act == 3u && keep.n_act == 5u);
         return;
     }
-    T->out.act[1].j.reason = CORE_R_EVIDENCE_FAIL; /* no recovery DECISION: the extended prefix would act again */
     s = rsnap(&in);
+    CK(core_invariant(7, &s, &r) == CORE_INV_PASS);
+    for (i = 3; i-- > 0;) /* prepend the NOTE recovery */
+        T->out.act[i + 1u] = T->out.act[i];
+    T->out.act[0] = keep.act[0];
+    T->out.act[0].j.rec = 12;
+    T->out.n_act = 4;
     CK(core_invariant(7, &s, &r) == CORE_INV_FAIL && r == CORE_IR_RECOVERY_NOT_IDEMPOTENT);
+    T->out.act[0] = keep.act[1]; /* a DECISION rollback instead */
+    T->out.act[0].j.rec = 12;
+    CK(core_invariant(7, &s, &r) == CORE_INV_FAIL && r == CORE_IR_RECOVERY_NOT_IDEMPOTENT);
+}
+/* C-17, coverage-driven (written after the code): a forged RV-10 re-issue set is RECOVERY_MISMATCH */
+static void BI7_neg_in_progress_forged_reissue_mismatch(void)
+{
+    core_recovery_in_t in = rin(1, 11, 4, M_IMPORT | M_STAGE | M_START | M_SWITCH, 0, 1);
+    core_recovery_in_t np = rin(1, 11, 4, M_IMPORT | M_STAGE | M_SWITCH, 0, 1);
+    core_snapshot_t s;
+    uint32_t r = 0;
+    /* the re-issue set: an effect's aid, an effect's kind, an effect dropped, the state after */
+    fresh_snap_R(10000, &in);
+    s = rsnap(&in);
+    CK(core_invariant(7, &s, &r) == CORE_INV_PASS);
+    T->out.act[1].eff.aid++;
+    CK(core_invariant(7, &s, &r) == CORE_INV_FAIL && r == CORE_IR_RECOVERY_MISMATCH);
+    T->out.act[1].eff.aid--;
+    T->out.act[2].eff.kind = CORE_K_STOP_FORCED;
+    CK(core_invariant(7, &s, &r) == CORE_INV_FAIL && r == CORE_IR_RECOVERY_MISMATCH);
+    T->out.act[2].eff.kind = CORE_K_STOP_GRACEFUL;
+    T->out.n_act = 2;
+    CK(core_invariant(7, &s, &r) == CORE_INV_FAIL && r == CORE_IR_RECOVERY_MISMATCH);
+    T->out.n_act = 3;
+    T->st.rb_route = CORE_RT_RESTORED;
+    CK(core_invariant(7, &s, &r) == CORE_INV_FAIL && r == CORE_IR_RECOVERY_MISMATCH);
+    /* nothing pending (route resolved, no start): the terminal record's outcome and shortfall */
+    np.route_restore = dn(CORE_RES_FAILED, CORE_CAUSE_MISMATCH);
+    fresh_snap_R(10000, &np);
+    s = rsnap(&np);
+    CK(T->out.n_act == 1u && T->st.state == CORE_ATTENTION && core_invariant(7, &s, &r) == CORE_INV_PASS);
+    T->out.act[0].j.outcome = CORE_ROLLED_BACK;
+    CK(core_invariant(7, &s, &r) == CORE_INV_FAIL && r == CORE_IR_RECOVERY_MISMATCH);
+    T->out.act[0].j.outcome = CORE_ATTENTION;
+    T->out.act[0].j.route_short = CORE_CAUSE_ERROR;
+    CK(core_invariant(7, &s, &r) == CORE_INV_FAIL && r == CORE_IR_RECOVERY_MISMATCH);
+    T->out.act[0].j.route_short = CORE_CAUSE_MISMATCH;
+    T->out.act[0].j.rec = 13;
+    CK(core_invariant(7, &s, &r) == CORE_INV_FAIL && r == CORE_IR_RECOVERY_MISMATCH);
 }
 static void BI7_neg_no_recovery_input_not_evaluable(void)
 {
@@ -607,7 +1050,7 @@ static void BI7_neg_no_recovery_input_not_evaluable(void)
 static const th_case_t cases[] = {
     {"RV2_pos_empty_journal_no_action", RV2_pos_empty_journal_no_action},
     {"RV2_pos_terminal_record_no_action", RV2_pos_terminal_record_no_action},
-    {"RV2_pos_earlier_recovery_no_action", RV2_pos_earlier_recovery_no_action},
+    {"RV2_pos_completed_recovery_no_action", RV2_pos_completed_recovery_no_action},
     {"RV2_neg_non_terminal_transaction_acts", RV2_neg_non_terminal_transaction_acts},
     {"RV4_pos_start_intent_only_note_decision_contain_stop", RV4_pos_start_intent_only_note_decision_contain_stop},
     {"RV4_neg_start_only_no_route_restore", RV4_neg_start_only_no_route_restore},
@@ -623,10 +1066,23 @@ static const th_case_t cases[] = {
      RV5_pos_rollback_in_progress_recovered_with_reason_recovery},
     {"RV6_pos_never_emits_forward_effects", RV6_pos_never_emits_forward_effects},
     {"RV6_neg_remove_previous_intent_sets_nothing", RV6_neg_remove_previous_intent_sets_nothing},
-    {"RV7_pos_idempotent_on_own_output", RV7_pos_idempotent_on_own_output},
+    {"RV7_pos_rerun_on_own_output", RV7_pos_rerun_on_own_output},
     {"RV7_neg_extension_without_recovery_flag_acts_again", RV7_neg_extension_without_recovery_flag_acts_again},
     {"RV7_pos_deterministic", RV7_pos_deterministic},
     {"RV7_neg_different_now_changes_only_deadlines", RV7_neg_different_now_changes_only_deadlines},
+    {"RV10_pos_in_progress_reissues_contain_route_stop", RV10_pos_in_progress_reissues_contain_route_stop},
+    {"RV10_pos_route_done_not_reissued", RV10_pos_route_done_not_reissued},
+    {"RV10_neg_failed_route_never_retried", RV10_neg_failed_route_never_retried},
+    {"RV10_pos_graceful_done_not_reissued", RV10_pos_graceful_done_not_reissued},
+    {"RV10_pos_contain_always_reissued", RV10_pos_contain_always_reissued},
+    {"RV10_pos_failed_graceful_resumes_forced", RV10_pos_failed_graceful_resumes_forced},
+    {"RV10_pos_forced_done_resolves_stop", RV10_pos_forced_done_resolves_stop},
+    {"RV10_pos_start_only_contain_and_stop", RV10_pos_start_only_contain_and_stop},
+    {"RV10_pos_nothing_pending_terminal_only", RV10_pos_nothing_pending_terminal_only},
+    {"RV10_pos_terminal_carries_journal_resolutions", RV10_pos_terminal_carries_journal_resolutions},
+    {"RV10_pos_commit_lost_by_design_interrupted", RV10_pos_commit_lost_by_design_interrupted},
+    {"RV10_neg_no_note_no_decision_no_forward_effect", RV10_neg_no_note_no_decision_no_forward_effect},
+    {"RV7_pos_converges_every_crash_point", RV7_pos_converges_every_crash_point},
     {"RV8_pos_null_arguments_e_arg", RV8_pos_null_arguments_e_arg},
     {"RV8_neg_invalid_inputs_e_arg_state_unchanged", RV8_neg_invalid_inputs_e_arg_state_unchanged},
     {"RV8_pos_boundary_values_accepted", RV8_pos_boundary_values_accepted},
@@ -635,6 +1091,7 @@ static const th_case_t cases[] = {
     {"BI7_neg_forged_output_mismatch", BI7_neg_forged_output_mismatch},
     {"BI7_neg_each_field_forged_mismatch", BI7_neg_each_field_forged_mismatch},
     {"BI7_neg_forged_output_not_idempotent", BI7_neg_forged_output_not_idempotent},
+    {"BI7_neg_in_progress_forged_reissue_mismatch", BI7_neg_in_progress_forged_reissue_mismatch},
     {"BI7_neg_no_recovery_input_not_evaluable", BI7_neg_no_recovery_input_not_evaluable},
 };
 

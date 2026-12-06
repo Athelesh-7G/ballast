@@ -88,3 +88,18 @@ Measured by `scripts/coverage.sh` (gcc/gcov 13.3.0, `-O0 --coverage`) after C-12
 
 The one new line never executed is classified in `docs/COVERAGE_CLASSIFICATION.md` §6. The three checks were written
 after the code, driven by coverage (before them: `recover.c` 92.45% of 53, `invariants.c` 97.45% of 235).
+
+## C-17 recovery in progress (Q-57 (b): `core/src/recover.c` RV-10, BI-7 evaluator, J-28 reader), host (E-H)
+
+Measured by `scripts/coverage.sh` after the C-17 change, before and after one coverage-driven check written after the
+code (`BI7_neg_in_progress_forged_reissue_mismatch`: the three RV-10 MISMATCH branches of the BI-7 evaluator were
+never executed): `results/logs/stepc-q57-coverage.txt`. Only the changed files are listed.
+
+| file | lines executed | lines never executed |
+|---|---|---|
+| `core/src/invariants.c` | 100.00% of 268 (before the check: 98.88%) | 0 |
+| `core/src/recover.c` | 99.02% of 102 | 1 (the line classified in `docs/COVERAGE_CLASSIFICATION.md` §6, now line 137) |
+| `core/src/trace.c` | 98.90% of 364 | 4 (the B2 lines) |
+| `parse/src/journal.c` | 99.73% of 731 | 2 (unchanged) |
+| module core | 1893 of 1912 (99.01%) | 19 |
+| module parse | 1109 of 1116 (99.37%) | 7 |

@@ -165,6 +165,8 @@ typedef struct {
     uint32_t max_aid;     /* highest aid in an INTENT or DONE of the transaction (0 = none) */
     uint32_t route_switch_ok; /* DONE route_switch with result ok */
     uint32_t has_rollback, rollback_reason;
+    /* C-16 (Q-57 (b), SPEC §12.8 RV-1): the last DONE of each rollback kind after the last DECISION rollback */
+    core_rb_done_t rb_route_restore, rb_stop_graceful, rb_stop_forced;
     uint32_t has_terminal, terminal_name; /* DECISION reject, commit or terminal (CORE_D_*) */
     uint32_t has_last;    /* a trusted record exists (the header counts) */
     uint8_t last_boot[J_BOOT_ID_LEN];

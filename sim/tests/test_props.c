@@ -664,16 +664,23 @@ typedef struct {
     uint64_t runs, prefix, journal, pure, failclosed, term_same, commit_lost;
     uint32_t bad;
     /* C-12: core_recover (SPEC §12.8) against the simulator's Q-39 default on every journal prefix */
-    uint64_t rv_prefixes, rv_same, rv_records_only, rv_contain_extra, rv_aid_shift, rv_bi7_pass, rv_idem;
+    uint64_t rv_prefixes, rv_same, rv_records_only, rv_contain_extra, rv_aid_shift, rv_bi7_pass, rv_rerun, rv_resume;
     uint32_t rv_bad;
+    /* C-17 (Q-57 (b)): interrupted recoveries (p7c_source) */
+    uint64_t ir_sources, ir_distinct, ir_runs, ir_depth[3], ir_conv, ir_bi7, ir_completed;
+    uint32_t ir_bad, ir_capped;
 } p7_t;
+static void p7c_source(const uint8_t *buf, size_t len, const core_recovery_in_t *in, p7_t *t, int quiet);
 
 /* C-12 (PROMPT 25 R2): the core recovery entry on one journal prefix, compared with j_q39_default (J-29, the
  * simulator's recovery). Same act / restore / stop is required. Differences that SPEC §12.8 RV-4 implies and the
  * Q-39 default lacks are counted per class, never hidden: records_only (no start or switch INTENT: the core still
  * journals NOTE, DECISION rollback, DECISION terminal; Q-39 takes no action), contain_extra (a start INTENT: the core
  * also contains, §8.1), aid_shift (with a contain the restore and stop aids are one higher than Q-39's). Every other
- * difference, a BI-7 result other than PASS, or a recovery that is not idempotent (RV-7) is bad. */
+ * difference or a BI-7 result other than PASS is bad. C-17 (Q-57 (b), RV-7 / RV-10): the core re-run on its own
+ * output yields nothing when that output holds the terminal record, otherwise (a recovery in progress) the same
+ * effects again and no record; anything else is bad. A prefix whose last DECISION rollback has reason recovery is
+ * counted as rv_resume and not compared with Q-39 (the simulator writes none: its restart applies Q-39, S-21). */
 static const core_action_t *p7_eff(const core_output_t *o, uint32_t kind)
 {
     uint32_t i;
@@ -704,6 +711,9 @@ static void p7_recover_prefix(const uint8_t *buf, size_t len, p7_t *t, int quiet
     in.intent_mask = a.intent_mask;
     in.has_terminal = a.has_terminal;
     in.has_recovery = a.has_rollback && a.rollback_reason == CORE_R_RECOVERY;
+    in.route_restore = a.rb_route_restore; /* C-16 J-28 */
+    in.stop_graceful = a.rb_stop_graceful;
+    in.stop_forced = a.rb_stop_forced;
     t->rv_prefixes++;
     if (core_init(&st, a.has_tx ? a.txid : 1u, SIM.st.nfn, SIM.st.prof, &SIM.st.cfg, 0) != CORE_OK) {
         bad = 1;
@@ -719,7 +729,9 @@ static void p7_recover_prefix(const uint8_t *buf, size_t len, p7_t *t, int quiet
     es = p7_eff(&o, CORE_K_STOP_GRACEFUL);
     ec = p7_eff(&o, CORE_K_CONTAIN);
     act = o.n_act > 0u;
-    if ((er != NULL) != (q.restore != 0u) || (es != NULL) != (q.stop != 0u))
+    if (in.has_recovery && !in.has_terminal)
+        t->rv_resume++;
+    else if ((er != NULL) != (q.restore != 0u) || (es != NULL) != (q.stop != 0u))
         bad = 3;
     else if (act != q.act) {
         if (!q.act && act && !er && !es)
@@ -728,11 +740,13 @@ static void p7_recover_prefix(const uint8_t *buf, size_t len, p7_t *t, int quiet
             bad = 4;
     } else
         t->rv_same++;
-    if ((ec != NULL) != (es != NULL))
+    if (in.has_recovery && !in.has_terminal)
+        ; /* RV-10: checked by BI-7 below and by p7c_source */
+    else if ((ec != NULL) != (es != NULL))
         bad = 5;
     else if (ec)
         t->rv_contain_extra++;
-    if (er && er->eff.aid != q.next_aid) {
+    if (er && !in.has_recovery && er->eff.aid != q.next_aid) {
         if (ec && er->eff.aid == q.next_aid + 1u)
             t->rv_aid_shift++;
         else
@@ -753,24 +767,251 @@ static void p7_recover_prefix(const uint8_t *buf, size_t len, p7_t *t, int quiet
         if (o.act[i].cls == CORE_ACT_J) {
             nj++;
             if (o.act[i].j.type == CORE_J_DECISION && o.act[i].j.name == CORE_D_ROLLBACK &&
-                o.act[i].j.reason == CORE_R_RECOVERY)
-                x.has_recovery = 1;
+                o.act[i].j.reason == CORE_R_RECOVERY) {
+                x.has_recovery = 1; /* J-28: the new DECISION rollback ends the earlier rollback's DONEs */
+                memset(&x.route_restore, 0, sizeof x.route_restore);
+                memset(&x.stop_graceful, 0, sizeof x.stop_graceful);
+                memset(&x.stop_forced, 0, sizeof x.stop_forced);
+            }
             if (o.act[i].j.type == CORE_J_DECISION && o.act[i].j.name == CORE_D_TERMINAL)
                 x.has_terminal = 1;
         }
     x.last_rec = in.last_rec + nj;
     (void)core_init(&st, a.has_tx ? a.txid : 1u, SIM.st.nfn, SIM.st.prof, &SIM.st.cfg, 0);
     memset(&o2, 0, sizeof o2);
-    if (core_recover(&st, &x, 2000, &o2) == CORE_OK && o2.n_act == 0u)
-        t->rv_idem++;
-    else
+    if (core_recover(&st, &x, 2000, &o2) != CORE_OK)
         bad = 8;
+    else if (x.has_terminal || !x.has_tx) {
+        if (o2.n_act == 0u)
+            t->rv_rerun++;
+        else
+            bad = 8;
+    } else {
+        uint32_t e1 = 0, e2 = 0, j2 = 0, same = 1;
+        for (i = 0; i < o2.n_act; i++)
+            if (o2.act[i].cls == CORE_ACT_J)
+                j2++;
+        for (i = 0; i < o.n_act; i++)
+            if (o.act[i].cls == CORE_ACT_EFF) {
+                while (e2 < o2.n_act && o2.act[e2].cls != CORE_ACT_EFF)
+                    e2++;
+                if (e2 >= o2.n_act || o2.act[e2].eff.kind != o.act[i].eff.kind)
+                    same = 0;
+                e1++;
+                e2++;
+            }
+        while (e2 < o2.n_act && o2.act[e2].cls != CORE_ACT_EFF)
+            e2++;
+        if (same && j2 == 0u && e1 > 0u && e2 >= o2.n_act)
+            t->rv_rerun++;
+        else
+            bad = 8;
+    }
+    if (!bad && in.has_tx && !in.has_terminal)
+        p7c_source(buf, len, &in, t, quiet); /* C-17: interrupted recoveries from this prefix */
 out:
     if (bad && t->rv_bad++ == 0 && !quiet)
         printf("  P-7 core_recover FAIL class=%u len=%zu tx=%u last=%u aid=%u mask=%u term=%u q39=%u/%u/%u n_act=%u\n",
                bad, len, in.txid, in.last_rec, in.max_aid, in.intent_mask, in.has_terminal, q.act, q.restore, q.stop,
                o.n_act);
 }
+/* C-17 (PROMPT 26, Q-57 (b); SPEC §12.8 RV-7 / RV-10, BI-7 (2), plan §7.4 CP-11 / F-15): convergence of an interrupted
+ * recovery, with the real journal writer (j_writer_entry) and reader (j_recovery_input). Source: a record-boundary
+ * journal prefix whose last transaction has no terminal record; sources with an identical recovery input are swept
+ * once (the core is deterministic in the input, RV-7). The uninterrupted recovery: core_recover on a fresh core_init
+ * state, then the success completions of its effects (CMP ok, backend PREV, not running), one per core_step in issue
+ * order, every J record appended. A crash after each record the recovery appended (every record-boundary prefix,
+ * the completed journal included) is resumed the same way; depth 2: each resumed recovery is crashed again after
+ * each record it appended and resumed (two further crashes). Required on every run: the reader is CLEAN, BI-7 PASS on
+ * the recovery step, the journal ends with a terminal record whose outcome, contain, route, stop, shortfall and left
+ * equal the uninterrupted recovery's, the uninterrupted outcome is ROLLED_BACK, and the transaction holds exactly one
+ * DECISION rollback with reason recovery. At most P7C_CAP recovery runs. */
+#define P7C_CAP 50000u
+#define P7C_SEEN_MAX 4096u
+static core_recovery_in_t P7C_SEEN[P7C_SEEN_MAX];
+static uint32_t P7C_NSEEN;
+static uint8_t P7C_BUF[3][SIM_J_MAX];
+typedef struct {
+    core_jrec_t term;
+    uint32_t has_term, ndec;
+} p7c_end_t;
+static core_recovery_in_t p7c_in(const j_recovery_t *a)
+{
+    core_recovery_in_t in;
+    memset(&in, 0, sizeof in);
+    in.has_tx = a->has_tx;
+    in.txid = a->txid;
+    in.last_rec = a->last_rec;
+    in.max_aid = a->max_aid;
+    in.intent_mask = a->intent_mask;
+    in.has_terminal = a->has_terminal;
+    in.has_recovery = a->has_rollback && a->rollback_reason == CORE_R_RECOVERY;
+    in.route_restore = a->rb_route_restore;
+    in.stop_graceful = a->rb_stop_graceful;
+    in.stop_forced = a->rb_stop_forced;
+    return in;
+}
+static int p7c_append(j_writer_t *w, uint8_t *buf, size_t *len, const core_output_t *o, uint32_t state, int64_t *ts)
+{
+    uint32_t i;
+    size_t n;
+    for (i = 0; i < o->n_act; i++)
+        if (o->act[i].cls == CORE_ACT_J) {
+            if (j_writer_entry(w, &o->act[i].j, state, SIM.boot, (*ts)++, buf + *len, SIM_J_MAX - *len, &n) != J_OK)
+                return 0;
+            *len += n;
+        }
+    return 1;
+}
+/* the terminal record and the count of DECISION rollback recovery of the last transaction in buf[0..len) */
+static int p7c_scan(const uint8_t *buf, size_t len, p7c_end_t *e)
+{
+    j_reader_t r;
+    j_record_t x;
+    uint32_t tx = 0, have = 0;
+    memset(e, 0, sizeof *e);
+    j_reader_init(&r, buf, len);
+    while (j_reader_next(&r, &x)) {
+        if (x.kind == J_KIND_HEADER)
+            continue;
+        if (!have || x.txid != tx) {
+            memset(e, 0, sizeof *e);
+            tx = x.txid;
+            have = 1;
+        }
+        if (x.j.type == CORE_J_DECISION && x.j.name == CORE_D_TERMINAL) {
+            e->term = x.j;
+            e->has_term = 1;
+        }
+        if (x.j.type == CORE_J_DECISION && x.j.name == CORE_D_ROLLBACK && x.j.reason == CORE_R_RECOVERY)
+            e->ndec++;
+    }
+    return r.status == J_ST_CLEAN;
+}
+/* one recovery on buf[0..len), records appended in place; *end = the new length; 0 = bad */
+static int p7c_run(uint8_t *buf, size_t len, size_t *end, p7_t *t)
+{
+    static core_state_t st, before;
+    static core_output_t o;
+    j_reader_t r;
+    j_record_t x;
+    j_writer_t w;
+    j_recovery_t a;
+    core_recovery_in_t in;
+    core_snapshot_t sn;
+    uint32_t qk[16], qa[16], nq = 0, h = 0, i, ir = 0, guard = 0;
+    int64_t now = 1000, ts;
+    t->ir_runs++;
+    *end = len;
+    j_reader_init(&r, buf, len);
+    while (j_reader_next(&r, &x))
+        ;
+    if (r.status != J_ST_CLEAN || j_writer_resume(&w, &r) != J_OK)
+        return 0;
+    ts = r.last_ts + 1;
+    memset(&a, 0, sizeof a);
+    (void)j_recovery_input(buf, len, SIM.boot, &a);
+    in = p7c_in(&a);
+    if (core_init(&st, in.txid, SIM.st.nfn, SIM.st.prof, &SIM.st.cfg, 0) != CORE_OK)
+        return 0;
+    before = st;
+    memset(&o, 0, sizeof o);
+    if (core_recover(&st, &in, now, &o) != CORE_OK)
+        return 0;
+    memset(&sn, 0, sizeof sn);
+    sn.before = &before;
+    sn.after = &st;
+    sn.now_us = now;
+    sn.output = &o;
+    sn.recovery = &in;
+    if (core_invariant(7, &sn, &ir) != CORE_INV_PASS)
+        return 0;
+    t->ir_bi7++;
+    if (in.has_terminal)
+        t->ir_completed++;
+    for (;;) {
+        if (!p7c_append(&w, buf, end, &o, st.state, &ts))
+            return 0;
+        for (i = 0; i < o.n_act; i++)
+            if (o.act[i].cls == CORE_ACT_EFF && nq < 16u) {
+                qk[nq] = o.act[i].eff.kind;
+                qa[nq++] = o.act[i].eff.aid;
+            }
+        if (st.state != CORE_ROLLBACK)
+            return 1;
+        if (h >= nq || guard++ > 16u)
+            return 0; /* a rollback that waits for nothing it issued */
+        now += 1000;
+        memset(&o, 0, sizeof o);
+        if (core_step(&st, (core_event_t[]){e_cmptx(in.txid, qa[h], qk[h], 1, CORE_BACKEND_PREV, 0)}, now, &o) !=
+            CORE_OK)
+            return 0;
+        h++;
+    }
+}
+static int p7c_same(const core_jrec_t *a, const core_jrec_t *b)
+{
+    return a->outcome == b->outcome && a->contain == b->contain && a->route == b->route && a->stop == b->stop &&
+           a->route_short == b->route_short && a->stop_short == b->stop_short && a->left == b->left;
+}
+/* crash after each record appended in buf[lvl][from .. to), resume, compare; recurse to depth 2 */
+static void p7c_crashes(int lvl, size_t from, size_t to, const core_jrec_t *ref, p7_t *t, int quiet)
+{
+    j_reader_t r;
+    j_record_t x;
+    size_t cut, end;
+    p7c_end_t e;
+    j_reader_init(&r, P7C_BUF[lvl], to);
+    while (j_reader_next(&r, &x)) {
+        if (r.off <= from)
+            continue;
+        cut = r.off;
+        if (t->ir_runs >= P7C_CAP) {
+            t->ir_capped = 1;
+            return;
+        }
+        memcpy(P7C_BUF[lvl + 1], P7C_BUF[lvl], cut);
+        t->ir_depth[lvl]++;
+        if (!p7c_run(P7C_BUF[lvl + 1], cut, &end, t) || !p7c_scan(P7C_BUF[lvl + 1], end, &e) || !e.has_term ||
+            !p7c_same(&e.term, ref) || e.ndec != 1u) {
+            if (t->ir_bad++ == 0 && !quiet)
+                printf("  P-7 interrupted recovery FAIL depth=%d cut=%zu end=%zu term=%u ndec=%u\n", lvl + 1, cut, end,
+                       e.has_term, e.ndec);
+            continue;
+        }
+        t->ir_conv++;
+        if (lvl + 1 < 2)
+            p7c_crashes(lvl + 1, cut, end, ref, t, quiet);
+    }
+}
+static void p7c_source(const uint8_t *buf, size_t len, const core_recovery_in_t *in, p7_t *t, int quiet)
+{
+    core_recovery_in_t k = *in;
+    size_t end;
+    p7c_end_t e;
+    uint32_t i;
+    t->ir_sources++;
+    k.txid = 0; /* the behaviour does not depend on the txid value */
+    for (i = 0; i < P7C_NSEEN; i++)
+        if (memcmp(&P7C_SEEN[i], &k, sizeof k) == 0)
+            return;
+    if (P7C_NSEEN >= P7C_SEEN_MAX || t->ir_runs >= P7C_CAP) {
+        t->ir_capped = 1;
+        return;
+    }
+    P7C_SEEN[P7C_NSEEN++] = k;
+    t->ir_distinct++;
+    memcpy(P7C_BUF[0], buf, len);
+    if (!p7c_run(P7C_BUF[0], len, &end, t) || !p7c_scan(P7C_BUF[0], end, &e) || !e.has_term || e.ndec != 1u ||
+        e.term.outcome != CORE_ROLLED_BACK) {
+        if (t->ir_bad++ == 0 && !quiet)
+            printf("  P-7 interrupted recovery FAIL source len=%zu end=%zu term=%u ndec=%u outcome=%u\n", len, end,
+                   e.has_term, e.ndec, e.term.outcome);
+        return;
+    }
+    p7c_crashes(0, len, end, &e.term, t, quiet);
+}
+
 /* every record-boundary prefix of the journal in SIM (the empty prefix and the header-only prefix included) */
 static void p7_recover_all_prefixes(p7_t *t, int quiet)
 {
@@ -878,11 +1119,19 @@ static void P7_crash_recovery_equivalence(void)
            t.runs, t.prefix, t.journal, t.pure, t.failclosed, t.term_same, t.commit_lost, t.bad);
     CK(t.runs > 0 && t.bad == 0 && t.prefix == t.runs && t.failclosed > 0 && t.term_same > 0);
     printf("  P-7 core_recover prefixes=%" PRIu64 " same_act_restore_stop=%" PRIu64 " records_only=%" PRIu64
-           " contain_extra=%" PRIu64 " aid_shift=%" PRIu64 " bi7_pass=%" PRIu64 " idempotent=%" PRIu64 " bad=%u\n",
-           t.rv_prefixes, t.rv_same, t.rv_records_only, t.rv_contain_extra, t.rv_aid_shift, t.rv_bi7_pass, t.rv_idem,
-           t.rv_bad);
-    CK(t.rv_prefixes > 0 && t.rv_bad == 0 && t.rv_bi7_pass == t.rv_prefixes && t.rv_idem == t.rv_prefixes);
-    CK(t.rv_same + t.rv_records_only == t.rv_prefixes);
+           " contain_extra=%" PRIu64 " aid_shift=%" PRIu64 " bi7_pass=%" PRIu64 " rerun_own_output=%" PRIu64
+           " resume=%" PRIu64 " bad=%u\n",
+           t.rv_prefixes, t.rv_same, t.rv_records_only, t.rv_contain_extra, t.rv_aid_shift, t.rv_bi7_pass, t.rv_rerun,
+           t.rv_resume, t.rv_bad);
+    CK(t.rv_prefixes > 0 && t.rv_bad == 0 && t.rv_bi7_pass == t.rv_prefixes && t.rv_rerun == t.rv_prefixes);
+    CK(t.rv_same + t.rv_records_only + t.rv_resume == t.rv_prefixes);
+    printf("  P-7 interrupted recovery sources=%" PRIu64 " distinct_inputs=%" PRIu64 " recovery_runs=%" PRIu64
+           " cap=%u capped=%u crash1=%" PRIu64 " crash2=%" PRIu64 " converged=%" PRIu64 " completed_prefix=%" PRIu64
+           " bi7_pass=%" PRIu64 " bad=%u\n",
+           t.ir_sources, t.ir_distinct, t.ir_runs, P7C_CAP, t.ir_capped, t.ir_depth[0], t.ir_depth[1], t.ir_conv,
+           t.ir_completed, t.ir_bi7, t.ir_bad);
+    CK(t.ir_distinct > 0 && t.ir_bad == 0 && t.ir_depth[0] > 0 && t.ir_depth[1] > 0 && t.ir_bi7 == t.ir_runs);
+    CK(t.ir_conv == t.ir_depth[0] + t.ir_depth[1] && t.ir_completed > 0);
 }
 
 /* ------------------------------------------------------------------------------------------------ P-9 */

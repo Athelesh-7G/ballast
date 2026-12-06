@@ -1266,6 +1266,82 @@ static void J28_neg_tail_and_earlier_tx_not_counted(void)
     CK(j_recovery_input(XJ.b, XJ.len, BA, NULL) == J_E_ARG && j_recovery_input(XJ.b, XJ.len, NULL, &v) == J_E_ARG);
 }
 
+/* C-16 (Q-57 (b), SPEC §12.8 RV-1): the rollback-kind DONEs after the LAST DECISION rollback, last one of each kind */
+static void rb_decision(jb_t *x, uint32_t reason, int64_t ts)
+{
+    core_jrec_t j = jr(CORE_J_DECISION, CORE_D_ROLLBACK);
+    j.reason = reason;
+    jb_add(x, j, CORE_ROLLBACK, BA, ts);
+}
+static void J28_pos_rollback_dones_after_last_decision(void)
+{
+    j_recovery_t v;
+    rec_journal(&XJ, 0); /* ... DECISION rollback evidence_fail (rec 6) */
+    jb_add(&XJ, j_done(CORE_K_ROUTE_RESTORE, 6, CORE_RES_FAILED, CORE_CAUSE_ERROR), CORE_ROLLBACK, BA, 800);
+    jb_add(&XJ, j_done(CORE_K_STOP_GRACEFUL, 7, CORE_RES_TIMEOUT, CORE_CAUSE_TIMEOUT), CORE_ROLLBACK, BA, 810);
+    NEED(XJ.ok);
+    CK(j_recovery_input(XJ.b, XJ.len, BA, &v) == J_OK);
+    CK(v.rb_route_restore.present == 1 && v.rb_route_restore.result == CORE_RES_FAILED &&
+       v.rb_route_restore.cause == CORE_CAUSE_ERROR);
+    CK(v.rb_stop_graceful.present == 1 && v.rb_stop_graceful.result == CORE_RES_TIMEOUT &&
+       v.rb_stop_graceful.cause == CORE_CAUSE_TIMEOUT && v.rb_stop_forced.present == 0);
+    /* a crash, then the first recovery: NOTE recovery, DECISION rollback recovery, its own DONEs */
+    jb_add(&XJ, j_note(CORE_N_RECOVERY, 8), CORE_IDLE, BA, 900);
+    rb_decision(&XJ, CORE_R_RECOVERY, 910);
+    NEED(XJ.ok);
+    CK(j_recovery_input(XJ.b, XJ.len, BA, &v) == J_OK && v.rollback_reason == CORE_R_RECOVERY);
+    CK(v.rb_route_restore.present == 0 && v.rb_stop_graceful.present == 0 && v.rb_stop_forced.present == 0);
+    jb_add(&XJ, j_done(CORE_K_CONTAIN, 9, CORE_RES_OK, 0), CORE_ROLLBACK, BA, 920); /* contain: not an input */
+    jb_add(&XJ, j_done(CORE_K_STOP_GRACEFUL, 11, CORE_RES_FAILED, CORE_CAUSE_MISMATCH), CORE_ROLLBACK, BA, 930);
+    jb_add(&XJ, j_done(CORE_K_STOP_FORCED, 12, CORE_RES_OK, 0), CORE_ROLLBACK, BA, 940);
+    jb_add(&XJ, j_done(CORE_K_ROUTE_RESTORE, 10, CORE_RES_OK, 0), CORE_ROLLBACK, BA, 950);
+    NEED(XJ.ok);
+    CK(j_recovery_input(XJ.b, XJ.len, BA, &v) == J_OK);
+    CK(v.rb_route_restore.present == 1 && v.rb_route_restore.result == CORE_RES_OK &&
+       v.rb_route_restore.cause == CORE_CAUSE_NONE);
+    CK(v.rb_stop_graceful.present == 1 && v.rb_stop_graceful.result == CORE_RES_FAILED &&
+       v.rb_stop_graceful.cause == CORE_CAUSE_MISMATCH);
+    CK(v.rb_stop_forced.present == 1 && v.rb_stop_forced.result == CORE_RES_OK && v.max_aid == 12);
+    /* a second recovery's resumed DONE of the same kind: the last one counts */
+    jb_add(&XJ, j_done(CORE_K_STOP_FORCED, 13, CORE_RES_TIMEOUT, CORE_CAUSE_TIMEOUT), CORE_ROLLBACK, BA, 960);
+    NEED(XJ.ok);
+    CK(j_recovery_input(XJ.b, XJ.len, BA, &v) == J_OK && v.rb_stop_forced.result == CORE_RES_TIMEOUT &&
+       v.rb_stop_forced.cause == CORE_CAUSE_TIMEOUT);
+}
+static void J28_neg_rollback_dones_reset_by_decision_tx_and_tail(void)
+{
+    j_recovery_t v;
+    core_jrec_t j;
+    rec_journal(&XJ, 0);
+    jb_add(&XJ, j_done(CORE_K_ROUTE_RESTORE, 6, CORE_RES_OK, 0), CORE_ROLLBACK, BA, 800);
+    jb_add(&XJ, j_done(CORE_K_STOP_FORCED, 7, CORE_RES_OK, 0), CORE_ROLLBACK, BA, 810);
+    NEED(XJ.ok);
+    /* the last DONE is torn: not reported */
+    CK(j_recovery_input(XJ.b, XJ.len - 5, BA, &v) == J_OK && v.status == J_ST_TORN && v.rb_route_restore.present &&
+       !v.rb_stop_forced.present);
+    /* a later DECISION rollback clears the DONEs before it */
+    rb_decision(&XJ, CORE_R_RECOVERY, 900);
+    NEED(XJ.ok);
+    CK(j_recovery_input(XJ.b, XJ.len, BA, &v) == J_OK && !v.rb_route_restore.present && !v.rb_stop_forced.present);
+    /* DONEs before any DECISION rollback (forward DONEs of the same aid space) are not rollback DONEs */
+    jb_hdr(&XJ, CORE_POLICY_FULL, 1, BA, 0);
+    jb_add(&XJ, j_done(CORE_K_ROUTE_RESTORE, 1, CORE_RES_OK, 0), CORE_ROLLBACK, BA, 1);
+    NEED(XJ.ok);
+    CK(j_recovery_input(XJ.b, XJ.len, BA, &v) == J_OK && v.has_tx && !v.has_rollback && !v.rb_route_restore.present);
+    /* a new transaction resets them */
+    rec_journal(&XJ, 0);
+    jb_add(&XJ, j_done(CORE_K_STOP_GRACEFUL, 6, CORE_RES_OK, 0), CORE_ROLLBACK, BA, 800);
+    XJ.txid = 8;
+    XJ.next_rec = 1;
+    j = jr(CORE_J_DECISION, CORE_D_UPDATE_REQUEST);
+    jb_add(&XJ, j, CORE_CHECK, BA, 900);
+    NEED(XJ.ok);
+    CK(j_recovery_input(XJ.b, XJ.len, BA, &v) == J_OK && v.txid == 8 && !v.rb_stop_graceful.present &&
+       !v.has_rollback);
+    CK(j_recovery_input(XJ.b, 0, BA, &v) == J_OK && !v.rb_route_restore.present && !v.rb_stop_graceful.present &&
+       !v.rb_stop_forced.present);
+}
+
 /* ================= J-29 the Q-39 default (simulator only) ================= */
 static void J29_pos_q39_restores_prev_and_stops_candidate(void)
 {
@@ -1541,6 +1617,8 @@ static const th_case_t cases[] = {
     {"J27_neg_rec_zero_or_not_increasing_refused", J27_neg_rec_zero_or_not_increasing_refused},
     {"J28_pos_recovery_input_fields", J28_pos_recovery_input_fields},
     {"J28_neg_tail_and_earlier_tx_not_counted", J28_neg_tail_and_earlier_tx_not_counted},
+    {"J28_pos_rollback_dones_after_last_decision", J28_pos_rollback_dones_after_last_decision},
+    {"J28_neg_rollback_dones_reset_by_decision_tx_and_tail", J28_neg_rollback_dones_reset_by_decision_tx_and_tail},
     {"J29_pos_q39_restores_prev_and_stops_candidate", J29_pos_q39_restores_prev_and_stops_candidate},
     {"J29_neg_q39_no_action_when_terminal_or_no_tx", J29_neg_q39_no_action_when_terminal_or_no_tx},
     {"round_trip_every_layout", round_trip_every_layout},

@@ -61,3 +61,86 @@ ref: rec2-cp1: seqs=1870 lines=15254 IDENTICAL divergences=0 excluded_pending=0 
 ref: rec2-explore: seqs=480 lines=4124 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=1440 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=480 bi7_pass=480 b11=-
 ref: total files=16 divergences=0 excluded_pending=0 pending_seqs=0 -> PASS
 # rows: none. MODEL BUG 0, CORE BUG 0 (no C-fix), SPEC AMBIGUITY 0 new (Q-57 was raised in C-11 from the SPEC text, not from a divergence), EXCLUDED-PENDING 0
+#
+# == C-17 (PROMPT 26): recovery in progress (Q-57 (b), SPEC 12.8 RV-10) and the interrupted-recovery source; tests/ref/run.sh (results/logs/stepc-q57-refcheck.txt) ==
+recprefix --check OUT/rec-sc.events: C prefixes 3125, identical 3125, differing 0, C-only 0, trace-only 11 (journal records lost to a crash or a power cut)
+recprefix --check OUT/rec-cp0.events: C prefixes 891, identical 891, differing 0, C-only 0, trace-only 0 (journal records lost to a crash or a power cut)
+recprefix --check OUT/rec-cp1.events: C prefixes 1614, identical 1614, differing 0, C-only 0, trace-only 0 (journal records lost to a crash or a power cut)
+recprefix: OUT/rec-explore.events: 469004 journal prefixes enumerated, 656 distinct recovery inputs written
+recprefix: OUT/rec2-corpus.events: 31 journal prefixes enumerated, 5 distinct recovery inputs written
+recprefix: OUT/rec2-sc.events: 18366 journal prefixes enumerated, 1148 distinct recovery inputs written
+recprefix: OUT/rec2-cp0.events: 4650 journal prefixes enumerated, 777 distinct recovery inputs written
+recprefix: OUT/rec2-cp1.events: 9229 journal prefixes enumerated, 2034 distinct recovery inputs written
+recprefix: OUT/rec2-explore.events: 4098 journal prefixes enumerated, 944 distinct recovery inputs written
+recprefix --ok: OUT/ir0-corpus.events: 27 recovery sequences with successful completions
+recprefix: OUT/ir1t-corpus.events: 31 journal prefixes enumerated, 5 distinct recovery inputs written
+recprefix --ok: OUT/ir1-corpus.events: 5 recovery sequences with successful completions
+recprefix --conv OUT/ir1-corpus.trace: resumed 2, identical result 2 (ROLLED_BACK 2), differing 0, without a terminal record 0; completed prefix 2, empty prefix 1, parent without terminal 0
+recprefix: OUT/ir2t-corpus.events: 11 journal prefixes enumerated, 6 distinct recovery inputs written
+recprefix --ok: OUT/ir2-corpus.events: 6 recovery sequences with successful completions
+recprefix --conv OUT/ir2-corpus.trace: resumed 2, identical result 2 (ROLLED_BACK 2), differing 0, without a terminal record 0; completed prefix 3, empty prefix 1, parent without terminal 0
+recprefix --ok: OUT/ir0-sc.events: 3125 recovery sequences with successful completions
+recprefix: OUT/ir1t-sc.events: 16889 journal prefixes enumerated, 987 distinct recovery inputs written
+recprefix --ok: OUT/ir1-sc.events: 987 recovery sequences with successful completions
+recprefix --conv OUT/ir1-sc.trace: resumed 714, identical result 714 (ROLLED_BACK 714), differing 0, without a terminal record 0; completed prefix 267, empty prefix 6, parent without terminal 0
+recprefix: OUT/ir2t-sc.events: 4032 journal prefixes enumerated, 1477 distinct recovery inputs written
+recprefix --ok: OUT/ir2-sc.events: 1477 recovery sequences with successful completions
+recprefix --conv OUT/ir2-sc.trace: resumed 1035, identical result 1035 (ROLLED_BACK 1035), differing 0, without a terminal record 0; completed prefix 436, empty prefix 6, parent without terminal 0
+recprefix --ok: OUT/ir0-cp0.events: 891 recovery sequences with successful completions
+recprefix: OUT/ir1t-cp0.events: 4350 journal prefixes enumerated, 683 distinct recovery inputs written
+recprefix --ok: OUT/ir1-cp0.events: 683 recovery sequences with successful completions
+recprefix --conv OUT/ir1-cp0.trace: resumed 476, identical result 476 (ROLLED_BACK 476), differing 0, without a terminal record 0; completed prefix 201, empty prefix 6, parent without terminal 0
+recprefix: OUT/ir2t-cp0.events: 2695 journal prefixes enumerated, 1036 distinct recovery inputs written
+recprefix --ok: OUT/ir2-cp0.events: 1036 recovery sequences with successful completions
+recprefix --conv OUT/ir2-cp0.trace: resumed 707, identical result 707 (ROLLED_BACK 707), differing 0, without a terminal record 0; completed prefix 323, empty prefix 6, parent without terminal 0
+recprefix --ok: OUT/ir0-cp1.events: 1614 recovery sequences with successful completions
+recprefix: OUT/ir1t-cp1.events: 8582 journal prefixes enumerated, 1806 distinct recovery inputs written
+recprefix --ok: OUT/ir1-cp1.events: 1806 recovery sequences with successful completions
+recprefix --conv OUT/ir1-cp1.trace: resumed 1299, identical result 1299 (ROLLED_BACK 1299), differing 0, without a terminal record 0; completed prefix 501, empty prefix 6, parent without terminal 0
+recprefix: OUT/ir2t-cp1.events: 6979 journal prefixes enumerated, 2499 distinct recovery inputs written
+recprefix --ok: OUT/ir2-cp1.events: 2499 recovery sequences with successful completions
+recprefix --conv OUT/ir2-cp1.trace: resumed 1759, identical result 1759 (ROLLED_BACK 1759), differing 0, without a terminal record 0; completed prefix 734, empty prefix 6, parent without terminal 0
+recprefix --ok: OUT/ir0-explore.events: 656 recovery sequences with successful completions
+recprefix: OUT/ir1t-explore.events: 3678 journal prefixes enumerated, 866 distinct recovery inputs written
+recprefix --ok: OUT/ir1-explore.events: 866 recovery sequences with successful completions
+recprefix --conv OUT/ir1-explore.trace: resumed 726, identical result 726 (ROLLED_BACK 726), differing 0, without a terminal record 0; completed prefix 138, empty prefix 2, parent without terminal 0
+recprefix: OUT/ir2t-explore.events: 4880 journal prefixes enumerated, 1024 distinct recovery inputs written
+recprefix --ok: OUT/ir2-explore.events: 1024 recovery sequences with successful completions
+recprefix --conv OUT/ir2-explore.trace: resumed 832, identical result 832 (ROLLED_BACK 832), differing 0, without a terminal record 0; completed prefix 190, empty prefix 2, parent without terminal 0
+ref: rec-corpus: seqs=27 lines=168 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=81 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=27 bi7_pass=27 b11=- t_c=0.0s t_py=0.0s
+ref: rec-sc: seqs=3125 lines=43982 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=9375 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=3125 bi7_pass=3125 b11=- t_c=0.0s t_py=0.1s
+ref: rec-cp0: seqs=891 lines=11472 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=2673 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=891 bi7_pass=891 b11=- t_c=0.0s t_py=0.0s
+ref: rec-cp1: seqs=1614 lines=22120 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=4842 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=1614 bi7_pass=1614 b11=- t_c=0.0s t_py=0.1s
+ref: rec-explore: seqs=656 lines=9908 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=1968 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=656 bi7_pass=656 b11=- t_c=0.0s t_py=0.0s
+ref: rec2-corpus: seqs=5 lines=40 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=15 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=5 bi7_pass=5 b11=- t_c=0.0s t_py=0.0s
+ref: rec2-sc: seqs=1148 lines=15430 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=3444 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=1148 bi7_pass=1148 b11=- t_c=0.0s t_py=0.0s
+ref: rec2-cp0: seqs=777 lines=10225 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=2331 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=777 bi7_pass=777 b11=- t_c=0.0s t_py=0.0s
+ref: rec2-cp1: seqs=2034 lines=25711 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=6102 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=2034 bi7_pass=2034 b11=- t_c=0.0s t_py=0.1s
+ref: rec2-explore: seqs=944 lines=14838 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=2832 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=944 bi7_pass=944 b11=- t_c=0.0s t_py=0.0s
+ref: ir0-corpus: seqs=27 lines=168 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=81 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=27 bi7_pass=27 b11=- t_c=0.0s t_py=0.0s
+ref: ir0-sc: seqs=3125 lines=44292 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=12639 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=3125 bi7_pass=3125 b11=- t_c=0.0s t_py=0.2s
+ref: ir0-cp0: seqs=891 lines=11547 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=3348 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=891 bi7_pass=891 b11=- t_c=0.0s t_py=0.0s
+ref: ir0-cp1: seqs=1614 lines=22206 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=6222 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=1614 bi7_pass=1614 b11=- t_c=0.0s t_py=0.1s
+ref: ir0-explore: seqs=656 lines=10266 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=3166 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=656 bi7_pass=656 b11=- t_c=0.0s t_py=0.0s
+ref: ir1t-corpus: seqs=5 lines=40 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=15 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=5 bi7_pass=5 b11=- t_c=0.0s t_py=0.0s
+ref: ir1t-sc: seqs=987 lines=12693 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=2961 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=987 bi7_pass=987 b11=- t_c=0.0s t_py=0.0s
+ref: ir1t-cp0: seqs=683 lines=8514 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=2049 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=683 bi7_pass=683 b11=- t_c=0.0s t_py=0.0s
+ref: ir1t-cp1: seqs=1806 lines=21906 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=5418 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=1806 bi7_pass=1806 b11=- t_c=0.0s t_py=0.1s
+ref: ir1t-explore: seqs=866 lines=13542 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=2598 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=866 bi7_pass=866 b11=- t_c=0.0s t_py=0.0s
+ref: ir1-corpus: seqs=5 lines=40 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=15 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=5 bi7_pass=5 b11=- t_c=0.0s t_py=0.0s
+ref: ir1-sc: seqs=987 lines=12793 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=4160 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=987 bi7_pass=987 b11=- t_c=0.0s t_py=0.0s
+ref: ir1-cp0: seqs=683 lines=8618 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=2827 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=683 bi7_pass=683 b11=- t_c=0.0s t_py=0.0s
+ref: ir1-cp1: seqs=1806 lines=22049 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=7139 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=1806 bi7_pass=1806 b11=- t_c=0.0s t_py=0.1s
+ref: ir1-explore: seqs=866 lines=13962 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=4248 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=866 bi7_pass=866 b11=- t_c=0.0s t_py=0.1s
+ref: ir2t-corpus: seqs=6 lines=46 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=18 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=6 bi7_pass=6 b11=- t_c=0.0s t_py=0.0s
+ref: ir2t-sc: seqs=1477 lines=18498 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=4431 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=1477 bi7_pass=1477 b11=- t_c=0.0s t_py=0.1s
+ref: ir2t-cp0: seqs=1036 lines=12748 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=3108 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=1036 bi7_pass=1036 b11=- t_c=0.0s t_py=0.0s
+ref: ir2t-cp1: seqs=2499 lines=30158 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=7497 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=2499 bi7_pass=2499 b11=- t_c=0.0s t_py=0.1s
+ref: ir2t-explore: seqs=1024 lines=15468 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=3072 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=1024 bi7_pass=1024 b11=- t_c=0.0s t_py=0.0s
+ref: ir2-corpus: seqs=6 lines=46 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=18 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=6 bi7_pass=6 b11=- t_c=0.0s t_py=0.0s
+ref: ir2-sc: seqs=1477 lines=18637 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=6170 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=1477 bi7_pass=1477 b11=- t_c=0.0s t_py=0.1s
+ref: ir2-cp0: seqs=1036 lines=12896 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=4298 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=1036 bi7_pass=1036 b11=- t_c=0.0s t_py=0.0s
+ref: ir2-cp1: seqs=2499 lines=30354 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=9987 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=2499 bi7_pass=2499 b11=- t_c=0.0s t_py=0.1s
+ref: ir2-explore: seqs=1024 lines=15910 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=4914 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=1024 bi7_pass=1024 b11=- t_c=0.0s t_py=0.1s
+ref: total files=41 divergences=0 excluded_pending=0 pending_seqs=0 -> PASS
+# rows: none. MODEL BUG 0, CORE BUG 0, SPEC AMBIGUITY 0, EXCLUDED-PENDING 0

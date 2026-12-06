@@ -86,6 +86,16 @@ static void put_cfg_tx(FILE *f, const sim_t *s, uint32_t txid)
 /* C-13: the recovery sequences of every record-boundary prefix of buf[0..len) (see the header comment) */
 static FILE *REC;
 static uint64_t REC_N;
+/* C-17: a rollback-kind DONE of J-28 as the RECOVER line writes it (`-` or result:cause, SPEC §14.1) */
+static void rb_fmt(char *b, const core_rb_done_t *d)
+{
+    static const char *const RS[] = {"ok", "failed", "timeout", "unavailable"};
+    static const char *const CS[] = {"-", "error", "mismatch", "candidate_crash", "timeout"};
+    if (!d->present)
+        snprintf(b, 32, "-");
+    else
+        snprintf(b, 32, "%s:%s", d->result < 4u ? RS[d->result] : "?", d->cause < 5u ? CS[d->cause] : "?");
+}
 static void rec_one(FILE *f, const sim_t *cfgsrc, const char *name, uint32_t i, const uint8_t *buf, size_t len)
 {
     j_recovery_t a;
@@ -101,12 +111,18 @@ static void rec_one(FILE *f, const sim_t *cfgsrc, const char *name, uint32_t i, 
         }
     put_cfg_tx(f, cfgsrc, a.has_tx ? a.txid : cfgsrc->st.txid);
     fprintf(f, "SEQ %s/r%u\n", name, i);
-    if (a.has_tx)
-        fprintf(f, "EV 1 1000000 RECOVER tx=%u last=%u aid=%u intents=%s terminal=%u recovery=%u\n", a.txid, a.last_rec,
-                a.max_aid, o ? il : "-", a.has_terminal,
-                (a.has_rollback && a.rollback_reason == CORE_R_RECOVERY) ? 1u : 0u);
-    else
-        fprintf(f, "EV 1 1000000 RECOVER tx=- last=0 aid=0 intents=- terminal=0 recovery=0\n");
+    if (a.has_tx) {
+        char d3[3][32];
+        rb_fmt(d3[0], &a.rb_route_restore);
+        rb_fmt(d3[1], &a.rb_stop_graceful);
+        rb_fmt(d3[2], &a.rb_stop_forced);
+        fprintf(f, "EV 1 1000000 RECOVER tx=%u last=%u aid=%u intents=%s terminal=%u recovery=%u route_restore=%s "
+                   "stop_graceful=%s stop_forced=%s\n",
+                a.txid, a.last_rec, a.max_aid, o ? il : "-", a.has_terminal,
+                (a.has_rollback && a.rollback_reason == CORE_R_RECOVERY) ? 1u : 0u, d3[0], d3[1], d3[2]);
+    } else
+        fprintf(f, "EV 1 1000000 RECOVER tx=- last=0 aid=0 intents=- terminal=0 recovery=0 route_restore=- "
+                   "stop_graceful=- stop_forced=-\n");
     fprintf(f, "EV 2 11000000 TICK\nEV 3 21000000 TICK\nEND\n");
     REC_N++;
 }

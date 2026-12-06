@@ -4,7 +4,8 @@ and the decisions in docs/SPEC_QUESTIONS.md ONLY (PROMPT 23 C4 reading rule; doc
 
   refmodel.py EVENTS [--out FILE]     run every sequence of EVENTS (tests/ref/EVENTS.md) and print the trace
 
-C-13: the recovery entry (§12.8 RV-1 ... RV-9, the RECOVER event of EVENTS.md) is modelled in Model.recover.
+C-13: the recovery entry (§12.8 RV-1 ... RV-9, the RECOVER event of EVENTS.md) is modelled in Model.recover;
+C-17: RV-10, a recovery in progress (Q-57 (b)), in Model.resume.
 
 Python 3 standard library only. Every rule is cited by its SPEC id (T-nn, §x.y). Behaviour on the PENDING-DECISION
 list of docs/REFMODEL_SCOPE.md is not modelled. Interpretations of SPEC text that the SPEC does not settle are marked
@@ -58,7 +59,10 @@ def _int(v):
     return 0 if v == "-" else int(v)
 
 
-REC_KEYS = ("tx", "last", "aid", "intents", "terminal", "recovery")   # §14.1 RECOVER line (§12.8 RV-1)
+REC_KEYS = ("tx", "last", "aid", "intents", "terminal", "recovery",   # §14.1 RECOVER line (§12.8 RV-1)
+            "route_restore", "stop_graceful", "stop_forced")          # C-16: last DONE after the last DECISION rollback
+RB_DONE_KEYS = ("route_restore", "stop_graceful", "stop_forced")
+DONE_RESULTS = ("ok", "failed", "timeout"); DONE_CAUSES = ("-", "error", "mismatch", "timeout")   # §12.8 RV-8
 
 
 def parse_recover(t, ev):
@@ -74,6 +78,14 @@ def parse_recover(t, ev):
         if k not in FWD_KINDS:
             raise ValueError(f"RECOVER: intent {k}")
     ev["terminal"] = int(d["terminal"]); ev["recovery"] = int(d["recovery"])
+    for k in RB_DONE_KEYS:                                             # "-" or "<result>:<cause>" (§14.1, C-16)
+        if d[k] == "-":
+            ev[k] = None
+        else:
+            res, _, cause = d[k].partition(":")
+            if res not in DONE_RESULTS or cause not in DONE_CAUSES:
+                raise ValueError(f"RECOVER: {k}={d[k]} (RV-8)")
+            ev[k] = (res, cause)
     return ev
 
 
@@ -109,7 +121,8 @@ def render_ev(n, ev):
         ks = [k for k in FWD_KINDS if k in ev["intents"]] if tx else []   # §3.1 order
         return (f"EV {n} {ev['now']} RECOVER tx={ev['tx'] if tx else '-'} last={ev['last'] if tx else 0} "
                 f"aid={ev['aid'] if tx else 0} intents={','.join(ks) or '-'} terminal={ev['terminal'] if tx else 0} "
-                f"recovery={ev['recovery'] if tx else 0}")
+                f"recovery={ev['recovery'] if tx else 0}" +
+                "".join(f" {k}={':'.join(ev[k]) if tx and ev[k] else '-'}" for k in RB_DONE_KEYS))
     if not isinstance(typ, str):
         return f"EV {n} {ev['now']} {typ}"                               # T-67
     parts = [f"EV {n} {ev['now']} {typ}"]
@@ -802,17 +815,58 @@ class Model:
         if r["tx"] is not None and (r["tx"] != self.txid or r["last"] == 0):
             raise ValueError("RECOVER: txid differs or last=0 (RV-8)")
         self.last_now = now                                            # RV-2: the step is counted
-        if r["tx"] is None or r["terminal"] or r["recovery"]:          # RV-2 (a), (b), (c): no action
+        if r["tx"] is None or r["terminal"]:                          # RV-2 (a), (b): no action (C-16: (c) removed)
             return
         # RV-3: counters and history flags from the prefix; nothing assumed durable; containment not known unavailable
         self.next_rec = r["last"] + 1; self.next_aid = r["aid"] + 1; self.durable_upto = 0
         for k in ("import", "stage", "start", "route_switch"):
             self.hist[k] = k in r["intents"]                           # a remove_previous INTENT sets nothing
         self.cunav = False
+        if r["recovery"]:                                              # RV-10: a recovery in progress (Q-57 (b))
+            self.resume(r, now)
+            return
         mask = sum(1 << i for i, k in enumerate(FWD_KINDS) if k in r["intents"])
         # RV-4: NOTE recovery ref=last, then the §8.1 entry from IDLE, reason recovery, what=- fn=- m1=mask m2=aid m3=0
         self.note("recovery", r["last"])
         self.rollback("recovery", "-", None, mask, r["aid"], 0)
+
+    def resume(self, r, now):
+        """§12.8 RV-10: re-issue the unfinished effects of the recovery in progress; no NOTE, no DECISION rollback.
+        Items applicable by the INTENTs as in RV-4; contain always re-issued; route and stop from their DONE records."""
+        started, switched = self.hist["start"], self.hist["route_switch"]
+        self.awaited_rec = 0; self.awaited_deadline = 0
+        self.rb = {"contain": ["not_needed", 0, None], "route": ["not_needed", 0, None], "stop": ["not_needed", 0, None]}
+        self.goto("ROLLBACK"); self.phase = None
+
+        def issue(item, kind):                                         # aids from max_aid + 1, deadlines from now
+            aid = self.next_aid; self.next_aid += 1
+            a = Action(aid, kind, now + self.cfg[TIMEOUT_KEY[kind]] * 1000)
+            self.actions[aid] = a; self.rb[item] = ["pending", aid, None]
+            self.eff(kind, aid, a.deadline)
+
+        if started:
+            issue("contain", "contain")                                # always (plan §7.3 (b))
+        if switched:
+            d = r["route_restore"]
+            if d is None:
+                issue("route", "route_restore")
+            else:                                                      # §8.2: ok -> restored, failed, timeout
+                res, cause = d
+                self.rb["route"] = {"ok": ["restored", 0, None], "failed": ["failed", 0, cause],
+                                    "timeout": ["timeout", 0, "timeout"]}[res]
+        if started:
+            f, g = r["stop_forced"], r["stop_graceful"]
+            if f is not None:                                          # resolved by the forced stop
+                res, cause = f
+                self.rb["stop"] = {"ok": ["done", 0, None], "failed": ["failed", 0, cause],
+                                   "timeout": ["timeout", 0, "timeout"]}[res]
+            elif g is not None and g[0] == "ok":
+                self.rb["stop"] = ["graceful_done", 0, None]
+            elif g is not None:                                        # failed or timed out: resume the forced stop
+                self.forced_stop()
+            else:
+                issue("stop", "stop_graceful")
+        self.terminal_check(now)                                       # nothing pending: DECISION terminal only
 
     # ----------------------------------------------------------------------------------------------- TICK (§7.2)
     def tick(self, now):

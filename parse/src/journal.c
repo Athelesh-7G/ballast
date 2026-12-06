@@ -834,6 +834,7 @@ int j_recovery_input(const uint8_t *buf, size_t len, const uint8_t cur_boot[J_BO
             out->route_switch_ok = 0;
             out->has_rollback = 0;
             out->rollback_reason = 0;
+            out->rb_route_restore = out->rb_stop_graceful = out->rb_stop_forced = z.rb_route_restore;
             out->has_terminal = 0;
             out->terminal_name = 0;
         }
@@ -863,10 +864,21 @@ int j_recovery_input(const uint8_t *buf, size_t len, const uint8_t cur_boot[J_BO
             }
             if (j->kind == CORE_K_ROUTE_SWITCH && j->result == CORE_RES_OK)
                 out->route_switch_ok = 1;
+            if (out->has_rollback) { /* C-16: the last rollback-kind DONE after the last DECISION rollback */
+                core_rb_done_t *d = j->kind == CORE_K_ROUTE_RESTORE ? &out->rb_route_restore
+                                    : j->kind == CORE_K_STOP_GRACEFUL ? &out->rb_stop_graceful
+                                    : j->kind == CORE_K_STOP_FORCED ? &out->rb_stop_forced : NULL;
+                if (d) {
+                    d->present = 1;
+                    d->result = j->result;
+                    d->cause = j->cause;
+                }
+            }
         } else if (j->type == CORE_J_DECISION) {
             if (j->name == CORE_D_ROLLBACK) {
                 out->has_rollback = 1;
                 out->rollback_reason = j->reason;
+                out->rb_route_restore = out->rb_stop_graceful = out->rb_stop_forced = z.rb_route_restore;
             } else if (j->name == CORE_D_REJECT || j->name == CORE_D_COMMIT || j->name == CORE_D_TERMINAL) {
                 out->has_terminal = 1;
                 out->terminal_name = j->name;

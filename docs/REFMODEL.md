@@ -14,7 +14,7 @@ requests (`docs/SPEC_QUESTIONS.md` DR-C3).
 | `EVENTS.md` | the `ref-events 1` input format (SPEC §14.1 `EV` lines plus CFG/PROF/SEQ/WORLD/PUSH/POP/END) |
 | `refdrv.c` | C trace driver: runs the real `core_step` on a ref-events file, prints the §14.1 trace, runs `core_invariants_all` (BI-1 … BI-13) on every reached state |
 | `simexport.c` | exports simulator scenario and campaign runs as ref-events, with the simulator's own core lines as an expected file (checks the driver); parses fuzz-corpus manifests with the real parser; (C-13) the recovery sequences of every record-boundary prefix of each run's journal bytes and of the journal corpus, through the real reader `j_recovery_input` (J-28) |
-| `recprefix.py` | (C-13) recovery sequences from a core trace: J-28 facts rebuilt from the `AC … J` lines of every prefix of every branch (PUSH/POP-aware), one sequence per distinct input; `--check` compares them with the reader's on the simulator runs |
+| `recprefix.py` | (C-13) recovery sequences from a core trace: J-28 facts rebuilt from the `AC … J` lines of every prefix of every branch (PUSH/POP-aware), one sequence per distinct input; `--check` compares them with the reader's on the simulator runs; (C-17) the J-28 rollback-kind DONEs, `--ok` (successful completions of the recovery step's effects) and `--conv` (a resumed recovery ends with its parent's terminal fields) |
 | `drive.py` | deterministic happy-path responder driven by the model's state (corpus sequences; explorer prefixes) |
 | `spec_examples.py` | the model against the SPEC's own worked examples §14.3 … §14.6 |
 | `compare.py` | harness: both traces, `cmp`, then per differing sequence the first differing line, the event index and the name; PENDING-tagged branches reported apart |
@@ -151,6 +151,11 @@ and the world rule are unchanged; no model rule changed.
 
 ## Recovery (C-13, PROMPT 25 R3; `make ref-check`, `results/logs/stepc-recovery-r3-refcheck.txt`)
 
+**C-17 (PROMPT 26, Q-57 (b)):** RV-2 is now no action for `tx=-` or `terminal=1` only; `recovery=1` with
+`terminal=0` is a recovery in progress, `Model.resume` (SPEC §12.8 RV-10, written from the SPEC text and tested by
+`tests/ref/test_model_recover.py` before `core/src/recover.c` was opened in PROMPT 26; that file was known to this
+session from C-12, so the independence is limited as for C-13). The C-13 text below describes the first recovery.
+
 `Model.recover` (SPEC §12.8): RV-2 no action for `tx=-`, `terminal=1` or `recovery=1` (the step is counted); RV-3
 counters and history flags from the input, `durable_upto = 0`, containment not unavailable; RV-4 NOTE `recovery`
 `ref=last`, then the model's own §8.1 rollback entry with reason `recovery`, `m1` = the intent mask, `m2 = aid`. Every
@@ -181,3 +186,27 @@ AMBIGUITY 0 new, EXCLUDED-PENDING 0 (`results/logs/stepc-divergences.txt`, C-13 
   trusted prefix, so it contributes the empty-journal case and one one-record transaction only.
 - **Not covered by this comparison:** the RV-8 refusals (unit tests `RV8_*`); BI-7 is evaluated by the C evaluator on
   every recovery step (`bi7_pass` above), not re-derived by the model.
+
+### Interrupted recovery (C-17, PROMPT 26; `results/logs/stepc-q57-refcheck.txt`)
+
+The second-crash source above now exercises RV-10 (inputs with `recovery=1` act). The new source **interrupted
+recovery** (`ir*`) adds successful completions and a second crash, built by `tests/ref/recprefix.py` from the core
+traces: `ir0` = every rec-* sequence with each effect of the recovery step completed (`--ok`: CMP out=1, route_restore
+backend=1, stops running=0); `ir1t` = a crash after every record of each ir0 recovery (`RECOVER` + two TICKs: the
+effects time out); `ir1` = the same inputs with successful completions; `ir2t` / `ir2` = a crash after every record of
+each ir1 recovery (two further crashes). `--conv` requires each resumed recovery (ir1, ir2) to end with its parent's
+terminal fields (outcome, contain, route, stop, shortfall, left), or to have the terminal record already in its prefix.
+
+| file (corpus / sc / cp0 / cp1 / explore) | sequences compared | inputs with `recovery=1`, `terminal=0` | `--conv` resumed, identical (ROLLED_BACK) / completed prefix | result |
+|---|---|---|---|---|
+| rec2 | 5 / 1148 / 777 / 2034 / 944 | 1 / 712 / 472 / 1155 / 366 | n/a (timeouts) | IDENTICAL |
+| ir0 | 27 / 3125 / 891 / 1614 / 656 | 0 | n/a (parents) | IDENTICAL |
+| ir1t | 5 / 987 / 683 / 1806 / 866 | 1 / 505 / 335 / 872 / 270 | n/a (timeouts) | IDENTICAL |
+| ir1 | 5 / 987 / 683 / 1806 / 866 | 1 / 505 / 335 / 872 / 270 | 2 / 714 / 476 / 1299 / 726, all identical; 2 / 267 / 201 / 501 / 138 | IDENTICAL |
+| ir2t | 6 / 1477 / 1036 / 2499 / 1024 | 1 / 826 / 566 / 1332 / 376 | n/a (timeouts) | IDENTICAL |
+| ir2 | 6 / 1477 / 1036 / 2499 / 1024 | 1 / 826 / 566 / 1332 / 376 | 2 / 1035 / 707 / 1759 / 832, all identical; 3 / 436 / 323 / 734 / 190 | IDENTICAL |
+
+Total: `ref: total files=41 divergences=0 excluded_pending=0 pending_seqs=0 -> PASS`; MODEL BUG 0, CORE BUG 0, SPEC
+AMBIGUITY 0, EXCLUDED-PENDING 0. The rollback-kind DONE values these sources reach are `ok:-` and `timeout:timeout`
+only; `failed:error` / `failed:mismatch` inputs are covered by the unit tests (core `RV10_*`, model `RV10_*`) and not
+by this comparison. Each distinct input is run once (RV-7), so a deduplicated child is compared with one parent only.

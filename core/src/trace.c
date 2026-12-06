@@ -456,6 +456,21 @@ void core_trace_step(core_trace_t *t, uint64_t step_no, int64_t now_us, const co
 
 /* §14.1 RECOVER line (C-11, SPEC §12.8): the journal facts the recovery decided on; tx=- and zeros without a
  * transaction; intents as forward kind names in §3.1 order */
+/* C-16: `-` or result:cause of a rollback-kind DONE in the RECOVER line */
+static void rb_done_kv(line_t *l, const char *key, uint32_t tx, const core_rb_done_t *d)
+{
+    put_s(l, " ");
+    put_s(l, key);
+    put_s(l, "=");
+    if (!tx || !d->present) {
+        put_s(l, "-");
+        return;
+    }
+    put_s(l, d->result < 4u ? RES_NAMES[d->result] : "?");
+    put_s(l, ":");
+    put_s(l, d->cause < 5u ? CAUSE_NAMES[d->cause] : "?");
+}
+
 void core_trace_recover(core_trace_t *t, uint64_t step_no, int64_t now_us, const core_recovery_in_t *in,
                         const core_output_t *out)
 {
@@ -488,6 +503,9 @@ void core_trace_recover(core_trace_t *t, uint64_t step_no, int64_t now_us, const
         put_s(&l, "-");
     kv_u(&l, "terminal", tx ? in->has_terminal : 0u);
     kv_u(&l, "recovery", tx ? in->has_recovery : 0u);
+    rb_done_kv(&l, "route_restore", tx, &in->route_restore); /* C-16, §14.1 */
+    rb_done_kv(&l, "stop_graceful", tx, &in->stop_graceful);
+    rb_done_kv(&l, "stop_forced", tx, &in->stop_forced);
     emit(t, &l);
     if (out)
         st_ac_lines(t, step_no, out);

@@ -201,9 +201,32 @@ static void seq_start(const char *line)
 }
 
 /* C-13: "EV n now RECOVER tx= last= aid= intents= terminal= recovery=" (EVENTS.md, SPEC §14.1): core_recover on the
- * sequence's fresh state; BI-7 is evaluated on the recovery snapshot (and counted), every FAIL printed as for steps */
+ * sequence's fresh state; BI-7 is evaluated on the recovery snapshot (and counted), every FAIL printed as for steps.
+ * C-17 (Q-57 (b)): plus route_restore= stop_graceful= stop_forced=, each `-` or result:cause (RV-1) */
 static core_recovery_in_t RIN;
 static uint32_t rin_seen;
+static void rb_done(core_rb_done_t *d, const char *v, const char *line)
+{
+    static const char *const RS[] = {"ok", "failed", "timeout", "unavailable"};
+    static const char *const CS[] = {"-", "error", "mismatch", "candidate_crash", "timeout"};
+    char b[64], *c;
+    int r, k;
+    memset(d, 0, sizeof *d);
+    if (!strcmp(v, "-"))
+        return;
+    snprintf(b, sizeof b, "%s", v);
+    c = strchr(b, ':');
+    if (!c)
+        die("bad RECOVER DONE value", line);
+    *c++ = '\0';
+    r = name_idx(b, RS, 4);
+    k = name_idx(c, CS, 5);
+    if (r < 0 || k < 0)
+        die("bad RECOVER DONE value", line);
+    d->present = 1;
+    d->result = (uint32_t)r;
+    d->cause = (uint32_t)k;
+}
 static void set_rin(const char *k, const char *v, const char *line)
 {
     if (!strcmp(k, "tx")) {
@@ -234,6 +257,15 @@ static void set_rin(const char *k, const char *v, const char *line)
     } else if (!strcmp(k, "recovery")) {
         RIN.has_recovery = u32(v, line);
         rin_seen |= 32u;
+    } else if (!strcmp(k, "route_restore")) {
+        rb_done(&RIN.route_restore, v, line);
+        rin_seen |= 64u;
+    } else if (!strcmp(k, "stop_graceful")) {
+        rb_done(&RIN.stop_graceful, v, line);
+        rin_seen |= 128u;
+    } else if (!strcmp(k, "stop_forced")) {
+        rb_done(&RIN.stop_forced, v, line);
+        rin_seen |= 256u;
     } else
         die("unknown RECOVER key", line);
 }
@@ -248,7 +280,7 @@ static void do_recover(char *rest, int64_t now, const char *line)
     memset(&RIN, 0, sizeof RIN);
     rin_seen = 0;
     kv_each(rest, line, set_rin);
-    if (rin_seen != 63u)
+    if (rin_seen != 511u)
         die("RECOVER incomplete", line);
     memset(&out, 0, sizeof out);
     rc = core_recover(&CUR.st, &RIN, now, &out);

@@ -218,8 +218,10 @@ static uint32_t bi13(const core_snapshot_t *s, uint32_t *r)
     return res(CORE_INV_PASS, CORE_IR_OK, r);
 }
 
-/* BI-7 (C-11, SPEC §13, §12.8 RV): on a recovery snapshot, (2) idempotence first, then (1) the output is exactly the
- * RV-4 sequence for the input (empty under RV-2), with the state after that it implies */
+/* BI-7 (C-11, restated in C-16; SPEC §13, §12.8 RV): on a recovery snapshot, part (1): a recovery in progress writes no
+ * NOTE recovery and no DECISION rollback (RECOVERY_NOT_IDEMPOTENT, checked first); the output is exactly empty (RV-2),
+ * the RV-4 sequence (no recovery in progress) or the RV-10 re-issue set (recovery in progress), with the state after
+ * that it implies. Part (2), convergence over crash points, is a property over executions (P-7, the comparison). */
 static int j_is(const core_action_t *a, uint32_t type, uint32_t name, uint32_t rec, uint32_t txid)
 {
     return a->cls == CORE_ACT_J && a->j.type == type && a->j.name == name && a->j.rec == rec && a->j.txid == txid;
@@ -228,12 +230,59 @@ static int eff_is(const core_action_t *a, uint32_t kind, uint32_t aid, uint32_t 
 {
     return a->cls == CORE_ACT_EFF && a->eff.kind == kind && a->eff.aid == aid && a->eff.txid == txid;
 }
+/* RV-10 (C-16): the expected item statuses from the journal's rollback-kind DONEs, then the exact output */
+static uint32_t bi7_resume(const core_snapshot_t *s, const core_recovery_in_t *in, uint32_t start, uint32_t sw,
+                           uint32_t *r)
+{
+    const core_output_t *o = s->output;
+    const core_rb_done_t *rr = &in->route_restore, *sg = &in->stop_graceful, *sf = &in->stop_forced;
+    uint32_t route = CORE_RT_NOT_NEEDED, rcause = CORE_CAUSE_NONE, stop = CORE_SP_NOT_NEEDED, scause = CORE_CAUSE_NONE;
+    uint32_t kinds[3], n = 0, i, aid = in->max_aid + 1u, tx = in->txid;
+    if (sw)
+        route = !rr->present ? CORE_RT_PENDING
+                : rr->result == CORE_RES_OK ? CORE_RT_RESTORED
+                : rr->result == CORE_RES_TIMEOUT ? CORE_RT_TIMEOUT : CORE_RT_FAILED;
+    if (sw && rr->present && rr->result != CORE_RES_OK)
+        rcause = rr->cause;
+    if (start) {
+        if (sf->present) {
+            stop = sf->result == CORE_RES_OK ? CORE_SP_DONE
+                   : sf->result == CORE_RES_TIMEOUT ? CORE_SP_TIMEOUT : CORE_SP_FAILED;
+            scause = sf->result == CORE_RES_OK ? CORE_CAUSE_NONE : sf->cause;
+        } else
+            stop = !sg->present ? CORE_SP_PENDING
+                   : sg->result == CORE_RES_OK ? CORE_SP_GRACEFUL_DONE : CORE_SP_FORCED_PENDING;
+        kinds[n++] = CORE_K_CONTAIN;
+    }
+    if (route == CORE_RT_PENDING)
+        kinds[n++] = CORE_K_ROUTE_RESTORE;
+    if (stop == CORE_SP_PENDING)
+        kinds[n++] = CORE_K_STOP_GRACEFUL;
+    if (stop == CORE_SP_FORCED_PENDING)
+        kinds[n++] = CORE_K_STOP_FORCED;
+    if (n == 0u) {
+        /* nothing pending: the §8.3 terminal record is the only action */
+        core_rb_outcome_t oc = core_rollback_outcome(CORE_CT_NOT_NEEDED, route, rcause, stop, scause);
+        const core_jrec_t *d = &o->act[0].j;
+        if (o->n_act != 1u || !j_is(&o->act[0], CORE_J_DECISION, CORE_D_TERMINAL, in->last_rec + 1u, tx) ||
+            d->outcome != oc.outcome || d->contain != CORE_CT_NOT_NEEDED || d->route != route || d->stop != stop ||
+            d->route_short != oc.route_short || d->stop_short != oc.stop_short || s->after->state != oc.outcome)
+            return res(CORE_INV_FAIL, CORE_IR_RECOVERY_MISMATCH, r);
+        return res(CORE_INV_PASS, CORE_IR_OK, r);
+    }
+    if (o->n_act != n || s->after->state != CORE_ROLLBACK || s->after->rb_route != route ||
+        s->after->rb_stop != stop || s->after->rb_contain != (start ? CORE_CT_PENDING : CORE_CT_NOT_NEEDED))
+        return res(CORE_INV_FAIL, CORE_IR_RECOVERY_MISMATCH, r);
+    for (i = 0; i < n; i++)
+        if (!eff_is(&o->act[i], kinds[i], aid + i, tx))
+            return res(CORE_INV_FAIL, CORE_IR_RECOVERY_MISMATCH, r);
+    return res(CORE_INV_PASS, CORE_IR_OK, r);
+}
 static uint32_t bi7(const core_snapshot_t *s, uint32_t *r)
 {
     const core_recovery_in_t *in;
     const core_output_t *o;
-    core_recovery_in_t x;
-    uint32_t i, nj = 0, k, start, sw, pend, n_exp, aid, last, tx;
+    uint32_t i, k, start, sw, pend, n_exp, aid, last, tx;
     if (!s || !s->recovery)
         return res(CORE_INV_NOT_EVALUABLE, CORE_IR_NO_RECOVERY, r);
     if (!s->output || !s->after)
@@ -242,27 +291,22 @@ static uint32_t bi7(const core_snapshot_t *s, uint32_t *r)
     o = s->output;
     if (o->n_act > CORE_ACT_CAP_MAX)
         return res(CORE_INV_FAIL, CORE_IR_RECOVERY_MISMATCH, r);
-    /* (2) RV-7: the input extended by the step's own journal records takes no action */
-    x = *in;
-    for (i = 0; i < o->n_act; i++) {
-        const core_action_t *a = &o->act[i];
-        if (a->cls != CORE_ACT_J)
-            continue;
-        nj++;
-        if (a->j.type == CORE_J_DECISION && a->j.name == CORE_D_ROLLBACK && a->j.reason == CORE_R_RECOVERY)
-            x.has_recovery = 1;
-        if (a->j.type == CORE_J_DECISION && a->j.name == CORE_D_TERMINAL)
-            x.has_terminal = 1;
-    }
-    x.last_rec = in->last_rec + nj;
-    if (!cx_recovery_no_action(&x))
-        return res(CORE_INV_FAIL, CORE_IR_RECOVERY_NOT_IDEMPOTENT, r);
-    /* (1) RV-2 / RV-4 */
+    /* RV-2 */
     if (cx_recovery_no_action(in))
         return o->n_act == 0u && s->after->state == CORE_IDLE ? res(CORE_INV_PASS, CORE_IR_OK, r)
                                                              : res(CORE_INV_FAIL, CORE_IR_RECOVERY_MISMATCH, r);
     start = (in->intent_mask >> CORE_K_START) & 1u;
     sw = (in->intent_mask >> CORE_K_ROUTE_SWITCH) & 1u;
+    if (in->has_recovery) {
+        /* RV-10: idempotence of the records first, then the exact re-issue set */
+        for (i = 0; i < o->n_act; i++) {
+            const core_action_t *a = &o->act[i];
+            if (a->cls == CORE_ACT_J && ((a->j.type == CORE_J_NOTE && a->j.name == CORE_N_RECOVERY) ||
+                                         (a->j.type == CORE_J_DECISION && a->j.name == CORE_D_ROLLBACK)))
+                return res(CORE_INV_FAIL, CORE_IR_RECOVERY_NOT_IDEMPOTENT, r);
+        }
+        return bi7_resume(s, in, start, sw, r);
+    }
     pend = start | sw;
     n_exp = 2u + (pend ? 0u : 1u) + (start ? 2u : 0u) + sw;
     last = in->last_rec;

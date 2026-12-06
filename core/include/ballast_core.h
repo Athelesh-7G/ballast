@@ -256,6 +256,13 @@ typedef struct {
 } core_state_t;
 
 /* ---- recovery input (SPEC §12.8 RV-1; filled by the caller from docs/JOURNAL_FORMAT.md J-28) ---- */
+/* C-16: one rollback-kind DONE record as the recovery input reports it (SPEC §12.8 RV-1) */
+typedef struct {
+    uint32_t present; /* 0 = no DONE of this kind after the last DECISION rollback */
+    uint32_t result;  /* CORE_RES_OK, CORE_RES_FAILED or CORE_RES_TIMEOUT */
+    uint32_t cause;   /* CORE_CAUSE_NONE, _ERROR, _MISMATCH or _TIMEOUT */
+} core_rb_done_t;
+
 typedef struct {
     uint32_t has_tx;       /* 0 = the journal prefix holds no transaction */
     uint32_t txid;
@@ -264,6 +271,8 @@ typedef struct {
     uint32_t intent_mask;  /* bit k: a forward INTENT of kind k (CORE_K_IMPORT … CORE_K_REMOVE_PREVIOUS) */
     uint32_t has_terminal; /* a DECISION reject, commit or terminal record */
     uint32_t has_recovery; /* the transaction's last DECISION rollback has reason recovery */
+    /* C-16 (SPEC §12.8 RV-1, RV-10; Q-57 (b)): the last DONE of each rollback kind after the last DECISION rollback */
+    core_rb_done_t route_restore, stop_graceful, stop_forced;
 } core_recovery_in_t;
 
 /* ---- core API ---- */

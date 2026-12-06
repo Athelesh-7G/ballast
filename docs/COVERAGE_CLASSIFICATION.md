@@ -224,4 +224,4 @@ execute (not added by C-12).
 
 | File | Line | Code (function: snippet) | Class | Reason | Test |
 |---|---|---|---|---|---|
-| core/src/recover.c | 74 | `core_recover`: `out->act[n++] = c.rep[i];` | UNREACHABLE-BY-CONSTRUCTION | `cx_report` is called only from `on_durable` in `core.c` (the T-35 promotion report and the T-57 terminal report, both after a `JD`), which `core_step` reaches and `core_recover` never calls; `cx_rb_enter` and `cx_note` do not report. The loop is kept for the same emission order as `core_step` (§7.3). | — |
+| core/src/recover.c | 74 (137 from C-17) | `core_recover`: `out->act[n++] = c.rep[i];` | UNREACHABLE-BY-CONSTRUCTION | `cx_report` is called only from `on_durable` in `core.c` (the T-35 promotion report and the T-57 terminal report, both after a `JD`), which `core_step` reaches and `core_recover` never calls; `cx_rb_enter` and `cx_note` do not report. The loop is kept for the same emission order as `core_step` (§7.3). | — |
