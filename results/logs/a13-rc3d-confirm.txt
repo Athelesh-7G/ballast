@@ -1,0 +1,10 @@
+$ scripts/summarize.py --warn-us 3100 --out-md results/qnx/a13-rc3d-confirm.md --out-json results/qnx/a13-rc3d-confirm.json results/raw/a13rc3dc-b0-s8-20261206T055025
+$ scripts/a13-rc3-choose.py confirm results/qnx/a13-rc3d-confirm.json --warn-us 3100 --busy-us 2500
+warn_us 3100 (frozen); rule: every trial >= 1 warning and 0 misses, >= 2 trials per value
+| busy_us | trials | warnings per trial | misses | qualifies | trials |
+|---|---|---|---|---|---|
+| 2500 | 2 | [603, 559] | 0 | True | a13rc3dc-b0-s8-20261206T055025/t01, a13rc3dc-b0-s8-20261206T055025/t02 |
+confirmation: PASS
+exit 0
+| a13rc3dc-b0-s8-20261206T055025/t01 | RC3-2500 | 6000 | 0 (0 + 0) | 603 | 1529.6 (n=6000) | 1174 | 3640 | 3705 | 4366 | 2521 | 49/2570/2627 | 0 | 39 |
+| a13rc3dc-b0-s8-20261206T055025/t02 | RC3-2500 | 6000 | 0 (0 + 0) | 559 | 1669.2 (n=6000) | 1349 | 3794 | 3887 | 4452 | 2520 | 66/2585/2708 | 0 | 59 |

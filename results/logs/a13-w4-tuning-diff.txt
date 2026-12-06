@@ -1,0 +1,88 @@
+1c1
+< # A13 Task 4 / PROMPT 21 R3: rc3 tuning from C0 data — STOPPED (no busy_us value meets the criterion)
+---
+> # A13 rc3 tuning: busy_us 2500 µs CHOSEN and CONFIRMED (PROMPT 22 W4 re-run, worker period 10050 µs); pre-detune run STOPPED
+9c9
+< and is re-run in W4 with the same criterion and the same frozen warn_us.
+---
+> and was re-run in W4 with the same criterion and the same frozen warn_us (section below: 2500 µs chosen and confirmed).
+11c11,54
+< ## Status
+---
+> 
+> ## PROMPT 22 W4: ladder re-run with the detuned worker (P-A13-1, period_us 10050 µs)
+> 
+> Evidence: **E-Q** (QNX 8.0.5 in QEMU/KVM, emulated system); **PILOT** (2 trials per value + 2 confirmation trials); **host turbo OFF**;
+> warn_us **3100 µs** frozen (sha256 of `results/qnx/a13-warn-us.md` verified before the ladder: 756d279a…1915). The P-A13-1
+> hypothesis evidence is **CONSISTENT-INFERRED** (`results/logs/a13-w1-verdict.txt`). Criterion unchanged.
+> 
+> Ladder: `scripts/run-conditions.sh --seed 7 --block 0 --trials-per-condition 2 --conditions RC3-2500,RC3-3000,RC3-3500,RC3-4000 --tag a13rc3d`
+> (block `a13rc3d-b0-s7-20261206T053811`, 8 of 8 VALID, 0 INVALID). Statistics: `results/qnx/a13-rc3d-ladder.md` / `.json`.
+> Decision output (`results/logs/a13-rc3d-ladder-choose.txt`):
+> 
+> ```
+> warn_us 3100 (frozen); rule: every trial >= 1 warning and 0 misses, >= 2 trials per value
+> | busy_us | trials | warnings per trial | misses | qualifies | trials |
+> |---|---|---|---|---|---|
+> | 2500 | 2 | [630, 886] | 0 | True | a13rc3d-b0-s7-20261206T053811/t02, a13rc3d-b0-s7-20261206T053811/t08 |
+> | 3000 | 2 | [1044, 1078] | 12 | False | a13rc3d-b0-s7-20261206T053811/t06, a13rc3d-b0-s7-20261206T053811/t07 |
+> | 3500 | 2 | [1176, 1039] | 225 | False | a13rc3d-b0-s7-20261206T053811/t04, a13rc3d-b0-s7-20261206T053811/t05 |
+> | 4000 | 2 | [1011, 1200] | 700 | False | a13rc3d-b0-s7-20261206T053811/t01, a13rc3d-b0-s7-20261206T053811/t03 |
+> chosen_busy_us=2500
+> ```
+> 
+> Confirmation: `scripts/run-conditions.sh --seed 8 --block 0 --trials-per-condition 2 --conditions RC3-2500 --tag a13rc3dc`
+> (block `a13rc3dc-b0-s8-20261206T055025`, 2 of 2 VALID). `results/qnx/a13-rc3d-confirm.md`, `results/logs/a13-rc3d-confirm.txt`:
+> 
+> ```
+> | busy_us | trials | warnings per trial | misses | qualifies | trials |
+> |---|---|---|---|---|---|
+> | 2500 | 2 | [603, 559] | 0 | True | a13rc3dc-b0-s8-20261206T055025/t01, a13rc3dc-b0-s8-20261206T055025/t02 |
+> confirmation: PASS
+> | a13rc3dc-b0-s8-20261206T055025/t01 | RC3-2500 | 6000 | 0 (0 + 0) | 603 | 1529.6 (n=6000) | 1174 | 3640 | 3705 | 4366 | 2521 | 49/2570/2627 | 0 | 39 |
+> | a13rc3dc-b0-s8-20261206T055025/t02 | RC3-2500 | 6000 | 0 (0 + 0) | 559 | 1669.2 (n=6000) | 1349 | 3794 | 3887 | 4452 | 2520 | 66/2585/2708 | 0 | 59 |
+> ```
+> 
+> **Result:** rc3 default busy_us = **2500 µs** (period 10050 µs from the configuration). Configuration
+> (`scripts/lib/candidate-configs.py`) and image default (`workloads/telematics-agent/variants/v150rc3.c`) set to 2500; the rc3
+> image is rebuilt from that commit (lock, digest and in-container checks: the commit after A13-8).
+> **Margin note (OBSERVED):** 2500 is the smallest ladder value, and the RC3-2500 per-trial max e2e (4733 and 4207 µs in the ladder,
+> 4366 and 4452 µs in the confirmation; tables in the md files above) is below the 5000 µs deadline with a margin of a few hundred µs.
+> The values 3000, 3500 and 4000 each had misses. Below 2500 was not tested (the ladder is fixed).
+> 
+> ## Pre-detune run (PROMPT 21, worker period 10000 µs): STOPPED, kept as history
+> 
+> ### Status (pre-detune)
+diff --git a/docs/CANDIDATES.md b/docs/CANDIDATES.md
+index fcffe7a..3474141 100644
+--- a/docs/CANDIDATES.md
++++ b/docs/CANDIDATES.md
+@@ -10 +10 @@ Real code in declared test builds (plan §4A.4, §386). One codebase: `workloads
+-| 1.5.0-rc3 | `local/telematics-agent-150rc3:1.5.0-rc3` | yes: one thread, SCHED_FIFO 60 | 3500 / 10050 µs (P-A13-1) | 0x2, 0x8 |
++| 1.5.0-rc3 | `local/telematics-agent-150rc3:1.5.0-rc3` | yes: one thread, SCHED_FIFO 60 | 2500 / 10050 µs (P-A13-1; A13 ladder choice) | 0x2, 0x8 |
+@@ -17 +17 @@ Real code in declared test builds (plan §4A.4, §386). One codebase: `workloads
+-**Defaults:** rc2 busy 6000 µs per nominal 10 ms period (period_us 10050 since P-A13-1; plan §316 gate pattern; user decision 2026-12-03, superseding Prompt 15's 8000); rc3 busy 3500 µs [ASSUMPTION], **NOT tuned**: the A13 ladder at the frozen warn_us 3100 µs found no qualifying value and stopped (`results/qnx/a13-rc3-tuning.md`; the A13-5 commit subject "rc3 tuned from C0 data" is wrong, history is not rewritten); the tuning is re-run after P-A13-1 (`--worker-busy-us`, no code change). **Period (P-A13-1, PROMPT 22, a WORKLOAD-MODEL decision):** a worker period equal to `lka_steer`'s 10 ms period keeps the relative phase constant within a trial (W1 verdict CONSISTENT-INFERRED, `results/logs/a13-w1-verdict.txt`), so rc2 and rc3 run `--worker-period-us 10050` [ASSUMPTION] (the plan's "per 10 ms" is the nominal period; revision row 29): the phase advances 50 µs per lka cycle. The value is set by the rendered configuration (`scripts/lib/candidate-configs.py`); the image's compiled-in fallback stays 10000 µs and is not used by any rendered configuration.
++**Defaults:** rc2 busy 6000 µs per nominal 10 ms period (period_us 10050 since P-A13-1; plan §316 gate pattern; user decision 2026-12-03, superseding Prompt 15's 8000); rc3 busy **2500 µs**, tuned by the A13 ladder re-run after P-A13-1 (PROMPT 22 W4, `results/qnx/a13-rc3-tuning.md`: smallest busy_us with ≥ 1 warning per trial at the frozen warn_us 3100 µs and 0 misses, confirmed in 2 more trials; E-Q, PILOT, host turbo OFF) and compiled in as the rc3 image default (`TA_BUSY_DEFAULT_US`). The first ladder (worker period 10000 µs) found no qualifying value and stopped; the A13-5 commit subject "rc3 tuned from C0 data" was wrong for that state (history not rewritten). **Period (P-A13-1, PROMPT 22, a WORKLOAD-MODEL decision):** a worker period equal to `lka_steer`'s 10 ms period keeps the relative phase constant within a trial (W1 verdict CONSISTENT-INFERRED, `results/logs/a13-w1-verdict.txt`), so rc2 and rc3 run `--worker-period-us 10050` [ASSUMPTION] (the plan's "per 10 ms" is the nominal period; revision row 29): the phase advances 50 µs per lka cycle. The value is set by the rendered configuration (`scripts/lib/candidate-configs.py`); the image's compiled-in fallback stays 10000 µs and is not used by any rendered configuration.
+diff --git a/scripts/lib/candidate-configs.py b/scripts/lib/candidate-configs.py
+index dbc1c7f..cde779f 100644
+--- a/scripts/lib/candidate-configs.py
++++ b/scripts/lib/candidate-configs.py
+@@ -12 +12 @@ Networking per the A7 recipe (P-A7-1): config.command + config.args, PATH/LD_LIB
+-Worker settings are passed explicitly: rc2 busy 6000 us (plan §316, user decision), rc3 3500 us [ASSUMPTION]; period_us
++Worker settings are passed explicitly: rc2 busy 6000 us (plan §316, user decision), rc3 2500 us (A13 ladder choice, PROMPT 22 W4); period_us
+@@ -22 +22 @@ VARIANTS = {"140": {"tag": "1.4.0", "worker": None, "masks": ["0x8"]},
+-            "150rc3": {"tag": "1.5.0-rc3", "worker": {"prio": 60, "period_us": 10050, "busy_us": 3500}, "masks": ["0x2", "0x8"]},
++            "150rc3": {"tag": "1.5.0-rc3", "worker": {"prio": 60, "period_us": 10050, "busy_us": 2500}, "masks": ["0x2", "0x8"]},
+diff --git a/workloads/telematics-agent/variants/v150rc3.c b/workloads/telematics-agent/variants/v150rc3.c
+index 7af43ac..a318135 100644
+--- a/workloads/telematics-agent/variants/v150rc3.c
++++ b/workloads/telematics-agent/variants/v150rc3.c
+@@ -2,2 +2,3 @@
+- * ../agent.c and ../ta_logic.c. TA_BUSY_DEFAULT_US is the declared worker busy time per 10000 us period
+- * [ASSUMPTION], tuned in A13 from C0 and R0 data (a run-time argument). */
++ * ../agent.c and ../ta_logic.c. TA_BUSY_DEFAULT_US is the declared worker busy time per period: 2500 us, chosen by the
++ * A13 rc3 ladder (PROMPT 22 W4: smallest busy_us with >= 1 warning per trial at the frozen warn_us 3100 and 0 misses,
++ * confirmed in 2 more trials) with the P-A13-1 period 10050 us given by the configuration (--worker-period-us). */
+@@ -6 +7 @@
+-#define TA_BUSY_DEFAULT_US 3500
++#define TA_BUSY_DEFAULT_US 2500

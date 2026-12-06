@@ -336,3 +336,6 @@ All proposals below are from A6 (27 Nov 2026). None is applied; each awaits appr
   validated 1000..1000000 µs and > busy_us). Every candidate start path renders its arguments there, so no agent source
   changed and no image was rebuilt for this change; the compiled-in fallback period (10000) is never used by a rendered
   configuration [ASSUMPTION, tested: the period argument is always present for rc2/rc3].
+- **Outcome (PROMPT 22 W3/W4, E-Q, PILOT, host turbo OFF):** one C2 trial: predicted sweep 200.0 lka cycles, ACF estimate 201
+  (`results/logs/a13-w3-sweep.txt`), not falsified; rc3 ladder re-run: busy_us 2500 chosen and confirmed at warn_us 3100
+  (`results/qnx/a13-rc3-tuning.md`).

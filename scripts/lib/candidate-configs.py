@@ -9,7 +9,7 @@ Variants: 140, 150 (no worker; mask 0x8 = CPU 3, plan §5.2 default home of non-
 150rc3 (worker on, FIFO 60; masks 0x2 = CPU 1, the misconfigured steering placement, and 0x8 = CPU 3, the comfort
 placement). cpu_affinity is a hex mask STRING (A7, plan §5.2). Always run_as_user 10:10 (non-root candidates).
 Networking per the A7 recipe (P-A7-1): config.command + config.args, PATH/LD_LIBRARY_PATH envs, /dev/socket mount.
-Worker settings are passed explicitly: rc2 busy 6000 us (plan §316, user decision), rc3 3500 us [ASSUMPTION]; period_us
+Worker settings are passed explicitly: rc2 busy 6000 us (plan §316, user decision), rc3 2500 us (A13 ladder choice, PROMPT 22 W4); period_us
 10050 for both (P-A13-1, PROMPT 22: the plan's "per 10 ms" is the NOMINAL period; a WORKLOAD-MODEL decision so that the
 worker/lka_steer phase changes within a trial [ASSUMPTION]); render_args(period_us=...) overrides it (1000..1000000, > busy_us).
 A11: 150rc4, 150rc5, 200 (0x8 only; rendered with --args); --data-variant X|Y|Z adds the P-A9-1 retest mount (Z: A13, /dev/shmem)."""
@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 VARIANTS = {"140": {"tag": "1.4.0", "worker": None, "masks": ["0x8"]},
             "150": {"tag": "1.5.0", "worker": None, "masks": ["0x8"]},
             "150rc2": {"tag": "1.5.0-rc2", "worker": {"prio": 60, "period_us": 10050, "busy_us": 6000}, "masks": ["0x2", "0x8"]},
-            "150rc3": {"tag": "1.5.0-rc3", "worker": {"prio": 60, "period_us": 10050, "busy_us": 3500}, "masks": ["0x2", "0x8"]},
+            "150rc3": {"tag": "1.5.0-rc3", "worker": {"prio": 60, "period_us": 10050, "busy_us": 2500}, "masks": ["0x2", "0x8"]},
             # A11 (Prompt 17): declared faults rc4 (abort at start) and rc5 (never ready), and 2.0.0 (v1 -> v2 migration)
             "150rc4": {"tag": "1.5.0-rc4", "worker": None, "masks": ["0x8"]},
             "150rc5": {"tag": "1.5.0-rc5", "worker": None, "masks": ["0x8"]},

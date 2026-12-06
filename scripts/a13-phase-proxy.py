@@ -12,8 +12,10 @@
       distribution, small lag-1 differences and slopes near 0; a drifting phase predicts ramps (slope = phase advance).
   a13-phase-proxy.py sweep --trial TRIALDIR --lka-period-us P --worker-period-us W
       W3: predicted sweep period in cycles = P / |W - P| (the per-cycle phase advance is |W - P| us); the sweep period
-      ESTIMATED from the wake-delay series by AUTOCORRELATION (first local maximum after lag 1 above 0.3 and the
-      strongest peak in lags 20..2000); miss fraction; late cycles per 100-cycle bin.
+      ESTIMATED from the wake-delay series by AUTOCORRELATION: the first local maximum above 0.3 AFTER the first zero
+      crossing of the ACF (fixed before the W3 data were analysed; the strongest peak in lags 20..2000 is printed too);
+      actual lka period (release_us and ts_us differences) and, with --health FILE, the worker's own readback
+      (period_us, periods, uptime_s; no per-cycle worker timestamps exist); miss fraction; late cycles per 100-cycle bin.
 Uses scripts/summarize.py loaders (same window and CSV reading)."""
 import argparse, importlib.util, math, os, statistics, sys
 
@@ -98,15 +100,27 @@ def acf(x, lag):
 
 def sweep(a):
     tid, cyc, e2e, wake = series(a.trial)
+    t = S.load_trial(a.trial)
+    lka = sorted((r for r in t["lka"] if LO <= int(r["cycle"]) < HI), key=lambda r: int(r["cycle"]))
+    rel = [int(r["release_us"]) for r in lka]; ts = [int(r["ts_us"]) for r in lka]
+    drel = [b - c for c, b in zip(rel, rel[1:])]; dts = [b - c for c, b in zip(ts, ts[1:])]
+    print(f"actual lka period over cycles {cyc[0]}..{cyc[-1]}: release_us diff min {min(drel)} p50 {pct(drel, .5)} max {max(drel)}, "
+          f"mean {(rel[-1] - rel[0]) / (len(rel) - 1):.3f} us; wake ts_us diff p50 {pct(dts, .5)}, mean {(ts[-1] - ts[0]) / (len(ts) - 1):.3f} us")
+    if a.health:
+        import json
+        w = json.load(open(a.health))["worker"]
+        print(f"worker readback ({a.health}): period_us {w['period_us']} busy_us {w['busy_us']} periods {w['periods']} overruns {w['overruns']} "
+              f"(self-reported, start of trial; no per-cycle worker timestamps)")
     adv = abs(a.worker_period_us - a.lka_period_us)
     pred = a.lka_period_us / adv if adv else math.inf
     print(f"trial {tid}: lka period {a.lka_period_us} us, worker period {a.worker_period_us} us, per-cycle phase advance {adv} us, "
           f"predicted sweep period {pred:.1f} cycles")
     lags = range(2, min(2001, len(wake) // 2))
     ac = {k: acf(wake, k) for k in lags}
-    first = next((k for k in lags if k > 2 and ac[k] > 0.3 and ac[k] >= ac[k - 1] and ac[k] >= ac.get(k + 1, -2)), None)
+    zero = next((k for k in lags if ac[k] < 0), None)
+    first = next((k for k in lags if zero and k > zero and ac[k] > 0.3 and ac[k] >= ac[k - 1] and ac[k] >= ac.get(k + 1, -2)), None)
     strong = max((k for k in lags if k >= 20), key=lambda k: ac[k])
-    print(f"autocorrelation of the wake-delay series: first local max above 0.3 at lag {first}"
+    print(f"autocorrelation of the wake-delay series: first zero crossing at lag {zero}; first local max above 0.3 after it at lag {first}"
           + (f" (r {ac[first]:.3f})" if first else "") + f"; strongest peak in 20..{max(lags)} at lag {strong} (r {ac[strong]:.3f})")
     est = first
     if est:
@@ -124,7 +138,7 @@ def main(argv):
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("proxy"); p.add_argument("--c0", nargs="+", required=True); p.add_argument("--trial", nargs="+", required=True)
     w = sub.add_parser("sweep"); w.add_argument("--trial", required=True); w.add_argument("--lka-period-us", type=int, required=True)
-    w.add_argument("--worker-period-us", type=int, required=True)
+    w.add_argument("--worker-period-us", type=int, required=True); w.add_argument("--health")
     a = ap.parse_args(argv)
     (proxy if a.cmd == "proxy" else sweep)(a)
     return 0

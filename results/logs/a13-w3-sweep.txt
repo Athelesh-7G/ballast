@@ -1,0 +1,9 @@
+$ scripts/a13-phase-proxy.py sweep --trial results/raw/a13c2d-b0-s22-20261206T053543/t01-C2-on --lka-period-us 10000 --worker-period-us 10050 --health results/raw/a13c2d-b0-s22-20261206T053543/t01-C2-on/cand-health.txt(line 1)
+actual lka period over cycles 200..6199: release_us diff min 10000 p50 10000 max 10000, mean 10000.000 us; wake ts_us diff p50 10000, mean 10000.002 us
+worker readback (results/raw/a13c2d-b0-s22-20261206T053543/t01-C2-on/cand-health.txt(line 1)): period_us 10050 busy_us 6000 periods 264 overruns 0 (self-reported, start of trial; no per-cycle worker timestamps)
+trial a13c2d-b0-s22-20261206T053543/t01: lka period 10000 us, worker period 10050 us, per-cycle phase advance 50 us, predicted sweep period 200.0 cycles
+autocorrelation of the wake-delay series: first zero crossing at lag 47; first local max above 0.3 after it at lag 201 (r 0.967); strongest peak in 20..2000 at lag 201 (r 0.967)
+estimated sweep period 201 cycles; relative difference to the prediction 0.5 %
+miss fraction (e2e > 5000 or no command): 1272 / 6000 = 0.2120
+late cycles per 100-cycle bin: 0 42 0 47 0 45 0 42 0 42 0 42 0 42 0 42 0 43 0 42 0 43 0 42 0 42 0 42 0 43 0 42 0 43 0 42 0 42 0 42 0 42 0 42 0 42 0 42 0 42 0 42 0 42 0 42 0 42 0 42
+wake-delay p50 per 100-cycle bin: 901 3903 906 3902 904 3914 899 3903 899 3900 902 3902 900 3899 901 3903 901 3904 902 3909 901 3905 903 3904 904 3907 903 3902 903 3904 899 3904 902 3908 902 3907 902 3905 899 3906 902 3908 900 3905 904 3916 904 3912 901 3913 903 3913 903 3913 906 3916 905 3915 903 3910

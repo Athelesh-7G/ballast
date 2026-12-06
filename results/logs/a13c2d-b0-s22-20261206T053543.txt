@@ -1,0 +1,30 @@
+# run-conditions a13c2d-b0-s22-20261206T053543 2026-12-06T05:35:43+05:30: seed 22 block 0 trials/condition 1 conditions C2 telemetry default on
+# order: C2
+host turbo check before the block: {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true}
+pin verify before the block: TIMING-READY (results/logs/pin-20261206-053543-verify-91477.txt); power profile: performance
+target copies verified (sha256); spinhot 9a5fc9e99358edb6414bc9a78cbecb7b717cb026362dec47ab3800c4dad2fc29
+check: processes:
+  none
+check: objects:
+  none
+check: spinhot:
+  none
+candidate images verified on the target: telematics-agent-150rc2 
+environment: { "qemu_version": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)", "qemu_cmdline": "qemu-system-x86_64 -smp 4 --enable-kvm --cpu host -m 4G -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 -netdev bridge,br=br0,id=net0 -device virtio-net-pci,netdev=net0,mac=52:54:00:0b:c8:d5 -pidfile output/qemu.pid -nographic -kernel output/ifs.bin -serial mon:stdio -object rng-random,filename=/dev/
+thermal gate: T_gate 70 C, poll 10 s, bound 600 s (evidence: config/a13.json thermal_gate._evidence); in-trial package sampler every 5 s
+
+== trial 01/1 attempt 1 C2 (telemetry on) run a13c2db0t01-C2-on-053548 2026-12-06T05:35:48+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 49.0, "temp_pass_c": 49.0, "lowest_c": 49.0, "samples": 1}
+candidate ballast-a13-ta-C2-on-053548 variant 150rc2 mask 0x2 pid 76484634 ip 172.17.0.31: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+in-trial package temperature: peak_c=54.0 samples=15
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["0d3c1fd3347700ee4d22e1cceab94e72"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90374, "violations_total": 0}
+trial 01 C2 attempt 1: valid; raw results/raw/a13c2d-b0-s22-20261206T053543/t01-C2-on
+pin verify after the block: TIMING-READY (results/logs/pin-20261206-053716-verify-94278.txt)
+block a13c2d-b0-s22-20261206T053543 done: 1 slots valid, 0 INVALID attempt(s) discarded (kept as evidence); host turbo OFF; raw results/raw/a13c2d-b0-s22-20261206T053543; log results/logs/a13c2d-b0-s22-20261206T053543.txt
+next block: scripts/run-conditions.sh --seed 22 --block 1 --trials-per-condition 1 --conditions C2
+-- a7 cleanup: containers=() pods=() staged=2
+-- a7 leftovers (prefix ballast-a13-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+# exit 0

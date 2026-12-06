@@ -29,7 +29,7 @@ a = C.render_args("150rc2", "0x2", "POD", 18080)
 check("non_root_uid_10", a[a.index("--run-as") + 1] == "10:10")
 check("command_then_args", "--command=/telematics_agent" in a and "--arg=--port" in a and "--arg=18080" in a)
 check("worker_settings_explicit_rc2", all(x in a for x in ("--arg=--worker", "--arg=on", "--arg=--worker-prio", "--arg=60", "--arg=--worker-period-us", "--arg=10050", "--arg=--worker-busy-us", "--arg=6000")))  # P-A13-1: 10000 -> 10050
-check("rc3_busy_3500", "--arg=3500" in C.render_args("150rc3", "0x8", "POD", 18080))
+check("rc3_busy_2500", "--arg=2500" in C.render_args("150rc3", "0x8", "POD", 18080) and "--arg=3500" not in C.render_args("150rc3", "0x8", "POD", 18080))  # W4: ladder choice, confirmed
 check("selftest_flag_in_all", all("--arg=--selftest-prio-70" in C.render_args(v, m, "POD", 18080) for v, m in combos))
 check("mask_is_hex_string", a[a.index("--cpu-affinity") + 1] == "0x2")
 check("network_env_and_socket_mount", "PATH=/proc/boot:/system/lib" in a and "/dev/socket=/dev/socket" in a)
@@ -81,21 +81,21 @@ for v in ("150rc2", "150rc3"):
     for m in ("0x2", "0x8"):
         check(f"p_a13_1_default_10050_{v}_{m}", C.VARIANTS[v]["worker"]["period_us"] == 10050
               and after(C.render_args(v, m, "POD", 18080), "--arg=--worker-period-us") == "--arg=10050")
-check("p_a13_1_busy_unchanged", C.VARIANTS["150rc2"]["worker"]["busy_us"] == 6000 and C.VARIANTS["150rc3"]["worker"]["busy_us"] == 3500)
+check("busy_rc2_6000_rc3_tuned_2500", C.VARIANTS["150rc2"]["worker"]["busy_us"] == 6000 and C.VARIANTS["150rc3"]["worker"]["busy_us"] == 2500)  # P-A13-1 left busy unchanged; W4 tuned rc3
 check("period_parse_int_and_digit_string", C.parse_period_us(10050) == 10050 and C.parse_period_us("12000") == 12000)
 check("period_bounds_inclusive", C.parse_period_us(1000) == 1000 and C.parse_period_us("1000000") == 1000000)
 for name, bad in [("below_min", 999), ("above_max", 1000001), ("zero", 0), ("negative", "-10050"), ("non_numeric", "abc"),
                   ("decimal_string", "10050.5"), ("float", 10050.0), ("empty", ""), ("bool", True), ("none", None), ("spaces", " 10050")]:
     check(f"period_rejects_{name}", raises(lambda b=bad: C.parse_period_us(b)))
 o = C.render_args("150rc3", "0x2", "POD", 18080, period_us="12000")
-check("period_override_rendered", after(o, "--arg=--worker-period-us") == "--arg=12000" and after(o, "--arg=--worker-busy-us") == "--arg=3500")
+check("period_override_rendered", after(o, "--arg=--worker-period-us") == "--arg=12000" and after(o, "--arg=--worker-busy-us") == "--arg=2500")
 check("period_override_must_exceed_busy", raises(lambda: C.render_args("150rc2", "0x8", "POD", 18080, period_us=6000))
       and after(C.render_args("150rc2", "0x8", "POD", 18080, period_us=6001), "--arg=--worker-period-us") == "--arg=6001")
 check("period_override_rejects_non_numeric", raises(lambda: C.render_args("150rc2", "0x8", "POD", 18080, period_us="ten")))
 check("period_override_refused_without_worker", all(raises(lambda v=v: C.render_args(v, "0x8", "POD", 18080, period_us=10050))
                                                     for v in ("140", "150", "150rc4", "150rc5", "200")))
 saved = dict(C.VARIANTS["150rc3"]["worker"])
-C.VARIANTS["150rc3"]["worker"]["period_us"] = 3500   # a table value not above busy_us is refused at render time
+C.VARIANTS["150rc3"]["worker"]["period_us"] = C.VARIANTS["150rc3"]["worker"]["busy_us"]   # a table value not above busy_us is refused at render time
 check("table_period_validated", raises(lambda: C.render_args("150rc3", "0x8", "POD", 18080)))
 C.VARIANTS["150rc3"]["worker"].update(saved)
 # The other variants keep their exact pre-P-A13-1 rendered arguments (snapshot taken before the change).

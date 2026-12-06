@@ -2369,3 +2369,253 @@ W2 | 2026-12-06T00:05:26Z | P-A13-1 ACCEPTED (WORKLOAD-MODEL, evidence CONSISTEN
 ?? results/logs/pin-20261206-052641-verify-81678.txt
 ?? scripts/a13-phase-proxy.py
 --- (b) git add -- scripts/lib/candidate-configs.py tests/scripts/test_candidate_configs.py scripts/a13-phase-proxy.py docs/PLAN_CHANGE_PROPOSALS.md docs/PLAN_REVISION_LIST.md docs/CANDIDATES.md docs/TRACE.md results/qnx/a13-rc3-tuning.md results/logs/a13-w0-preflight-20261206T052641.txt results/logs/a13-w1-phase-proxy.txt results/logs/a13-w1-verdict.txt results/logs/a13-w2-tests-red.txt results/logs/a13-w2-tests-green.txt results/logs/a13-w2-period-arith.txt results/logs/a13-w2-status-diff.txt results/logs/a13-w2-verify-locks.txt results/logs/a13-cand-check-150rc2-20261206T053319.txt results/logs/a13-cand-check-150rc3-20261206T053332.txt results/logs/a13-w2-health-period.txt results/logs/a13-w2-others-smoke.txt results/logs/a12-progress.txt
+--- (c) git diff --cached --stat
+ docs/CANDIDATES.md                                 |   6 +-
+ docs/PLAN_CHANGE_PROPOSALS.md                      |  19 ++-
+ docs/PLAN_REVISION_LIST.md                         |   1 +
+ docs/TRACE.md                                      |   1 +
+ results/logs/a12-progress.txt                      | 152 +++++++++++++++++++++
+ .../logs/a13-cand-check-150rc2-20261206T053319.txt |  45 ++++++
+ .../logs/a13-cand-check-150rc3-20261206T053332.txt |  45 ++++++
+ results/logs/a13-w0-preflight-20261206T052641.txt  |  62 +++++++++
+ results/logs/a13-w1-phase-proxy.txt                |  58 ++++++++
+ results/logs/a13-w1-verdict.txt                    |  48 +++++++
+ results/logs/a13-w2-health-period.txt              |   4 +
+ results/logs/a13-w2-others-smoke.txt               |  35 +++++
+ results/logs/a13-w2-period-arith.txt               |   7 +
+ results/logs/a13-w2-status-diff.txt                |  22 +++
+ results/logs/a13-w2-tests-green.txt                |  62 +++++++++
+ results/logs/a13-w2-tests-red.txt                  |  43 ++++++
+ results/logs/a13-w2-verify-locks.txt               |  29 ++++
+ results/qnx/a13-rc3-tuning.md                      |   5 +
+ scripts/a13-phase-proxy.py                         | 134 ++++++++++++++++++
+ scripts/lib/candidate-configs.py                   |  27 +++-
+ tests/scripts/test_candidate_configs.py            |  38 +++++-
+ 21 files changed, 834 insertions(+), 9 deletions(-)
+--- (c) --name-only
+docs/CANDIDATES.md
+docs/PLAN_CHANGE_PROPOSALS.md
+docs/PLAN_REVISION_LIST.md
+docs/TRACE.md
+results/logs/a12-progress.txt
+results/logs/a13-cand-check-150rc2-20261206T053319.txt
+results/logs/a13-cand-check-150rc3-20261206T053332.txt
+results/logs/a13-w0-preflight-20261206T052641.txt
+results/logs/a13-w1-phase-proxy.txt
+results/logs/a13-w1-verdict.txt
+results/logs/a13-w2-health-period.txt
+results/logs/a13-w2-others-smoke.txt
+results/logs/a13-w2-period-arith.txt
+results/logs/a13-w2-status-diff.txt
+results/logs/a13-w2-tests-green.txt
+results/logs/a13-w2-tests-red.txt
+results/logs/a13-w2-verify-locks.txt
+results/qnx/a13-rc3-tuning.md
+scripts/a13-phase-proxy.py
+scripts/lib/candidate-configs.py
+tests/scripts/test_candidate_configs.py
+--- (d) personal-path check (staged files)
+no new personal paths in staged files
+--- (e) git commit -F -
+[main 5de8a66] A13-7: P-A13-1 worker period_us (rc2/rc3 default 10050), config only, candidates not rebuilt
+ 21 files changed, 834 insertions(+), 9 deletions(-)
+ create mode 100644 results/logs/a13-cand-check-150rc2-20261206T053319.txt
+ create mode 100644 results/logs/a13-cand-check-150rc3-20261206T053332.txt
+ create mode 100644 results/logs/a13-w0-preflight-20261206T052641.txt
+ create mode 100644 results/logs/a13-w1-phase-proxy.txt
+ create mode 100644 results/logs/a13-w1-verdict.txt
+ create mode 100644 results/logs/a13-w2-health-period.txt
+ create mode 100644 results/logs/a13-w2-others-smoke.txt
+ create mode 100644 results/logs/a13-w2-period-arith.txt
+ create mode 100644 results/logs/a13-w2-status-diff.txt
+ create mode 100644 results/logs/a13-w2-tests-green.txt
+ create mode 100644 results/logs/a13-w2-tests-red.txt
+ create mode 100644 results/logs/a13-w2-verify-locks.txt
+ create mode 100755 scripts/a13-phase-proxy.py
+--- (f)
+A13-7: P-A13-1 worker period_us (rc2/rc3 default 10050), config only, candidates not rebuilt
+
+P-A13-1 ACCEPTED (user, PROMPT 22) as a WORKLOAD-MODEL decision: the rc2/rc3 worker period_us default is 10050 us
+[ASSUMPTION] (busy_us unchanged; plan "per 10 ms" read as the nominal period, revision row 29). W1 evidence:
+CONSISTENT-INFERRED (source reading shows a constant relative phase per trial by construction; no worker per-cycle
+timestamps exist; lka-side proxy scripts/a13-phase-proxy.py supports it). Script-computed effect: frequency -0.4975 %,
+busy fraction -0.2985 (rc2) / -0.1741 (rc3) percentage points, phase advance 50 us per lka cycle.
+
+Configuration only, through the existing --worker-period-us argument: scripts/lib/candidate-configs.py validates
+period_us (integer or digit string, 1000..1000000 us, > busy_us). Tests first (red -> green, 61 checks); the other
+variants' rendered arguments are pinned unchanged. No agent source changed, so no image was rebuilt (the prompt's
+subject "rebuilt candidates" would be false and is not used; locks verify-only exit 0). In-container checks: rc2/rc3 at 0x2/0x8 all PASS with /health
+period_us 10050; 1.4.0/1.5.0/2.0.0 /health 200, rc4 exits and rc5 answers 503 as declared; tampered archive unchanged.
+rc3 status corrected in docs: NOT tuned (the A13-5 subject "rc3 tuned" was wrong; history not rewritten).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+commit 5de8a665a1793c1b841995f5f648ec211f278d3a
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    A13-7: P-A13-1 worker period_us (rc2/rc3 default 10050), config only, candidates not rebuilt
+
+ docs/CANDIDATES.md                                 |   6 +-
+ docs/PLAN_CHANGE_PROPOSALS.md                      |  19 ++-
+ docs/PLAN_REVISION_LIST.md                         |   1 +
+ docs/TRACE.md                                      |   1 +
+ results/logs/a12-progress.txt                      | 152 +++++++++++++++++++++
+ .../logs/a13-cand-check-150rc2-20261206T053319.txt |  45 ++++++
+ .../logs/a13-cand-check-150rc3-20261206T053332.txt |  45 ++++++
+ results/logs/a13-w0-preflight-20261206T052641.txt  |  62 +++++++++
+ results/logs/a13-w1-phase-proxy.txt                |  58 ++++++++
+ results/logs/a13-w1-verdict.txt                    |  48 +++++++
+ results/logs/a13-w2-health-period.txt              |   4 +
+ results/logs/a13-w2-others-smoke.txt               |  35 +++++
+ results/logs/a13-w2-period-arith.txt               |   7 +
+ results/logs/a13-w2-status-diff.txt                |  22 +++
+ results/logs/a13-w2-tests-green.txt                |  62 +++++++++
+ results/logs/a13-w2-tests-red.txt                  |  43 ++++++
+ results/logs/a13-w2-verify-locks.txt               |  29 ++++
+ results/qnx/a13-rc3-tuning.md                      |   5 +
+ scripts/a13-phase-proxy.py                         | 134 ++++++++++++++++++
+ scripts/lib/candidate-configs.py                   |  27 +++-
+ tests/scripts/test_candidate_configs.py            |  38 +++++-
+ 21 files changed, 834 insertions(+), 9 deletions(-)
+--- (g) git status --short
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+ M results/logs/import-images-2026-12-06.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-052641-verify-81678.txt
+W3 | 2026-12-06T00:05:42Z | pin verify TIMING-READY, no_turbo 1; starting one C2 trial (tag a13c2d, seed 22, block 0) | RUNNING | W3
+W3 | 2026-12-06T00:08:01Z | C2 trial a13c2d-b0-s22-20261206T053543/t01 VALID (0 invalid); lka period 10000, worker readback 10050; predicted sweep 200.0 cycles, ACF estimate 201 (0.5 %): NOT FALSIFIED; miss fraction 0.2120 (report only); results/logs/a13-w3-sweep.txt | DONE | W4
+W4 | 2026-12-06T00:08:10Z | warn_us sha256 756d279a… verified; pin TIMING-READY; ladder re-run started: run-conditions --seed 7 --block 0 --trials-per-condition 2 --conditions RC3-2500,RC3-3000,RC3-3500,RC3-4000 --tag a13rc3d | RUNNING | W4
+W4 | 2026-12-06T00:20:25Z | ladder a13rc3d-b0-s7-20261206T053811 8/8 VALID; choose (warn 3100): 2500 [630,886] 0 misses QUALIFIES; 3000 12 misses, 3500 225, 4000 700; chosen_busy_us=2500 (results/logs/a13-rc3d-ladder-choose.txt); starting confirmation RC3-2500 x2 seed 8 tag a13rc3dc | RUNNING | W4
+W4 | 2026-12-06T00:25:03Z | confirmation a13rc3dc-b0-s8-20261206T055025 2/2 VALID, [603,559] warnings, 0 misses: PASS; rc3 default busy 2500 in candidate-configs + v150rc3.c (tests red 3 -> green 61/0); tuning doc updated (diff results/logs/a13-w4-tuning-diff.txt); commit A13-8 then rebuild rc3 (build needs committed sources) and commit A13-8a | DONE(part) | commit A13-8
+=== COMMIT PROCEDURE 2026-12-06T05:55:03+05:30: A13-8: rc3 ladder re-run with detuned worker
+--- (a) git status --short
+ M docs/CANDIDATES.md
+ M docs/PLAN_CHANGE_PROPOSALS.md
+ M docs/TRACE.md
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+ M results/logs/import-images-2026-12-06.txt
+ M results/qnx/a13-rc3-tuning.md
+ M scripts/a13-phase-proxy.py
+ M scripts/lib/candidate-configs.py
+ M tests/scripts/test_candidate_configs.py
+ M workloads/telematics-agent/variants/v150rc3.c
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/a13-rc3d-confirm.txt
+?? results/logs/a13-rc3d-ladder-choose.txt
+?? results/logs/a13-w3-sweep.txt
+?? results/logs/a13-w4-tests-green.txt
+?? results/logs/a13-w4-tests-red.txt
+?? results/logs/a13-w4-tuning-diff.txt
+?? results/logs/a13c2d-b0-s22-20261206T053543.txt
+?? results/logs/a13rc3d-b0-s7-20261206T053811.txt
+?? results/logs/a13rc3dc-b0-s8-20261206T055025.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-052641-verify-81678.txt
+?? results/logs/pin-20261206-053539-verify-91334.txt
+?? results/logs/pin-20261206-053543-verify-91477.txt
+?? results/logs/pin-20261206-053712-verify-93587.txt
+?? results/logs/pin-20261206-053716-verify-94278.txt
+?? results/logs/pin-20261206-053810-verify-94878.txt
+?? results/logs/pin-20261206-053811-verify-94983.txt
+?? results/logs/pin-20261206-053940-verify-97096.txt
+?? results/logs/pin-20261206-054109-verify-99098.txt
+?? results/logs/pin-20261206-054237-verify-101068.txt
+?? results/logs/pin-20261206-054405-verify-103056.txt
+?? results/logs/pin-20261206-054533-verify-105050.txt
+?? results/logs/pin-20261206-054702-verify-107042.txt
+?? results/logs/pin-20261206-054831-verify-109037.txt
+?? results/logs/pin-20261206-055000-verify-111034.txt
+?? results/logs/pin-20261206-055004-verify-111714.txt
+?? results/logs/pin-20261206-055025-verify-112081.txt
+?? results/logs/pin-20261206-055025-verify-112190.txt
+?? results/logs/pin-20261206-055156-verify-114299.txt
+?? results/logs/pin-20261206-055325-verify-116303.txt
+?? results/logs/pin-20261206-055329-verify-116985.txt
+?? results/qnx/a13-pilot-block1-predetune.md
+?? results/qnx/a13-rc3d-confirm.json
+?? results/qnx/a13-rc3d-confirm.md
+?? results/qnx/a13-rc3d-ladder.json
+?? results/qnx/a13-rc3d-ladder.md
+--- (b) git add -- workloads/telematics-agent/variants/v150rc3.c scripts/lib/candidate-configs.py tests/scripts/test_candidate_configs.py scripts/a13-phase-proxy.py docs/CANDIDATES.md docs/TRACE.md docs/PLAN_CHANGE_PROPOSALS.md results/qnx/a13-rc3-tuning.md results/qnx/a13-rc3d-ladder.md results/qnx/a13-rc3d-ladder.json results/qnx/a13-rc3d-confirm.md results/qnx/a13-rc3d-confirm.json results/logs/a13-rc3d-confirm.txt results/logs/a13-rc3d-ladder-choose.txt results/logs/a13-w3-sweep.txt results/logs/a13-w4-tests-green.txt results/logs/a13-w4-tests-red.txt results/logs/a13-w4-tuning-diff.txt results/logs/a13c2d-b0-s22-20261206T053543.txt results/logs/a13rc3d-b0-s7-20261206T053811.txt results/logs/a13rc3dc-b0-s8-20261206T055025.txt results/logs/pin-20261206-053539-verify-91334.txt results/logs/pin-20261206-053543-verify-91477.txt results/logs/pin-20261206-053712-verify-93587.txt results/logs/pin-20261206-053716-verify-94278.txt results/logs/pin-20261206-053810-verify-94878.txt results/logs/pin-20261206-053811-verify-94983.txt results/logs/pin-20261206-053940-verify-97096.txt results/logs/pin-20261206-054109-verify-99098.txt results/logs/pin-20261206-054237-verify-101068.txt results/logs/pin-20261206-054405-verify-103056.txt results/logs/pin-20261206-054533-verify-105050.txt results/logs/pin-20261206-054702-verify-107042.txt results/logs/pin-20261206-054831-verify-109037.txt results/logs/pin-20261206-055000-verify-111034.txt results/logs/pin-20261206-055004-verify-111714.txt results/logs/pin-20261206-055025-verify-112081.txt results/logs/pin-20261206-055025-verify-112190.txt results/logs/pin-20261206-055156-verify-114299.txt results/logs/pin-20261206-055325-verify-116303.txt results/logs/pin-20261206-055329-verify-116985.txt results/logs/a12-progress.txt
