@@ -1,0 +1,44 @@
+== cleanup after the interrupted rerun block 2026-12-06T16:42:35+05:30
+stop: SIGTERM spinhot cpu1 pid 103202843
+stop: SIGTERM spinhot cpu2 pid 103202844
+stop: SIGTERM spinhot cpu3 pid 103202846
+keephot stop: pidin shows no spinhot
+keephot stop rc=0
+ctr_rm=0
+pod_rm=0
+stage_rm=0
+==after
+NAME   CONTAINER ID   STATE   CREATED   
+NAME   POD ID   STATE   CREATED   
+end
+== second cleanup (after rerun-2 stop) 2026-12-06T16:45:57+05:30: t05 harness leftovers copied, verified, removed; stale region/rings removed by cond-trial.sh clean
+  copied+verified ballast_run_a15kb1t05-K-kill-planned-on-164121_actuator_gw.csv
+  copied+verified ballast_run_a15kb1t05-K-kill-planned-on-164121_actuator_gw.meta
+  copied+verified ballast_run_a15kb1t05-K-kill-planned-on-164121_lka_steer.csv
+  copied+verified ballast_run_a15kb1t05-K-kill-planned-on-164121_lka_steer.meta
+  copied+verified ballast_run_a15kb1t05-K-kill-planned-on-164121_mirror_ctl.csv
+  copied+verified ballast_run_a15kb1t05-K-kill-planned-on-164121_mirror_ctl.csv.meta
+  copied+verified ballast_run_a15kb1t05-K-kill-planned-on-164121_vehicle_plant.csv
+  copied+verified ballast_run_a15kb1t05-K-kill-planned-on-164121_vehicle_plant.meta
+  copied+verified a15kb1t05-K-kill-planned-on-164121.gw.out
+  copied+verified a15kb1t05-K-kill-planned-on-164121.lka.out
+  copied+verified a15kb1t05-K-kill-planned-on-164121.mirror.out
+  copied+verified a15kb1t05-K-kill-planned-on-164121.plant.out
+  copied+verified a15kb1t05-K-kill-planned-on-164121.tele.out
+copy ok=1
+rm=0
+clean: processes:
+  none
+  removed /dev/shmem/ballast_a8_vehicle
+  removed /dev/shmem/ballast_tele_lka
+  removed /dev/shmem/ballast_tele_gw
+  removed /dev/shmem/ballast_tele_plant
+  removed /dev/shmem/ballast_tele_mirror
+check: processes:
+  none
+check: objects:
+  none
+check: spinhot:
+  none
+ballast_boot_id
+ls: /tmp/ballast_a13/*.out: No such file or directory

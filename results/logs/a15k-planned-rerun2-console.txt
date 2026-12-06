@@ -1,0 +1,88 @@
+# order (seed 241207, block 1, random.Random("241207:1").shuffle): K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned K-kill-planned K-schedset-planned K-schedset-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned K-schedset-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-schedset-planned K-schedset-planned K-schedset-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-schedset-planned K-schedset-planned K-kill-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned
+host turbo check: {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true} (exit 0)
+host power check: {"ac_online": "1", "ok": true, "power_profile": "performance", "supplies": {"ADP1": {"capacity": null, "online": "1", "status": null, "type": "Mains"}, "BAT1": {"capacity": "30", "online": null, "status": "Charging", "type": "Battery"}}} (exit 0)
+# run-conditions a15k-b1-s241207-20261206T164301 2026-12-06T16:43:01+05:30: seed 241207 block 1 trials/condition 30 conditions K-schedset-planned,K-kill-planned telemetry default on
+# order: K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned K-kill-planned K-schedset-planned K-schedset-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned K-schedset-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-schedset-planned K-schedset-planned K-schedset-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-schedset-planned K-schedset-planned K-kill-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned
+host turbo check before the block: {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true}
+pin verify before the block: TIMING-READY (results/logs/pin-20261206-164301-verify-100505.txt); power profile: performance
+contain_probe copied and verified (sha256 d7afa74e7a41c960971c67edd057afa933b073c1203d2b0fcda92df45ce5f0ac); harness 24 s, op at >= 5 s, wait for a late verdict <= 9 s, probe CPU 2 FIFO 70
+target copies verified (sha256); spinhot 9a5fc9e99358edb6414bc9a78cbecb7b717cb026362dec47ab3800c4dad2fc29
+check: processes:
+  none
+check: objects:
+/dev/shmem/ballast_a8_vehicle
+/dev/shmem/ballast_tele_lka
+/dev/shmem/ballast_tele_gw
+/dev/shmem/ballast_tele_plant
+/dev/shmem/ballast_tele_mirror
+check: spinhot:
+  none
+candidate images verified on the target: telematics-agent-150rc2 
+environment: { "qemu_version": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)", "qemu_cmdline": "qemu-system-x86_64 -smp 4 --enable-kvm --cpu host -m 4G -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 -netdev bridge,br=br0,id=net0 -device virtio-net-pci,netdev=net0,mac=52:54:00:0b:c8:d5 -pidfile output/qemu.pid -nographic -kernel output/ifs.bin -serial mon:stdio -object rng-random,filename=/dev/
+thermal gate: T_gate 70 C, poll 10 s, bound 600 s (evidence: config/a13.json thermal_gate._evidence); in-trial package sampler every 5 s
+
+== trial 01/60 attempt 1 K-schedset-planned (telemetry on) run a15kb1t01-K-schedset-planned-on-164308 2026-12-06T16:43:08+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 50.0, "temp_pass_c": 50.0, "lowest_c": 50.0, "samples": 1}
+candidate ballast-a13-ta-ed-on-164308 variant 150rc2 mask 0x2 pid 105082906 ip 172.17.0.38: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+TRIAL FAILURE: K: harness 'started' line not seen within 10 s
+K: no late verdict seen by +9.0 s after the harness launch (operation runs anyway; BEFORE decides)
+in-trial package temperature: peak_c=53.0 samples=7
+TRIAL FAILURE: target trial script exit 4
+TRIAL FAILURE: lka_steer did not exit 0
+TRIAL FAILURE: actuator_gw did not exit 0
+TRIAL FAILURE: vehicle_plant did not exit 0
+TRIAL FAILURE: mirror_ctl did not exit 0
+TRIAL FAILURE: ballast_telemetry did not exit 0
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": [], "connections": 0, "listen": "172.31.1.1:18300", "records": 0, "violations_total": 0}
+TRIAL FAILURE: fetched 0 of 8 output files
+TRIAL FAILURE: K: contain_probe exit not run
+grep: results/raw/a15k-b1-s241207-20261206T164301/t01-K-schedset-planned-on/contain-probe.txt: No such file or directory
+TRIAL FAILURE: K: probe placement not OK
+grep: results/raw/a15k-b1-s241207-20261206T164301/t01-K-schedset-planned-on/contain-probe.txt: No such file or directory
+TRIAL FAILURE: K: no op_result line
+TRIAL FAILURE: K: classify failed (contain-analyze: [Errno 2] No such file or directory: 'results/raw/a15k-b1-s241207-20261206T164301/t01-K-schedset-planned-on/contain-probe.txt')
+K: contain-analyze: [Errno 2] No such file or directory: 'results/raw/a15k-b1-s241207-20261206T164301/t01-K-schedset-planned-on/contain-probe.txt'
+TRIAL FAILURE: K: a BEFORE/AFTER window is not inside the measured cycles
+TRIAL FAILURE: placement self-check not OK in lka_steer.meta
+TRIAL FAILURE: placement self-check not OK in actuator_gw.meta
+TRIAL FAILURE: placement self-check not OK in vehicle_plant.meta
+TRIAL FAILURE: placement self-check not OK in mirror_ctl.csv.meta
+TRIAL FAILURE: target not clean after the trial
+trial 01 K-schedset-planned attempt 1 INVALID (discarded, kept as evidence): K: harness 'started' line not seen within 10 s (raw results/raw/a15k-b1-s241207-20261206T164301/t01-K-schedset-planned-on); policy: repeat slot 1 invalid once; repeated once (1 INVALID in the block so far)
+
+== trial 01/60 attempt 2 K-schedset-planned (telemetry on) run a15kb1t01-K-schedset-planned-on-164421 2026-12-06T16:44:21+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 53.0, "temp_pass_c": 53.0, "lowest_c": 53.0, "samples": 1}
+candidate ballast-a13-ta-ed-on-164421 variant 150rc2 mask 0x2 pid 106831898 ip 172.17.0.39: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+TRIAL FAILURE: K: harness 'started' line not seen within 10 s
+K: no late verdict seen by +9.0 s after the harness launch (operation runs anyway; BEFORE decides)
+in-trial package temperature: peak_c=53.0 samples=7
+TRIAL FAILURE: target trial script exit 4
+TRIAL FAILURE: lka_steer did not exit 0
+TRIAL FAILURE: actuator_gw did not exit 0
+TRIAL FAILURE: vehicle_plant did not exit 0
+TRIAL FAILURE: mirror_ctl did not exit 0
+TRIAL FAILURE: ballast_telemetry did not exit 0
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": [], "connections": 0, "listen": "172.31.1.1:18300", "records": 0, "violations_total": 0}
+TRIAL FAILURE: fetched 0 of 8 output files
+TRIAL FAILURE: K: contain_probe exit not run
+grep: results/raw/a15k-b1-s241207-20261206T164301/t01-K-schedset-planned-on-a2/contain-probe.txt: No such file or directory
+TRIAL FAILURE: K: probe placement not OK
+grep: results/raw/a15k-b1-s241207-20261206T164301/t01-K-schedset-planned-on-a2/contain-probe.txt: No such file or directory
+TRIAL FAILURE: K: no op_result line
+TRIAL FAILURE: K: classify failed (contain-analyze: [Errno 2] No such file or directory: 'results/raw/a15k-b1-s241207-20261206T164301/t01-K-schedset-planned-on-a2/contain-probe.txt')
+K: contain-analyze: [Errno 2] No such file or directory: 'results/raw/a15k-b1-s241207-20261206T164301/t01-K-schedset-planned-on-a2/contain-probe.txt'
+TRIAL FAILURE: K: a BEFORE/AFTER window is not inside the measured cycles
+TRIAL FAILURE: placement self-check not OK in lka_steer.meta
+TRIAL FAILURE: placement self-check not OK in actuator_gw.meta
+TRIAL FAILURE: placement self-check not OK in vehicle_plant.meta
+TRIAL FAILURE: placement self-check not OK in mirror_ctl.csv.meta
+TRIAL FAILURE: target not clean after the trial
+STOP: trial 01 K-schedset-planned attempt 2 INVALID: K: harness 'started' line not seen within 10 s (raw results/raw/a15k-b1-s241207-20261206T164301/t01-K-schedset-planned-on-a2); policy: stop slot 1 invalid twice
+-- a7 cleanup: containers=() pods=() staged=4
+-- a7 leftovers (prefix ballast-a13-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+# exit 1
+rc=1

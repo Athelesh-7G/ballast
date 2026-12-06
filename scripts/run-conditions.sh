@@ -68,6 +68,8 @@ IDLE_SNAP=scripts/host-idle-snapshot.py
 source scripts/lib/keephot.sh
 # shellcheck source=scripts/lib/a7ctr.sh
 source scripts/lib/a7ctr.sh
+# shellcheck source=scripts/lib/target-clean.sh
+source scripts/lib/target-clean.sh
 A7_PREFIX="ballast-a13-"
 cfg() { python3 -c "import json; v=json.load(open('${CFG}'))$1; print(' '.join(map(str, v)) if isinstance(v, list) else v)"; }
 usage() { echo "usage: $0 --seed S --block K --trials-per-condition N --conditions LIST [--tele on|off] [--tag TAG] [--plan-only | --check-only] [--no-repeat] | --thermal-idle [--tag TAG]" >&2; exit 2; }
@@ -228,7 +230,7 @@ echo "target copies verified (sha256); spinhot ${SPIN}"
 pre="$(tssh 60 "sh ${TD}/cond-trial.sh check; sh ${KH_TD}/keephot.sh check")"
 echo "${pre}"
 grep -q 'spinhot' <<< "$(tssh 30 "pidin -f an | grep spinhot | grep -v grep" || true)" && { echo "REFUSED: spinhot running"; exit 4; }
-[ "$(grep -c '^  none$' <<< "${pre}")" -ge 2 ] || { echo "REFUSED: target not clean (scripts/target/cond-trial.sh clean)"; exit 4; }
+target_clean_ok processes objects spinhot <<< "${pre}" || { echo "REFUSED: target not clean (scripts/target/cond-trial.sh clean)"; exit 4; }
 [ -z "$(a7_leftovers)" ] || { echo "REFUSED: leftover ${A7_PREFIX} objects on the target"; exit 4; }
 need=""
 for c in "${ORDER[@]}"; do case "${c%%:*}" in C1) need+=" telematics-agent-150" ;; C2 | C3 | R0-cpu3 | P0-rc2-* | K-*) need+=" telematics-agent-150rc2" ;; RC3-*) need+=" telematics-agent-150rc3" ;; esac; done
@@ -529,7 +531,7 @@ PY
     grep -q -- '-> OK' "${TDIR}/ballast_run_${CUR}_${f}" 2> /dev/null || fail "placement self-check not OK in ${f}"
   done
   post="$(tssh 60 "sh ${TD}/cond-trial.sh check")"; echo "${post}" > "${TDIR}/check-after.txt"
-  [ "$(grep -c '^  none$' <<< "${post}")" = 2 ] || fail "target not clean after the trial"
+  target_clean_ok processes objects <<< "${post}" > /dev/null || fail "target not clean after the trial"
   python3 - "${TDIR}" "${ENVF}" <<PY
 import json, sys
 d, envf = sys.argv[1], sys.argv[2]
