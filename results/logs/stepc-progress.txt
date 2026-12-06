@@ -1079,3 +1079,158 @@ C6 2026-12-06: mutants (results/logs/stepc-c6-mutants.txt): baseline M00 PASS bo
 ?? tests/ref/MUTANTS.md
 ?? tests/ref/mutants.py
 --- (b) git add -- tests/ref/MUTANTS.md tests/ref/mutants.py docs/REFMODEL.md results/logs/stepc-c6-mutants.txt results/logs/stepc-progress.txt
+--- (c) git diff --cached --stat
+ docs/REFMODEL.md                  |   3 +-
+ results/logs/stepc-c6-mutants.txt | 112 ++++++++++++++++++++++++++
+ results/logs/stepc-progress.txt   | 162 ++++++++++++++++++++++++++++++++++++++
+ tests/ref/MUTANTS.md              |  68 ++++++++++++++++
+ tests/ref/mutants.py              | 117 +++++++++++++++++++++++++++
+ 5 files changed, 461 insertions(+), 1 deletion(-)
+--- (c) --name-only
+docs/REFMODEL.md
+results/logs/stepc-c6-mutants.txt
+results/logs/stepc-progress.txt
+tests/ref/MUTANTS.md
+tests/ref/mutants.py
+--- (d) personal-path check (staged files)
+no new personal paths in staged files
+--- (e) git commit -F -
+[main 51dd01d] C-5: fixed mutant list and kill table
+ 5 files changed, 461 insertions(+), 1 deletion(-)
+ create mode 100644 results/logs/stepc-c6-mutants.txt
+ create mode 100644 tests/ref/MUTANTS.md
+ create mode 100644 tests/ref/mutants.py
+--- (f)
+C-5: fixed mutant list and kill table
+
+PROMPT 23 C6. tests/ref/MUTANTS.md fixes 12 mutants on group 1-4 decision points
+(freshness and priority boundaries, F-21 window end, Q-42 t >= t_sub guard, T-17 epoch
+restart, D8 stale mode, UNKNOWN evidence, readiness_only branch, BI-11 UNCONFIRMED for
+timeout and error, late completion, T-18 crash detection), written and hashed before
+any run (M06/M08 revised to a compilable form of the same mutation before any run).
+tests/ref/mutants.py applies each as one checked string replacement to a git-archive
+copy under mktemp -d and runs (i) the existing tests and (ii) make ref-check.
+
+Result (results/logs/stepc-c6-mutants.txt): baseline passes; 12/12 KILLED-BY (i);
+9/12 also KILLED-BY (ii); no survivors. (ii) misses M01, M02, M04 (exact boundary
+ages and pre-epoch samples are outside the explorer alphabet), reported.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+commit 51dd01d81de66162ed99185f77f6724aea3935c8
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    C-5: fixed mutant list and kill table
+
+ docs/REFMODEL.md                  |   3 +-
+ results/logs/stepc-c6-mutants.txt | 112 ++++++++++++++++++++++++++
+ results/logs/stepc-progress.txt   | 162 ++++++++++++++++++++++++++++++++++++++
+ tests/ref/MUTANTS.md              |  68 ++++++++++++++++
+ tests/ref/mutants.py              | 117 +++++++++++++++++++++++++++
+ 5 files changed, 461 insertions(+), 1 deletion(-)
+--- (g) git status --short
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+ M results/logs/import-images-2026-12-06.txt
+ M results/logs/stepc-progress.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc3-20261206-055509.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-052641-verify-81678.txt
+C7 2026-12-06: step 13 ref-model added to verify-host (runner test updated first: red, then green). Working tree: make verify-host -> '# verify-host: FAIL 4 personal-paths' (pre-existing, results/logs/stepc-c7-verify-host-tree.txt). Diagnostic copy (step 4 skipped, NOT a result): steps 1-3, 5-13 PASS, step 13 36.4 s, wall 285.8 s (stepc-c7-verify-diag-tree.txt). VERIFY.md diff: stepc-c7-verify-md-diff.txt.
+=== COMMIT PROCEDURE 2026-12-06T11:41:59+05:30: C-6: reference-model step in verify-host
+--- (a) git status --short
+ M docs/VERIFY.md
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+ M results/logs/import-images-2026-12-06.txt
+ M results/logs/stepc-progress.txt
+ M scripts/verify-host.sh
+ M tests/scripts/test_verify_host.sh
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc3-20261206-055509.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-052641-verify-81678.txt
+?? results/logs/stepc-c7-verify-diag-tree.txt
+?? results/logs/stepc-c7-verify-host-tree.txt
+?? results/logs/stepc-c7-verify-md-diff.txt
+--- (b) git add -- scripts/verify-host.sh tests/scripts/test_verify_host.sh docs/VERIFY.md results/logs/stepc-c7-verify-host-tree.txt results/logs/stepc-c7-verify-diag-tree.txt results/logs/stepc-c7-verify-md-diff.txt results/logs/stepc-progress.txt

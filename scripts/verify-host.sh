@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # scripts/verify-host.sh: the complete host verification (PROMPT 19 Task 10; `make verify-host`; docs/VERIFY.md).
-#   scripts/verify-host.sh                     run the 12 steps (from the repository root)
+#   scripts/verify-host.sh                     run the 13 steps (from the repository root)
 #   scripts/verify-host.sh --simulate-fail N   runner self-test: every step is a no-op that passes, except step N
 #                                              (0: none), which fails; nothing is built or run
 #   scripts/verify-host.sh --props-summary LOG print the props summary of a step-11 log (below); exit 1 if it has none
@@ -19,6 +19,8 @@
 #   10 scenarios            seed-range scenario rows (strict, ASan+UBSan), golden traces + side-by-side, R3 sweep
 #   11 props                property tests P-8 (before/after hashes) and P-0 ... P-9 bounded (make props-p8 props)
 #   12 coverage             scripts/coverage.sh --summary
+#   13 ref-model            make ref-check: the core against the SPEC-only reference model on the SPEC examples,
+#                           simulator and fuzz-corpus streams and the bounded explorer (docs/REFMODEL.md)
 # Each step's full output goes to build/host/verify/stepNN-<name>.log (ignored by git); the terminal shows one line per
 # step ("# verify-host: step N <name>: PASS|FAIL (<s> s)"), the last lines of a failed step's log, and the final line
 # "# verify-host: PASS" or "# verify-host: FAIL <N> <name>". Exit 0 on PASS, 1 on FAIL, 2 on a usage error.
@@ -30,9 +32,9 @@ B2_BASE="${B2_BASE:-55538aa}" # the last B1 commit (origin/main when B2 started)
 H=build/host
 LOGDIR="${H}/verify"
 NAMES=(purity spec-trace lock-diff personal-paths unit-tests parser-differential journal fuzz-quick
-    sim-determinism scenarios props coverage)
+    sim-determinism scenarios props coverage ref-model)
 SIMFAIL=-1
-usage() { echo "usage: $0 [--simulate-fail N | --props-summary LOG]   (N = 0 ... 12)" >&2; exit 2; }
+usage() { echo "usage: $0 [--simulate-fail N | --props-summary LOG]   (N = 0 ... 13)" >&2; exit 2; }
 # the P-1 ... P-6 result line of every test_props run in a step-11 log, with its seed range
 props_summary() { # log
     awk '/^test_props: seeds /{s=$3} /^ *failing runs per property: /{sub(/^ */,""); print "#   props seeds " s ": " $0; n++}
@@ -46,7 +48,7 @@ case "${1:-}" in
     exit $?
     ;;
 --simulate-fail)
-    [ $# -eq 2 ] && [[ "$2" =~ ^[0-9]+$ ]] && [ "$2" -le 12 ] || usage
+    [ $# -eq 2 ] && [[ "$2" =~ ^[0-9]+$ ]] && [ "$2" -le 13 ] || usage
     SIMFAIL="$2"
     ;;
 *) usage ;;
@@ -113,6 +115,7 @@ step10() {
 }
 step11() { make --no-print-directory props-p8 props; }
 step12() { scripts/coverage.sh --summary; }
+step13() { make --no-print-directory ref-check; }
 
 [ "${SIMFAIL}" -ge 0 ] || mkdir -p "${LOGDIR}"
 t_all=$(date +%s.%N)

@@ -1,0 +1,14 @@
+# stepc C7: make verify-host in the working tree (HEAD 51dd01d + uncommitted step-13 runner/test), 2026-12-06T06:06:36Z
+# verify-host: step 1 purity: PASS (6.6 s)
+# verify-host: step 2 spec-trace: PASS (1.2 s)
+# verify-host: step 3 lock-diff: PASS (0.1 s)
+# verify-host: step 4 personal-paths: FAIL (0.1 s, exit 1; log build/host/verify/step04-personal-paths.log)
+    | tracked files changed in 55538aa..HEAD or in the working tree: 448
+    | files with a personal path: 3	docs/PLATFORM_FACTS.md
+    | 2	results/logs/import-images-2026-12-06.txt
+# verify-host: wall 8.0 s
+# verify-host: FAIL 4 personal-paths
+make: *** [Makefile:231: verify-host] Error 1
+Command exited with non-zero status 2
+# wall-clock (time): 8.01 s
+# make exit 2
