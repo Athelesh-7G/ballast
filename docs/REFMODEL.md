@@ -32,7 +32,8 @@ Docs only until the first full draft. Code lines read, and why:
 | after the first full draft | `core/include/ballast_core.h` 1-343 | the public API, to write `refdrv.c` |
 | after the draft | `sim/include/sim.h` 44-270, `sim/cli/sim_main.c` 30-200, `sim/tests/test_props.c` 330-360 | `sim_run`, manifest loading and the property-test campaign set-up, for `simexport.c` |
 | after the draft | `parse/include/ballast_manifest.h` lines 22, 61, 72-73 (grep hits) | `MF_OK`, `mf_err_name` for the corpus export |
-| never | `core/src/*` | not read in step C |
+| C4 and C5 | `core/src/*` | not read |
+| C6, after C4 and C5 were committed (C-3, C-4) | `core/src/evidence.c` 55-100, 140-200; `core/src/core.c` 191-205, 215-250, 550-565, 694-740; `core/src/invariants.c` 165-200; grep hit lines for `t_sub`, `unknown_reaction`, `mode_max_age`, `policy_mode`, `candidate_crash`, `LATE`/`DUPLICATE_COMPLETION`, `UNCONFIRMED` in `core/src/*.c` | to write the mechanical edits of the fixed mutant list (`tests/ref/MUTANTS.md`); the model was not changed after this reading |
 
 ## Interpretations (READING) the model makes where the SPEC text settles it
 

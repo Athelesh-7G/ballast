@@ -1,0 +1,112 @@
+# stepc C6 mutants: tests/ref/MUTANTS.md (12 mutants) on copies of HEAD 2db2007 under ballast-mutants-dltr6lpc (mktemp -d); 2026-12-06T11:30:30+0530
+# suite (i): make --no-print-directory test-core ; make --no-print-directory build/host/sim/test_sim_scenarios ; build/host/sim/test_sim_scenarios ; make --no-print-directory sim-golden ; make --no-print-directory props
+# suite (ii): make ref-check
+M00 baseline: suite (i) PASS (97 s), suite (ii) PASS (40 s)
+
+| id | rule | (i) existing tests | (ii) model comparison + exploration | verdict |
+|---|---|---|---|---|
+| M01 | G2 boundary flip: §9.3 / Q-1 fresh PASS needs age < max_age (stale at age = max_age) | KILLED (make --no-print-directory test-core) | survived | KILLED-BY (i) |
+| M02 | G3 F-21 window-end off-by-one: T-22 / T-42 co-located function el >= unknown_reaction_ms | KILLED (make --no-print-directory test-core) | survived | KILLED-BY (i) |
+| M03 | G2 boundary flip: §9.3 candidate_priority FAIL iff b > priority_cap | KILLED (make --no-print-directory test-core) | KILLED | KILLED-BY (i)+(ii) |
+| M04 | G1 removed guard: Q-42 epoch, a first sample counts only if ts >= t_sub (T-81) | KILLED (make --no-print-directory test-core) | survived | KILLED-BY (i) |
+| M05 | G1 removed epoch restart at VALIDATE: T-17 re-subscribes candidate_alive and candidate_ready | KILLED (make --no-print-directory test-core) | KILLED | KILLED-BY (i)+(ii) |
+| M06 | G2 removed guard: D8 stale mode (restricted, now - mode_ts >= mode_max_age_ms) | KILLED (make --no-print-directory test-core) | KILLED | KILLED-BY (i)+(ii) |
+| M07 | G2 negated guard: an UNKNOWN observation (Q-4) holds the signal UNKNOWN | KILLED (make --no-print-directory test-core) | KILLED | KILLED-BY (i)+(ii) |
+| M08 | G2 readiness_only branch (D9): priority and protected functions not consulted | KILLED (make --no-print-directory test-core) | KILLED | KILLED-BY (i)+(ii) |
+| M09 | G4 BI-11: a timeout shortfall item is UNCONFIRMED (Q-44) | KILLED (make --no-print-directory test-core) | KILLED | KILLED-BY (i)+(ii) |
+| M10 | G4 BI-11: an error (out=2) shortfall item is UNCONFIRMED (Q-44) | KILLED (make --no-print-directory test-core) | KILLED | KILLED-BY (i)+(ii) |
+| M11 | G4 removed guard: §12.3 row 4, a completion in a terminal state is late and discarded (Q-46) | KILLED (make --no-print-directory test-core) | KILLED | KILLED-BY (i)+(ii) |
+| M12 | G3 T-18 crash detection: start out=1 with running=0 is candidate_crash, not success | KILLED (make --no-print-directory test-core) | KILLED | KILLED-BY (i)+(ii) |
+
+## M01 (suite i 16 s, suite ii 41 s)
+  (i) FAIL ev_status_stale_seen_reason
+  (i) FAIL ev_timer_stale_threshold
+  (i) make: *** [Makefile:209: test-core] Error 1
+  (i) # FAILED rc=2
+## M02 (suite i 16 s, suite ii 41 s)
+  (i) FAIL T22_pos_colocated_reaction_rolls_back
+  (i) make: *** [Makefile:209: test-core] Error 1
+  (i) # FAILED rc=2
+## M03 (suite i 16 s, suite ii 34 s)
+  (i) FAIL ev_priority_cap_boundary
+  (i) make: *** [Makefile:209: test-core] Error 1
+  (i) # FAILED rc=2
+  (ii) DIVERGENCE	explore	x-full-r-watch	event=377	line=1100
+  (ii) ref: total files=6 divergences=92 excluded_pending=0 pending_seqs=0 -> FAIL
+  (ii) make: *** [Makefile:92: ref-check] Error 1
+  (ii) # FAILED rc=2
+## M04 (suite i 16 s, suite ii 40 s)
+  (i) FAIL ev_status_stale_seen_reason
+  (i) FAIL ev_sample_before_subscription_is_stale
+  (i) make: *** [Makefile:209: test-core] Error 1
+  (i) # FAILED rc=2
+## M05 (suite i 16 s, suite ii 57 s)
+  (i) FAIL T32_neg_mode_not_restored_no_note
+  (i) FAIL T33_pos_precondition_timeout_rolls_back
+  (i) make: *** [Makefile:209: test-core] Error 1
+  (i) # FAILED rc=2
+  (ii) DIVERGENCE	explore	x-readiness_only-r-committed	event=15	line=33
+  (ii) ref: total files=6 divergences=247 excluded_pending=0 pending_seqs=0 -> FAIL
+  (ii) make: *** [Makefile:92: ref-check] Error 1
+  (ii) # FAILED rc=2
+## M06 (suite i 16 s, suite ii 41 s)
+  (i) FAIL T73_pos_promote_stale_mode_holds
+  (i) FAIL T74_neg_restricted_stale_mode_holds
+  (i) make: *** [Makefile:209: test-core] Error 1
+  (i) # FAILED rc=2
+  (ii) DIVERGENCE	explore	x-readiness_only-r-validate-near	event=23	line=1159
+  (ii) ref: total files=6 divergences=8 excluded_pending=0 pending_seqs=0 -> FAIL
+  (ii) make: *** [Makefile:92: ref-check] Error 1
+  (ii) # FAILED rc=2
+## M07 (suite i 16 s, suite ii 41 s)
+  (i) FAIL T32_pos_mode_restored_note
+  (i) FAIL T32_neg_mode_not_restored_no_note
+  (i) make: *** [Makefile:209: test-core] Error 1
+  (i) # FAILED rc=2
+  (ii) DIVERGENCE	explore	x-readiness_only-r-validate-near	event=23	line=610
+  (ii) ref: total files=6 divergences=185 excluded_pending=0 pending_seqs=0 -> FAIL
+  (ii) make: *** [Makefile:92: ref-check] Error 1
+  (ii) # FAILED rc=2
+## M08 (suite i 16 s, suite ii 41 s)
+  (i) FAIL T79_neg_readiness_only_alive_pass_no_rollback
+  (i) FAIL inv_ro_bi2_bi8_not_evaluable
+  (i) make: *** [Makefile:209: test-core] Error 1
+  (i) # FAILED rc=2
+  (ii) DIVERGENCE	explore	x-readiness_only-r-watch	event=377	line=409
+  (ii) ref: total files=6 divergences=59 excluded_pending=0 pending_seqs=0 -> FAIL
+  (ii) make: *** [Makefile:92: ref-check] Error 1
+  (ii) # FAILED rc=2
+## M09 (suite i 16 s, suite ii 41 s)
+  (i) FAIL BI11_pos_summary_counts_pass_with_unknown
+  (i) FAIL BI11_neg_pass_with_unknown_is_never_verified
+  (i) make: *** [Makefile:209: test-core] Error 1
+  (i) # FAILED rc=2
+  (ii) DIVERGENCE	explore	x-readiness_only-r-rollback-cunav	event=381	line=507
+  (ii) ref: total files=6 divergences=22 excluded_pending=0 pending_seqs=0 -> FAIL
+  (ii) make: *** [Makefile:92: ref-check] Error 1
+  (ii) # FAILED rc=2
+## M10 (suite i 16 s, suite ii 41 s)
+  (i) FAIL BI11_pos_timeout_and_error_items_pass_with_unknown
+  (i) make: *** [Makefile:209: test-core] Error 1
+  (i) # FAILED rc=2
+  (ii) DIVERGENCE	explore	x-readiness_only-r-rollback-cunav	event=381	line=2010
+  (ii) ref: total files=6 divergences=16 excluded_pending=0 pending_seqs=0 -> FAIL
+  (ii) make: *** [Makefile:92: ref-check] Error 1
+  (ii) # FAILED rc=2
+## M11 (suite i 16 s, suite ii 41 s)
+  (i) FAIL R6h_restore_backend_mismatch_attention
+  (i) make: *** [Makefile:209: test-core] Error 1
+  (i) # FAILED rc=2
+  (ii) DIVERGENCE	explore	x-readiness_only-r-committed	event=736	line=788
+  (ii) ref: total files=6 divergences=24 excluded_pending=0 pending_seqs=0 -> FAIL
+  (ii) make: *** [Makefile:92: ref-check] Error 1
+  (ii) # FAILED rc=2
+## M12 (suite i 16 s, suite ii 41 s)
+  (i) FAIL T17_neg_crashed_start_never_validates
+  (i) FAIL T18_pos_import_failed_rolls_back
+  (i) make: *** [Makefile:209: test-core] Error 1
+  (i) # FAILED rc=2
+  (ii) DIVERGENCE	explore	x-readiness_only-r-start-wait	event=14	line=86
+  (ii) ref: total files=6 divergences=30 excluded_pending=0 pending_seqs=0 -> FAIL
+  (ii) make: *** [Makefile:92: ref-check] Error 1
+  (ii) # FAILED rc=2

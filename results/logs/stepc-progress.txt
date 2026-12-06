@@ -917,3 +917,165 @@ C5 2026-12-06: bounded explorer tests/ref/explore.py in make ref-check (results/
 ?? results/logs/stepc-c5-refcheck.txt
 ?? tests/ref/explore.py
 --- (b) git add -- tests/ref/explore.py tests/ref/drive.py tests/ref/run.sh docs/REFMODEL.md results/logs/stepc-c5-refcheck.txt results/logs/stepc-divergences.txt results/logs/stepc-progress.txt
+--- (c) git diff --cached --stat
+ docs/REFMODEL.md                   |  30 +++
+ results/logs/stepc-c5-refcheck.txt |  80 ++++++++
+ results/logs/stepc-divergences.txt |   6 +
+ results/logs/stepc-progress.txt    | 222 ++++++++++++++++++++++
+ tests/ref/drive.py                 |  10 +-
+ tests/ref/explore.py               | 366 +++++++++++++++++++++++++++++++++++++
+ tests/ref/run.sh                   |   7 +-
+ 7 files changed, 713 insertions(+), 8 deletions(-)
+--- (c) --name-only
+docs/REFMODEL.md
+results/logs/stepc-c5-refcheck.txt
+results/logs/stepc-divergences.txt
+results/logs/stepc-progress.txt
+tests/ref/drive.py
+tests/ref/explore.py
+tests/ref/run.sh
+--- (d) personal-path check (staged files)
+no new personal paths in staged files
+--- (e) git commit -F -
+[main 2db2007] C-4: bounded explorer
+ 7 files changed, 713 insertions(+), 8 deletions(-)
+ create mode 100644 results/logs/stepc-c5-refcheck.txt
+ create mode 100644 tests/ref/explore.py
+--- (f)
+C-4: bounded explorer
+
+PROMPT 23 C5. tests/ref/explore.py enumerates every sequence of depth 3 over a 25-symbol
+abstract alphabet (ticks on the +5/+200/+1100 ms grid as the timeout symbol; alive and
+not-alive fresh/stale; readiness; priority; route; protected heartbeat present/missing;
+mode fresh/not allowed/aged (D8); CHECK; JD; completion ok/error/mismatch; late
+completion; CUNAV) below 12 prefixes under 5 roots (both policies x unrestricted /
+restricted manifest, plus a placement violation). Deterministic, no PRNG; the model maps
+symbols to concrete events and excludes PENDING branches before emission; WORLD lines
+carry the observed world for BI-11.
+
+make ref-check now also compares the explorer file: 237887 sequences, 251044 explored
+events, 64 excluded-pending (PD-6), 0 divergences, inv_fail=0; BI-11 entries A=3524
+B=0 C=0 RB=0 PASS=1408. Explorer-only runtime 19.4 s (results/logs/stepc-c5-refcheck.txt).
+drive.py: the round length is a parameter (explorer 20 ms, below E-LKA max_age 30 ms).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+commit 2db2007cd0425846a887e9e62fe9f899e4038f30
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    C-4: bounded explorer
+
+ docs/REFMODEL.md                   |  30 +++
+ results/logs/stepc-c5-refcheck.txt |  80 ++++++++
+ results/logs/stepc-divergences.txt |   6 +
+ results/logs/stepc-progress.txt    | 222 ++++++++++++++++++++++
+ tests/ref/drive.py                 |  10 +-
+ tests/ref/explore.py               | 366 +++++++++++++++++++++++++++++++++++++
+ tests/ref/run.sh                   |   7 +-
+ 7 files changed, 713 insertions(+), 8 deletions(-)
+--- (g) git status --short
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+ M results/logs/import-images-2026-12-06.txt
+ M results/logs/stepc-progress.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc3-20261206-055509.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-052641-verify-81678.txt
+C6 2026-12-06T11:29:58+05:30: MUTANTS.md fixed BEFORE any mutant run: sha256 241b070bb2e3706e6998ce233533403baeba1947e9420b8c3cc969f5772e0e12; 12 mutants M01-M12
+C6 2026-12-06T11:30:26+05:30: MUTANTS.md revised BEFORE any run (M06, M08 compilable form, same semantics; 12/12 compile): sha256 cd38b1906734dcb134a0f24324e4186856c0488ce4e10988a980e6a7f45bbbe6
+C6 2026-12-06: mutants (results/logs/stepc-c6-mutants.txt): baseline M00 PASS both suites (i 97 s, ii 40 s); 12/12 KILLED-BY (i) test-core; 9/12 also KILLED-BY (ii) ref-check; (ii) misses M01, M02, M04 (exact boundaries / pre-t_sub samples not in the explorer alphabet). No survivors. Copies under a mktemp -d root, never deleted.
+=== COMMIT PROCEDURE 2026-12-06T11:36:07+05:30: C-5: fixed mutant list and kill table
+--- (a) git status --short
+ M docs/REFMODEL.md
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+ M results/logs/import-images-2026-12-06.txt
+ M results/logs/stepc-progress.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc3-20261206-055509.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-052641-verify-81678.txt
+?? results/logs/stepc-c6-mutants.txt
+?? tests/ref/MUTANTS.md
+?? tests/ref/mutants.py
+--- (b) git add -- tests/ref/MUTANTS.md tests/ref/mutants.py docs/REFMODEL.md results/logs/stepc-c6-mutants.txt results/logs/stepc-progress.txt
