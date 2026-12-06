@@ -1,0 +1,13 @@
+# stepc C7: fresh clone (git clone --no-hardlinks, mktemp -d tmp.9331tuQRip) at 0702e97, make verify-host, 2026-12-06T06:12:07Z
+# verify-host: step 1 purity: PASS (6.7 s)
+# verify-host: step 2 spec-trace: PASS (1.2 s)
+# verify-host: step 3 lock-diff: PASS (0.1 s)
+# verify-host: step 4 personal-paths: FAIL (0.1 s, exit 1; log build/host/verify/step04-personal-paths.log)
+    | tracked files changed in 55538aa..HEAD or in the working tree: 451
+    | files with a personal path: 3	docs/PLATFORM_FACTS.md
+# verify-host: wall 8.1 s
+# verify-host: FAIL 4 personal-paths
+make: *** [Makefile:231: verify-host] Error 1
+Command exited with non-zero status 2
+# wall-clock (time): 8.11 s
+# make exit 2

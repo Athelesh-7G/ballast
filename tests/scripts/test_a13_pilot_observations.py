@@ -38,10 +38,31 @@ check("correlation_positive", a["corr"] > 0.99)
 check("skipped_top2_all_trials", [s for s, _, _ in a["skipped_top2"]] == [900, 800])
 check("d6_exact_rule", a["d6"]["value"] == 2200 and a["d6"]["frozen"] == 3100)  # max(1.25 x 1600 = 2000, 1.1 x 2000 = 2200) = 2200 (exact)
 check("not_monotonic", O.monotonic([1, 3, 2]) == "not monotonic")
+# PROMPT 23-B D5: trial order = rank among the non-C2 trials of a block; every consecutive difference with its sign;
+# "monotonic" only if all differences share one sign (a 0 tie allowed, resolution stated), else a TREND with the
+# pairs against the slope's sign; per-condition block means; the overall count of p99 - p50 > 12 us and the max.
+check("rank_skips_c2", [r["rank"] for r in a["rows"] if r["block"] == "b1"] == [1, 2])
+check("slope_vs_rank_b1_20", abs(b["b1"]["slope_rank"] - 20.0) < 1e-9 and abs(b["b2"]["slope_rank"] + 10.0) < 1e-9)
+check("diffs_b2_signed", b["b2"]["drift"]["diffs"] == [-10, -10] and b["b1"]["drift"]["diffs"] == [20])
+check("drift_monotonic_both", b["b1"]["drift"]["kind"] == "monotonic increasing"
+      and b["b2"]["drift"]["kind"] == "monotonic decreasing")
+d = O.drift([1, 3, 2, 4])
+check("drift_trend_pairs", d["kind"] == "trend" and d["diffs"] == [2, -1, 2] and d["against"] == [(2, 3)])
+d = O.drift([1, 1, 2])
+check("drift_tie_zero_allowed", d["kind"] == "monotonic increasing" and d["ties"] == 1)
+d = O.drift([5, 5, 5])
+check("drift_all_ties_flat", d["kind"] == "flat")
+d = O.drift([3, 1, 1, 0])
+check("drift_decreasing_with_tie", d["kind"] == "monotonic decreasing" and d["ties"] == 1 and d["against"] == [])
+check("gap_overall", a["gap_over_tol_all"] == 1 and a["gap_max_all"] == 40 and a["gap_n_all"] == 5)
+cm = {(x["block"], x["cond"]): x for x in a["cond_means"]}
+check("cond_means_per_block", cm[("b2", "R0-cpu3")]["mean_e2e_p50"] == 1490 and cm[("b1", "C1")]["mean_wake_p50"] == 30
+      and ("b1", "C2") not in cm and len(cm) == 5)
 with tempfile.TemporaryDirectory() as d:
     js = os.path.join(d, "p.json"); json.dump(REP, open(js, "w")); md = os.path.join(d, "o.md")
     cp = subprocess.run([sys.executable, SCRIPT, js, "--out-md", md], capture_output=True, text=True)
-    check("cli_ok_writes_md", cp.returncode == 0 and os.path.exists(md) and "| b2 | 3 | C3 |" in cp.stdout)
+    check("cli_ok_writes_md", cp.returncode == 0 and os.path.exists(md) and "| b2 | 3 | 3 | C3 |" in cp.stdout
+          and "b2 wake p50 in rank order: 510, 500, 490; differences: -10, -10" in cp.stdout)
     cp = subprocess.run([sys.executable, SCRIPT, js, "--out-md", md], capture_output=True, text=True)
     check("cli_refuses_overwrite", cp.returncode == 3)
     json.dump({"trials": [trial("nob", 1, "C0", 1, 1, 1, 1)]}, open(js, "w"))
