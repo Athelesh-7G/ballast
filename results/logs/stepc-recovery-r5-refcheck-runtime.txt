@@ -1,0 +1,5 @@
+# R5 added runtime of the recovery comparison: tests/ref/run.sh at C-12 (538032d, before C-13) vs HEAD, same binaries (make build/host/ref/refdrv build/host/ref/simexport at HEAD; the extra RECOVER code is not exercised by the C-12 inputs), alternating, outputs in separate build/host dirs; 2026-12-06T20:54:14+05:30
+run 1 c12: rc=0 wall=36.4 s; ref: total files=6 divergences=0 excluded_pending=0 pending_seqs=0 -> PASS
+run 1 head: rc=0 wall=41.4 s; ref: total files=16 divergences=0 excluded_pending=0 pending_seqs=0 -> PASS
+run 2 c12: rc=0 wall=37.5 s; ref: total files=6 divergences=0 excluded_pending=0 pending_seqs=0 -> PASS
+run 2 head: rc=0 wall=42.9 s; ref: total files=16 divergences=0 excluded_pending=0 pending_seqs=0 -> PASS
