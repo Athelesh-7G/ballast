@@ -3,6 +3,7 @@
 pass/fail threshold is applied.
 
   p0-analyze.py --out-json FILE --out-md FILE RAWBLOCK [RAWBLOCK ...]
+      [--supplementary LABEL BLOCK... --]: a second dataset analysed separately, never pooled (user decision 2026-12-06)
       RAWBLOCK = results/raw/<block-run-id> written by scripts/run-p0.sh (scripts/run-conditions.sh --p0): one directory
       per trial attempt with trial.json and ballast_p0_<run_id>.csv (vehicle/diag/p0stub.c). Only VALID trials are
       analysed; INVALID attempts are listed. Refuses to overwrite an output (exit 3); bad input exit 2.
@@ -90,6 +91,19 @@ def pool(trials):
     return p
 
 
+def order_trend(trials):
+    """per-trial p50 against the trial's order index in its block (OBSERVED; least-squares slope in us per trial)"""
+    pts = sorted((t["order_index"], t["p50"]) for t in trials if t.get("order_index") is not None and t.get("p50") is not None)
+    n = len(pts)
+    slope = None
+    if n >= 2:
+        mx, my = sum(x for x, _ in pts) / n, sum(y for _, y in pts) / n
+        sxx = sum((x - mx) ** 2 for x, _ in pts)
+        slope = round(sum((x - mx) * (y - my) for x, y in pts) / sxx, 3) if sxx else None
+    return {"n": n, "slope_us_per_trial": slope, "first": list(pts[0]) if pts else None, "last": list(pts[-1]) if pts else None,
+            "points": [list(p) for p in pts]}
+
+
 def f21(jmax):
     return {"P_us": P_US, "J_max_us": jmax, "bound_us": (P_US - 1) + jmax, "window_us": WINDOW_US}
 
@@ -101,10 +115,13 @@ def f21_text(cond, jmax):
 
 
 def load(blocks):
-    trials, invalid, boots = [], [], set()
+    trials, invalid, boots, incomplete = [], [], set(), []
     for b in blocks:
         if not os.path.isdir(b):
             raise ValueError(f"no such block directory: {b}")
+        for td in sorted(glob.glob(os.path.join(b, "t*"))):
+            if os.path.isdir(td) and not os.path.exists(os.path.join(td, "trial.json")):
+                incomplete.append({"block": os.path.basename(b), "dir": os.path.basename(td), "reason": "no trial.json (attempt never completed)"})
         for tj in sorted(glob.glob(os.path.join(b, "t*", "trial.json"))):
             d = os.path.dirname(tj)
             t = json.load(open(tj))
@@ -117,17 +134,17 @@ def load(blocks):
             s = trial_stats(meta, rows)
             s.update({"trial_id": t.get("trial_id"), "condition": t["condition"], "boot_id": bid, "dir": os.path.basename(d),
                       "stub_boot_id": meta.get("boot_id"), "placement": meta.get("placement"),
-                      "cpu2_residents": (t.get("p0") or {}).get("cpu2_residents")})
+                      "cpu2_residents": (t.get("p0") or {}).get("cpu2_residents"), "order_index": t.get("order_index")})
             trials.append(s)
             if bid:
                 boots.add(bid)
     if not trials:
         raise ValueError("no valid P0 trial found")
-    return trials, invalid, sorted(boots)
+    return trials, invalid, sorted(boots), incomplete
 
 
-def analyse(blocks):
-    trials, invalid, boots = load(blocks)
+def analyse(blocks, label="PILOT, host turbo OFF, single boot"):
+    trials, invalid, boots, incomplete = load(blocks)
     conds = [c for c in ORDER if any(t["condition"] == c for t in trials)]
     conds += sorted({t["condition"] for t in trials} - set(conds))
     out = []
@@ -137,8 +154,8 @@ def analyse(blocks):
         out.append({"condition": c, "pooled": p, "f21": f21(p["max"]), "cpu2_residents": snap["cpu2_residents"] if snap else None,
                     "cpu2_residents_trial": snap["trial_id"] if snap else None})
     strip = lambda t: {k: v for k, v in t.items() if not k.startswith("_") and k != "intervals"}
-    return {"label": "PILOT, host turbo OFF, single boot", "boot_ids": boots, "trials": [strip(t) for t in trials],
-            "invalid": invalid, "conditions": out, "thresholds_us": list(THR), "P_us": P_US, "window_us": WINDOW_US,
+    return {"label": label, "blocks": [os.path.basename(os.path.normpath(b)) for b in blocks], "boot_ids": boots,
+            "trials": [strip(t) for t in trials], "invalid": invalid, "incomplete": incomplete, "order_trend": order_trend(trials), "conditions": out, "thresholds_us": list(THR), "P_us": P_US, "window_us": WINDOW_US,
             "cluster_tolerance_us": TOL_US}
 
 
@@ -146,8 +163,8 @@ def fmt_h(h):
     return ", ".join(f"{k}:{h[k]}" for k in sorted(h, key=lambda x: (x == "other", int(x) if x != "other" else 0)))
 
 
-def render(a):
-    L = [f"### P0 reaction probe: {a['label']}", "",
+def render(a, title=None):
+    L = [title or f"### P0 reaction probe: {a['label']}", "", f"Raw block(s): {', '.join(a['blocks'])}.", "",
          f"Guest boot id(s): {', '.join(a['boot_ids']) or 'not recorded'}. Latency = wake - release (us), absolute "
          f"CLOCK_MONOTONIC grid, period {a['P_us']} us. No pass/fail threshold is applied.", "",
          "#### Per trial", "",
@@ -166,6 +183,10 @@ def render(a):
                  f"{p['p99']} | {p['p99.9']} | {p['max']} | {ab['100']} | {ab['250']} | {ab['500']} | {ab['1000']} |")
     L += ["", "#### F-21 reaction-window arithmetic (informational)", ""]
     L += [f"- {f21_text(c['condition'], c['pooled']['max'])}" for c in a["conditions"]]
+    ot = a["order_trend"]
+    L += ["", "#### p50 against trial order (OBSERVED; all conditions; cause [UNVERIFIED])", "",
+          f"- n {ot['n']} trials; least-squares slope {ot['slope_us_per_trial']} us per trial; first (order, p50) {ot['first']}, "
+          f"last {ot['last']}; points (order, p50): {ot['points']}"]
     L += ["", f"#### Clustering near multiples of 1000 us (+-{a['cluster_tolerance_us']} us; counts; key = the multiple)", ""]
     for c in a["conditions"]:
         p = c["pooled"]
@@ -185,12 +206,20 @@ def render(a):
         L.append(f"- {c['condition']} intervals: {fmt_h(p['interval_hist50'])}")
     L += ["", "#### INVALID attempts (discarded, kept as evidence)", ""]
     L += [f"- {x['trial_id']} ({x['dir']}): {x['reason']}" for x in a["invalid"]] or ["- none"]
+    L += ["", "#### Incomplete attempts (no trial.json)", ""]
+    L += [f"- {x['block']}/{x['dir']}: {x['reason']}" for x in a["incomplete"]] or ["- none"]
+    if a.get("supplementary"):
+        sp = a["supplementary"]
+        L += ["", "---", ""] + render(sp, f"### Supplementary dataset: {sp['label']} (analysed separately; NOT pooled with the result above)").splitlines()
     return "\n".join(L) + "\n"
 
 
 def main(argv):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out-json", required=True); ap.add_argument("--out-md", required=True); ap.add_argument("blocks", nargs="+")
+    ap.add_argument("--out-json", required=True); ap.add_argument("--out-md", required=True)
+    ap.add_argument("--supplementary", nargs="+", metavar="LABEL_THEN_BLOCKS",
+                    help="LABEL BLOCK...: a dataset analysed SEPARATELY (never pooled) and rendered after the main result; end with --")
+    ap.add_argument("blocks", nargs="+")
     a = ap.parse_args(argv)
     for o in (a.out_json, a.out_md):
         if os.path.exists(o):
@@ -198,6 +227,10 @@ def main(argv):
             return 3
     try:
         res = analyse(a.blocks)
+        if a.supplementary:
+            if len(a.supplementary) < 2:
+                raise ValueError("--supplementary needs LABEL and at least one BLOCK")
+            res["supplementary"] = analyse(a.supplementary[1:], label=a.supplementary[0])
     except (OSError, ValueError, KeyError, TypeError) as e:
         print(f"p0-analyze: {e}", file=sys.stderr)
         return 2

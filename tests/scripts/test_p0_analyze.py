@@ -55,6 +55,12 @@ check("pool_releases", p["releases"] == 7)
 check("f21_line", A.f21(1500) == {"P_us": 1000, "J_max_us": 1500, "bound_us": 2499, "window_us": 5000}
       and "excludes the supervisor's own compute time C; informational" in A.f21_text("P0-C0", 1500))
 
+# ---- p50 against trial order (OBSERVED trend; least squares, us per trial)
+tr = A.order_trend([{"order_index": 1, "p50": 900, "condition": "a"}, {"order_index": 2, "p50": 880, "condition": "b"},
+                    {"order_index": 3, "p50": 860, "condition": "a"}])
+check("order_trend_slope", tr["slope_us_per_trial"] == -20.0 and tr["n"] == 3 and tr["first"] == [1, 900] and tr["last"] == [3, 860])
+check("order_trend_short", A.order_trend([{"order_index": 1, "p50": 5, "condition": "a"}])["slope_us_per_trial"] is None)
+
 # ---- CLI over a synthetic raw block: invalid trials excluded, outputs written, no overwrite
 with tempfile.TemporaryDirectory() as d:
     blk = os.path.join(d, "a14p0-b1-s7-X"); os.makedirs(blk)
@@ -77,11 +83,33 @@ with tempfile.TemporaryDirectory() as d:
     check("cli_md_label_and_f21", "PILOT, host turbo OFF, single boot" in open(om).read() and "J_max" in open(om).read()
           if os.path.exists(om) else False)
     check("cli_boot_ids", j.get("boot_ids") == ["abc"])
+    check("cli_order_trend_present", "order_trend" in j and "p50 against trial order" in open(om).read())
     check("cli_residents_per_condition", (c.get("P0-C0", {}).get("cpu2_residents") or {}).get("pinned", [{}])[0].get("name") == "actuator_gw"
           and c.get("P0-rc2-cpu1", {}).get("cpu2_residents") is None)
     check("cli_md_residents", "actuator_gw/1 64f" in open(om).read() if os.path.exists(om) else False)
     cp = subprocess.run([sys.executable, SCRIPT, "--out-json", oj, "--out-md", om, blk], capture_output=True, text=True)
     check("cli_refuses_overwrite", cp.returncode == 3)
+    # supplementary dataset (user decision 2026-12-06): a second block analysed SEPARATELY, never pooled; a trial
+    # directory without trial.json (interrupted) is listed as incomplete
+    sup = os.path.join(d, "a14p0-b1-s7-OLD"); os.makedirs(sup)
+    td = os.path.join(sup, "t01-P0-C0-on"); os.makedirs(td)
+    json.dump({"trial_id": "old/t01", "run_id": "o1", "condition": "P0-C0", "valid": True, "environment": {"guest_boot_id": "bootA"}},
+              open(os.path.join(td, "trial.json"), "w"))
+    open(os.path.join(td, "ballast_p0_o1.csv"), "w").write(csv_text([7, 9000]))
+    os.makedirs(os.path.join(sup, "t02-P0-C0-on"))
+    sj, sm = os.path.join(d, "s.json"), os.path.join(d, "s.md")
+    cp = subprocess.run([sys.executable, SCRIPT, "--out-json", sj, "--out-md", sm, "--supplementary", "boot A, partial", sup, "--", blk],
+                        capture_output=True, text=True)
+    check("cli_supplementary_ok", cp.returncode == 0)
+    js = json.load(open(sj)) if os.path.exists(sj) else {}
+    main_c0 = next((x for x in js.get("conditions", []) if x["condition"] == "P0-C0"), {})
+    sup_j = js.get("supplementary") or {}
+    sup_c0 = next((x for x in sup_j.get("conditions", []) if x["condition"] == "P0-C0"), {})
+    check("supplementary_not_pooled", main_c0.get("pooled", {}).get("max") == 10 and sup_c0.get("pooled", {}).get("max") == 9000)
+    check("supplementary_label_and_boot", sup_j.get("label") == "boot A, partial" and sup_j.get("boot_ids") == ["bootA"] and js.get("boot_ids") == ["abc"])
+    check("supplementary_incomplete_listed", [x["dir"] for x in sup_j.get("incomplete", [])] == ["t02-P0-C0-on"])
+    md = open(sm).read() if os.path.exists(sm) else ""
+    check("supplementary_md_section", "Supplementary dataset: boot A, partial" in md and md.index("Supplementary") > md.index("F-21"))
     cp = subprocess.run([sys.executable, SCRIPT, "--out-json", os.path.join(d, "x.json"), "--out-md", os.path.join(d, "x.md"),
                          os.path.join(d, "missing")], capture_output=True, text=True)
     check("cli_bad_input_exit2", cp.returncode == 2)

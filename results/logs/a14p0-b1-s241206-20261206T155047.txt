@@ -1,0 +1,14 @@
+# run-conditions a14p0-b1-s241206-20261206T155047 2026-12-06T15:50:47+05:30: seed 241206 block 1 trials/condition 6 conditions P0-C0,P0-rc2-cpu1,P0-rc2-cpu2 telemetry default on
+# order: P0-C0 P0-rc2-cpu1 P0-rc2-cpu2 P0-rc2-cpu1 P0-rc2-cpu1 P0-C0 P0-C0 P0-C0 P0-rc2-cpu2 P0-C0 P0-rc2-cpu2 P0-rc2-cpu1 P0-rc2-cpu2 P0-rc2-cpu1 P0-rc2-cpu2 P0-C0 P0-rc2-cpu1 P0-rc2-cpu2
+host turbo check before the block: {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true}
+pin verify before the block: TIMING-READY (results/logs/pin-20261206-155047-verify-17228.txt); power profile: performance
+p0stub copied and verified (sha256 c87138cee45ef21e6dbffff845983f1866169d70b76544a34af54cf588a0738a); cpu 2 FIFO 70 period 1000 us duration 60 s lead 2000 us start delay 2 s
+target copies verified (sha256); spinhot 9a5fc9e99358edb6414bc9a78cbecb7b717cb026362dec47ab3800c4dad2fc29
+check: processes:
+  none
+check: objects:
+  none
+check: spinhot:
+  none
+REFUSED: leftover ballast-a13- objects on the target
+# exit 4

@@ -91,3 +91,309 @@ import-images.sh --verify-only --all: rc=0, all present with the locked image ID
 ?? vehicle/diag/p0_logic.h
 ?? vehicle/diag/p0stub.c
 --- (b) git add -- vehicle/diag/p0_logic.h vehicle/diag/p0_logic.c vehicle/diag/p0stub.c tests/vehicle/test_p0.c Makefile scripts/build-a14.sh scripts/p0-analyze.py tests/scripts/test_p0_analyze.py scripts/lib/pidin_residents.py tests/scripts/test_pidin_residents.py scripts/lib/candidate-configs.py tests/scripts/test_candidate_configs.py config/a14-p0.json config/diag-p0-rc2-cpu2.json scripts/run-conditions.sh scripts/run-p0.sh scripts/verify-diag.sh results/logs/a14-progress.txt
+--- (c) git diff --cached --stat
+ Makefile                                |   7 +-
+ config/a14-p0.json                      |  15 +++
+ config/diag-p0-rc2-cpu2.json            |   5 +
+ results/logs/a14-progress.txt           |  93 ++++++++++++++
+ scripts/build-a14.sh                    |  39 ++++++
+ scripts/lib/candidate-configs.py        |  10 +-
+ scripts/lib/pidin_residents.py          |  48 +++++++
+ scripts/p0-analyze.py                   | 214 ++++++++++++++++++++++++++++++++
+ scripts/run-conditions.sh               |  95 ++++++++++++--
+ scripts/run-p0.sh                       |  32 +++++
+ scripts/verify-diag.sh                  |   2 +
+ tests/scripts/test_candidate_configs.py |   7 ++
+ tests/scripts/test_p0_analyze.py        |  89 +++++++++++++
+ tests/scripts/test_pidin_residents.py   |  48 +++++++
+ tests/vehicle/test_p0.c                 |  67 ++++++++++
+ vehicle/diag/p0_logic.c                 |  42 +++++++
+ vehicle/diag/p0_logic.h                 |  26 ++++
+ vehicle/diag/p0stub.c                   | 131 +++++++++++++++++++
+ 18 files changed, 959 insertions(+), 11 deletions(-)
+--- (c) --name-only
+Makefile
+config/a14-p0.json
+config/diag-p0-rc2-cpu2.json
+results/logs/a14-progress.txt
+scripts/build-a14.sh
+scripts/lib/candidate-configs.py
+scripts/lib/pidin_residents.py
+scripts/p0-analyze.py
+scripts/run-conditions.sh
+scripts/run-p0.sh
+scripts/verify-diag.sh
+tests/scripts/test_candidate_configs.py
+tests/scripts/test_p0_analyze.py
+tests/scripts/test_pidin_residents.py
+tests/vehicle/test_p0.c
+vehicle/diag/p0_logic.c
+vehicle/diag/p0_logic.h
+vehicle/diag/p0stub.c
+--- (d) personal-path check (staged files)
+no new personal paths in staged files
+--- (e) git commit -F -
+[main 66b4142] A14-1: P0 stub, analysis script with tests, run-p0 runner (smoke-tested)
+ 18 files changed, 959 insertions(+), 11 deletions(-)
+ create mode 100644 config/a14-p0.json
+ create mode 100644 config/diag-p0-rc2-cpu2.json
+ create mode 100644 results/logs/a14-progress.txt
+ create mode 100755 scripts/build-a14.sh
+ create mode 100644 scripts/lib/pidin_residents.py
+ create mode 100644 scripts/p0-analyze.py
+ create mode 100755 scripts/run-p0.sh
+ create mode 100644 tests/scripts/test_p0_analyze.py
+ create mode 100644 tests/scripts/test_pidin_residents.py
+ create mode 100644 tests/vehicle/test_p0.c
+ create mode 100644 vehicle/diag/p0_logic.c
+ create mode 100644 vehicle/diag/p0_logic.h
+ create mode 100644 vehicle/diag/p0stub.c
+--- (f)
+A14-1: P0 stub, analysis script with tests, run-p0 runner (smoke-tested)
+
+PROMPT 24 E2 (plan 5.2, 13 A). P0 reaction probe, REPORT ONLY.
+- vehicle/diag/p0stub.c + p0_logic.{c,h}: FIFO 70 on CPU 2 (bvq_place, read
+  back), absolute 1000 us CLOCK_MONOTONIC grid, preallocated release/wake
+  arrays, passed releases skipped and counted, CSV dumped after the run.
+  Host tests first (tests/vehicle/test_p0.c, Makefile rule).
+- scripts/build-a14.sh: qcc build into build/a14 (BUILDINFO, SHA256SUMS).
+- scripts/p0-analyze.py (tests first): per trial and pooled percentiles,
+  threshold counts, 50 us histograms, wake-to-wake intervals, clustering
+  near multiples of 1000 us, the F-21 line (P-1us)+J_max (informational),
+  the CPU 2 residents per condition.
+- scripts/lib/pidin_residents.py (tests first): CPU 2 residents snapshot.
+- scripts/run-conditions.sh: P0-C0, P0-rc2-cpu1, P0-rc2-cpu2 conditions
+  (stub after the harness start, CSV fetch with sha256, stub window inside
+  the lka_steer window or INVALID); QEMU start time in environment.json.
+  Thermal gate and INVALID-TRIAL POLICY unchanged.
+- P0-rc2-cpu2 is a DIAGNOSTIC placement (config/diag-p0-rc2-cpu2.json,
+  refused unless its header says so; candidate-configs.py --diag only).
+- scripts/run-p0.sh: thin wrapper; smoke trial valid (results/logs/
+  smokep0-b1-s1-20261206T125303.txt).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+commit 66b4142c6ff73966a14aa0a977709cc31aba0dae
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    A14-1: P0 stub, analysis script with tests, run-p0 runner (smoke-tested)
+
+ Makefile                                |   7 +-
+ config/a14-p0.json                      |  15 +++
+ config/diag-p0-rc2-cpu2.json            |   5 +
+ results/logs/a14-progress.txt           |  93 ++++++++++++++
+ scripts/build-a14.sh                    |  39 ++++++
+ scripts/lib/candidate-configs.py        |  10 +-
+ scripts/lib/pidin_residents.py          |  48 +++++++
+ scripts/p0-analyze.py                   | 214 ++++++++++++++++++++++++++++++++
+ scripts/run-conditions.sh               |  95 ++++++++++++--
+ scripts/run-p0.sh                       |  32 +++++
+ scripts/verify-diag.sh                  |   2 +
+ tests/scripts/test_candidate_configs.py |   7 ++
+ tests/scripts/test_p0_analyze.py        |  89 +++++++++++++
+ tests/scripts/test_pidin_residents.py   |  48 +++++++
+ tests/vehicle/test_p0.c                 |  67 ++++++++++
+ vehicle/diag/p0_logic.c                 |  42 +++++++
+ vehicle/diag/p0_logic.h                 |  26 ++++
+ vehicle/diag/p0stub.c                   | 131 +++++++++++++++++++
+ 18 files changed, 959 insertions(+), 11 deletions(-)
+--- (g) git status --short
+ M results/logs/a12-progress.txt
+ M results/logs/a14-progress.txt
+ M results/logs/b2-progress.txt
+ M results/logs/import-images-2026-12-06.txt
+ M results/logs/stepc-progress.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc3-20261206-055509.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-052641-verify-81678.txt
+?? results/logs/pin-20261206-123638-apply-368775.txt
+?? results/logs/pin-20261206-123638-verify-368871.txt
+?? results/logs/pin-20261206-124114-verify-371226.txt
+?? results/logs/pin-20261206-125251-verify-376397.txt
+?? results/logs/pin-20261206-125303-verify-376623.txt
+?? results/logs/pin-20261206-125434-verify-379012.txt
+?? results/logs/pin-20261206-125440-verify-379836.txt
+?? results/logs/smokep0-b1-s1-20261206T125303.txt
+?? results/qnx/a14-platform-facts-audit.md
+=== E2 pilot start 2026-12-06T12:55:41+05:30: scripts/run-p0.sh --seed 241206 (18 trials, 1 block, boot 3a756b668cb4cb4acd4efc598b3b3c57)
+=== E2 pilot INTERRUPTED (recorded 2026-12-06T15:42+05:30)
+- block results/raw/a14p0-b1-s241206-20261206T125541 (log results/logs/a14p0-b1-s241206-20261206T125541.txt): slots 1-9 valid (attempts.jsonl), trial 10 (P0-C0) started 13:08:59 and has no end; the runner process ended with the previous session (no "# exit" line); no block.json
+- host booted 2026-12-06 15:31:31 (uptime -s); QEMU running again pid 7278; guest boot id now 47e1f5554d61f75bd71df99e9800eed5 (was 3a756b668cb4cb4acd4efc598b3b3c57); pin-qemu.sh --verify: TIMING-READY; no_turbo reads 0 (resets on host reboot) -> every timing run REFUSED until the user sets it; target clean (no containers, no harness/p0stub/spinhot)
+- consequence: the 18-trial P0 pilot cannot be completed on ONE boot from this block; decision needed from the user (no timing run started)
+=== E3 (part 1, host + functional; no timing run) 2026-12-06T15:50+05:30
+- tests first: tests/vehicle/test_cp.c (red: link fails without cp_logic.c, 28 undefined references) -> 18 checks 0 failed; tests/scripts/test_contain_analyze.py (red: script missing) -> 30 checks 0 failed. Test-data corrections (my authoring errors, assertions unchanged): lka t0 6.0 s and 700 cycles (the 8.0 s BEFORE window lay in the warm-up with t0 7.0 s); equal-5000/no-e2e cycles moved to 290-292 (310-312 were in the AFTER window); the UNINFORMATIVE repeat fixture changed to a NEW slot with repeat_of_slot (trial_policy.py rejects a second attempt after a valid one; the INVALID-TRIAL POLICY is not changed)
+- build: scripts/build-a14.sh -> p0stub c87138cee45ef21e6dbffff845983f1866169d70b76544a34af54cf588a0738a (identical to the pilot's), contain_probe d7afa74e7a41c960971c67edd057afa933b073c1203d2b0fcda92df45ce5f0ac
+- runner: run-conditions.sh K-<op>-<abilities> conditions; scripts/run-a15.sh: --plan-only planned/matrix rc=0, bad smoke COND rc=2, bad series rc=2, --smoke K-kill-planned --check-only rc=3 REFUSED (no_turbo 0)
+- functional probe smoke (not timing): results/logs/a15-probe-smoke-20261206T154638.txt (all 4 cases ran; final leftover step failed: my script checked before a7_cleanup removed the staged JSONs; fixed) and results/logs/a15-probe-smoke-20261206T154715.txt (# exit 0): schedset planned OK op_us 19; schedset noschedule FAIL Operation not permitted (SchedSet); kill nosignal FAIL Operation not permitted (kill); kill planned OK gone_us 1201, zombie not observed
+- make -s test-vehicle: all vehicle host tests passed
+- BLOCKED: runner real smoke and every timing run need no_turbo = 1 (user, sudo); P0 one-boot decision needed
+=== USER DECISION 2026-12-06 (P0 after the interruption)
+- rerun all 18 on the current boot (same seed 241206 and order, new block id); keep the interrupted block results/raw/a14p0-b1-s241206-20261206T125541 as recorded evidence, NOT pooled; analyse its 9 valid trials separately as a labelled supplementary dataset "boot A, partial: single boot, fewer than 6 per condition, PILOT, host turbo OFF" in a14-p0.md next to the main 18-trial result; record both guest boot identifiers (boot A 3a756b668cb4cb4acd4efc598b3b3c57; boot B 47e1f5554d61f75bd71df99e9800eed5)
+=== E2 pilot rerun start 2026-12-06T15:50:47+05:30: scripts/run-p0.sh --seed 241206 (18 trials, boot B 47e1f5554d61f75bd71df99e9800eed5; check-only TIMING-READY results/logs/pin-20261206-155044-verify-17074.txt, no_turbo 1)
+- rerun attempt 1 2026-12-06T15:51:21+05:30: block a14p0-b1-s241206-20261206T155047 REFUSED (exit 4) before any trial: leftover ballast-a13- objects = 10 staged config JSONs in /data/var/ballast_stage from the interrupted block (killed before a7_cleanup; no container or pod existed; every file has a local copy in results/raw/a14p0-b1-s241206-20261206T125541/t*/). Removed exactly those 10 files (rm -f by name): ballast-a13-pod-u1-on-125714.json ballast-a13-pod-u1-on-130013.json ballast-a13-pod-u1-on-130142.json ballast-a13-pod-u2-on-125843.json ballast-a13-pod-u2-on-130728.json ballast-a13-ta-u1-on-125714.json ballast-a13-ta-u1-on-130013.json ballast-a13-ta-u1-on-130142.json ballast-a13-ta-u2-on-125843.json ballast-a13-ta-u2-on-130728.json 
+=== E2 pilot rerun attempt 2 start 2026-12-06T15:51:26+05:30: scripts/run-p0.sh --seed 241206
+=== E2 pilot done 2026-12-06 (boot B 47e1f5554d61f75bd71df99e9800eed5)
+- block a14p0-b1-s241206-20261206T155126: 18 slots valid, 0 INVALID; TIMING-READY before results/logs/pin-20261206-155126-verify-18480.txt, after results/logs/pin-20261206-161758-verify-54872.txt; # exit 0
+- p0-analyze.py extended, tests first: --supplementary (red 5 failed -> 29/0), order trend (red AttributeError -> 32/0)
+- results/qnx/a14-p0.md/.json written (main 18 trials + supplementary boot A 9 trials, not pooled; incomplete t10 listed); report regenerated once to add the order-trend section (diff: two added sections only)
+=== COMMIT PROCEDURE 2026-12-06T16:19:33+05:30: A14-2: P0 pilot results (PILOT, host turbo OFF)
+--- (a) git status --short
+ M Makefile
+ M docs/SPEC_QUESTIONS.md
+ M results/logs/a12-progress.txt
+ M results/logs/a14-progress.txt
+ M results/logs/b2-progress.txt
+ M results/logs/import-images-2026-12-06.txt
+ M results/logs/stepc-progress.txt
+ M scripts/p0-analyze.py
+ M scripts/run-conditions.sh
+ M scripts/verify-diag.sh
+ M tests/scripts/test_p0_analyze.py
+?? config/a15-containment.json
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/a14p0-b1-s241206-20261206T125541.txt
+?? results/logs/a14p0-b1-s241206-20261206T155047.txt
+?? results/logs/a14p0-b1-s241206-20261206T155126.txt
+?? results/logs/a14p0-rerun-console.txt
+?? results/logs/a14p0-rerun2-console.txt
+?? results/logs/a15-probe-smoke-20261206T154638.txt
+?? results/logs/a15-probe-smoke-20261206T154715.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc3-20261206-055509.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-052641-verify-81678.txt
+?? results/logs/pin-20261206-123638-apply-368775.txt
+?? results/logs/pin-20261206-123638-verify-368871.txt
+?? results/logs/pin-20261206-124114-verify-371226.txt
+?? results/logs/pin-20261206-125251-verify-376397.txt
+?? results/logs/pin-20261206-125303-verify-376623.txt
+?? results/logs/pin-20261206-125434-verify-379012.txt
+?? results/logs/pin-20261206-125440-verify-379836.txt
+?? results/logs/pin-20261206-125541-verify-380730.txt
+?? results/logs/pin-20261206-125708-verify-382503.txt
+?? results/logs/pin-20261206-125837-verify-384749.txt
+?? results/logs/pin-20261206-130007-verify-386939.txt
+?? results/logs/pin-20261206-130136-verify-390298.txt
+?? results/logs/pin-20261206-130306-verify-392518.txt
+?? results/logs/pin-20261206-130431-verify-394023.txt
+?? results/logs/pin-20261206-130557-verify-395543.txt
+?? results/logs/pin-20261206-130723-verify-397040.txt
+?? results/logs/pin-20261206-130853-verify-399227.txt
+?? results/logs/pin-20261206-154003-apply-7368.txt
+?? results/logs/pin-20261206-154003-verify-7473.txt
+?? results/logs/pin-20261206-154219-verify-8514.txt
+?? results/logs/pin-20261206-155000-verify-16698.txt
+?? results/logs/pin-20261206-155044-verify-17074.txt
+?? results/logs/pin-20261206-155047-verify-17228.txt
+?? results/logs/pin-20261206-155126-verify-18480.txt
+?? results/logs/pin-20261206-155253-verify-20431.txt
+?? results/logs/pin-20261206-155422-verify-22638.txt
+?? results/logs/pin-20261206-155551-verify-24813.txt
+?? results/logs/pin-20261206-155720-verify-27009.txt
+?? results/logs/pin-20261206-155849-verify-29146.txt
+?? results/logs/pin-20261206-160015-verify-30675.txt
+?? results/logs/pin-20261206-160140-verify-32216.txt
+?? results/logs/pin-20261206-160306-verify-33741.txt
+?? results/logs/pin-20261206-160436-verify-35922.txt
+?? results/logs/pin-20261206-160601-verify-37428.txt
+?? results/logs/pin-20261206-160731-verify-39603.txt
+?? results/logs/pin-20261206-160900-verify-41750.txt
+?? results/logs/pin-20261206-161030-verify-43912.txt
+?? results/logs/pin-20261206-161159-verify-46058.txt
+?? results/logs/pin-20261206-161329-verify-48211.txt
+?? results/logs/pin-20261206-161454-verify-49728.txt
+?? results/logs/pin-20261206-161623-verify-51882.txt
+?? results/logs/pin-20261206-161753-verify-54047.txt
+?? results/logs/pin-20261206-161758-verify-54872.txt
+?? results/logs/smokep0-b1-s1-20261206T125303.txt
+?? results/qnx/a14-p0.json
+?? results/qnx/a14-p0.md
+?? results/qnx/a14-platform-facts-audit.md
+?? scripts/a15-probe-smoke.sh
+?? scripts/contain-analyze.py
+?? scripts/run-a15.sh
+?? tests/scripts/test_contain_analyze.py
+?? tests/vehicle/test_cp.c
+?? vehicle/diag/contain_probe.c
+?? vehicle/diag/cp_logic.c
+?? vehicle/diag/cp_logic.h
+--- (b) git add -- results/qnx/a14-p0.md results/qnx/a14-p0.json scripts/p0-analyze.py tests/scripts/test_p0_analyze.py results/logs/a14p0-b1-s241206-20261206T155126.txt results/logs/a14p0-b1-s241206-20261206T125541.txt results/logs/a14p0-b1-s241206-20261206T155047.txt results/logs/a14p0-rerun-console.txt results/logs/a14p0-rerun2-console.txt results/logs/smokep0-b1-s1-20261206T125303.txt results/logs/a14-progress.txt

@@ -1,0 +1,34 @@
+# run-conditions smokep0-b1-s1-20261206T125303 2026-12-06T12:53:03+05:30: seed 1 block 1 trials/condition 1 conditions P0-rc2-cpu2 telemetry default on
+# order: P0-rc2-cpu2
+host turbo check before the block: {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true}
+pin verify before the block: TIMING-READY (results/logs/pin-20261206-125303-verify-376623.txt); power profile: performance
+p0stub copied and verified (sha256 c87138cee45ef21e6dbffff845983f1866169d70b76544a34af54cf588a0738a); cpu 2 FIFO 70 period 1000 us duration 60 s lead 2000 us start delay 2 s
+target copies verified (sha256); spinhot 9a5fc9e99358edb6414bc9a78cbecb7b717cb026362dec47ab3800c4dad2fc29
+check: processes:
+  none
+check: objects:
+  none
+check: spinhot:
+  none
+candidate images verified on the target: telematics-agent-150rc2 
+environment: { "qemu_version": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)", "qemu_cmdline": "qemu-system-x86_64 -smp 4 --enable-kvm --cpu host -m 4G -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 -netdev bridge,br=br0,id=net0 -device virtio-net-pci,netdev=net0,mac=52:54:00:0b:c8:d5 -pidfile output/qemu.pid -nographic -kernel output/ifs.bin -serial mon:stdio -object rng-random,filename=/dev/
+thermal gate: T_gate 70 C, poll 10 s, bound 600 s (evidence: config/a13.json thermal_gate._evidence); in-trial package sampler every 5 s
+
+== trial 01/1 attempt 1 P0-rc2-cpu2 (telemetry on) run smokep0b1t01-P0-rc2-cpu2-on-125310 2026-12-06T12:53:10+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 48.0, "temp_pass_c": 48.0, "lowest_c": 48.0, "samples": 1}
+candidate ballast-a13-ta-u2-on-125310 variant 150rc2 mask 0x4 pid 2150426 ip 172.17.0.2: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x4 runmask_rc=0
+P0: CPU 2 residents snapshot (2026-12-06T12:53:17+05:30): 9 pinned to CPU 2: procnto-smp-instr/3 0f, procnto-smp-instr/7 255i, procnto-smp-instr/11 254i, telematics_agent/1 10r, telematics_agent/2 60f, spinhot/1 1f, ballast_telemetry/1 10f, vehicle_plant/1 20f, actuator_gw/1 64f; 157 shared
+p0stub exit 0: p0stub done run=smokep0b1t01-P0-rc2-cpu2-on-125310 boot_id=3a756b668cb4cb4acd4efc598b3b3c57 euid=0 placement=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK releases=60000 handled=59861 skipped=139 drops=0 sleep_error=0 output=/dev/shmem/ballast_p0_smokep0b1t01-P0-rc2-cpu2-on-125310.csv
+in-trial package temperature: peak_c=50.0 samples=15
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["3a756b668cb4cb4acd4efc598b3b3c57"], "connections": 1, "listen": "172.31.1.1:18300", "records": 48455, "violations_total": 0}
+stub window [1015152000, 1075152000) us; lka_steer releases [1013760000, 1076750000] us; margins start 1392000 us end 1598000 us
+trial 01 P0-rc2-cpu2 attempt 1: valid; raw results/raw/smokep0-b1-s1-20261206T125303/t01-P0-rc2-cpu2-on
+pin verify after the block: TIMING-READY (results/logs/pin-20261206-125440-verify-379836.txt)
+block smokep0-b1-s1-20261206T125303 done: 1 slots valid, 0 INVALID attempt(s) discarded (kept as evidence); host turbo OFF; raw results/raw/smokep0-b1-s1-20261206T125303; log results/logs/smokep0-b1-s1-20261206T125303.txt
+next block: scripts/run-conditions.sh --seed 1 --block 2 --trials-per-condition 1 --conditions P0-rc2-cpu2
+-- a7 cleanup: containers=() pods=() staged=2
+-- a7 leftovers (prefix ballast-a13-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+# exit 0

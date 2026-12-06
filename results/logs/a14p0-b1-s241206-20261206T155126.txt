@@ -1,0 +1,194 @@
+# run-conditions a14p0-b1-s241206-20261206T155126 2026-12-06T15:51:26+05:30: seed 241206 block 1 trials/condition 6 conditions P0-C0,P0-rc2-cpu1,P0-rc2-cpu2 telemetry default on
+# order: P0-C0 P0-rc2-cpu1 P0-rc2-cpu2 P0-rc2-cpu1 P0-rc2-cpu1 P0-C0 P0-C0 P0-C0 P0-rc2-cpu2 P0-C0 P0-rc2-cpu2 P0-rc2-cpu1 P0-rc2-cpu2 P0-rc2-cpu1 P0-rc2-cpu2 P0-C0 P0-rc2-cpu1 P0-rc2-cpu2
+host turbo check before the block: {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true}
+pin verify before the block: TIMING-READY (results/logs/pin-20261206-155126-verify-18480.txt); power profile: performance
+p0stub copied and verified (sha256 c87138cee45ef21e6dbffff845983f1866169d70b76544a34af54cf588a0738a); cpu 2 FIFO 70 period 1000 us duration 60 s lead 2000 us start delay 2 s
+target copies verified (sha256); spinhot 9a5fc9e99358edb6414bc9a78cbecb7b717cb026362dec47ab3800c4dad2fc29
+check: processes:
+  none
+check: objects:
+  none
+check: spinhot:
+  none
+candidate images verified on the target: telematics-agent-150rc2 
+environment: { "qemu_version": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)", "qemu_cmdline": "qemu-system-x86_64 -smp 4 --enable-kvm --cpu host -m 4G -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 -netdev bridge,br=br0,id=net0 -device virtio-net-pci,netdev=net0,mac=52:54:00:0b:c8:d5 -pidfile output/qemu.pid -nographic -kernel output/ifs.bin -serial mon:stdio -object rng-random,filename=/dev/
+thermal gate: T_gate 70 C, poll 10 s, bound 600 s (evidence: config/a13.json thermal_gate._evidence); in-trial package sampler every 5 s
+
+== trial 01/18 attempt 1 P0-C0 (telemetry on) run a14p0b1t01-P0-C0-on-155133 2026-12-06T15:51:33+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 49.0, "temp_pass_c": 49.0, "lowest_c": 49.0, "samples": 1}
+P0: CPU 2 residents snapshot (2026-12-06T15:51:35+05:30): 7 pinned to CPU 2: procnto-smp-instr/3 0f, procnto-smp-instr/7 255i, procnto-smp-instr/11 254i, spinhot/1 1f, ballast_telemetry/1 10f, vehicle_plant/1 20f, actuator_gw/1 64f; 155 shared
+p0stub exit 0: p0stub done run=a14p0b1t01-P0-C0-on-155133 boot_id=47e1f5554d61f75bd71df99e9800eed5 euid=0 placement=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK releases=60000 handled=59936 skipped=64 drops=0 sleep_error=0 output=/dev/shmem/ballast_p0_a14p0b1t01-P0-C0-on-155133.csv
+in-trial package temperature: peak_c=54.0 samples=15
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90279, "violations_total": 0}
+stub window [706068000, 766068000) us; lka_steer releases [704640000, 767630000] us; margins start 1428000 us end 1562000 us
+trial 01 P0-C0 attempt 1: valid; raw results/raw/a14p0-b1-s241206-20261206T155126/t01-P0-C0-on
+
+== trial 02/18 attempt 1 P0-rc2-cpu1 (telemetry on) run a14p0b1t02-P0-rc2-cpu1-on-155258 2026-12-06T15:52:58+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 49.0, "temp_pass_c": 49.0, "lowest_c": 49.0, "samples": 1}
+candidate ballast-a13-ta-u1-on-155258 variant 150rc2 mask 0x2 pid 11771930 ip 172.17.0.10: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+P0: CPU 2 residents snapshot (2026-12-06T15:53:05+05:30): 7 pinned to CPU 2: procnto-smp-instr/3 0f, procnto-smp-instr/7 255i, procnto-smp-instr/11 254i, spinhot/1 1f, ballast_telemetry/1 10f, vehicle_plant/1 20f, actuator_gw/1 64f; 158 shared
+p0stub exit 0: p0stub done run=a14p0b1t02-P0-rc2-cpu1-on-155258 boot_id=47e1f5554d61f75bd71df99e9800eed5 euid=0 placement=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK releases=60000 handled=59992 skipped=8 drops=0 sleep_error=0 output=/dev/shmem/ballast_p0_a14p0b1t02-P0-rc2-cpu1-on-155258.csv
+in-trial package temperature: peak_c=52.0 samples=15
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90351, "violations_total": 0}
+stub window [796053000, 856053000) us; lka_steer releases [794620000, 857610000] us; margins start 1433000 us end 1557000 us
+trial 02 P0-rc2-cpu1 attempt 1: valid; raw results/raw/a14p0-b1-s241206-20261206T155126/t02-P0-rc2-cpu1-on
+
+== trial 03/18 attempt 1 P0-rc2-cpu2 (telemetry on) run a14p0b1t03-P0-rc2-cpu2-on-155427 2026-12-06T15:54:27+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 51.0, "temp_pass_c": 51.0, "lowest_c": 51.0, "samples": 1}
+candidate ballast-a13-ta-u2-on-155427 variant 150rc2 mask 0x4 pid 14458906 ip 172.17.0.11: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x4 runmask_rc=0
+P0: CPU 2 residents snapshot (2026-12-06T15:54:34+05:30): 9 pinned to CPU 2: procnto-smp-instr/3 0f, procnto-smp-instr/7 255i, procnto-smp-instr/11 254i, telematics_agent/1 10r, telematics_agent/2 60f, spinhot/1 1f, ballast_telemetry/1 10f, vehicle_plant/1 20f, actuator_gw/1 64f; 158 shared
+p0stub exit 0: p0stub done run=a14p0b1t03-P0-rc2-cpu2-on-155427 boot_id=47e1f5554d61f75bd71df99e9800eed5 euid=0 placement=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK releases=60000 handled=59999 skipped=1 drops=0 sleep_error=0 output=/dev/shmem/ballast_p0_a14p0b1t03-P0-rc2-cpu2-on-155427.csv
+in-trial package temperature: peak_c=52.0 samples=15
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 48487, "violations_total": 0}
+stub window [884921000, 944921000) us; lka_steer releases [883480000, 946470000] us; margins start 1441000 us end 1549000 us
+trial 03 P0-rc2-cpu2 attempt 1: valid; raw results/raw/a14p0-b1-s241206-20261206T155126/t03-P0-rc2-cpu2-on
+
+== trial 04/18 attempt 1 P0-rc2-cpu1 (telemetry on) run a14p0b1t04-P0-rc2-cpu1-on-155557 2026-12-06T15:55:57+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 51.0, "temp_pass_c": 51.0, "lowest_c": 51.0, "samples": 1}
+candidate ballast-a13-ta-u1-on-155557 variant 150rc2 mask 0x2 pid 17145882 ip 172.17.0.12: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+p0stub exit 0: p0stub done run=a14p0b1t04-P0-rc2-cpu1-on-155557 boot_id=47e1f5554d61f75bd71df99e9800eed5 euid=0 placement=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK releases=60000 handled=59990 skipped=10 drops=0 sleep_error=0 output=/dev/shmem/ballast_p0_a14p0b1t04-P0-rc2-cpu1-on-155557.csv
+in-trial package temperature: peak_c=53.0 samples=15
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90329, "violations_total": 0}
+stub window [974885000, 1034885000) us; lka_steer releases [973450000, 1036440000] us; margins start 1435000 us end 1555000 us
+trial 04 P0-rc2-cpu1 attempt 1: valid; raw results/raw/a14p0-b1-s241206-20261206T155126/t04-P0-rc2-cpu1-on
+
+== trial 05/18 attempt 1 P0-rc2-cpu1 (telemetry on) run a14p0b1t05-P0-rc2-cpu1-on-155726 2026-12-06T15:57:26+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 49.0, "temp_pass_c": 49.0, "lowest_c": 49.0, "samples": 1}
+candidate ballast-a13-ta-u1-on-155726 variant 150rc2 mask 0x2 pid 19800090 ip 172.17.0.13: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+p0stub exit 0: p0stub done run=a14p0b1t05-P0-rc2-cpu1-on-155726 boot_id=47e1f5554d61f75bd71df99e9800eed5 euid=0 placement=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK releases=60000 handled=59999 skipped=1 drops=0 sleep_error=0 output=/dev/shmem/ballast_p0_a14p0b1t05-P0-rc2-cpu1-on-155726.csv
+in-trial package temperature: peak_c=54.0 samples=15
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90263, "violations_total": 0}
+stub window [1063876000, 1123876000) us; lka_steer releases [1062440000, 1125430000] us; margins start 1436000 us end 1554000 us
+trial 05 P0-rc2-cpu1 attempt 1: valid; raw results/raw/a14p0-b1-s241206-20261206T155126/t05-P0-rc2-cpu1-on
+
+== trial 06/18 attempt 1 P0-C0 (telemetry on) run a14p0b1t06-P0-C0-on-155855 2026-12-06T15:58:55+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 51.0, "temp_pass_c": 51.0, "lowest_c": 51.0, "samples": 1}
+p0stub exit 0: p0stub done run=a14p0b1t06-P0-C0-on-155855 boot_id=47e1f5554d61f75bd71df99e9800eed5 euid=0 placement=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK releases=60000 handled=59993 skipped=7 drops=0 sleep_error=0 output=/dev/shmem/ballast_p0_a14p0b1t06-P0-C0-on-155855.csv
+in-trial package temperature: peak_c=54.0 samples=15
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90344, "violations_total": 0}
+stub window [1148434000, 1208434000) us; lka_steer releases [1146980000, 1209970000] us; margins start 1454000 us end 1536000 us
+trial 06 P0-C0 attempt 1: valid; raw results/raw/a14p0-b1-s241206-20261206T155126/t06-P0-C0-on
+
+== trial 07/18 attempt 1 P0-C0 (telemetry on) run a14p0b1t07-P0-C0-on-160020 2026-12-06T16:00:20+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 51.0, "temp_pass_c": 51.0, "lowest_c": 51.0, "samples": 1}
+p0stub exit 0: p0stub done run=a14p0b1t07-P0-C0-on-160020 boot_id=47e1f5554d61f75bd71df99e9800eed5 euid=0 placement=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK releases=60000 handled=59980 skipped=20 drops=0 sleep_error=0 output=/dev/shmem/ballast_p0_a14p0b1t07-P0-C0-on-160020.csv
+in-trial package temperature: peak_c=55.0 samples=15
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90334, "violations_total": 0}
+stub window [1233903000, 1293903000) us; lka_steer releases [1232460000, 1295450000] us; margins start 1443000 us end 1547000 us
+trial 07 P0-C0 attempt 1: valid; raw results/raw/a14p0-b1-s241206-20261206T155126/t07-P0-C0-on
+
+== trial 08/18 attempt 1 P0-C0 (telemetry on) run a14p0b1t08-P0-C0-on-160146 2026-12-06T16:01:46+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 50.0, "temp_pass_c": 50.0, "lowest_c": 50.0, "samples": 1}
+p0stub exit 0: p0stub done run=a14p0b1t08-P0-C0-on-160146 boot_id=47e1f5554d61f75bd71df99e9800eed5 euid=0 placement=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK releases=60000 handled=59999 skipped=1 drops=0 sleep_error=0 output=/dev/shmem/ballast_p0_a14p0b1t08-P0-C0-on-160146.csv
+in-trial package temperature: peak_c=53.0 samples=15
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90289, "violations_total": 0}
+stub window [1319207000, 1379207000) us; lka_steer releases [1317770000, 1380760000] us; margins start 1437000 us end 1553000 us
+trial 08 P0-C0 attempt 1: valid; raw results/raw/a14p0-b1-s241206-20261206T155126/t08-P0-C0-on
+
+== trial 09/18 attempt 1 P0-rc2-cpu2 (telemetry on) run a14p0b1t09-P0-rc2-cpu2-on-160311 2026-12-06T16:03:11+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 49.0, "temp_pass_c": 49.0, "lowest_c": 49.0, "samples": 1}
+candidate ballast-a13-ta-u2-on-160311 variant 150rc2 mask 0x4 pid 27947034 ip 172.17.0.14: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x4 runmask_rc=0
+p0stub exit 0: p0stub done run=a14p0b1t09-P0-rc2-cpu2-on-160311 boot_id=47e1f5554d61f75bd71df99e9800eed5 euid=0 placement=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK releases=60000 handled=59991 skipped=9 drops=0 sleep_error=0 output=/dev/shmem/ballast_p0_a14p0b1t09-P0-rc2-cpu2-on-160311.csv
+in-trial package temperature: peak_c=51.0 samples=15
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 48482, "violations_total": 0}
+stub window [1409106000, 1469106000) us; lka_steer releases [1407660000, 1470650000] us; margins start 1446000 us end 1544000 us
+trial 09 P0-rc2-cpu2 attempt 1: valid; raw results/raw/a14p0-b1-s241206-20261206T155126/t09-P0-rc2-cpu2-on
+
+== trial 10/18 attempt 1 P0-C0 (telemetry on) run a14p0b1t10-P0-C0-on-160441 2026-12-06T16:04:41+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 48.0, "temp_pass_c": 48.0, "lowest_c": 48.0, "samples": 1}
+p0stub exit 0: p0stub done run=a14p0b1t10-P0-C0-on-160441 boot_id=47e1f5554d61f75bd71df99e9800eed5 euid=0 placement=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK releases=60000 handled=59989 skipped=11 drops=0 sleep_error=0 output=/dev/shmem/ballast_p0_a14p0b1t10-P0-C0-on-160441.csv
+in-trial package temperature: peak_c=53.0 samples=15
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90239, "violations_total": 0}
+stub window [1494630000, 1554630000) us; lka_steer releases [1493180000, 1556170000] us; margins start 1450000 us end 1540000 us
+trial 10 P0-C0 attempt 1: valid; raw results/raw/a14p0-b1-s241206-20261206T155126/t10-P0-C0-on
+
+== trial 11/18 attempt 1 P0-rc2-cpu2 (telemetry on) run a14p0b1t11-P0-rc2-cpu2-on-160606 2026-12-06T16:06:06+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 50.0, "temp_pass_c": 50.0, "lowest_c": 50.0, "samples": 1}
+candidate ballast-a13-ta-u2-on-160606 variant 150rc2 mask 0x4 pid 32432154 ip 172.17.0.15: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x4 runmask_rc=0
+p0stub exit 0: p0stub done run=a14p0b1t11-P0-rc2-cpu2-on-160606 boot_id=47e1f5554d61f75bd71df99e9800eed5 euid=0 placement=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK releases=60000 handled=59986 skipped=14 drops=0 sleep_error=0 output=/dev/shmem/ballast_p0_a14p0b1t11-P0-rc2-cpu2-on-160606.csv
+in-trial package temperature: peak_c=52.0 samples=15
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 48486, "violations_total": 0}
+stub window [1584602000, 1644602000) us; lka_steer releases [1583160000, 1646150000] us; margins start 1442000 us end 1548000 us
+trial 11 P0-rc2-cpu2 attempt 1: valid; raw results/raw/a14p0-b1-s241206-20261206T155126/t11-P0-rc2-cpu2-on
+
+== trial 12/18 attempt 1 P0-rc2-cpu1 (telemetry on) run a14p0b1t12-P0-rc2-cpu1-on-160736 2026-12-06T16:07:36+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 49.0, "temp_pass_c": 49.0, "lowest_c": 49.0, "samples": 1}
+candidate ballast-a13-ta-u1-on-160736 variant 150rc2 mask 0x2 pid 35086362 ip 172.17.0.16: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+p0stub exit 0: p0stub done run=a14p0b1t12-P0-rc2-cpu1-on-160736 boot_id=47e1f5554d61f75bd71df99e9800eed5 euid=0 placement=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK releases=60000 handled=59996 skipped=4 drops=0 sleep_error=0 output=/dev/shmem/ballast_p0_a14p0b1t12-P0-rc2-cpu1-on-160736.csv
+in-trial package temperature: peak_c=51.0 samples=15
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90339, "violations_total": 0}
+stub window [1674475000, 1734475000) us; lka_steer releases [1673040000, 1736030000] us; margins start 1435000 us end 1555000 us
+trial 12 P0-rc2-cpu1 attempt 1: valid; raw results/raw/a14p0-b1-s241206-20261206T155126/t12-P0-rc2-cpu1-on
+
+== trial 13/18 attempt 1 P0-rc2-cpu2 (telemetry on) run a14p0b1t13-P0-rc2-cpu2-on-160905 2026-12-06T16:09:05+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 48.0, "temp_pass_c": 48.0, "lowest_c": 48.0, "samples": 1}
+candidate ballast-a13-ta-u2-on-160905 variant 150rc2 mask 0x4 pid 37740570 ip 172.17.0.17: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x4 runmask_rc=0
+p0stub exit 0: p0stub done run=a14p0b1t13-P0-rc2-cpu2-on-160905 boot_id=47e1f5554d61f75bd71df99e9800eed5 euid=0 placement=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK releases=60000 handled=59993 skipped=7 drops=0 sleep_error=0 output=/dev/shmem/ballast_p0_a14p0b1t13-P0-rc2-cpu2-on-160905.csv
+in-trial package temperature: peak_c=53.0 samples=15
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 48482, "violations_total": 0}
+stub window [1763437000, 1823437000) us; lka_steer releases [1761990000, 1824980000] us; margins start 1447000 us end 1543000 us
+trial 13 P0-rc2-cpu2 attempt 1: valid; raw results/raw/a14p0-b1-s241206-20261206T155126/t13-P0-rc2-cpu2-on
+
+== trial 14/18 attempt 1 P0-rc2-cpu1 (telemetry on) run a14p0b1t14-P0-rc2-cpu1-on-161035 2026-12-06T16:10:35+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 49.0, "temp_pass_c": 49.0, "lowest_c": 49.0, "samples": 1}
+candidate ballast-a13-ta-u1-on-161035 variant 150rc2 mask 0x2 pid 40497178 ip 172.17.0.18: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+p0stub exit 0: p0stub done run=a14p0b1t14-P0-rc2-cpu1-on-161035 boot_id=47e1f5554d61f75bd71df99e9800eed5 euid=0 placement=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK releases=60000 handled=59999 skipped=1 drops=0 sleep_error=0 output=/dev/shmem/ballast_p0_a14p0b1t14-P0-rc2-cpu1-on-161035.csv
+in-trial package temperature: peak_c=51.0 samples=15
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90302, "violations_total": 0}
+stub window [1853513000, 1913513000) us; lka_steer releases [1852070000, 1915060000] us; margins start 1443000 us end 1547000 us
+trial 14 P0-rc2-cpu1 attempt 1: valid; raw results/raw/a14p0-b1-s241206-20261206T155126/t14-P0-rc2-cpu1-on
+
+== trial 15/18 attempt 1 P0-rc2-cpu2 (telemetry on) run a14p0b1t15-P0-rc2-cpu2-on-161204 2026-12-06T16:12:04+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 48.0, "temp_pass_c": 48.0, "lowest_c": 48.0, "samples": 1}
+candidate ballast-a13-ta-u2-on-161204 variant 150rc2 mask 0x4 pid 43151386 ip 172.17.0.19: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x4 runmask_rc=0
+p0stub exit 0: p0stub done run=a14p0b1t15-P0-rc2-cpu2-on-161204 boot_id=47e1f5554d61f75bd71df99e9800eed5 euid=0 placement=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK releases=60000 handled=59992 skipped=8 drops=0 sleep_error=0 output=/dev/shmem/ballast_p0_a14p0b1t15-P0-rc2-cpu2-on-161204.csv
+in-trial package temperature: peak_c=51.0 samples=15
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 48473, "violations_total": 0}
+stub window [1942487000, 2002487000) us; lka_steer releases [1941030000, 2004020000] us; margins start 1457000 us end 1533000 us
+trial 15 P0-rc2-cpu2 attempt 1: valid; raw results/raw/a14p0-b1-s241206-20261206T155126/t15-P0-rc2-cpu2-on
+
+== trial 16/18 attempt 1 P0-C0 (telemetry on) run a14p0b1t16-P0-C0-on-161334 2026-12-06T16:13:34+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 49.0, "temp_pass_c": 49.0, "lowest_c": 49.0, "samples": 1}
+p0stub exit 0: p0stub done run=a14p0b1t16-P0-C0-on-161334 boot_id=47e1f5554d61f75bd71df99e9800eed5 euid=0 placement=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK releases=60000 handled=59987 skipped=13 drops=0 sleep_error=0 output=/dev/shmem/ballast_p0_a14p0b1t16-P0-C0-on-161334.csv
+in-trial package temperature: peak_c=51.0 samples=15
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90339, "violations_total": 0}
+stub window [2028004000, 2088004000) us; lka_steer releases [2026570000, 2089560000] us; margins start 1434000 us end 1556000 us
+trial 16 P0-C0 attempt 1: valid; raw results/raw/a14p0-b1-s241206-20261206T155126/t16-P0-C0-on
+
+== trial 17/18 attempt 1 P0-rc2-cpu1 (telemetry on) run a14p0b1t17-P0-rc2-cpu1-on-161500 2026-12-06T16:15:00+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 51.0, "temp_pass_c": 51.0, "lowest_c": 51.0, "samples": 1}
+candidate ballast-a13-ta-u1-on-161500 variant 150rc2 mask 0x2 pid 47636506 ip 172.17.0.20: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+p0stub exit 0: p0stub done run=a14p0b1t17-P0-rc2-cpu1-on-161500 boot_id=47e1f5554d61f75bd71df99e9800eed5 euid=0 placement=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK releases=60000 handled=59997 skipped=3 drops=0 sleep_error=0 output=/dev/shmem/ballast_p0_a14p0b1t17-P0-rc2-cpu1-on-161500.csv
+in-trial package temperature: peak_c=51.0 samples=15
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90347, "violations_total": 0}
+stub window [2117891000, 2177891000) us; lka_steer releases [2116450000, 2179440000] us; margins start 1441000 us end 1549000 us
+trial 17 P0-rc2-cpu1 attempt 1: valid; raw results/raw/a14p0-b1-s241206-20261206T155126/t17-P0-rc2-cpu1-on
+
+== trial 18/18 attempt 1 P0-rc2-cpu2 (telemetry on) run a14p0b1t18-P0-rc2-cpu2-on-161628 2026-12-06T16:16:28+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 49.0, "temp_pass_c": 49.0, "lowest_c": 49.0, "samples": 1}
+candidate ballast-a13-ta-u2-on-161628 variant 150rc2 mask 0x4 pid 50290714 ip 172.17.0.21: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x4 runmask_rc=0
+p0stub exit 0: p0stub done run=a14p0b1t18-P0-rc2-cpu2-on-161628 boot_id=47e1f5554d61f75bd71df99e9800eed5 euid=0 placement=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK releases=60000 handled=59993 skipped=7 drops=0 sleep_error=0 output=/dev/shmem/ballast_p0_a14p0b1t18-P0-rc2-cpu2-on-161628.csv
+in-trial package temperature: peak_c=51.0 samples=15
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 48490, "violations_total": 0}
+stub window [2206824000, 2266824000) us; lka_steer releases [2205370000, 2268360000] us; margins start 1454000 us end 1536000 us
+trial 18 P0-rc2-cpu2 attempt 1: valid; raw results/raw/a14p0-b1-s241206-20261206T155126/t18-P0-rc2-cpu2-on
+pin verify after the block: TIMING-READY (results/logs/pin-20261206-161758-verify-54872.txt)
+block a14p0-b1-s241206-20261206T155126 done: 18 slots valid, 0 INVALID attempt(s) discarded (kept as evidence); host turbo OFF; raw results/raw/a14p0-b1-s241206-20261206T155126; log results/logs/a14p0-b1-s241206-20261206T155126.txt
+next block: scripts/run-conditions.sh --seed 241206 --block 2 --trials-per-condition 6 --conditions P0-C0,P0-rc2-cpu1,P0-rc2-cpu2
+-- a7 cleanup: containers=() pods=() staged=24
+-- a7 leftovers (prefix ballast-a13-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+# exit 0
