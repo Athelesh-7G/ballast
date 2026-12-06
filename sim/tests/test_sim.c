@@ -3,6 +3,7 @@
  * S-28), the journal model and its read-back check (S-17 … S-19), crash points (S-20, S-31), the trace format
  * (S-22 … S-25), determinism (S-1) and the three-valued invariant count (S-33). Scenario outcomes are in
  * test_sim_scenarios.c. Run from the repository root (the manifests are read from sim/manifests/). */
+#include <limits.h>
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -573,6 +574,38 @@ static void S29_neg_unknown_scenario_id(void)
 
 /* ---------------------------------------------------------------- Task 9 coverage (docs/COVERAGE_CLASSIFICATION.md) */
 /* sim_run refuses a NULL or invalid argument with SIM_E_ARG and an empty trace (sim.h SIM_E_ARG) */
+/* PROMPT 23 C2: the name helpers. Every defined value has a non-NULL, non-empty, distinct name; an out-of-range value
+ * gives the fixed string "?" (never NULL, never a read outside the table). */
+static void API_pos_err_and_model_names_defined_and_distinct(void)
+{
+    for (int i = 0; i < SIM_E_COUNT; i++) {
+        const char *a = sim_err_name(i);
+        CK(a != NULL && a[0] != '\0' && strcmp(a, "?") != 0);
+        for (int j = 0; a && j < i; j++)
+            CK(strcmp(a, sim_err_name(j)) != 0);
+    }
+    for (uint32_t i = 0; i < SIM_M_COUNT; i++) {
+        const char *a = sim_model_name(i);
+        CK(a != NULL && a[0] != '\0' && strcmp(a, "?") != 0);
+        for (uint32_t j = 0; a && j < i; j++)
+            CK(strcmp(a, sim_model_name(j)) != 0);
+    }
+    CK_STR(sim_err_name(SIM_OK), "SIM_OK");
+    CK_STR(sim_err_name(SIM_E_LIMIT), "SIM_E_LIMIT");
+    CK_STR(sim_model_name(SIM_M_GOOD), "good");
+    CK_STR(sim_model_name(SIM_M_HOT), "hot");
+}
+
+static void API_neg_out_of_range_names_are_a_fixed_string(void)
+{
+    const int bad_err[] = {-1, SIM_E_COUNT, SIM_E_COUNT + 1, INT_MIN, INT_MAX};
+    const uint32_t bad_model[] = {SIM_M_COUNT, SIM_M_COUNT + 1u, UINT32_MAX};
+    for (size_t i = 0; i < sizeof bad_err / sizeof bad_err[0]; i++)
+        CK_STR(sim_err_name(bad_err[i]), "?");
+    for (size_t i = 0; i < sizeof bad_model / sizeof bad_model[0]; i++)
+        CK_STR(sim_model_name(bad_model[i]), "?");
+}
+
 static void API_neg_null_or_invalid_run_arguments_refused(void)
 {
     sim_setup_t su, bad;
@@ -935,6 +968,8 @@ static const th_case_t cases[] = {
     {"S29_neg_a_bad_manifest_is_refused", S29_neg_a_bad_manifest_is_refused},
     {"S29_pos_scenario_ids_known", S29_pos_scenario_ids_known},
     {"S29_neg_unknown_scenario_id", S29_neg_unknown_scenario_id},
+    {"API_pos_err_and_model_names_defined_and_distinct", API_pos_err_and_model_names_defined_and_distinct},
+    {"API_neg_out_of_range_names_are_a_fixed_string", API_neg_out_of_range_names_are_a_fixed_string},
     {"API_neg_null_or_invalid_run_arguments_refused", API_neg_null_or_invalid_run_arguments_refused},
     {"API_pos_valid_run_arguments_accepted", API_pos_valid_run_arguments_accepted},
     {"S30_neg_limit_is_an_error_unless_expected", S30_neg_limit_is_an_error_unless_expected},

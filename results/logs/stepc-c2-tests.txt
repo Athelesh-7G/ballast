@@ -1,0 +1,6 @@
+ok   API_pos_err_and_model_names_defined_and_distinct
+ok   API_neg_out_of_range_names_are_a_fixed_string
+test_sim: 54 tests, 0 failed (10452 checks, 0 failed)
+ok   API_pos_err_and_model_names_defined_and_distinct
+ok   API_neg_out_of_range_names_are_a_fixed_string
+test_sim: 54 tests, 0 failed (10452 checks, 0 failed)

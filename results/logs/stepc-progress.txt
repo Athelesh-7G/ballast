@@ -91,3 +91,303 @@ C1 2026-12-06T10:45:35+05:30: A12+A13 CLOSED (PILOT 30/30 VALID). C1(c) evidence
 ?? scripts/a13-pilot-observations.py
 ?? tests/scripts/test_a13_pilot_observations.py
 --- (b) git add -- results/qnx/a13-pilot.md results/qnx/a13-pilot.json results/qnx/a13-pilot-observations.md scripts/a13-pilot-observations.py tests/scripts/test_a13_pilot_observations.py docs/SPEC_QUESTIONS.md results/logs/stepc-progress.txt results/logs/stepc-c1-smoke.txt results/logs/stepc-c1-observations.txt results/logs/stepc-c1-spec-questions-diff.txt results/logs/a13-b2-s20261206-20261206T062716.txt results/logs/a13-b2-s20261206-20261206T062832.txt results/logs/a13-b2-s20261206-20261206T063009.txt results/logs/a13-b3-s20261206-20261206T082300.txt results/logs/pin-20261206-062951-apply-158491.txt results/logs/pin-20261206-062951-verify-158579.txt results/logs/pin-20261206-063009-verify-158905.txt results/logs/pin-20261206-063134-verify-160387.txt results/logs/pin-20261206-063303-verify-162368.txt results/logs/pin-20261206-063431-verify-164361.txt results/logs/pin-20261206-063612-verify-166354.txt results/logs/pin-20261206-063739-verify-168329.txt results/logs/pin-20261206-063908-verify-170316.txt results/logs/pin-20261206-064048-verify-172328.txt results/logs/pin-20261206-064215-verify-174291.txt results/logs/pin-20261206-064339-verify-175627.txt results/logs/pin-20261206-064508-verify-177607.txt results/logs/pin-20261206-064512-verify-178286.txt results/logs/pin-20261206-082101-apply-210960.txt results/logs/pin-20261206-082300-verify-211831.txt results/logs/pin-20261206-082429-verify-213935.txt results/logs/pin-20261206-082557-verify-215916.txt results/logs/pin-20261206-082737-verify-217918.txt results/logs/pin-20261206-082906-verify-219889.txt results/logs/pin-20261206-083035-verify-221852.txt results/logs/pin-20261206-083159-verify-223183.txt results/logs/pin-20261206-083323-verify-224508.txt results/logs/pin-20261206-083451-verify-226476.txt results/logs/pin-20261206-083619-verify-228450.txt results/logs/pin-20261206-083759-verify-230448.txt results/logs/pin-20261206-083804-verify-231121.txt
+--- (c) git diff --cached --stat
+ docs/SPEC_QUESTIONS.md                             |    8 +
+ results/logs/a13-b2-s20261206-20261206T062716.txt  |    3 +
+ results/logs/a13-b2-s20261206-20261206T062832.txt  |    3 +
+ results/logs/a13-b2-s20261206-20261206T063009.txt  |  100 +
+ results/logs/a13-b3-s20261206-20261206T082300.txt  |  100 +
+ results/logs/pin-20261206-062951-apply-158491.txt  |   18 +
+ results/logs/pin-20261206-062951-verify-158579.txt |   17 +
+ results/logs/pin-20261206-063009-verify-158905.txt |   19 +
+ results/logs/pin-20261206-063134-verify-160387.txt |   18 +
+ results/logs/pin-20261206-063303-verify-162368.txt |   19 +
+ results/logs/pin-20261206-063431-verify-164361.txt |   19 +
+ results/logs/pin-20261206-063612-verify-166354.txt |   18 +
+ results/logs/pin-20261206-063739-verify-168329.txt |   19 +
+ results/logs/pin-20261206-063908-verify-170316.txt |   19 +
+ results/logs/pin-20261206-064048-verify-172328.txt |   19 +
+ results/logs/pin-20261206-064215-verify-174291.txt |   20 +
+ results/logs/pin-20261206-064339-verify-175627.txt |   18 +
+ results/logs/pin-20261206-064508-verify-177607.txt |   19 +
+ results/logs/pin-20261206-064512-verify-178286.txt |   19 +
+ results/logs/pin-20261206-082101-apply-210960.txt  |   18 +
+ results/logs/pin-20261206-082300-verify-211831.txt |   17 +
+ results/logs/pin-20261206-082429-verify-213935.txt |   20 +
+ results/logs/pin-20261206-082557-verify-215916.txt |   19 +
+ results/logs/pin-20261206-082737-verify-217918.txt |   18 +
+ results/logs/pin-20261206-082906-verify-219889.txt |   19 +
+ results/logs/pin-20261206-083035-verify-221852.txt |   19 +
+ results/logs/pin-20261206-083159-verify-223183.txt |   20 +
+ results/logs/pin-20261206-083323-verify-224508.txt |   19 +
+ results/logs/pin-20261206-083451-verify-226476.txt |   19 +
+ results/logs/pin-20261206-083619-verify-228450.txt |   19 +
+ results/logs/pin-20261206-083759-verify-230448.txt |   18 +
+ results/logs/pin-20261206-083804-verify-231121.txt |   18 +
+ results/logs/stepc-c1-observations.txt             |   57 +
+ results/logs/stepc-c1-smoke.txt                    |   31 +
+ results/logs/stepc-c1-spec-questions-diff.txt      |   16 +
+ results/logs/stepc-progress.txt                    |   93 +
+ results/qnx/a13-pilot-observations.md              |   98 +
+ results/qnx/a13-pilot.json                         | 2811 ++++++++++++++++++++
+ results/qnx/a13-pilot.md                           |   78 +
+ scripts/a13-pilot-observations.py                  |  149 ++
+ tests/scripts/test_a13_pilot_observations.py       |   51 +
+ 41 files changed, 4102 insertions(+)
+--- (c) --name-only
+docs/SPEC_QUESTIONS.md
+results/logs/a13-b2-s20261206-20261206T062716.txt
+results/logs/a13-b2-s20261206-20261206T062832.txt
+results/logs/a13-b2-s20261206-20261206T063009.txt
+results/logs/a13-b3-s20261206-20261206T082300.txt
+results/logs/pin-20261206-062951-apply-158491.txt
+results/logs/pin-20261206-062951-verify-158579.txt
+results/logs/pin-20261206-063009-verify-158905.txt
+results/logs/pin-20261206-063134-verify-160387.txt
+results/logs/pin-20261206-063303-verify-162368.txt
+results/logs/pin-20261206-063431-verify-164361.txt
+results/logs/pin-20261206-063612-verify-166354.txt
+results/logs/pin-20261206-063739-verify-168329.txt
+results/logs/pin-20261206-063908-verify-170316.txt
+results/logs/pin-20261206-064048-verify-172328.txt
+results/logs/pin-20261206-064215-verify-174291.txt
+results/logs/pin-20261206-064339-verify-175627.txt
+results/logs/pin-20261206-064508-verify-177607.txt
+results/logs/pin-20261206-064512-verify-178286.txt
+results/logs/pin-20261206-082101-apply-210960.txt
+results/logs/pin-20261206-082300-verify-211831.txt
+results/logs/pin-20261206-082429-verify-213935.txt
+results/logs/pin-20261206-082557-verify-215916.txt
+results/logs/pin-20261206-082737-verify-217918.txt
+results/logs/pin-20261206-082906-verify-219889.txt
+results/logs/pin-20261206-083035-verify-221852.txt
+results/logs/pin-20261206-083159-verify-223183.txt
+results/logs/pin-20261206-083323-verify-224508.txt
+results/logs/pin-20261206-083451-verify-226476.txt
+results/logs/pin-20261206-083619-verify-228450.txt
+results/logs/pin-20261206-083759-verify-230448.txt
+results/logs/pin-20261206-083804-verify-231121.txt
+results/logs/stepc-c1-observations.txt
+results/logs/stepc-c1-smoke.txt
+results/logs/stepc-c1-spec-questions-diff.txt
+results/logs/stepc-progress.txt
+results/qnx/a13-pilot-observations.md
+results/qnx/a13-pilot.json
+results/qnx/a13-pilot.md
+scripts/a13-pilot-observations.py
+tests/scripts/test_a13_pilot_observations.py
+--- (d) personal-path check (staged files)
+no new personal paths in staged files
+--- (e) git commit -F -
+[main 1fb17fb] A13-10: combined pilot summary (3 blocks, PILOT, host turbo OFF), observations, step D open items
+ 41 files changed, 4102 insertions(+)
+ create mode 100644 results/logs/a13-b2-s20261206-20261206T062716.txt
+ create mode 100644 results/logs/a13-b2-s20261206-20261206T062832.txt
+ create mode 100644 results/logs/a13-b2-s20261206-20261206T063009.txt
+ create mode 100644 results/logs/a13-b3-s20261206-20261206T082300.txt
+ create mode 100644 results/logs/pin-20261206-062951-apply-158491.txt
+ create mode 100644 results/logs/pin-20261206-062951-verify-158579.txt
+ create mode 100644 results/logs/pin-20261206-063009-verify-158905.txt
+ create mode 100644 results/logs/pin-20261206-063134-verify-160387.txt
+ create mode 100644 results/logs/pin-20261206-063303-verify-162368.txt
+ create mode 100644 results/logs/pin-20261206-063431-verify-164361.txt
+ create mode 100644 results/logs/pin-20261206-063612-verify-166354.txt
+ create mode 100644 results/logs/pin-20261206-063739-verify-168329.txt
+ create mode 100644 results/logs/pin-20261206-063908-verify-170316.txt
+ create mode 100644 results/logs/pin-20261206-064048-verify-172328.txt
+ create mode 100644 results/logs/pin-20261206-064215-verify-174291.txt
+ create mode 100644 results/logs/pin-20261206-064339-verify-175627.txt
+ create mode 100644 results/logs/pin-20261206-064508-verify-177607.txt
+ create mode 100644 results/logs/pin-20261206-064512-verify-178286.txt
+ create mode 100644 results/logs/pin-20261206-082101-apply-210960.txt
+ create mode 100644 results/logs/pin-20261206-082300-verify-211831.txt
+ create mode 100644 results/logs/pin-20261206-082429-verify-213935.txt
+ create mode 100644 results/logs/pin-20261206-082557-verify-215916.txt
+ create mode 100644 results/logs/pin-20261206-082737-verify-217918.txt
+ create mode 100644 results/logs/pin-20261206-082906-verify-219889.txt
+ create mode 100644 results/logs/pin-20261206-083035-verify-221852.txt
+ create mode 100644 results/logs/pin-20261206-083159-verify-223183.txt
+ create mode 100644 results/logs/pin-20261206-083323-verify-224508.txt
+ create mode 100644 results/logs/pin-20261206-083451-verify-226476.txt
+ create mode 100644 results/logs/pin-20261206-083619-verify-228450.txt
+ create mode 100644 results/logs/pin-20261206-083759-verify-230448.txt
+ create mode 100644 results/logs/pin-20261206-083804-verify-231121.txt
+ create mode 100644 results/logs/stepc-c1-observations.txt
+ create mode 100644 results/logs/stepc-c1-smoke.txt
+ create mode 100644 results/logs/stepc-c1-spec-questions-diff.txt
+ create mode 100644 results/logs/stepc-progress.txt
+ create mode 100644 results/qnx/a13-pilot-observations.md
+ create mode 100644 results/qnx/a13-pilot.json
+ create mode 100644 results/qnx/a13-pilot.md
+ create mode 100755 scripts/a13-pilot-observations.py
+ create mode 100644 tests/scripts/test_a13_pilot_observations.py
+--- (f)
+A13-10: combined pilot summary (3 blocks, PILOT, host turbo OFF), observations, step D open items
+
+The generated summary results/qnx/a13-pilot.md/.json of the three pilot blocks (30 of 30 trials VALID, PILOT, not the
+step-F campaign) is committed unedited, with the runner and pin logs of blocks 2 and 3 (two aborted 3-line starts of
+block 2 included).
+
+scripts/a13-pilot-observations.py (smoke test tests/scripts/test_a13_pilot_observations.py, 14 checks) prints per-trial
+e2e p50 and lka wake p50/p99 for C0, C1, C3, R0-cpu3, per-block means, slopes, monotonicity and the e2e/wake
+correlation; results/qnx/a13-pilot-observations.md holds its tables. Evidence check: PARTLY SUPPORTED (C0 block 3 vs
+block 2 offset comparable in e2e and wake, wake p50 strictly monotonic in trial order in every block, but wake p99 - p50
+exceeds 12 us in 7 of 24 trials), so the interpretive sentences are not written and the discrepancy is reported.
+Also recorded: the two largest plant skipped_wakes (parked for step G) and, informational only, the D-6 rule on the
+3-block C0 next to the frozen warn_us 3100 (unchanged).
+
+docs/SPEC_QUESTIONS.md: step D open items Q-47 (measure the timer tick and its quantisation; per-boot covariate),
+Q-48 (HARD: rc2/rc3 deployments carry --worker-period-us 10050, scenarios assert /health period_us), Q-49 (rc3 thin
+margin is not a reason to retune).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+commit 1fb17fbeb595238247c6bda935bb83c741dfa901
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    A13-10: combined pilot summary (3 blocks, PILOT, host turbo OFF), observations, step D open items
+
+ docs/SPEC_QUESTIONS.md                             |    8 +
+ results/logs/a13-b2-s20261206-20261206T062716.txt  |    3 +
+ results/logs/a13-b2-s20261206-20261206T062832.txt  |    3 +
+ results/logs/a13-b2-s20261206-20261206T063009.txt  |  100 +
+ results/logs/a13-b3-s20261206-20261206T082300.txt  |  100 +
+ results/logs/pin-20261206-062951-apply-158491.txt  |   18 +
+ results/logs/pin-20261206-062951-verify-158579.txt |   17 +
+ results/logs/pin-20261206-063009-verify-158905.txt |   19 +
+ results/logs/pin-20261206-063134-verify-160387.txt |   18 +
+ results/logs/pin-20261206-063303-verify-162368.txt |   19 +
+ results/logs/pin-20261206-063431-verify-164361.txt |   19 +
+ results/logs/pin-20261206-063612-verify-166354.txt |   18 +
+ results/logs/pin-20261206-063739-verify-168329.txt |   19 +
+ results/logs/pin-20261206-063908-verify-170316.txt |   19 +
+ results/logs/pin-20261206-064048-verify-172328.txt |   19 +
+ results/logs/pin-20261206-064215-verify-174291.txt |   20 +
+ results/logs/pin-20261206-064339-verify-175627.txt |   18 +
+ results/logs/pin-20261206-064508-verify-177607.txt |   19 +
+ results/logs/pin-20261206-064512-verify-178286.txt |   19 +
+ results/logs/pin-20261206-082101-apply-210960.txt  |   18 +
+ results/logs/pin-20261206-082300-verify-211831.txt |   17 +
+ results/logs/pin-20261206-082429-verify-213935.txt |   20 +
+ results/logs/pin-20261206-082557-verify-215916.txt |   19 +
+ results/logs/pin-20261206-082737-verify-217918.txt |   18 +
+ results/logs/pin-20261206-082906-verify-219889.txt |   19 +
+ results/logs/pin-20261206-083035-verify-221852.txt |   19 +
+ results/logs/pin-20261206-083159-verify-223183.txt |   20 +
+ results/logs/pin-20261206-083323-verify-224508.txt |   19 +
+ results/logs/pin-20261206-083451-verify-226476.txt |   19 +
+ results/logs/pin-20261206-083619-verify-228450.txt |   19 +
+ results/logs/pin-20261206-083759-verify-230448.txt |   18 +
+ results/logs/pin-20261206-083804-verify-231121.txt |   18 +
+ results/logs/stepc-c1-observations.txt             |   57 +
+ results/logs/stepc-c1-smoke.txt                    |   31 +
+ results/logs/stepc-c1-spec-questions-diff.txt      |   16 +
+ results/logs/stepc-progress.txt                    |   93 +
+ results/qnx/a13-pilot-observations.md              |   98 +
+ results/qnx/a13-pilot.json                         | 2811 ++++++++++++++++++++
+ results/qnx/a13-pilot.md                           |   78 +
+ scripts/a13-pilot-observations.py                  |  149 ++
+ tests/scripts/test_a13_pilot_observations.py       |   51 +
+ 41 files changed, 4102 insertions(+)
+--- (g) git status --short
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+ M results/logs/import-images-2026-12-06.txt
+ M results/logs/stepc-progress.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc3-20261206-055509.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-052641-verify-81678.txt
+C2 2026-12-06T10:46:39+05:30: sim_err_name/sim_model_name tests added (API_pos_err_and_model_names_defined_and_distinct, API_neg_out_of_range_names_are_a_fixed_string); strict + ASan/UBSan: test_sim 54 tests, 0 failed; no defect found (out-of-range -> "?")
+=== COMMIT PROCEDURE 2026-12-06T10:46:39+05:30: C-1: test for sim error/model name helpers
+--- (a) git status --short
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+ M results/logs/import-images-2026-12-06.txt
+ M results/logs/stepc-progress.txt
+ M sim/tests/test_sim.c
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc3-20261206-055509.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-052641-verify-81678.txt
+?? results/logs/stepc-c2-tests.txt
+--- (b) git add -- sim/tests/test_sim.c results/logs/stepc-c2-tests.txt results/logs/stepc-progress.txt
