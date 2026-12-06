@@ -2,7 +2,8 @@
 # tests/scripts/test-find-personal-paths.sh: scripts/find-personal-paths.sh on a synthetic git repo (A11 Task 9.2).
 # Pattern handling (home and Users paths matched; placeholders, ~ paths, /homework and a bare /home/ not matched),
 # per-file line counts, untracked files ignored, binary tracked files reported separately, the matched text never
-# printed, the repo left unchanged (read-only), a non-repo refused. Synthetic paths are built at run time so that
+# printed, the repo left unchanged (read-only), a non-repo refused; the exact QNX guest paths /data/home/root and
+# /data/home/qnxuser exempt, nothing else (PROMPT 23-B D1). Synthetic paths are built at run time so that
 # this file itself never contains the pattern.
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -54,5 +55,27 @@ for f in two.txt mac.md clean.txt blob.bin untracked.txt; do rm -f "${D}/${f}"; 
 # the synthetic .git was created by this run (empty template) inside its own mktemp dir: delete its files one by one,
 # then rmdir its directories deepest first (rmdir refuses a non-empty directory)
 find "${D}/.git" -type f -exec rm -f {} +; find "${D}/.git" -depth -type d -exec rmdir {} +; rmdir "${D}"
+# QNX guest-path exemption (PROMPT 23-B D1): exactly /data/home/root and /data/home/qnxuser (word boundary) are guest
+# paths, not host paths; a host path, another /data/home/<name>, a longer name or a prefixed path still count.
+G="$(mktemp -d)"
+case "${G}" in "${TMPDIR:-/tmp}"/tmp.*) ;; *) echo "unexpected temp dir"; exit 1 ;; esac
+git -C "${G}" init -q --template=
+dh="/data/${h}"
+printf '%s/root/x\n%s/qnxuser/.ssh/k\nends %s/root\n%s/root:/bin/sh\n' "${dh}" "${dh}" "${dh}" "${dh}" > "${G}/guest.txt"
+printf 'a /%s/%s/x\n' "${h}" "${n1}" > "${G}/host.txt"
+printf '%s/root/x and /%s/%s/y\n' "${dh}" "${h}" "${n1}" > "${G}/mixed.txt"
+printf '%s/%s/x\n%s/rootkit/x\n%s/qnxuser2/x\n/mnt%s/root/x\n' "${dh}" "${n2}" "${dh}" "${dh}" "${dh}" > "${G}/other.txt"
+git -C "${G}" add guest.txt host.txt mixed.txt other.txt
+g="$("${S}" --repo "${G}" 2>&1)"; rc=$?
+echo "${g}" | sed 's/^/    | /'
+ck "guest_exit_0" "$([ ${rc} = 0 ]; echo $?)"
+ck "guest_root_and_qnxuser_exempt" "$(! grep -q 'guest.txt' <<< "${g}"; echo $?)"
+ck "guest_host_path_still_counts" "$(grep -qx $'1\thost.txt' <<< "${g}"; echo $?)"
+ck "guest_line_with_a_host_path_still_counts" "$(grep -qx $'1\tmixed.txt' <<< "${g}"; echo $?)"
+ck "guest_other_names_and_prefixes_still_count" "$(grep -qx $'4\tother.txt' <<< "${g}"; echo $?)"
+ck "guest_total_line" "$(grep -qx 'TOTAL text_files=3 lines=6 binary_files=0' <<< "${g}"; echo $?)"
+ck "guest_matched_text_never_printed" "$(! grep -q -e "${n1}" -e "${n2}" <<< "${g}"; echo $?)"
+for f in guest.txt host.txt mixed.txt other.txt; do rm -f "${G}/${f}"; done
+find "${G}/.git" -type f -exec rm -f {} +; find "${G}/.git" -depth -type d -exec rmdir {} +; rmdir "${G}"
 echo "tests/scripts/test-find-personal-paths.sh: ${checks} checks, ${fails} failed"
 [ "${fails}" = 0 ]

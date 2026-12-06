@@ -9,6 +9,7 @@
 #    2 spec-trace           SPEC/TRACE/rule-table checker (and its own tests)
 #    3 lock-diff            tests/scripts/test-lock-diff.sh
 #    4 personal-paths       no personal home-directory path in a tracked file changed in the B2 range (B2_BASE..HEAD)
+#                           (the scanner's own test first; exact QNX guest paths /data/home/root, /data/home/qnxuser exempt)
 #    5 unit-tests           vehicle host tests; core and simulator unit tests, strict and ASan+UBSan; PRNG KAT values;
 #                           this runner's own test (tests/scripts/test_verify_host.sh, --simulate-fail)
 #    6 parser-differential  manifest parser tests (strict, ASan+UBSan), simulator manifests, template test, the manifest
@@ -80,6 +81,7 @@ step2() { make --no-print-directory check-spec-trace; }
 step3() { bash tests/scripts/test-lock-diff.sh; }
 step4() {
     local files hits
+    bash tests/scripts/test-find-personal-paths.sh || return 1
     git rev-parse --verify --quiet "${B2_BASE}^{commit}" > /dev/null || { echo "B2 base ${B2_BASE} not found"; return 1; }
     files="$( (git diff --name-only --diff-filter=d "${B2_BASE}..HEAD"; git diff --name-only --diff-filter=d HEAD) |
         sort -u)"
