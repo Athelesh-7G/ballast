@@ -121,7 +121,7 @@ Every row of plan §6.3, numbered in plan order; From is the plan's cell verbati
 | BI-4 | CORE-EXECUTABLE | `core/src/invariants.c` step predicate |
 | BI-5 | CORE-EXECUTABLE | `core/src/invariants.c` step predicate |
 | BI-6 | CORE-EXECUTABLE | `core/src/invariants.c` step predicate |
-| BI-7 | SPECIFIED-LATER | recovery: step C explorer (CP-1…CP-18), step D/E; interface only in B1 |
+| BI-7 | CORE-EXECUTABLE | `core/src/invariants.c` recovery-step predicate on `core_recover` (C-11, SPEC §12.8 RV, §13); the actual-state part: step D/E |
 | BI-8 | CORE-EXECUTABLE | `core/src/invariants.c` step predicate |
 | BI-9 | EXTERNAL | B2 journal-record parser + fuzzing; step D journal adapter |
 | BI-10 | EXTERNAL | step D supervisor structure, F-16, mutant M-09 |
@@ -247,7 +247,7 @@ Tests in `core/tests/test_core_b2.c` (and the purity-gate script test for the he
 | SPEC §13 BI-11 UNCONFIRMED items (Q-44, Q-46): `timeout` and `error` give PASS_WITH_UNKNOWN with and without the world leftover; a late completion changes nothing | `BI11_pos_timeout_and_error_items_pass_with_unknown`, `BI11_pos_late_completion_keeps_pass_with_unknown` | `BI11_neg_confirmed_mismatch_item_is_not_unknown` | E-H `results/logs/b2-bi11-green.txt` |
 | SPEC §13 summary with PASS_WITH_UNKNOWN; NOT_EVALUABLE reasons unchanged (readiness_only, external, specified later) | `BI11_pos_summary_counts_pass_with_unknown` | `BI11_neg_not_evaluable_reasons_unchanged`, `BI11_neg_pass_with_unknown_is_never_verified` | E-H `results/logs/b2-bi11-green.txt` |
 | SPEC §13 BI-2, BI-8 under D9 | `inv_ro_bi2_bi8_not_evaluable` | `inv_full_bi2_bi8_evaluated` | E-H `results/logs/b2-tests-green.txt` |
-| SPEC §12.8 no `core_recover` (D7) | `test-check-core-purity.sh` `header_declares_no_recover` | `test-check-core-purity.sh` `fake_header_with_recover_refused` | E-H `results/logs/b2-tests-green.txt` |
+| SPEC §12.8 no `core_recover` (D7; superseded by C-11, Step C recovery section below: the purity rule changes in C-12) | `test-check-core-purity.sh` `header_declares_no_recover` | `test-check-core-purity.sh` `fake_header_with_recover_refused` | E-H `results/logs/b2-tests-green.txt` |
 
 ## Step C decisions (PROMPT 23-B D2: Q-50 … Q-54, project lead 2026-12-06; tests in `core/tests/test_core_b2.c`)
 
@@ -258,6 +258,30 @@ Tests in `core/tests/test_core_b2.c` (and the purity-gate script test for the he
 | SPEC §9.3 Q-53: `route_confirmed` UNAVAILABLE is `unavailable` also in PROMOTE EFFECT_WAIT | `Q53_pos_route_unavailable_in_effect_wait_reason_unavailable` | `Q53_neg_route_observed_in_effect_wait_in_transition` | E-H `results/logs/stepc-d2-sentences.txt` |
 | SPEC §6 T-63 Q-54: ignored-event name map, the terminal case first | `Q54_pos_repeated_cunav_after_terminal_unexpected` | `Q54_neg_repeated_cunav_before_terminal_duplicate` | E-H `results/logs/stepc-d2-sentences.txt` |
 | SPEC §8.1 Q-50: ROLLBACK never removes or re-creates the previous container (core part; adapter part = step D Q-55) | `Q50_pos_rollback_never_removes_or_recreates_prev` | `Q50_neg_commit_path_removes_prev` | E-H `results/logs/stepc-d2-sentences.txt` |
+
+## Step C recovery (PROMPT 25, C-11: Q-39 / DR-C1 option (a), project lead 2026-12-06)
+
+Trace vocabulary added by the decision (appended after the existing values, so earlier numeric values are unchanged):
+
+| item | name | where |
+|---|---|---|
+| NOTE name (informational, not capped) | `recovery` (`ref` = the `last_rec` of the journal prefix) | SPEC §12.8 RV-4, §12.4; plan §7.3 step 4 "`NOTE:recovery`" |
+| rollback reason | `recovery` (`what=-`, `m1` = `intent_mask`, `m2` = `max_aid`) | SPEC §11, §12.8 RV-4 |
+| core entry | `core_recover(st, in, now, out)` with input `core_recovery_in_t` | SPEC §12.8 RV-1 … RV-9 |
+| trace line | `EV n now RECOVER tx= last= aid= intents= terminal= recovery=` | SPEC §14.1 |
+| invariant reasons | `NO_RECOVERY` (NOT_EVALUABLE), `RECOVERY_MISMATCH`, `RECOVERY_NOT_IDEMPOTENT` (FAIL) | SPEC §13 BI-7, `docs/INVARIANTS.md` |
+
+Requirement rows (tests are written first in C-12, `core/tests/test_core_recover.c`; names are filled in then):
+
+| requirement | positive test | negative / boundary test | evidence |
+|---|---|---|---|
+| SPEC §12.8 RV-2 no action: empty journal, terminal record, earlier recovery | C-12 | C-12 | C-12 |
+| SPEC §12.8 RV-3, RV-4 fixed record sequence: start INTENT only; route_switch and start INTENTs; no INTENT | C-12 | C-12 | C-12 |
+| SPEC §12.8 RV-5 in-flight WATCH and `commit_lost_by_design` rolled back | C-12 | C-12 | C-12 |
+| SPEC §12.8 RV-6 (Q-50) recovery never emits import, stage, start or remove_previous | C-12 | C-12 | C-12 |
+| SPEC §12.8 RV-7 determinism and idempotence | C-12 | C-12 | C-12 |
+| SPEC §12.8 RV-8 errors | C-12 | C-12 | C-12 |
+| SPEC §13 BI-7 recovery-step predicate | C-12 | C-12 | C-12 |
 
 ## B2 manifest parser tests (Prompt 19 Task 4: rules M-1..M-23 of `docs/MANIFEST_FORMAT.md`; tests written before the parser)
 

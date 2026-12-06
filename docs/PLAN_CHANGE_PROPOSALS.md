@@ -386,3 +386,35 @@ All proposals below are from A6 (27 Nov 2026). None is applied; each awaits appr
   measured in step D, `docs/SPEC_QUESTIONS.md` Q-56). Option (c) is REJECTED (one occurrence is not enough). Plan-revision
   row 30.
 - **Status:** ACCEPTED (a) (user, 2026-12-06; supersedes PROPOSED above).
+
+## P-C11-1: recovery after a supervisor crash or restart fails closed; WATCH re-validation and the same-boot restart rule are not implemented (plan §7.3 step 5, §7.4 CP-8/CP-9; SPEC_QUESTIONS Q-39, DR-C1)
+
+- **Source (quoted from `docs/SPEC_QUESTIONS.md` DR-C1, option (a) and the recommendation, as drafted in PROMPT 23 C3):**
+  "(a) Q-39 default becomes the specified recovery | every non-terminal transaction found in the journal is rolled back
+  toward last-known-good (route restore if a switch was intended, stop if a start was intended); a terminal record means
+  no action | one fixed record sequence per journal prefix (a recovery NOTE, then a rollback DECISION with reason
+  `recovery` and the usual §8 items); deterministic and idempotent by construction; P-7 already checks it in the
+  simulator | simplest supervisor; an in-flight WATCH or a COMMITTED whose commit record was not durable is rolled back
+  (`commit_lost_by_design`); plan §7.3 step 5 (WATCH re-validation) and the §7.4 same-boot restart rule are NOT met, so a
+  plan change proposal is needed" and "**Recommendation: (a)**, with a plan change proposal that records the WATCH
+  re-validation and the same-boot restart rule as not implemented (fail closed instead)."
+- **Plan text affected:** §7.3 step 5, "Transaction in WATCH: route stays on last-known-good; the candidate (if still
+  present) returns to **VALIDATE** with fresh evidence and a full hold-down, and is re-promoted only if it passes again;
+  otherwise ROLLBACK"; §7.4 "Same-boot restart rule (CP-8 and CP-9 when the route is unchanged and no rollback is
+  known). Recovery does not change the route by itself. …"; CP-8 "same boot (HAM restart): … candidate stays routed only
+  under the same-boot restart rule below".
+- **Change:** neither rule is implemented. At recovery the supervisor **fails closed**: every non-terminal transaction
+  found in the journal (no `DECISION reject`, `commit` or `terminal` record) is rolled back toward last-known-good, after
+  a reboot and after a same-boot restart alike, including a transaction in WATCH and a COMMITTED transaction whose commit
+  record was not durable (`commit_lost_by_design`). Record sequence and rules: SPEC §12.8 RV-1 … RV-9 (`core_recover`).
+  The route is restored to the existing previous container (Q-50: never stopped, removed or re-created by the core).
+- **User-visible consequence (the README must say this later):** "after a supervisor crash or restart, Ballast rolls
+  back an in-flight rollout; it does not resume it".
+- **Not changed by this proposal:** the cross-boot routing-first rule of §7.3 step 5 (proxy closed, then last-known-good),
+  the common recovery order and the degraded-identity state of §7.4, and the journal-tail rules (CP-15, CP-16): step D
+  (adapter, journal I/O, boot id and descriptor handling).
+- **Open item (Claude Code, not part of the decision):** the decided idempotence rule ("running recovery again on the
+  journal extended by its own output produces no further actions") means a second kill during the recovery rollback,
+  before its terminal record, is not resumed; plan §7.3 step 6 and CP-11 ask for resumption. Decision request Q-57.
+- **Status:** ACCEPTED (a) (project lead, 2026-12-06, PROMPT 25: "Q-39 / DR-C1 = option (a)"; do not reopen).
+  Plan-revision row 31.

@@ -212,8 +212,9 @@ The reader is a pure function over a caller-provided byte buffer.
 
 ## 11. Recovery input (what B2 provides; plan §7.3, §7.4)
 
-The SPEC defines no recovery function (D7: `core_recover` is not declared; recovery and reconciliation are step C/D,
-SPEC §15). B2 therefore provides only a pure **recovery-input builder** over the reader's output; it decides nothing.
+B2 provides a pure **recovery-input builder** over the reader's output; it decides nothing. Since C-11 (Q-39 / DR-C1
+option (a), 2026-12-06) the recovery decision is the core entry `core_recover` (SPEC §12.8 RV-1 … RV-9), whose input
+`core_recovery_in_t` is filled from J-28; reading the journal and reconciliation with the actual state stay step D.
 
 - **J-28** For the last transaction in the trusted prefix it reports: `txid`, the last `state`, the highest `rec`, the
   forward actions with an `INTENT` and no `DONE` (kind, aid), the set of forward kinds with an `INTENT` (with or

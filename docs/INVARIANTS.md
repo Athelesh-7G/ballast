@@ -27,7 +27,7 @@ The classes must match `docs/SPEC.md` §13 and `docs/TRACE.md` ("B1 BI-n → cla
 | BI-4 | last-known-good not deleted before the window expires and COMMITTED is journaled | CORE-EXECUTABLE | `core/src/invariants.c`, step predicate |
 | BI-5 | promotion not journaled successful before the route is confirmed | CORE-EXECUTABLE | `core/src/invariants.c`, step predicate |
 | BI-6 | every terminal decision durable before it is externally reported | CORE-EXECUTABLE | `core/src/invariants.c`, step predicate |
-| BI-7 | recovery reconciles intent with actual state, idempotently | SPECIFIED-LATER | step C explorer (CP-1…CP-18), steps D/E; NOT_EVALUABLE in B1 |
+| BI-7 | recovery reconciles intent with actual state, idempotently | CORE-EXECUTABLE | `core/src/invariants.c`, recovery-step predicate on `core_recover` (SPEC §12.8 RV, §13; DR-C1 (a), C-11, section below); the actual-state part (plan §7.3 steps 2–3, CP-1…CP-18): steps D/E |
 | BI-8 | any failed or uncertain transition fails closed, never promotes | CORE-EXECUTABLE | `core/src/invariants.c`, step predicate |
 | BI-9 | journal append-only, sequence monotonic, CRC chain valid | EXTERNAL | B2 journal-record parser and fuzzing; step D journal adapter |
 | BI-10 | rollback path independent of candidate, console, AI | EXTERNAL | step D supervisor structure, F-16, mutant M-09 |
@@ -38,7 +38,7 @@ The classes must match `docs/SPEC.md` §13 and `docs/TRACE.md` ("B1 BI-n → cla
 ## What B1 does not establish
 
 - **Core scope.** A PASS from a CORE-EXECUTABLE invariant in B1 is evidence about the core on the host only (E-H). It is not evidence about the QNX adapters, the journal bytes or the proxy.
-- **Outside the core.** BI-7, BI-9, BI-10 and BI-12 are NOT_EVALUABLE in the core. They must be shown by the steps named above before any claim about them.
+- **Outside the core.** BI-9, BI-10 and BI-12 are NOT_EVALUABLE in the core. They must be shown by the steps named above before any claim about them. BI-7 is evaluated by the core only on a recovery step (since C-11) and only against the journal input; its actual-state part must be shown in steps D/E before any claim about it.
 
 ## B1 implementation (E-H)
 
@@ -48,10 +48,11 @@ NOT_EVALUABLE reasons returned by the core:
 
 | reason | when |
 |---|---|
-| `SPECIFIED_LATER` | BI-7, always (recovery: step C/D/E) |
+| `SPECIFIED_LATER` | no invariant since C-11 (it was BI-7 until the recovery decision DR-C1 (a); the value is kept, never returned) |
+| `NO_RECOVERY` | BI-7 on a snapshot without a recovery input (every `core_step` snapshot; C-11) |
 | `EXTERNAL` | BI-9, BI-10, BI-12, always |
 | `NO_WORLD` | BI-1, BI-11 without an observed world snapshot |
-| `NO_STEP` | a step invariant (BI-2, 3, 4, 5, 6, 8, 13) without the before/after states, event and output; BI-11 without the after state |
+| `NO_STEP` | a step invariant (BI-2, 3, 4, 5, 6, 8, 13) without the before/after states, event and output (so also on a recovery snapshot, which has no event); BI-11 without the after state; BI-7 with a recovery input but without the output or the after state |
 | `BAD_ID` | an id outside 1…13 |
 | `POLICY_READINESS_ONLY` | BI-2 and BI-8 in a state with `policy_mode = readiness_only` (B2, decision D9; SPEC §13, Q-37): their predicates name the protected functions, which that policy does not consult. Never PASS, never skipped |
 
@@ -68,7 +69,7 @@ PASS_WITH_UNKNOWN reasons (B2, Q-44):
 - **D9 (`policy_mode`):** under `readiness_only` BI-2 and BI-8 return NOT_EVALUABLE with reason `POLICY_READINESS_ONLY` (table above). The other invariants are evaluated as under `full`.
 - **D8 (`vehicle_mode` member):** for a restricted manifest BI-2 and BI-8 include the `vehicle_mode` member of P (SPEC §10, §13).
 - **Q-42 (candidate evidence epoch, SPEC T-17, T-81):** re-subscribing `candidate_ready`, `candidate_alive` and `candidate_priority` at VALIDATE entry can only turn a candidate signal from PASS into UNKNOWN (`awaiting_first_sample`), never UNKNOWN into PASS, so BI-3 is unaffected; BI-2 and BI-8 judge P and C with the epoch's evidence only (a sample taken before VALIDATE entry is stale). No invariant predicate changes.
-- **D7:** no recovery function is declared, so BI-7 stays SPECIFIED-LATER.
+- **D7:** no recovery function is declared, so BI-7 stays SPECIFIED-LATER. *Superseded by C-11 (below).*
 - **BI-9 (EXTERNAL):** the B2 journal codec and reader (`docs/JOURNAL_FORMAT.md`, rules J-n) check append-only order, monotonic sequence and the CRC chain on journal bytes, on the host. This is evidence for the codec, not for the `/data` journal on QNX (step D).
 - **BI-1, BI-11:** the B2 simulator provides an observed world (`docs/SIM_SPEC.md`), so these are evaluable in simulator runs. In the core's own tests without a world they stay NOT_EVALUABLE (`NO_WORLD`).
 - **BI-11, observation-based (Q-44, Q-41, Q-46 decided by the user, PROMPT 19-D).** A shortfall is a claim about what the core knows, not an equality with the world. Items: route and stop (SPEC §8.1). Each item of the terminal record is
@@ -88,3 +89,27 @@ PASS_WITH_UNKNOWN reasons (B2, Q-44):
   S1 classification of the 111 earlier P-1 failures (seeds 1..2000, both policies): all class A (UNCONFIRMED only), none B, C or D (`docs/SPEC_QUESTIONS.md` Q-44, `results/logs/b2-q44-classify-19d.txt`).
 
   Counts with the observation-based evaluator (B2-11, E-H, simulated clock, `results/logs/b2-bi11-green.txt`): property P-1 `P-1=0 P-1_pass_with_unknown=31` (seeds 1..100) and `P-1=0 P-1_pass_with_unknown=170` (seeds 1..2000), runs counted over both policies; scenario F-14 (the route restore fails), seed 1, full: `# inv BI-11 pass=530 fail=0 ne=0 pwu=206 UNCONFIRMED_ITEM=206` (before B2-11 the same 736 steps counted `pass=736`). Every scenario trace body (49 ids, both policies, seeds 1..5) is byte-identical to the B2-10 build; only the F-14 footer counts differ.
+
+## C-11: BI-7 executable for recovery (Q-39 / DR-C1 option (a), project lead 2026-12-06)
+
+BI-7 is CORE-EXECUTABLE on a **recovery snapshot**: the snapshot of the `core_recover` step (SPEC §12.8 RV-1 … RV-9),
+which carries the recovery input `recovery` (SPEC §3.11), the state after and the output (no event). The check, a
+pure function of those members:
+
+1. **Reconciliation with the journal.** If RV-2 holds for the input (no transaction, a terminal record, or an earlier
+   recovery's `DECISION rollback` reason `recovery`), the output is empty and the state after is IDLE. Otherwise the
+   output is exactly the RV-4 sequence: `J NOTE recovery ref=<last_rec>`, `J DECISION rollback` with reason
+   `recovery`, contain and stop `pending` iff a `start` INTENT and route `pending` iff a `route_switch` INTENT, then
+   exactly those effects in the order contain, route_restore, stop_graceful, then `J DECISION terminal` ROLLED_BACK iff
+   nothing is pending; no `EFF import`, `stage`, `start` or `remove_previous` (RV-6, Q-50). Else FAIL
+   `RECOVERY_MISMATCH`.
+2. **Idempotence.** The input extended by the step's own journal records (`last_rec` plus the number of `J` actions;
+   `has_recovery = 1` if the output holds the `DECISION rollback` reason `recovery`; `has_terminal = 1` if it holds a
+   `DECISION terminal`) satisfies RV-2. Else FAIL `RECOVERY_NOT_IDEMPOTENT`.
+
+Without a recovery input (every `core_step` snapshot) BI-7 is NOT_EVALUABLE `NO_RECOVERY`; with one but without the
+output or the state after, `NO_STEP`. On a recovery snapshot the step invariants that need an event (BI-2 … BI-6,
+BI-8, BI-13) are NOT_EVALUABLE `NO_STEP` as before; RV-6 is the recovery's counterpart of BI-4 and BI-13 (no forward
+effect at all). What BI-7 does **not** establish: that the effects reach the world (plan §7.3 steps 2–3,
+reconciliation with the actual container and proxy state), boot-id and descriptor handling, and a kill during the
+recovery rollback (CP-11; decision request Q-57): steps D/E.

@@ -123,7 +123,7 @@ One entry per issued action id, capacity `ACTION_MAX = 16` `[ASSUMPTION]` (a tra
 
 ### 3.11 World snapshot (for invariants, §13)
 
-`core_state before, after`, the step's `event` and `now`, the step `output`, and an optional **observed world**: `proxy_closed`, `authoritative[PREV], authoritative[CAND]`, `old_backend_open_connections`, `drain_elapsed_us`, `drain_limit_us` (plan §6.5), `candidate_running`. Observed values come from adapters or the simulator, never from the core.
+`core_state before, after`, the step's `event` and `now`, the step `output`, and an optional **observed world**: `proxy_closed`, `authoritative[PREV], authoritative[CAND]`, `old_backend_open_connections`, `drain_elapsed_us`, `drain_limit_us` (plan §6.5), `candidate_running`; for a recovery step (§12.8 RV) the recovery input `recovery`. Observed values come from adapters or the simulator, never from the core.
 
 ## 4. Events
 
@@ -132,6 +132,7 @@ Every event is delivered with `now_us`. Additions to the event list of the promp
 | Event | Fields | Notes |
 |---|---|---|
 | `INIT` (pseudo-event, `core_init`) | `txid`, `nfn`, profiles, config | creates IDLE; protected functions are subscribed with `t_sub = now` (plan §4A.8 "the supervisor's start", Q-3) |
+| `RECOVER` (pseudo-event, `core_recover`) **(added**: Q-39 DR-C1 (a), 2026-12-06**)** | the recovery input `core_recovery_in_t` (§12.8 RV-1) | the first step after `core_init` at supervisor recovery; rules RV-1 … RV-9 (§12.8) |
 | `START` | the manifest (§3.3) | command |
 | `CHECK` | `target_ok, version_ok, digest_ok` (0/1), `mode, mode_seq, ts_us` | the adapter compares target, running version and SHA-256 against the manifest and reads the mode (plan §6.3 CHECK); the core decides |
 | `CMP` (completion) | `txid, aid, kind, out, backend, running, mode, mode_seq` | one completion per issued effect; `imported`, `staged`, `started` of the prompt are `CMP` of kind import / stage / start; field use per kind in §5.3 |
@@ -331,7 +332,7 @@ Rationale: the samples and completions of an instant are absorbed before the tic
 
 ### 8.1 Entry (T-49)
 
-Entered from IMPORT, STAGE, START, VALIDATE, PROMOTE (before or after the switch) or WATCH; CHECK never rolls back (it rejects, T-04, T-07, T-08, T-09). In the entering step, without waiting for any journal durability (plan §7.2 act-first):
+Entered from IMPORT, STAGE, START, VALIDATE, PROMOTE (before or after the switch) or WATCH, and from IDLE by the recovery entry with reason `recovery` (§12.8 RV-4, history flags from the journal's INTENTs); CHECK never rolls back (it rejects, T-04, T-07, T-08, T-09). In the entering step, without waiting for any journal durability (plan §7.2 act-first):
 
 1. any outstanding forward effect is **abandoned** (its late completion is obsolete, §12.3); an awaited forward record is no longer awaited;
 2. statuses are set from the history flags (§3.9), evaluated once:
@@ -461,13 +462,14 @@ Aggregate of a set: any FAIL ⇒ FAIL; else any UNKNOWN ⇒ UNKNOWN; else PASS. 
 | `readiness_timeout` | T-24, T-39 |
 | `evidence_unavailable` | T-25, T-39 |
 | `watch_evidence_unavailable` | T-44 |
+| `recovery` | §12.8 RV-4 (`core_recover`): a non-terminal transaction found in the journal at supervisor recovery (Q-39, DR-C1 (a)) |
 | `mode_unavailable` (`what=vehicle_mode`) | T-69, T-70, T-39 (rollback); HOLD reason of T-05, T-11, T-31 with a stale mode (T-73) and of T-71 |
 | UNKNOWN reasons (in HOLD) | `awaiting_first_sample`, `never_published`, `missing_heartbeat`, `stale_sample`, `probe_timeout`, `not_ready`, `unavailable`, `incomplete`, `route_in_transition` |
 | HOLD reasons | `mode_not_allowed`, `mode_unavailable`, `error`, `mismatch`, `timeout` |
 
 `precondition_changed` (prompt) is the HOLD name of T-11/T-31; its ROLLBACK reason is `precondition_timeout`, and the WATCH / post-switch case is `mode_left_allowed`.
 
-**DECISION rollback measured values** (`what fn m1 m2 m3`): `evidence_fail`: the signal (`fn` for a function), `m1..m3` as stored (§9.3); timer reasons: `what` = the signal (`vehicle_mode` for `mode_unavailable`, with `el = now − mode_ts`), `m1 = el`, `m2` = the threshold in µs, `m3 = 0`; `action_timeout`, `*_failed`, `candidate_crash`: `what` = the action kind, `m1 = aid`; `journal_*`: `what=-`, `m1` = the record id; mode reasons: `what=-`, `m1 = mode`, `m2 = mode_seq`; `precondition_timeout`: `what=-`, `m1 = now − pre_hold_since`, `m2` = the timeout in µs. Unused values are 0.
+**DECISION rollback measured values** (`what fn m1 m2 m3`): `evidence_fail`: the signal (`fn` for a function), `m1..m3` as stored (§9.3); timer reasons: `what` = the signal (`vehicle_mode` for `mode_unavailable`, with `el = now − mode_ts`), `m1 = el`, `m2` = the threshold in µs, `m3 = 0`; `action_timeout`, `*_failed`, `candidate_crash`: `what` = the action kind, `m1 = aid`; `journal_*`: `what=-`, `m1` = the record id; mode reasons: `what=-`, `m1 = mode`, `m2 = mode_seq`; `precondition_timeout`: `what=-`, `m1 = now − pre_hold_since`, `m2` = the timeout in µs; `recovery`: `what=-`, `m1` = the `intent_mask` found, `m2` = the `max_aid` found (§12.8 RV-4). Unused values are 0.
 
 ## 12. Asynchronous action semantics (S1), reporting (S4), capacity (S6)
 
@@ -499,9 +501,9 @@ At most **one** forward effect is outstanding at a time. Lifecycle: `INTENT(aid)
 
 ### 12.4 Ignored events and the NOTE bound
 
-An ignored event (T-59 … T-63, the classes above, a stale or invalid sample) produces **at most one** ignored-event NOTE per step (one event per step: the per-step cap is 1 by construction) and increments `ignored_events`. Only the first `ignored_note_cap` ignored-event NOTEs of a transaction are emitted; beyond the cap the NOTE is replaced by incrementing `ignored_suppressed`. Both counters appear in every terminal record (`ignored`, `suppressed`). Informational NOTEs (§5.2, T-02, T-12, T-27, T-30, T-32, T-45, T-48, T-55, T-58, T-64, T-65) are bounded by construction (edge-triggered, once each) and are not capped. Samples in ROLLBACK and terminal states are counted in `ignored_events` without a NOTE.
+An ignored event (T-59 … T-63, the classes above, a stale or invalid sample) produces **at most one** ignored-event NOTE per step (one event per step: the per-step cap is 1 by construction) and increments `ignored_events`. Only the first `ignored_note_cap` ignored-event NOTEs of a transaction are emitted; beyond the cap the NOTE is replaced by incrementing `ignored_suppressed`. Both counters appear in every terminal record (`ignored`, `suppressed`). Informational NOTEs (§5.2, T-02, T-12, T-27, T-30, T-32, T-45, T-48, T-55, T-58, T-64, T-65, §12.8 RV-4 `recovery`) are bounded by construction (edge-triggered, once each) and are not capped. Samples in ROLLBACK and terminal states are counted in `ignored_events` without a NOTE.
 
-NOTE `ref` values: completions `aid`; journal events `rec`; samples the signal id (functions `4 + fn`; an unknown signal its `sig` value); `MODE` the `mode_seq`; time NOTEs 0; `START`, `CHECK` and `CUNAV` 0.
+NOTE `ref` values: completions `aid`; journal events `rec`; samples the signal id (functions `4 + fn`; an unknown signal its `sig` value); `MODE` the `mode_seq`; time NOTEs 0; `START`, `CHECK` and `CUNAV` 0; `recovery` the `last_rec` of the journal prefix (§12.8 RV-4).
 
 ### 12.5 Journal events
 
@@ -515,19 +517,44 @@ NOTE `ref` values: completions `aid`; journal events `rec`; samples the signal i
 
 `act_cap ≤ ACT_CAP_MAX = 16`, `TRANS_MAX = 4`, `ACTION_MAX = 16`, `FN_MAX = 4` (all `[ASSUMPTION]`). The worst case of one step is 7 actions (PROMOTE switch failure: DONE, HOLD, DECISION, 3 effects; or terminal: DONE, NOTE, DECISION) and 2 state changes (X → ROLLBACK → ROLLED_BACK), so the limits are not reached by construction. A step that would exceed any of them returns `E_CAPACITY`, emits nothing and leaves the state unchanged (T-66); the supervisor must treat that as a fault (fail closed: recovery, step C/D). `core_init` returns `E_CONFIG` for an invalid configuration or profile set; `START` with an invalid manifest is T-02.
 
-### 12.8 Public functions with a NULL argument (D7, T-68)
+### 12.8 Public functions with a NULL argument (D7, T-68) and the recovery entry (Q-39, DR-C1 (a))
 
 | Function | NULL argument | Result |
 |---|---|---|
 | `core_init` | `st`, `prof` or `cfg` | `E_ARG`; nothing written |
 | `core_step` | `st`, `ev` or `out` | `E_ARG`; nothing written, `step_count` unchanged |
+| `core_recover` | `st`, `in` or `out` | `E_ARG`; nothing written, `step_count` unchanged |
 | `core_config_valid`, `core_profiles_valid`, `core_manifest_valid` | any pointer | 0 (invalid) |
 | `core_signal_status`, `core_set_status` | `st` | UNKNOWN (`core_signal_status`: `reason`, if not NULL, is `never_published`, as for an unsubscribed signal) |
 | `core_event_canon_cmp` | `a` or `b` | 0 |
 | `core_trace_step` | `t` or `ev` | nothing written; `out` NULL: only the `EV` line |
 | `core_invariant`, `core_invariants_all` | snapshot members | NOT_EVALUABLE with `NO_STEP` / `NO_WORLD` (§13) |
 
-The public header declares no recovery function (`core_recover` does not exist; D7): recovery is specified later (BI-7, §13; §15).
+**Recovery entry `core_recover`** (Q-39 / DR-C1 option (a), decided by the project lead 2026-12-06; plan change proposal P-C11-1, ACCEPTED). `int core_recover(core_state_t *st, const core_recovery_in_t *in, int64_t now_us, core_output_t *out)` is one atomic step with the conventions of `core_step` (§7.1): pure, no I/O, no allocation; the core reads no journal. It replaces the earlier D7 sentence "the public header declares no recovery function".
+
+| id | rule |
+|---|---|
+| RV-1 | **Input.** `core_recovery_in_t` holds the facts of the last transaction of the journal's trusted prefix as `docs/JOURNAL_FORMAT.md` J-28 reports them; the caller (step D adapter, simulator, test) fills it: `has_tx` (0 = empty journal, no transaction entry), `txid`, `last_rec` (the transaction's highest record id), `max_aid` (the highest `aid` in an INTENT or DONE, 0 = none), `intent_mask` (bit k set iff a forward INTENT of kind k exists, with or without DONE; kinds in §3.1 order `import` = 0 … `remove_previous` = 4), `has_terminal` (a `DECISION reject`, `commit` or `terminal` record exists), `has_recovery` (the transaction's last `DECISION rollback` has reason `recovery`). Boot ids, descriptor values and the actual container and proxy state are not inputs (step D). `st` is the state written by `core_init` for `in.txid` (IDLE, no step taken); `now_us` as for `core_step`. |
+| RV-2 | **No action.** If (a) `has_tx = 0`, (b) `has_terminal = 1` or (c) `has_recovery = 1`: the output is empty and the state stays IDLE; the step is counted (`step_count = 1`, `last_now_us = now`). |
+| RV-3 | **Non-terminal transaction.** Otherwise the transaction is rolled back toward last-known-good, whatever state it was in (CHECK … WATCH, ROLLBACK, or COMMITTED without its commit record in the prefix). Before the output: `next_rec := last_rec + 1`, `next_aid := max_aid + 1`, `durable_upto := 0` (no record is assumed durable; the adapter reports durability with `JD` as usual, §12.5), `import_attempted`, `stage_attempted`, `start_attempted`, `route_switch_attempted :=` the INTENT bits of those kinds (§3.9), `containment_unavailable := 0`. A `remove_previous` INTENT sets nothing. |
+| RV-4 | **Fixed record sequence.** Output in this order: `J NOTE recovery ref=<last_rec>`; then the §8.1 rollback entry from IDLE with reason `recovery`, `what=-`, `fn=-`, `m1 = intent_mask`, `m2 = max_aid`, `m3 = 0`: `J DECISION rollback`, then `EFF contain` (iff a `start` INTENT), `EFF route_restore` (iff a `route_switch` INTENT), `EFF stop_graceful` (iff a `start` INTENT), in that order, aids from `max_aid + 1`; state IDLE → ROLLBACK. If no item is pending (no `start` INTENT), the terminal check runs in the same step (§8.1 item 4): `J DECISION terminal outcome=ROLLED_BACK` with `left` from the import and stage flags (§8.1 table), state ROLLBACK → ROLLED_BACK. The rollback then continues by `core_step` exactly as §8.2 and §8.3 (deadlines from the recovery `now`). At most 5 actions and 2 state changes (within §12.7). |
+| RV-5 | **Cases.** The table below, one row per journal-prefix class. |
+| RV-6 | **Q-50.** The route is restored to the existing previous container; recovery emits no `import`, `stage`, `start` or `remove_previous` effect and never stops, removes or re-creates PREV (§8.1). |
+| RV-7 | **Determinism and idempotence.** The output and the state after depend only on the `core_init` state, `in` and `now`. Recovery on the input extended by its own output's journal records (`last_rec' = last_rec +` the number of `J` actions, `has_recovery' = 1` when it emitted the `DECISION rollback`, `has_terminal' = 1` when it emitted a `DECISION terminal`) takes no action (RV-2); BI-7 (2) checks this on every recovery step (§13). Consequence: a second kill after the recovery's `DECISION rollback` and before its terminal record re-issues no effect (decision request Q-57; plan §7.3 step 6, §7.4 CP-11). |
+| RV-8 | **Errors.** NULL `st`, `in` or `out`: `E_ARG` (T-68). `st` not IDLE or with a step taken, `has_tx = 1` with `txid ≠` the state's `txid` or with `last_rec = 0`, a flag (`has_tx`, `has_terminal`, `has_recovery`) not 0 or 1, `intent_mask ≥ 32`, `last_rec` or `max_aid` above `2^32 − 16`, or `now` outside `0 … CORE_NOW_MAX_US` or below the state's `last_now_us`: `E_ARG`; nothing written, state unchanged, `step_count` unchanged. |
+| RV-9 | **Not implemented; the supervisor fails closed (P-C11-1):** plan §7.3 step 5 (WATCH re-validation after a reboot) and the §7.4 same-boot restart rule (CP-8/CP-9). An in-flight WATCH is rolled back, and so is a transaction that reached COMMITTED in the crashed process but whose commit record was not durable (`commit_lost_by_design`: the prefix ends in WATCH). User-visible: "after a supervisor crash or restart, Ballast rolls back an in-flight rollout; it does not resume it". Boot-id and descriptor handling, the actual-state reconciliation (plan §7.3 steps 2–3) and the crash-point explorer CP-1 … CP-18 are step D. |
+
+| journal prefix (last transaction) | `core_recover` output (RV-5) |
+|---|---|
+| empty (no transaction) | none (RV-2 a) |
+| a `DECISION reject`, `commit` or `terminal` record, whatever else | none (RV-2 b) |
+| the last `DECISION rollback` has reason `recovery` (an earlier recovery's output) | none (RV-2 c) |
+| no forward INTENT, or `import` / `stage` INTENTs only | NOTE `recovery`; DECISION rollback (`contain`, `route`, `stop` `not_needed`); DECISION terminal ROLLED_BACK, `left` = `-`, `image` or `image,container` |
+| a `start` INTENT (with or without DONE, any result), no `route_switch` INTENT | NOTE `recovery`; DECISION rollback (contain, stop `pending`); EFF contain; EFF stop_graceful |
+| a `route_switch` INTENT (with or without DONE, any result) | NOTE `recovery`; DECISION rollback (contain, route, stop `pending`); EFF contain; EFF route_restore; EFF stop_graceful |
+| in-flight WATCH (`DONE route_switch` ok, no terminal record) | as the row above |
+| `commit_lost_by_design` (COMMITTED in the crashed process, commit record not in the prefix) | as the row above |
+| a ROLLBACK in progress (a `DECISION rollback` with another reason, no terminal record) | as the rows above, by the INTENTs; reason `recovery` |
 
 ## 13. Invariants (plan §8; S5)
 
@@ -541,7 +568,7 @@ The invariant API returns `PASS`, `FAIL`, `NOT_EVALUABLE` or `PASS_WITH_UNKNOWN`
 | BI-4 | CORE-EXECUTABLE | if the output contains `EFF remove_previous`: the state is COMMITTED, the commit record exists and `durable_upto ≥` it |
 | BI-5 | CORE-EXECUTABLE | if the output contains `DONE route_switch result=ok`: the event is a processed `CMP route_switch` with `out=1, backend=CAND`; if it contains `REPORT promotion_successful`: `durable_upto ≥` that DONE |
 | BI-6 | CORE-EXECUTABLE | every `REPORT` in the output has `durable_upto ≥ rec` after the step and the journal is not broken |
-| BI-7 | SPECIFIED-LATER | recovery reconciliation and idempotence: no recovery function is declared (D7, §12.8); step C explorer with crash points CP-1…CP-18, step D/E on QNX; NOT_EVALUABLE in the core |
+| BI-7 | CORE-EXECUTABLE | recovery (§12.8 RV, DR-C1 (a)), on a recovery step (the snapshot carries the recovery input, §3.11): (1) **reconciliation with the journal:** if RV-2 holds, the output is empty and the state after is IDLE; otherwise the output is exactly the RV-4 sequence for the input (NOTE `recovery` with `ref = last_rec`; DECISION rollback reason `recovery` with contain and stop `pending` iff a `start` INTENT and route `pending` iff a `route_switch` INTENT; exactly those effects in RV-4 order; DECISION terminal ROLLED_BACK iff nothing is pending) and it holds no `EFF import`, `stage`, `start` or `remove_previous` (RV-6), else FAIL `RECOVERY_MISMATCH`; (2) **idempotence:** RV-2 holds for the input extended by the step's own journal records (RV-7), else FAIL `RECOVERY_NOT_IDEMPOTENT`. A snapshot without a recovery input (every `core_step`): NOT_EVALUABLE `NO_RECOVERY`; a recovery input without the output or the state after: NOT_EVALUABLE `NO_STEP`. Reconciliation with the actual container and proxy state (plan §7.3 steps 2–3) and the crash points CP-1…CP-18 are step D/E, outside the core |
 | BI-8 | CORE-EXECUTABLE | if the event is a failed or timed-out forward completion, an accepted `JF`, or a TICK that resolved a timeout, or if some `s ∈ P` is not PASS at `now` (VALIDATE before the step): the output contains no `DECISION promote` and no `DECISION commit`, and the state after is not a newly entered PROMOTE, WATCH or COMMITTED. Under `policy_mode = readiness_only`: NOT_EVALUABLE, reason `POLICY_READINESS_ONLY` (its P names the protected functions; D9, Q-37) |
 | BI-9 | EXTERNAL | journal bytes, sequence and CRC chain: B2 journal-record parser and fuzzing, step D journal adapter (the core's record ids are covered by core tests); NOT_EVALUABLE in the core |
 | BI-10 | EXTERNAL | architectural independence of the rollback path from the candidate, console and AI: step D supervisor structure, fault F-16, mutant M-09 (the core's act-first emission is covered by core tests); NOT_EVALUABLE in the core |
@@ -564,6 +591,7 @@ ASCII, one line per item, each line ends with `\n`; tokens separated by one spac
 | SMP | `EV n now SMP sig=<name> fn=<id or -> ts= a= b= c=` |
 | MODE | `EV n now MODE mode= seq= ts=` |
 | TICK / CUNAV | `EV n now TICK` / `EV n now CUNAV` |
+| RECOVER (`core_recover`, §12.8) | `EV n now RECOVER tx=<txid or -> last= aid= intents=<forward kind names in §3.1 order, or -> terminal=<0 or 1> recovery=<0 or 1>` (`tx=-` and zeros when `has_tx = 0`) |
 | state change | `ST n <FROM> <TO>` |
 | journal record | `AC n i J rec= tx= type=<TYPE> name=<name> <fields of §5.2 as key=value; fn as f<i>=l/w/s>` |
 | effect | `AC n i EFF kind= tx= aid= deadline= arg=` |
@@ -742,7 +770,7 @@ Under `full` (Example 2) step 13 is `ST 13 VALIDATE ROLLBACK` with `reason=evide
 
 ## 15. Not in the core
 
-JSON parsing of manifests (B2, `docs/MANIFEST_FORMAT.md`) and of `config/functions.json`; journal bytes, sequence numbers, CRC chain and torn-tail handling (B2, `docs/JOURNAL_FORMAT.md`; step D adapter); recovery and reconciliation after a supervisor restart, CP-1…CP-18 (no recovery function is declared, D7; step C explorer, step D/E); the world model, event generation and fault injection of the simulator (B2, `docs/SIM_SPEC.md`); all I/O: `qcmctl`, proxy messages, `SchedSet`, `kill()`, the candidate identity check, the rings and `/dev/shmem` (step D); the 5 ms tick source; timing measurement. These are "specified in B2, C or D".
+JSON parsing of manifests (B2, `docs/MANIFEST_FORMAT.md`) and of `config/functions.json`; journal bytes, sequence numbers, CRC chain and torn-tail handling (B2, `docs/JOURNAL_FORMAT.md`; step D adapter); reading the journal at recovery, boot ids and descriptors, reconciliation with the actual container and proxy state after a supervisor restart, CP-1…CP-18 (step D/E; the core's recovery decision is `core_recover`, §12.8 RV-1 … RV-9); the world model, event generation and fault injection of the simulator (B2, `docs/SIM_SPEC.md`); all I/O: `qcmctl`, proxy messages, `SchedSet`, `kill()`, the candidate identity check, the rings and `/dev/shmem` (step D); the 5 ms tick source; timing measurement. These are "specified in B2, C or D".
 
 ## Appendix A. Rollback outcome table (rev 3 R5)
 

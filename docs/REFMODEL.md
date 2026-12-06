@@ -50,7 +50,7 @@ SPEC rules now and the model applies them untagged: §3.6 the `CHECK` event's mo
 (Q-51); T-32 uses the would-be `hold_since` (Q-52); §9.3 `route_confirmed` UNAVAILABLE stays `unavailable` in PROMOTE
 EFFECT_WAIT (Q-53); T-63 name map, the terminal case first (Q-54). Q-50 (§8.1, DR-C2 (c)): the model's ROLLBACK emits
 no `import`/`stage`/`start`/`remove_previous`, so any such core effect would be a divergence. `Model.pend` remains for
-PD-1; no model reading is tagged.
+future SPEC ambiguities (PD-1 was removed in C-11); no model reading is tagged.
 
 ## GAPS (rules not modelled)
 
@@ -58,9 +58,10 @@ From the inventory (`docs/REFMODEL_SCOPE.md`, status G): §13 summary counts (th
 (unreachable with `act_cap = 16`); T-68 and §12.8 NULL arguments (API level, not event sequences); T-75 and §3.2/§3.4
 `core_init` refusals (the driver uses valid configurations); BI-1 … BI-6, BI-8, BI-13 (the C evaluator runs on every
 reached state instead, not re-derived); BI-9, BI-10, BI-12 (EXTERNAL); §7.5 canonical same-`now` order (a property of
-the event source). Group 5 (recovery, Q-39/BI-7) is PENDING PD-1: crash-point simulator runs are compared only up to
-the crash. The Q-39 guard of PROMPT 23-B tripped (option (a) needs new trace names and a core recovery entry), so
-DR-C1 stays open and recovery is still not modelled. PD-2 covers only the step D adapter part of Q-50 (Q-55).
+the event source). Group 5 (recovery, Q-39/BI-7) is no longer a gap: DR-C1 option (a) was decided on 2026-12-06
+(C-11), PD-1 is removed, and recovery (SPEC §12.8 RV-1 … RV-9) is a modelled group from C-13 on (model part written
+from the SPEC text only; compared on journal prefixes; section "Recovery" added in C-13). Not modelled: the actual-state
+reconciliation and CP-1 … CP-18 (step D). PD-2 covers only the step D adapter part of Q-50 (Q-55).
 
 ## Inputs and results (C4, `make ref-check`, `results/logs/stepc-c4-refcheck.txt`)
 
@@ -74,7 +75,7 @@ DR-C1 stays open and recovery is still not modelled. PD-2 covers only the step D
 
 Total: 0 divergences, 0 excluded-pending, invariant evaluator `inv_fail=0` on every step, driver output identical to the
 simulator's own core lines for every exported run. Wall time 16.55 s. The journal corpus feeds the journal parser and
-recovery (PD-1), not `core_step`. The simulator never sends `CUNAV`; timeouts, stale mode and late completions are
+recovery (`core_recover`, compared from C-13), not `core_step`. The simulator never sends `CUNAV`; timeouts, stale mode and late completions are
 thin in these streams; the bounded explorer (C5, below) targets them.
 
 ## Divergence policy

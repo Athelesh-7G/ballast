@@ -808,3 +808,997 @@ Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
 ?? results/logs/pin-20261206-184015-verify-354029.txt
 ?? results/logs/stepc-recovery-progress.txt
 --- (b) git add -- docs/PLAN_CHANGE_PROPOSALS.md docs/PLAN_REVISION_LIST.md docs/SPEC_QUESTIONS.md results/logs/stepc-recovery-progress.txt
+--- (c) git diff --cached --stat
+ docs/PLAN_CHANGE_PROPOSALS.md            |  13 +-
+ docs/PLAN_REVISION_LIST.md               |   1 +
+ docs/SPEC_QUESTIONS.md                   |   1 +
+ results/logs/stepc-recovery-progress.txt | 810 +++++++++++++++++++++++++++++++
+ 4 files changed, 822 insertions(+), 3 deletions(-)
+--- (c) --name-only
+docs/PLAN_CHANGE_PROPOSALS.md
+docs/PLAN_REVISION_LIST.md
+docs/SPEC_QUESTIONS.md
+results/logs/stepc-recovery-progress.txt
+--- (d) personal-path check (staged files)
+no new personal paths in staged files
+--- (e) git commit -F -
+[main d5e1cd2] A15-4: P-A15-1 accepted (a) with measured stop wording; step D measurement items
+ 4 files changed, 822 insertions(+), 3 deletions(-)
+ create mode 100644 results/logs/stepc-recovery-progress.txt
+--- (f)
+A15-4: P-A15-1 accepted (a) with measured stop wording; step D measurement items
+
+PROMPT 25 addendum R-A2 (docs only; no plan or gate edit).
+- docs/PLAN_CHANGE_PROPOSALS.md P-A15-1: ACCEPTED, option (a), with one
+  wording change in the text for plan section 4A.7 step (3): a contained
+  candidate may fail to finish a graceful qcmctl stop within the deadline
+  (observed once, in a smoke case where a FIFO 1 thread held its CPU); the
+  supervisor must not depend on graceful stop: D_stop and the kill()
+  escalation stay mandatory, and how often stop times out after containment
+  is measured in step D. Option (c) rejected (one occurrence is not enough).
+- docs/PLAN_REVISION_LIST.md: row 30.
+- docs/SPEC_QUESTIONS.md Q-56 (step D, beside Q-55): measure how often a
+  graceful qcmctl stop times out after containment, record every kill()
+  call duration, and assert zero late lka_steer cycles for the rest of each
+  trial after containment.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+commit d5e1cd254da478003e9c4207fb2507a3f9a65e20
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    A15-4: P-A15-1 accepted (a) with measured stop wording; step D measurement items
+
+ docs/PLAN_CHANGE_PROPOSALS.md            |  13 +-
+ docs/PLAN_REVISION_LIST.md               |   1 +
+ docs/SPEC_QUESTIONS.md                   |   1 +
+ results/logs/stepc-recovery-progress.txt | 810 +++++++++++++++++++++++++++++++
+ 4 files changed, 822 insertions(+), 3 deletions(-)
+--- (g) git status --short
+ M results/logs/stepc-recovery-progress.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc3-20261206-055509.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-052641-verify-81678.txt
+?? results/logs/pin-20261206-123638-apply-368775.txt
+?? results/logs/pin-20261206-123638-verify-368871.txt
+?? results/logs/pin-20261206-124114-verify-371226.txt
+?? results/logs/pin-20261206-125251-verify-376397.txt
+?? results/logs/pin-20261206-125303-verify-376623.txt
+?? results/logs/pin-20261206-125434-verify-379012.txt
+?? results/logs/pin-20261206-125440-verify-379836.txt
+?? results/logs/pin-20261206-125541-verify-380730.txt
+?? results/logs/pin-20261206-125708-verify-382503.txt
+?? results/logs/pin-20261206-125837-verify-384749.txt
+?? results/logs/pin-20261206-130007-verify-386939.txt
+?? results/logs/pin-20261206-130136-verify-390298.txt
+?? results/logs/pin-20261206-130306-verify-392518.txt
+?? results/logs/pin-20261206-130431-verify-394023.txt
+?? results/logs/pin-20261206-130557-verify-395543.txt
+?? results/logs/pin-20261206-130723-verify-397040.txt
+?? results/logs/pin-20261206-130853-verify-399227.txt
+?? results/logs/pin-20261206-154003-apply-7368.txt
+?? results/logs/pin-20261206-154003-verify-7473.txt
+?? results/logs/pin-20261206-154219-verify-8514.txt
+?? results/logs/pin-20261206-155000-verify-16698.txt
+?? results/logs/pin-20261206-155044-verify-17074.txt
+?? results/logs/pin-20261206-155047-verify-17228.txt
+?? results/logs/pin-20261206-155126-verify-18480.txt
+?? results/logs/pin-20261206-155253-verify-20431.txt
+?? results/logs/pin-20261206-155422-verify-22638.txt
+?? results/logs/pin-20261206-155551-verify-24813.txt
+?? results/logs/pin-20261206-155720-verify-27009.txt
+?? results/logs/pin-20261206-155849-verify-29146.txt
+?? results/logs/pin-20261206-160015-verify-30675.txt
+?? results/logs/pin-20261206-160140-verify-32216.txt
+?? results/logs/pin-20261206-160306-verify-33741.txt
+?? results/logs/pin-20261206-160436-verify-35922.txt
+?? results/logs/pin-20261206-160601-verify-37428.txt
+?? results/logs/pin-20261206-160731-verify-39603.txt
+?? results/logs/pin-20261206-160900-verify-41750.txt
+?? results/logs/pin-20261206-161030-verify-43912.txt
+?? results/logs/pin-20261206-161159-verify-46058.txt
+?? results/logs/pin-20261206-161329-verify-48211.txt
+?? results/logs/pin-20261206-161454-verify-49728.txt
+?? results/logs/pin-20261206-161623-verify-51882.txt
+?? results/logs/pin-20261206-161753-verify-54047.txt
+?? results/logs/pin-20261206-161758-verify-54872.txt
+?? results/logs/pin-20261206-161938-verify-55920.txt
+?? results/logs/pin-20261206-162029-verify-58134.txt
+?? results/logs/pin-20261206-162104-verify-59168.txt
+?? results/logs/pin-20261206-162156-verify-61368.txt
+?? results/logs/pin-20261206-162201-verify-62074.txt
+?? results/logs/pin-20261206-162206-verify-62325.txt
+?? results/logs/pin-20261206-162308-verify-64670.txt
+?? results/logs/pin-20261206-162356-verify-65871.txt
+?? results/logs/pin-20261206-162447-verify-68094.txt
+?? results/logs/pin-20261206-162452-verify-68782.txt
+?? results/logs/pin-20261206-162519-verify-69430.txt
+?? results/logs/pin-20261206-162610-verify-71687.txt
+?? results/logs/pin-20261206-162700-verify-73626.txt
+?? results/logs/pin-20261206-162749-verify-75567.txt
+?? results/logs/pin-20261206-162839-verify-77537.txt
+?? results/logs/pin-20261206-162931-verify-79496.txt
+?? results/logs/pin-20261206-163037-verify-81590.txt
+?? results/logs/pin-20261206-163420-verify-83783.txt
+?? results/logs/pin-20261206-163551-verify-84474.txt
+?? results/logs/pin-20261206-163558-verify-84646.txt
+?? results/logs/pin-20261206-163602-verify-84764.txt
+?? results/logs/pin-20261206-163608-verify-84889.txt
+?? results/logs/pin-20261206-163609-verify-84985.txt
+?? results/logs/pin-20261206-163628-verify-85234.txt
+?? results/logs/pin-20261206-163638-verify-85438.txt
+?? results/logs/pin-20261206-163730-verify-87650.txt
+?? results/logs/pin-20261206-163735-verify-88349.txt
+?? results/logs/pin-20261206-163754-verify-88911.txt
+?? results/logs/pin-20261206-163846-verify-91253.txt
+?? results/logs/pin-20261206-163936-verify-93218.txt
+?? results/logs/pin-20261206-164026-verify-95196.txt
+?? results/logs/pin-20261206-164117-verify-97325.txt
+?? results/logs/pin-20261206-164256-verify-100329.txt
+?? results/logs/pin-20261206-164301-verify-100505.txt
+?? results/logs/pin-20261206-164420-verify-103300.txt
+?? results/logs/pin-20261206-164533-verify-105192.txt
+?? results/logs/pin-20261206-165319-verify-116835.txt
+?? results/logs/pin-20261206-165324-verify-117022.txt
+?? results/logs/pin-20261206-165416-verify-120461.txt
+?? results/logs/pin-20261206-165506-verify-122580.txt
+?? results/logs/pin-20261206-165556-verify-124658.txt
+?? results/logs/pin-20261206-165646-verify-126728.txt
+?? results/logs/pin-20261206-165736-verify-128803.txt
+?? results/logs/pin-20261206-165826-verify-130889.txt
+?? results/logs/pin-20261206-165916-verify-132968.txt
+?? results/logs/pin-20261206-170007-verify-135074.txt
+?? results/logs/pin-20261206-170057-verify-137162.txt
+?? results/logs/pin-20261206-170147-verify-139296.txt
+?? results/logs/pin-20261206-170237-verify-141379.txt
+?? results/logs/pin-20261206-170327-verify-143462.txt
+?? results/logs/pin-20261206-170417-verify-145540.txt
+?? results/logs/pin-20261206-170507-verify-147638.txt
+?? results/logs/pin-20261206-170557-verify-149722.txt
+?? results/logs/pin-20261206-170647-verify-151788.txt
+?? results/logs/pin-20261206-170737-verify-153869.txt
+?? results/logs/pin-20261206-170827-verify-155969.txt
+?? results/logs/pin-20261206-170918-verify-158052.txt
+?? results/logs/pin-20261206-171008-verify-160156.txt
+?? results/logs/pin-20261206-171058-verify-162266.txt
+?? results/logs/pin-20261206-171148-verify-164342.txt
+?? results/logs/pin-20261206-171238-verify-166430.txt
+?? results/logs/pin-20261206-171328-verify-168510.txt
+?? results/logs/pin-20261206-171418-verify-170596.txt
+?? results/logs/pin-20261206-171508-verify-172704.txt
+?? results/logs/pin-20261206-171558-verify-174785.txt
+?? results/logs/pin-20261206-171648-verify-176860.txt
+?? results/logs/pin-20261206-171738-verify-178948.txt
+?? results/logs/pin-20261206-171829-verify-181042.txt
+?? results/logs/pin-20261206-171919-verify-183139.txt
+?? results/logs/pin-20261206-172009-verify-185215.txt
+?? results/logs/pin-20261206-172059-verify-187294.txt
+?? results/logs/pin-20261206-172149-verify-189365.txt
+?? results/logs/pin-20261206-172239-verify-191434.txt
+?? results/logs/pin-20261206-172329-verify-193502.txt
+?? results/logs/pin-20261206-172419-verify-195595.txt
+?? results/logs/pin-20261206-172509-verify-197676.txt
+?? results/logs/pin-20261206-172559-verify-199735.txt
+?? results/logs/pin-20261206-172650-verify-201814.txt
+?? results/logs/pin-20261206-172740-verify-203892.txt
+?? results/logs/pin-20261206-172830-verify-205982.txt
+?? results/logs/pin-20261206-172920-verify-208043.txt
+?? results/logs/pin-20261206-173010-verify-210125.txt
+?? results/logs/pin-20261206-173100-verify-212245.txt
+?? results/logs/pin-20261206-173151-verify-214331.txt
+?? results/logs/pin-20261206-173241-verify-216403.txt
+?? results/logs/pin-20261206-173331-verify-218485.txt
+?? results/logs/pin-20261206-173421-verify-220573.txt
+?? results/logs/pin-20261206-173511-verify-222664.txt
+?? results/logs/pin-20261206-173601-verify-224741.txt
+?? results/logs/pin-20261206-173651-verify-226822.txt
+?? results/logs/pin-20261206-173741-verify-228910.txt
+?? results/logs/pin-20261206-173831-verify-230976.txt
+?? results/logs/pin-20261206-173922-verify-233068.txt
+?? results/logs/pin-20261206-174012-verify-235148.txt
+?? results/logs/pin-20261206-174102-verify-237230.txt
+?? results/logs/pin-20261206-174152-verify-239317.txt
+?? results/logs/pin-20261206-174242-verify-241402.txt
+?? results/logs/pin-20261206-174332-verify-243493.txt
+?? results/logs/pin-20261206-174422-verify-245560.txt
+?? results/logs/pin-20261206-174512-verify-247633.txt
+?? results/logs/pin-20261206-174603-verify-249711.txt
+?? results/logs/pin-20261206-174653-verify-251767.txt
+?? results/logs/pin-20261206-174743-verify-253827.txt
+?? results/logs/pin-20261206-174833-verify-255913.txt
+?? results/logs/pin-20261206-174923-verify-257973.txt
+?? results/logs/pin-20261206-174928-verify-258694.txt
+?? results/logs/pin-20261206-174946-verify-259086.txt
+?? results/logs/pin-20261206-174953-verify-259317.txt
+?? results/logs/pin-20261206-175045-verify-261612.txt
+?? results/logs/pin-20261206-175136-verify-263682.txt
+?? results/logs/pin-20261206-175226-verify-265772.txt
+?? results/logs/pin-20261206-175312-verify-267326.txt
+?? results/logs/pin-20261206-175453-verify-268669.txt
+?? results/logs/pin-20261206-175546-verify-270905.txt
+?? results/logs/pin-20261206-175551-verify-271600.txt
+?? results/logs/pin-20261206-175620-verify-272142.txt
+?? results/logs/pin-20261206-175621-verify-272353.txt
+?? results/logs/pin-20261206-175713-verify-274658.txt
+?? results/logs/pin-20261206-175804-verify-276716.txt
+?? results/logs/pin-20261206-175854-verify-278793.txt
+?? results/logs/pin-20261206-175944-verify-280866.txt
+?? results/logs/pin-20261206-180034-verify-282999.txt
+?? results/logs/pin-20261206-180124-verify-285054.txt
+?? results/logs/pin-20261206-180214-verify-287134.txt
+?? results/logs/pin-20261206-180304-verify-289203.txt
+?? results/logs/pin-20261206-180354-verify-291270.txt
+?? results/logs/pin-20261206-180444-verify-293352.txt
+?? results/logs/pin-20261206-180534-verify-295425.txt
+?? results/logs/pin-20261206-180625-verify-297524.txt
+?? results/logs/pin-20261206-180715-verify-299575.txt
+?? results/logs/pin-20261206-180805-verify-301636.txt
+?? results/logs/pin-20261206-180855-verify-303685.txt
+?? results/logs/pin-20261206-180945-verify-305742.txt
+?? results/logs/pin-20261206-181035-verify-307812.txt
+?? results/logs/pin-20261206-181125-verify-309859.txt
+?? results/logs/pin-20261206-181215-verify-311919.txt
+?? results/logs/pin-20261206-181305-verify-313974.txt
+?? results/logs/pin-20261206-181310-verify-314691.txt
+?? results/logs/pin-20261206-181321-verify-315010.txt
+?? results/logs/pin-20261206-181331-verify-315322.txt
+?? results/logs/pin-20261206-181458-verify-317161.txt
+?? results/logs/pin-20261206-181628-verify-319510.txt
+?? results/logs/pin-20261206-181758-verify-321863.txt
+?? results/logs/pin-20261206-181928-verify-324160.txt
+?? results/logs/pin-20261206-182057-verify-326439.txt
+?? results/logs/pin-20261206-182224-verify-328102.txt
+?? results/logs/pin-20261206-182350-verify-329758.txt
+?? results/logs/pin-20261206-182516-verify-331419.txt
+?? results/logs/pin-20261206-182647-verify-333752.txt
+?? results/logs/pin-20261206-182812-verify-335383.txt
+?? results/logs/pin-20261206-182942-verify-337698.txt
+?? results/logs/pin-20261206-183112-verify-339984.txt
+?? results/logs/pin-20261206-183243-verify-342306.txt
+?? results/logs/pin-20261206-183412-verify-344590.txt
+?? results/logs/pin-20261206-183543-verify-346917.txt
+?? results/logs/pin-20261206-183709-verify-348549.txt
+?? results/logs/pin-20261206-183839-verify-350864.txt
+?? results/logs/pin-20261206-184009-verify-353183.txt
+?? results/logs/pin-20261206-184015-verify-354029.txt
+
+=== R1 2026-12-06T19:43:05+05:30 docs-only: DR-C1 decided (a); diffs:
+ docs/INVARIANTS.md            | 35 +++++++++++++++++++++++++++-----
+ docs/JOURNAL_FORMAT.md        |  5 +++--
+ docs/PLAN_CHANGE_PROPOSALS.md | 32 ++++++++++++++++++++++++++++++
+ docs/PLAN_REVISION_LIST.md    |  1 +
+ docs/REFMODEL.md              | 11 ++++++-----
+ docs/REFMODEL_SCOPE.md        | 10 ++++++----
+ docs/SPEC.md                  | 46 ++++++++++++++++++++++++++++++++++---------
+ docs/SPEC_QUESTIONS.md        |  5 ++++-
+ docs/TRACE.md                 | 28 ++++++++++++++++++++++++--
+ 9 files changed, 145 insertions(+), 28 deletions(-)
+diff --git a/docs/INVARIANTS.md b/docs/INVARIANTS.md
+index 8660774..0c97bda 100644
+--- a/docs/INVARIANTS.md
++++ b/docs/INVARIANTS.md
+@@ -27,7 +27,7 @@ The classes must match `docs/SPEC.md` §13 and `docs/TRACE.md` ("B1 BI-n → cla
+ | BI-4 | last-known-good not deleted before the window expires and COMMITTED is journaled | CORE-EXECUTABLE | `core/src/invariants.c`, step predicate |
+ | BI-5 | promotion not journaled successful before the route is confirmed | CORE-EXECUTABLE | `core/src/invariants.c`, step predicate |
+ | BI-6 | every terminal decision durable before it is externally reported | CORE-EXECUTABLE | `core/src/invariants.c`, step predicate |
+-| BI-7 | recovery reconciles intent with actual state, idempotently | SPECIFIED-LATER | step C explorer (CP-1…CP-18), steps D/E; NOT_EVALUABLE in B1 |
++| BI-7 | recovery reconciles intent with actual state, idempotently | CORE-EXECUTABLE | `core/src/invariants.c`, recovery-step predicate on `core_recover` (SPEC §12.8 RV, §13; DR-C1 (a), C-11, section below); the actual-state part (plan §7.3 steps 2–3, CP-1…CP-18): steps D/E |
+ | BI-8 | any failed or uncertain transition fails closed, never promotes | CORE-EXECUTABLE | `core/src/invariants.c`, step predicate |
+ | BI-9 | journal append-only, sequence monotonic, CRC chain valid | EXTERNAL | B2 journal-record parser and fuzzing; step D journal adapter |
+ | BI-10 | rollback path independent of candidate, console, AI | EXTERNAL | step D supervisor structure, F-16, mutant M-09 |
+@@ -38,7 +38,7 @@ The classes must match `docs/SPEC.md` §13 and `docs/TRACE.md` ("B1 BI-n → cla
+ ## What B1 does not establish
+ 
+ - **Core scope.** A PASS from a CORE-EXECUTABLE invariant in B1 is evidence about the core on the host only (E-H). It is not evidence about the QNX adapters, the journal bytes or the proxy.
+-- **Outside the core.** BI-7, BI-9, BI-10 and BI-12 are NOT_EVALUABLE in the core. They must be shown by the steps named above before any claim about them.
++- **Outside the core.** BI-9, BI-10 and BI-12 are NOT_EVALUABLE in the core. They must be shown by the steps named above before any claim about them. BI-7 is evaluated by the core only on a recovery step (since C-11) and only against the journal input; its actual-state part must be shown in steps D/E before any claim about it.
+ 
+ ## B1 implementation (E-H)
+ 
+@@ -48,10 +48,11 @@ NOT_EVALUABLE reasons returned by the core:
+ 
+ | reason | when |
+ |---|---|
+-| `SPECIFIED_LATER` | BI-7, always (recovery: step C/D/E) |
++| `SPECIFIED_LATER` | no invariant since C-11 (it was BI-7 until the recovery decision DR-C1 (a); the value is kept, never returned) |
++| `NO_RECOVERY` | BI-7 on a snapshot without a recovery input (every `core_step` snapshot; C-11) |
+ | `EXTERNAL` | BI-9, BI-10, BI-12, always |
+ | `NO_WORLD` | BI-1, BI-11 without an observed world snapshot |
+-| `NO_STEP` | a step invariant (BI-2, 3, 4, 5, 6, 8, 13) without the before/after states, event and output; BI-11 without the after state |
++| `NO_STEP` | a step invariant (BI-2, 3, 4, 5, 6, 8, 13) without the before/after states, event and output (so also on a recovery snapshot, which has no event); BI-11 without the after state; BI-7 with a recovery input but without the output or the after state |
+ | `BAD_ID` | an id outside 1…13 |
+ | `POLICY_READINESS_ONLY` | BI-2 and BI-8 in a state with `policy_mode = readiness_only` (B2, decision D9; SPEC §13, Q-37): their predicates name the protected functions, which that policy does not consult. Never PASS, never skipped |
+ 
+@@ -68,7 +69,7 @@ PASS_WITH_UNKNOWN reasons (B2, Q-44):
+ - **D9 (`policy_mode`):** under `readiness_only` BI-2 and BI-8 return NOT_EVALUABLE with reason `POLICY_READINESS_ONLY` (table above). The other invariants are evaluated as under `full`.
+ - **D8 (`vehicle_mode` member):** for a restricted manifest BI-2 and BI-8 include the `vehicle_mode` member of P (SPEC §10, §13).
+ - **Q-42 (candidate evidence epoch, SPEC T-17, T-81):** re-subscribing `candidate_ready`, `candidate_alive` and `candidate_priority` at VALIDATE entry can only turn a candidate signal from PASS into UNKNOWN (`awaiting_first_sample`), never UNKNOWN into PASS, so BI-3 is unaffected; BI-2 and BI-8 judge P and C with the epoch's evidence only (a sample taken before VALIDATE entry is stale). No invariant predicate changes.
+-- **D7:** no recovery function is declared, so BI-7 stays SPECIFIED-LATER.
++- **D7:** no recovery function is declared, so BI-7 stays SPECIFIED-LATER. *Superseded by C-11 (below).*
+ - **BI-9 (EXTERNAL):** the B2 journal codec and reader (`docs/JOURNAL_FORMAT.md`, rules J-n) check append-only order, monotonic sequence and the CRC chain on journal bytes, on the host. This is evidence for the codec, not for the `/data` journal on QNX (step D).
+ - **BI-1, BI-11:** the B2 simulator provides an observed world (`docs/SIM_SPEC.md`), so these are evaluable in simulator runs. In the core's own tests without a world they stay NOT_EVALUABLE (`NO_WORLD`).
+ - **BI-11, observation-based (Q-44, Q-41, Q-46 decided by the user, PROMPT 19-D).** A shortfall is a claim about what the core knows, not an equality with the world. Items: route and stop (SPEC §8.1). Each item of the terminal record is
+@@ -88,3 +89,27 @@ PASS_WITH_UNKNOWN reasons (B2, Q-44):
+   S1 classification of the 111 earlier P-1 failures (seeds 1..2000, both policies): all class A (UNCONFIRMED only), none B, C or D (`docs/SPEC_QUESTIONS.md` Q-44, `results/logs/b2-q44-classify-19d.txt`).
+ 
+   Counts with the observation-based evaluator (B2-11, E-H, simulated clock, `results/logs/b2-bi11-green.txt`): property P-1 `P-1=0 P-1_pass_with_unknown=31` (seeds 1..100) and `P-1=0 P-1_pass_with_unknown=170` (seeds 1..2000), runs counted over both policies; scenario F-14 (the route restore fails), seed 1, full: `# inv BI-11 pass=530 fail=0 ne=0 pwu=206 UNCONFIRMED_ITEM=206` (before B2-11 the same 736 steps counted `pass=736`). Every scenario trace body (49 ids, both policies, seeds 1..5) is byte-identical to the B2-10 build; only the F-14 footer counts differ.
++
++## C-11: BI-7 executable for recovery (Q-39 / DR-C1 option (a), project lead 2026-12-06)
++
++BI-7 is CORE-EXECUTABLE on a **recovery snapshot**: the snapshot of the `core_recover` step (SPEC §12.8 RV-1 … RV-9),
++which carries the recovery input `recovery` (SPEC §3.11), the state after and the output (no event). The check, a
++pure function of those members:
++
++1. **Reconciliation with the journal.** If RV-2 holds for the input (no transaction, a terminal record, or an earlier
++   recovery's `DECISION rollback` reason `recovery`), the output is empty and the state after is IDLE. Otherwise the
++   output is exactly the RV-4 sequence: `J NOTE recovery ref=<last_rec>`, `J DECISION rollback` with reason
++   `recovery`, contain and stop `pending` iff a `start` INTENT and route `pending` iff a `route_switch` INTENT, then
++   exactly those effects in the order contain, route_restore, stop_graceful, then `J DECISION terminal` ROLLED_BACK iff
++   nothing is pending; no `EFF import`, `stage`, `start` or `remove_previous` (RV-6, Q-50). Else FAIL
++   `RECOVERY_MISMATCH`.
++2. **Idempotence.** The input extended by the step's own journal records (`last_rec` plus the number of `J` actions;
++   `has_recovery = 1` if the output holds the `DECISION rollback` reason `recovery`; `has_terminal = 1` if it holds a
++   `DECISION terminal`) satisfies RV-2. Else FAIL `RECOVERY_NOT_IDEMPOTENT`.
++
++Without a recovery input (every `core_step` snapshot) BI-7 is NOT_EVALUABLE `NO_RECOVERY`; with one but without the
++output or the state after, `NO_STEP`. On a recovery snapshot the step invariants that need an event (BI-2 … BI-6,
++BI-8, BI-13) are NOT_EVALUABLE `NO_STEP` as before; RV-6 is the recovery's counterpart of BI-4 and BI-13 (no forward
++effect at all). What BI-7 does **not** establish: that the effects reach the world (plan §7.3 steps 2–3,
++reconciliation with the actual container and proxy state), boot-id and descriptor handling, and a kill during the
++recovery rollback (CP-11; decision request Q-57): steps D/E.
+diff --git a/docs/JOURNAL_FORMAT.md b/docs/JOURNAL_FORMAT.md
+index 20a3129..7a59555 100644
+--- a/docs/JOURNAL_FORMAT.md
++++ b/docs/JOURNAL_FORMAT.md
+@@ -212,8 +212,9 @@ The reader is a pure function over a caller-provided byte buffer.
+ 
+ ## 11. Recovery input (what B2 provides; plan §7.3, §7.4)
+ 
+-The SPEC defines no recovery function (D7: `core_recover` is not declared; recovery and reconciliation are step C/D,
+-SPEC §15). B2 therefore provides only a pure **recovery-input builder** over the reader's output; it decides nothing.
++B2 provides a pure **recovery-input builder** over the reader's output; it decides nothing. Since C-11 (Q-39 / DR-C1
++option (a), 2026-12-06) the recovery decision is the core entry `core_recover` (SPEC §12.8 RV-1 … RV-9), whose input
++`core_recovery_in_t` is filled from J-28; reading the journal and reconciliation with the actual state stay step D.
+ 
+ - **J-28** For the last transaction in the trusted prefix it reports: `txid`, the last `state`, the highest `rec`, the
+   forward actions with an `INTENT` and no `DONE` (kind, aid), the set of forward kinds with an `INTENT` (with or
+diff --git a/docs/PLAN_CHANGE_PROPOSALS.md b/docs/PLAN_CHANGE_PROPOSALS.md
+index cc75cab..78ca947 100644
+--- a/docs/PLAN_CHANGE_PROPOSALS.md
++++ b/docs/PLAN_CHANGE_PROPOSALS.md
+@@ -386,3 +386,35 @@ All proposals below are from A6 (27 Nov 2026). None is applied; each awaits appr
+   measured in step D, `docs/SPEC_QUESTIONS.md` Q-56). Option (c) is REJECTED (one occurrence is not enough). Plan-revision
+   row 30.
+ - **Status:** ACCEPTED (a) (user, 2026-12-06; supersedes PROPOSED above).
++
++## P-C11-1: recovery after a supervisor crash or restart fails closed; WATCH re-validation and the same-boot restart rule are not implemented (plan §7.3 step 5, §7.4 CP-8/CP-9; SPEC_QUESTIONS Q-39, DR-C1)
++
++- **Source (quoted from `docs/SPEC_QUESTIONS.md` DR-C1, option (a) and the recommendation, as drafted in PROMPT 23 C3):**
++  "(a) Q-39 default becomes the specified recovery | every non-terminal transaction found in the journal is rolled back
++  toward last-known-good (route restore if a switch was intended, stop if a start was intended); a terminal record means
++  no action | one fixed record sequence per journal prefix (a recovery NOTE, then a rollback DECISION with reason
++  `recovery` and the usual §8 items); deterministic and idempotent by construction; P-7 already checks it in the
++  simulator | simplest supervisor; an in-flight WATCH or a COMMITTED whose commit record was not durable is rolled back
++  (`commit_lost_by_design`); plan §7.3 step 5 (WATCH re-validation) and the §7.4 same-boot restart rule are NOT met, so a
++  plan change proposal is needed" and "**Recommendation: (a)**, with a plan change proposal that records the WATCH
++  re-validation and the same-boot restart rule as not implemented (fail closed instead)."
++- **Plan text affected:** §7.3 step 5, "Transaction in WATCH: route stays on last-known-good; the candidate (if still
++  present) returns to **VALIDATE** with fresh evidence and a full hold-down, and is re-promoted only if it passes again;
++  otherwise ROLLBACK"; §7.4 "Same-boot restart rule (CP-8 and CP-9 when the route is unchanged and no rollback is
++  known). Recovery does not change the route by itself. …"; CP-8 "same boot (HAM restart): … candidate stays routed only
++  under the same-boot restart rule below".
++- **Change:** neither rule is implemented. At recovery the supervisor **fails closed**: every non-terminal transaction
++  found in the journal (no `DECISION reject`, `commit` or `terminal` record) is rolled back toward last-known-good, after
++  a reboot and after a same-boot restart alike, including a transaction in WATCH and a COMMITTED transaction whose commit
++  record was not durable (`commit_lost_by_design`). Record sequence and rules: SPEC §12.8 RV-1 … RV-9 (`core_recover`).
++  The route is restored to the existing previous container (Q-50: never stopped, removed or re-created by the core).
++- **User-visible consequence (the README must say this later):** "after a supervisor crash or restart, Ballast rolls
++  back an in-flight rollout; it does not resume it".
++- **Not changed by this proposal:** the cross-boot routing-first rule of §7.3 step 5 (proxy closed, then last-known-good),
++  the common recovery order and the degraded-identity state of §7.4, and the journal-tail rules (CP-15, CP-16): step D
++  (adapter, journal I/O, boot id and descriptor handling).
++- **Open item (Claude Code, not part of the decision):** the decided idempotence rule ("running recovery again on the
++  journal extended by its own output produces no further actions") means a second kill during the recovery rollback,
++  before its terminal record, is not resumed; plan §7.3 step 6 and CP-11 ask for resumption. Decision request Q-57.
++- **Status:** ACCEPTED (a) (project lead, 2026-12-06, PROMPT 25: "Q-39 / DR-C1 = option (a)"; do not reopen).
++  Plan-revision row 31.
+diff --git a/docs/PLAN_REVISION_LIST.md b/docs/PLAN_REVISION_LIST.md
+index 843ca03..2314583 100644
+--- a/docs/PLAN_REVISION_LIST.md
++++ b/docs/PLAN_REVISION_LIST.md
+@@ -42,6 +42,7 @@ Every deviation and proposal that the user has ACCEPTED since plan v13.9 (sha256
+ | 28 | P-A12-2 host turbo OFF for timing runs | §10.2 environment, §10.3 reference values | host `intel_pstate/no_turbo` = 1 is a documented, enforced precondition of every timing run (a controlled host operating-point change addressing the observed package throttling; the cause is a SUPPORTED INFERENCE); throttle rule unchanged; results tagged "host turbo OFF"; the §10.3 reference values and earlier turbo-on absolute numbers are historical | user, PROMPT 21 |
+ | 29 | P-A13-1 rc2/rc3 worker nominal period | §4A.4, §316, §13-A (rc3 tuning) | rc2/rc3 worker nominal period 10 ms read as period_us = 10050; plan 4A.4 'per 10 ms' text clarified (a WORKLOAD-MODEL decision so the worker/lka_steer phase changes within a trial; busy_us and the rc3 criterion unchanged; evidence CONSISTENT-INFERRED) | user, PROMPT 22 |
+ | 30 | P-A15-1 containment and direct kill: abilities, stop after containment | §4A.7 rollback order steps (1) and (3), §7.2 timeout contract (`kill()` / `SchedSet` row) and supervisor arming | the `[VERIFY]` items on changing another UID's threads and on signalling are resolved (A15, E-Q: SchedSet needs `PROCMGR_AID_SCHEDULE`, `kill()` needs `PROCMGR_AID_SIGNAL`, each EPERM without it, `PROCMGR_AID_PRIORITY` not needed); a contained candidate may fail to finish a graceful qcmctl stop within the deadline, so the supervisor must not depend on graceful stop: `D_stop` and the `kill()` escalation stay mandatory, and the stop-timeout frequency after containment is measured in step D (Q-56); non-blocking on the live path stays `[VERIFY]`; the supervisor locks SCHEDULE, SIGNAL and PRIORITY before arming; option (c) (kill right after containment) rejected | user 2026-12-06 (a), PROMPT 25 addendum R-A2; `docs/PLAN_CHANGE_PROPOSALS.md` P-A15-1 |
++| 31 | P-C11-1 recovery fails closed (Q-39 / DR-C1 option (a)) | §7.3 step 5 (WATCH re-validation), §7.4 same-boot restart rule and CP-8/CP-9 | not implemented: at recovery every non-terminal transaction in the journal is rolled back toward last-known-good (route restore if a `route_switch` INTENT exists, stop if a `start` INTENT exists; a terminal record means no action), including an in-flight WATCH and a COMMITTED whose commit record was not durable; fixed record sequence NOTE `recovery`, DECISION rollback reason `recovery`, then the §8.1 items (SPEC §12.8 RV-1 … RV-9, `core_recover`); BI-7 core-executable for recovery; README: "after a supervisor crash or restart, Ballast rolls back an in-flight rollout; it does not resume it"; CP-11 interplay open (Q-57) | project lead 2026-12-06 (a), PROMPT 25; `docs/PLAN_CHANGE_PROPOSALS.md` P-C11-1 |
+ 
+ ## Open (not yet for the revision)
+ 
+diff --git a/docs/REFMODEL.md b/docs/REFMODEL.md
+index b8e04c1..35637e0 100644
+--- a/docs/REFMODEL.md
++++ b/docs/REFMODEL.md
+@@ -50,7 +50,7 @@ SPEC rules now and the model applies them untagged: §3.6 the `CHECK` event's mo
+ (Q-51); T-32 uses the would-be `hold_since` (Q-52); §9.3 `route_confirmed` UNAVAILABLE stays `unavailable` in PROMOTE
+ EFFECT_WAIT (Q-53); T-63 name map, the terminal case first (Q-54). Q-50 (§8.1, DR-C2 (c)): the model's ROLLBACK emits
+ no `import`/`stage`/`start`/`remove_previous`, so any such core effect would be a divergence. `Model.pend` remains for
+-PD-1; no model reading is tagged.
++future SPEC ambiguities (PD-1 was removed in C-11); no model reading is tagged.
+ 
+ ## GAPS (rules not modelled)
+ 
+@@ -58,9 +58,10 @@ From the inventory (`docs/REFMODEL_SCOPE.md`, status G): §13 summary counts (th
+ (unreachable with `act_cap = 16`); T-68 and §12.8 NULL arguments (API level, not event sequences); T-75 and §3.2/§3.4
+ `core_init` refusals (the driver uses valid configurations); BI-1 … BI-6, BI-8, BI-13 (the C evaluator runs on every
+ reached state instead, not re-derived); BI-9, BI-10, BI-12 (EXTERNAL); §7.5 canonical same-`now` order (a property of
+-the event source). Group 5 (recovery, Q-39/BI-7) is PENDING PD-1: crash-point simulator runs are compared only up to
+-the crash. The Q-39 guard of PROMPT 23-B tripped (option (a) needs new trace names and a core recovery entry), so
+-DR-C1 stays open and recovery is still not modelled. PD-2 covers only the step D adapter part of Q-50 (Q-55).
++the event source). Group 5 (recovery, Q-39/BI-7) is no longer a gap: DR-C1 option (a) was decided on 2026-12-06
++(C-11), PD-1 is removed, and recovery (SPEC §12.8 RV-1 … RV-9) is a modelled group from C-13 on (model part written
++from the SPEC text only; compared on journal prefixes; section "Recovery" added in C-13). Not modelled: the actual-state
++reconciliation and CP-1 … CP-18 (step D). PD-2 covers only the step D adapter part of Q-50 (Q-55).
+ 
+ ## Inputs and results (C4, `make ref-check`, `results/logs/stepc-c4-refcheck.txt`)
+ 
+@@ -74,7 +75,7 @@ DR-C1 stays open and recovery is still not modelled. PD-2 covers only the step D
+ 
+ Total: 0 divergences, 0 excluded-pending, invariant evaluator `inv_fail=0` on every step, driver output identical to the
+ simulator's own core lines for every exported run. Wall time 16.55 s. The journal corpus feeds the journal parser and
+-recovery (PD-1), not `core_step`. The simulator never sends `CUNAV`; timeouts, stale mode and late completions are
++recovery (`core_recover`, compared from C-13), not `core_step`. The simulator never sends `CUNAV`; timeouts, stale mode and late completions are
+ thin in these streams; the bounded explorer (C5, below) targets them.
+ 
+ ## Divergence policy
+diff --git a/docs/REFMODEL_SCOPE.md b/docs/REFMODEL_SCOPE.md
+index 144c601..46bbf88 100644
+--- a/docs/REFMODEL_SCOPE.md
++++ b/docs/REFMODEL_SCOPE.md
+@@ -126,8 +126,8 @@ Placement is not core evidence (SPEC §10, Q-36): its only core rule is the mani
+ 
+ | rule | one line | model |
+ |---|---|---|
+-| Q-39 | recovery mapping from the journal to a recovery action (simulator default only; no core function, D7) | P |
+-| BI-7 | recovery reconciliation and idempotence (SPECIFIED-LATER) | P |
++| Q-39 | recovery mapping from the journal to a recovery action: SPEC §12.8 RV-1 … RV-9 (`core_recover`; DR-C1 (a), C-11; was P = PD-1) | M |
++| BI-7 | recovery reconciliation with the journal and idempotence (CORE-EXECUTABLE for recovery since C-11; was P = PD-1) | M |
+ | Q-50 | ROLLBACK never removes or re-creates the previous container object (SPEC §8.1, decided 2026-12-06, DR-C2 (c)): no `import`/`stage`/`start`/`remove_previous` in ROLLBACK; the restart of a stopped PREV is the step D adapter's (Q-55) | M (core part; the adapter part is outside the core) |
+ 
+ ## Group 6: everything else
+@@ -157,7 +157,7 @@ Placement is not core evidence (SPEC §10, Q-36): its only core rule is the mani
+ | BI-9, BI-10, BI-12 | EXTERNAL | G (NOT_EVALUABLE in the core) |
+ | §7.5 | canonical delivery order of same-`now` events | G (a property of the event source; the model takes the delivered order) |
+ 
+-Counts (rules listed above, by group; generated by `grep` over this file in `results/logs/stepc-c3-counts.txt`, as of C3; since C-9 the Q-50 row is M, was P).
++Counts (rules listed above, by group; generated by `grep` over this file in `results/logs/stepc-c3-counts.txt`, as of C3; since C-9 the Q-50 row is M, was P; since C-11 the Q-39 and BI-7 rows are M, were P).
+ 
+ ## PENDING-DECISION
+ 
+@@ -166,9 +166,11 @@ claims until the user approves the decision. An unresolved question is never tur
+ 
+ | id | behaviour | decision request | effect on step C |
+ |---|---|---|---|
+-| PD-1 | recovery after a supervisor crash (Q-39 mapping; BI-7) | `docs/SPEC_QUESTIONS.md` Q-39 decision request DR-C1 | no recovery is modelled; simulator crash-point runs are compared only on the core trace before the crash (the `RC` lines are simulator output, not core output) |
+ | PD-2 | ROLLBACK and the previous container object (P-A9-1): the **adapter** part only | Q-50 DECIDED 2026-12-06 (DR-C2 (c)); adapter rule = step D item Q-55 | the core part (SPEC §8.1) is modelled (Group 5 row Q-50); the adapter part is step D; nothing excluded from the comparison |
+ 
++Removed 2026-12-06 (C-11; decided by the project lead, DR-C1 option (a)): PD-1 (recovery after a supervisor crash, Q-39
++mapping, BI-7). Recovery is SPEC §12.8 RV-1 … RV-9 now; Group 5 rows Q-39 and BI-7 are M (modelled in C-13).
++
+ Removed 2026-12-06 (C-9; decided by the project lead, DR-C3 option (a)): PD-3 (Q-51, SPEC §3.6), PD-4 (Q-52, T-32),
+ PD-5 (Q-53, §9.3 `route_confirmed`), PD-6 (Q-54, T-63). They are SPEC rules now, modelled and compared like every
+ other M rule; the model no longer tags them and the explorer no longer excludes them.
+diff --git a/docs/SPEC.md b/docs/SPEC.md
+index cdef2cc..1618cf1 100644
+--- a/docs/SPEC.md
++++ b/docs/SPEC.md
+@@ -123,7 +123,7 @@ One entry per issued action id, capacity `ACTION_MAX = 16` `[ASSUMPTION]` (a tra
+ 
+ ### 3.11 World snapshot (for invariants, §13)
+ 
+-`core_state before, after`, the step's `event` and `now`, the step `output`, and an optional **observed world**: `proxy_closed`, `authoritative[PREV], authoritative[CAND]`, `old_backend_open_connections`, `drain_elapsed_us`, `drain_limit_us` (plan §6.5), `candidate_running`. Observed values come from adapters or the simulator, never from the core.
++`core_state before, after`, the step's `event` and `now`, the step `output`, and an optional **observed world**: `proxy_closed`, `authoritative[PREV], authoritative[CAND]`, `old_backend_open_connections`, `drain_elapsed_us`, `drain_limit_us` (plan §6.5), `candidate_running`; for a recovery step (§12.8 RV) the recovery input `recovery`. Observed values come from adapters or the simulator, never from the core.
+ 
+ ## 4. Events
+ 
+@@ -132,6 +132,7 @@ Every event is delivered with `now_us`. Additions to the event list of the promp
+ | Event | Fields | Notes |
+ |---|---|---|
+ | `INIT` (pseudo-event, `core_init`) | `txid`, `nfn`, profiles, config | creates IDLE; protected functions are subscribed with `t_sub = now` (plan §4A.8 "the supervisor's start", Q-3) |
++| `RECOVER` (pseudo-event, `core_recover`) **(added**: Q-39 DR-C1 (a), 2026-12-06**)** | the recovery input `core_recovery_in_t` (§12.8 RV-1) | the first step after `core_init` at supervisor recovery; rules RV-1 … RV-9 (§12.8) |
+ | `START` | the manifest (§3.3) | command |
+ | `CHECK` | `target_ok, version_ok, digest_ok` (0/1), `mode, mode_seq, ts_us` | the adapter compares target, running version and SHA-256 against the manifest and reads the mode (plan §6.3 CHECK); the core decides |
+ | `CMP` (completion) | `txid, aid, kind, out, backend, running, mode, mode_seq` | one completion per issued effect; `imported`, `staged`, `started` of the prompt are `CMP` of kind import / stage / start; field use per kind in §5.3 |
+@@ -331,7 +332,7 @@ Rationale: the samples and completions of an instant are absorbed before the tic
+ 
+ ### 8.1 Entry (T-49)
+ 
+-Entered from IMPORT, STAGE, START, VALIDATE, PROMOTE (before or after the switch) or WATCH; CHECK never rolls back (it rejects, T-04, T-07, T-08, T-09). In the entering step, without waiting for any journal durability (plan §7.2 act-first):
++Entered from IMPORT, STAGE, START, VALIDATE, PROMOTE (before or after the switch) or WATCH, and from IDLE by the recovery entry with reason `recovery` (§12.8 RV-4, history flags from the journal's INTENTs); CHECK never rolls back (it rejects, T-04, T-07, T-08, T-09). In the entering step, without waiting for any journal durability (plan §7.2 act-first):
+ 
+ 1. any outstanding forward effect is **abandoned** (its late completion is obsolete, §12.3); an awaited forward record is no longer awaited;
+ 2. statuses are set from the history flags (§3.9), evaluated once:
+@@ -461,13 +462,14 @@ Aggregate of a set: any FAIL ⇒ FAIL; else any UNKNOWN ⇒ UNKNOWN; else PASS.
+ | `readiness_timeout` | T-24, T-39 |
+ | `evidence_unavailable` | T-25, T-39 |
+ | `watch_evidence_unavailable` | T-44 |
++| `recovery` | §12.8 RV-4 (`core_recover`): a non-terminal transaction found in the journal at supervisor recovery (Q-39, DR-C1 (a)) |
+ | `mode_unavailable` (`what=vehicle_mode`) | T-69, T-70, T-39 (rollback); HOLD reason of T-05, T-11, T-31 with a stale mode (T-73) and of T-71 |
+ | UNKNOWN reasons (in HOLD) | `awaiting_first_sample`, `never_published`, `missing_heartbeat`, `stale_sample`, `probe_timeout`, `not_ready`, `unavailable`, `incomplete`, `route_in_transition` |
+ | HOLD reasons | `mode_not_allowed`, `mode_unavailable`, `error`, `mismatch`, `timeout` |
+ 
+ `precondition_changed` (prompt) is the HOLD name of T-11/T-31; its ROLLBACK reason is `precondition_timeout`, and the WATCH / post-switch case is `mode_left_allowed`.
+ 
+-**DECISION rollback measured values** (`what fn m1 m2 m3`): `evidence_fail`: the signal (`fn` for a function), `m1..m3` as stored (§9.3); timer reasons: `what` = the signal (`vehicle_mode` for `mode_unavailable`, with `el = now − mode_ts`), `m1 = el`, `m2` = the threshold in µs, `m3 = 0`; `action_timeout`, `*_failed`, `candidate_crash`: `what` = the action kind, `m1 = aid`; `journal_*`: `what=-`, `m1` = the record id; mode reasons: `what=-`, `m1 = mode`, `m2 = mode_seq`; `precondition_timeout`: `what=-`, `m1 = now − pre_hold_since`, `m2` = the timeout in µs. Unused values are 0.
++**DECISION rollback measured values** (`what fn m1 m2 m3`): `evidence_fail`: the signal (`fn` for a function), `m1..m3` as stored (§9.3); timer reasons: `what` = the signal (`vehicle_mode` for `mode_unavailable`, with `el = now − mode_ts`), `m1 = el`, `m2` = the threshold in µs, `m3 = 0`; `action_timeout`, `*_failed`, `candidate_crash`: `what` = the action kind, `m1 = aid`; `journal_*`: `what=-`, `m1` = the record id; mode reasons: `what=-`, `m1 = mode`, `m2 = mode_seq`; `precondition_timeout`: `what=-`, `m1 = now − pre_hold_since`, `m2` = the timeout in µs; `recovery`: `what=-`, `m1` = the `intent_mask` found, `m2` = the `max_aid` found (§12.8 RV-4). Unused values are 0.
+ 
+ ## 12. Asynchronous action semantics (S1), reporting (S4), capacity (S6)
+ 
+@@ -499,9 +501,9 @@ At most **one** forward effect is outstanding at a time. Lifecycle: `INTENT(aid)
+ 
+ ### 12.4 Ignored events and the NOTE bound
+ 
+-An ignored event (T-59 … T-63, the classes above, a stale or invalid sample) produces **at most one** ignored-event NOTE per step (one event per step: the per-step cap is 1 by construction) and increments `ignored_events`. Only the first `ignored_note_cap` ignored-event NOTEs of a transaction are emitted; beyond the cap the NOTE is replaced by incrementing `ignored_suppressed`. Both counters appear in every terminal record (`ignored`, `suppressed`). Informational NOTEs (§5.2, T-02, T-12, T-27, T-30, T-32, T-45, T-48, T-55, T-58, T-64, T-65) are bounded by construction (edge-triggered, once each) and are not capped. Samples in ROLLBACK and terminal states are counted in `ignored_events` without a NOTE.
++An ignored event (T-59 … T-63, the classes above, a stale or invalid sample) produces **at most one** ignored-event NOTE per step (one event per step: the per-step cap is 1 by construction) and increments `ignored_events`. Only the first `ignored_note_cap` ignored-event NOTEs of a transaction are emitted; beyond the cap the NOTE is replaced by incrementing `ignored_suppressed`. Both counters appear in every terminal record (`ignored`, `suppressed`). Informational NOTEs (§5.2, T-02, T-12, T-27, T-30, T-32, T-45, T-48, T-55, T-58, T-64, T-65, §12.8 RV-4 `recovery`) are bounded by construction (edge-triggered, once each) and are not capped. Samples in ROLLBACK and terminal states are counted in `ignored_events` without a NOTE.
+ 
+-NOTE `ref` values: completions `aid`; journal events `rec`; samples the signal id (functions `4 + fn`; an unknown signal its `sig` value); `MODE` the `mode_seq`; time NOTEs 0; `START`, `CHECK` and `CUNAV` 0.
++NOTE `ref` values: completions `aid`; journal events `rec`; samples the signal id (functions `4 + fn`; an unknown signal its `sig` value); `MODE` the `mode_seq`; time NOTEs 0; `START`, `CHECK` and `CUNAV` 0; `recovery` the `last_rec` of the journal prefix (§12.8 RV-4).
+ 
+ ### 12.5 Journal events
+ 
+@@ -515,19 +517,44 @@ NOTE `ref` values: completions `aid`; journal events `rec`; samples the signal i
+ 
+ `act_cap ≤ ACT_CAP_MAX = 16`, `TRANS_MAX = 4`, `ACTION_MAX = 16`, `FN_MAX = 4` (all `[ASSUMPTION]`). The worst case of one step is 7 actions (PROMOTE switch failure: DONE, HOLD, DECISION, 3 effects; or terminal: DONE, NOTE, DECISION) and 2 state changes (X → ROLLBACK → ROLLED_BACK), so the limits are not reached by construction. A step that would exceed any of them returns `E_CAPACITY`, emits nothing and leaves the state unchanged (T-66); the supervisor must treat that as a fault (fail closed: recovery, step C/D). `core_init` returns `E_CONFIG` for an invalid configuration or profile set; `START` with an invalid manifest is T-02.
+ 
+-### 12.8 Public functions with a NULL argument (D7, T-68)
++### 12.8 Public functions with a NULL argument (D7, T-68) and the recovery entry (Q-39, DR-C1 (a))
+ 
+ | Function | NULL argument | Result |
+ |---|---|---|
+ | `core_init` | `st`, `prof` or `cfg` | `E_ARG`; nothing written |
+ | `core_step` | `st`, `ev` or `out` | `E_ARG`; nothing written, `step_count` unchanged |
++| `core_recover` | `st`, `in` or `out` | `E_ARG`; nothing written, `step_count` unchanged |
+ | `core_config_valid`, `core_profiles_valid`, `core_manifest_valid` | any pointer | 0 (invalid) |
+ | `core_signal_status`, `core_set_status` | `st` | UNKNOWN (`core_signal_status`: `reason`, if not NULL, is `never_published`, as for an unsubscribed signal) |
+ | `core_event_canon_cmp` | `a` or `b` | 0 |
+ | `core_trace_step` | `t` or `ev` | nothing written; `out` NULL: only the `EV` line |
+ | `core_invariant`, `core_invariants_all` | snapshot members | NOT_EVALUABLE with `NO_STEP` / `NO_WORLD` (§13) |
+ 
+-The public header declares no recovery function (`core_recover` does not exist; D7): recovery is specified later (BI-7, §13; §15).
++**Recovery entry `core_recover`** (Q-39 / DR-C1 option (a), decided by the project lead 2026-12-06; plan change proposal P-C11-1, ACCEPTED). `int core_recover(core_state_t *st, const core_recovery_in_t *in, int64_t now_us, core_output_t *out)` is one atomic step with the conventions of `core_step` (§7.1): pure, no I/O, no allocation; the core reads no journal. It replaces the earlier D7 sentence "the public header declares no recovery function".
++
++| id | rule |
++|---|---|
++| RV-1 | **Input.** `core_recovery_in_t` holds the facts of the last transaction of the journal's trusted prefix as `docs/JOURNAL_FORMAT.md` J-28 reports them; the caller (step D adapter, simulator, test) fills it: `has_tx` (0 = empty journal, no transaction entry), `txid`, `last_rec` (the transaction's highest record id), `max_aid` (the highest `aid` in an INTENT or DONE, 0 = none), `intent_mask` (bit k set iff a forward INTENT of kind k exists, with or without DONE; kinds in §3.1 order `import` = 0 … `remove_previous` = 4), `has_terminal` (a `DECISION reject`, `commit` or `terminal` record exists), `has_recovery` (the transaction's last `DECISION rollback` has reason `recovery`). Boot ids, descriptor values and the actual container and proxy state are not inputs (step D). `st` is the state written by `core_init` for `in.txid` (IDLE, no step taken); `now_us` as for `core_step`. |
++| RV-2 | **No action.** If (a) `has_tx = 0`, (b) `has_terminal = 1` or (c) `has_recovery = 1`: the output is empty and the state stays IDLE; the step is counted (`step_count = 1`, `last_now_us = now`). |
++| RV-3 | **Non-terminal transaction.** Otherwise the transaction is rolled back toward last-known-good, whatever state it was in (CHECK … WATCH, ROLLBACK, or COMMITTED without its commit record in the prefix). Before the output: `next_rec := last_rec + 1`, `next_aid := max_aid + 1`, `durable_upto := 0` (no record is assumed durable; the adapter reports durability with `JD` as usual, §12.5), `import_attempted`, `stage_attempted`, `start_attempted`, `route_switch_attempted :=` the INTENT bits of those kinds (§3.9), `containment_unavailable := 0`. A `remove_previous` INTENT sets nothing. |
++| RV-4 | **Fixed record sequence.** Output in this order: `J NOTE recovery ref=<last_rec>`; then the §8.1 rollback entry from IDLE with reason `recovery`, `what=-`, `fn=-`, `m1 = intent_mask`, `m2 = max_aid`, `m3 = 0`: `J DECISION rollback`, then `EFF contain` (iff a `start` INTENT), `EFF route_restore` (iff a `route_switch` INTENT), `EFF stop_graceful` (iff a `start` INTENT), in that order, aids from `max_aid + 1`; state IDLE → ROLLBACK. If no item is pending (no `start` INTENT), the terminal check runs in the same step (§8.1 item 4): `J DECISION terminal outcome=ROLLED_BACK` with `left` from the import and stage flags (§8.1 table), state ROLLBACK → ROLLED_BACK. The rollback then continues by `core_step` exactly as §8.2 and §8.3 (deadlines from the recovery `now`). At most 5 actions and 2 state changes (within §12.7). |
++| RV-5 | **Cases.** The table below, one row per journal-prefix class. |
++| RV-6 | **Q-50.** The route is restored to the existing previous container; recovery emits no `import`, `stage`, `start` or `remove_previous` effect and never stops, removes or re-creates PREV (§8.1). |
++| RV-7 | **Determinism and idempotence.** The output and the state after depend only on the `core_init` state, `in` and `now`. Recovery on the input extended by its own output's journal records (`last_rec' = last_rec +` the number of `J` actions, `has_recovery' = 1` when it emitted the `DECISION rollback`, `has_terminal' = 1` when it emitted a `DECISION terminal`) takes no action (RV-2); BI-7 (2) checks this on every recovery step (§13). Consequence: a second kill after the recovery's `DECISION rollback` and before its terminal record re-issues no effect (decision request Q-57; plan §7.3 step 6, §7.4 CP-11). |
++| RV-8 | **Errors.** NULL `st`, `in` or `out`: `E_ARG` (T-68). `st` not IDLE or with a step taken, `has_tx = 1` with `txid ≠` the state's `txid` or with `last_rec = 0`, a flag (`has_tx`, `has_terminal`, `has_recovery`) not 0 or 1, `intent_mask ≥ 32`, `last_rec` or `max_aid` above `2^32 − 16`, or `now` outside `0 … CORE_NOW_MAX_US` or below the state's `last_now_us`: `E_ARG`; nothing written, state unchanged, `step_count` unchanged. |
++| RV-9 | **Not implemented; the supervisor fails closed (P-C11-1):** plan §7.3 step 5 (WATCH re-validation after a reboot) and the §7.4 same-boot restart rule (CP-8/CP-9). An in-flight WATCH is rolled back, and so is a transaction that reached COMMITTED in the crashed process but whose commit record was not durable (`commit_lost_by_design`: the prefix ends in WATCH). User-visible: "after a supervisor crash or restart, Ballast rolls back an in-flight rollout; it does not resume it". Boot-id and descriptor handling, the actual-state reconciliation (plan §7.3 steps 2–3) and the crash-point explorer CP-1 … CP-18 are step D. |
++
++| journal prefix (last transaction) | `core_recover` output (RV-5) |
++|---|---|
++| empty (no transaction) | none (RV-2 a) |
++| a `DECISION reject`, `commit` or `terminal` record, whatever else | none (RV-2 b) |
++| the last `DECISION rollback` has reason `recovery` (an earlier recovery's output) | none (RV-2 c) |
++| no forward INTENT, or `import` / `stage` INTENTs only | NOTE `recovery`; DECISION rollback (`contain`, `route`, `stop` `not_needed`); DECISION terminal ROLLED_BACK, `left` = `-`, `image` or `image,container` |
++| a `start` INTENT (with or without DONE, any result), no `route_switch` INTENT | NOTE `recovery`; DECISION rollback (contain, stop `pending`); EFF contain; EFF stop_graceful |
++| a `route_switch` INTENT (with or without DONE, any result) | NOTE `recovery`; DECISION rollback (contain, route, stop `pending`); EFF contain; EFF route_restore; EFF stop_graceful |
++| in-flight WATCH (`DONE route_switch` ok, no terminal record) | as the row above |
++| `commit_lost_by_design` (COMMITTED in the crashed process, commit record not in the prefix) | as the row above |
++| a ROLLBACK in progress (a `DECISION rollback` with another reason, no terminal record) | as the rows above, by the INTENTs; reason `recovery` |
+ 
+ ## 13. Invariants (plan §8; S5)
+ 
+@@ -541,7 +568,7 @@ The invariant API returns `PASS`, `FAIL`, `NOT_EVALUABLE` or `PASS_WITH_UNKNOWN`
+ | BI-4 | CORE-EXECUTABLE | if the output contains `EFF remove_previous`: the state is COMMITTED, the commit record exists and `durable_upto ≥` it |
+ | BI-5 | CORE-EXECUTABLE | if the output contains `DONE route_switch result=ok`: the event is a processed `CMP route_switch` with `out=1, backend=CAND`; if it contains `REPORT promotion_successful`: `durable_upto ≥` that DONE |
+ | BI-6 | CORE-EXECUTABLE | every `REPORT` in the output has `durable_upto ≥ rec` after the step and the journal is not broken |
+-| BI-7 | SPECIFIED-LATER | recovery reconciliation and idempotence: no recovery function is declared (D7, §12.8); step C explorer with crash points CP-1…CP-18, step D/E on QNX; NOT_EVALUABLE in the core |
++| BI-7 | CORE-EXECUTABLE | recovery (§12.8 RV, DR-C1 (a)), on a recovery step (the snapshot carries the recovery input, §3.11): (1) **reconciliation with the journal:** if RV-2 holds, the output is empty and the state after is IDLE; otherwise the output is exactly the RV-4 sequence for the input (NOTE `recovery` with `ref = last_rec`; DECISION rollback reason `recovery` with contain and stop `pending` iff a `start` INTENT and route `pending` iff a `route_switch` INTENT; exactly those effects in RV-4 order; DECISION terminal ROLLED_BACK iff nothing is pending) and it holds no `EFF import`, `stage`, `start` or `remove_previous` (RV-6), else FAIL `RECOVERY_MISMATCH`; (2) **idempotence:** RV-2 holds for the input extended by the step's own journal records (RV-7), else FAIL `RECOVERY_NOT_IDEMPOTENT`. A snapshot without a recovery input (every `core_step`): NOT_EVALUABLE `NO_RECOVERY`; a recovery input without the output or the state after: NOT_EVALUABLE `NO_STEP`. Reconciliation with the actual container and proxy state (plan §7.3 steps 2–3) and the crash points CP-1…CP-18 are step D/E, outside the core |
+ | BI-8 | CORE-EXECUTABLE | if the event is a failed or timed-out forward completion, an accepted `JF`, or a TICK that resolved a timeout, or if some `s ∈ P` is not PASS at `now` (VALIDATE before the step): the output contains no `DECISION promote` and no `DECISION commit`, and the state after is not a newly entered PROMOTE, WATCH or COMMITTED. Under `policy_mode = readiness_only`: NOT_EVALUABLE, reason `POLICY_READINESS_ONLY` (its P names the protected functions; D9, Q-37) |
+ | BI-9 | EXTERNAL | journal bytes, sequence and CRC chain: B2 journal-record parser and fuzzing, step D journal adapter (the core's record ids are covered by core tests); NOT_EVALUABLE in the core |
+ | BI-10 | EXTERNAL | architectural independence of the rollback path from the candidate, console and AI: step D supervisor structure, fault F-16, mutant M-09 (the core's act-first emission is covered by core tests); NOT_EVALUABLE in the core |
+@@ -564,6 +591,7 @@ ASCII, one line per item, each line ends with `\n`; tokens separated by one spac
+ | SMP | `EV n now SMP sig=<name> fn=<id or -> ts= a= b= c=` |
+ | MODE | `EV n now MODE mode= seq= ts=` |
+ | TICK / CUNAV | `EV n now TICK` / `EV n now CUNAV` |
++| RECOVER (`core_recover`, §12.8) | `EV n now RECOVER tx=<txid or -> last= aid= intents=<forward kind names in §3.1 order, or -> terminal=<0 or 1> recovery=<0 or 1>` (`tx=-` and zeros when `has_tx = 0`) |
+ | state change | `ST n <FROM> <TO>` |
+ | journal record | `AC n i J rec= tx= type=<TYPE> name=<name> <fields of §5.2 as key=value; fn as f<i>=l/w/s>` |
+ | effect | `AC n i EFF kind= tx= aid= deadline= arg=` |
+@@ -742,7 +770,7 @@ Under `full` (Example 2) step 13 is `ST 13 VALIDATE ROLLBACK` with `reason=evide
+ 
+ ## 15. Not in the core
+ 
+-JSON parsing of manifests (B2, `docs/MANIFEST_FORMAT.md`) and of `config/functions.json`; journal bytes, sequence numbers, CRC chain and torn-tail handling (B2, `docs/JOURNAL_FORMAT.md`; step D adapter); recovery and reconciliation after a supervisor restart, CP-1…CP-18 (no recovery function is declared, D7; step C explorer, step D/E); the world model, event generation and fault injection of the simulator (B2, `docs/SIM_SPEC.md`); all I/O: `qcmctl`, proxy messages, `SchedSet`, `kill()`, the candidate identity check, the rings and `/dev/shmem` (step D); the 5 ms tick source; timing measurement. These are "specified in B2, C or D".
++JSON parsing of manifests (B2, `docs/MANIFEST_FORMAT.md`) and of `config/functions.json`; journal bytes, sequence numbers, CRC chain and torn-tail handling (B2, `docs/JOURNAL_FORMAT.md`; step D adapter); reading the journal at recovery, boot ids and descriptors, reconciliation with the actual container and proxy state after a supervisor restart, CP-1…CP-18 (step D/E; the core's recovery decision is `core_recover`, §12.8 RV-1 … RV-9); the world model, event generation and fault injection of the simulator (B2, `docs/SIM_SPEC.md`); all I/O: `qcmctl`, proxy messages, `SchedSet`, `kill()`, the candidate identity check, the rings and `/dev/shmem` (step D); the 5 ms tick source; timing measurement. These are "specified in B2, C or D".
+ 
+ ## Appendix A. Rollback outcome table (rev 3 R5)
+ 
+diff --git a/docs/SPEC_QUESTIONS.md b/docs/SPEC_QUESTIONS.md
+index 43c52b2..f051e0c 100644
+--- a/docs/SPEC_QUESTIONS.md
++++ b/docs/SPEC_QUESTIONS.md
+@@ -65,7 +65,7 @@ Ambiguities, contradictions and gaps found between plan sections while writing `
+ | Q-36 | D9 lists what `readiness_only` does not consult and what still applies; `route_confirmed` and placement are in neither list. | `route_confirmed` stays in `P_R` and `C_R` (more checks, the safer reading); the manifest's `cpu_affinity` check (§3.3) applies under both policies (input validation, not evidence); samples are still processed and recorded identically. | D9 | **decided** (user, PROMPT 19-D): accepted as applied |
+ | Q-37 | D9: which invariants "talk about protected functions"? | BI-2 and BI-8 (their predicates name the promote set P, which contains every protected function): NOT_EVALUABLE `POLICY_READINESS_ONLY` in a `readiness_only` state, as a whole. Alternative not taken: evaluate BI-8's failed-transition triggers and report only the P trigger as NOT_EVALUABLE. | D9, SPEC §13 | **decided** (user, PROMPT 19-D): accepted as applied |
+ | Q-38 | D9: does `DECISION promote` under `readiness_only` list the function windows? | Yes, unchanged format (the measured cost is journaled; plan §15 scenario 12 "measured cost journaled"). | D9 | **decided** (user, PROMPT 19-D): accepted as applied |
+-| Q-39 | Recovery: the SPEC defines no recovery function (D7) and no mapping from what the journal holds to a recovery action, but the simulator's crash scenarios (plan §15 scenario 8, F-10, F-12, F-17, F-20) need one, and plan §7.3/§7.4 describe recovery only in prose with step C/D obligations. | B2 builds only the recovery **input** (`docs/JOURNAL_FORMAT.md` J-28). The default used by the simulator, and only there, is the safest one: fail closed toward last-known-good. Terminal record present → no action; otherwise a `route_switch` INTENT → route restore to PREV with `aid` = highest journaled `aid` + 1 (R4 order), and a `start` INTENT → stop the candidate (graceful, then forced). This is stricter than plan §7.3 step 5 for WATCH (re-validate instead of roll back) and than the same-boot restart rule of §7.4, which step C/D specify. Labelled "Q-39 default" wherever it appears. | plan §7.3, §7.4, SPEC D7, §15 | **decided** (user, PROMPT 19-D): default kept for the simulator; recovery is specified at step C |
++| Q-39 | Recovery: the SPEC defines no recovery function (D7) and no mapping from what the journal holds to a recovery action, but the simulator's crash scenarios (plan §15 scenario 8, F-10, F-12, F-17, F-20) need one, and plan §7.3/§7.4 describe recovery only in prose with step C/D obligations. | B2 builds only the recovery **input** (`docs/JOURNAL_FORMAT.md` J-28). The default used by the simulator, and only there, is the safest one: fail closed toward last-known-good. Terminal record present → no action; otherwise a `route_switch` INTENT → route restore to PREV with `aid` = highest journaled `aid` + 1 (R4 order), and a `start` INTENT → stop the candidate (graceful, then forced). This is stricter than plan §7.3 step 5 for WATCH (re-validate instead of roll back) and than the same-boot restart rule of §7.4, which step C/D specify. Labelled "Q-39 default" wherever it appears. | plan §7.3, §7.4, SPEC D7, §15 | **decided** (user, PROMPT 19-D): default kept for the simulator; recovery is specified at step C. **DECIDED 2026-12-06 (project lead)**: DR-C1 option (a); the Q-39 default becomes the specified recovery, SPEC §12.8 RV-1 … RV-9 (`core_recover`); plan change proposal P-C11-1 (ACCEPTED), plan-revision row 31 |
+ | Q-40 | D8 makes a restricted manifest's mode stale after `mode_max_age_ms`, and SPEC §9.3 ignores a mode sample whose `mode_seq` is not newer. A vehicle-mode publisher that increases `mode_seq` only when the mode changes would therefore let every restricted update's mode go stale during a long VALIDATE or WATCH and roll it back with `mode_unavailable`. | The simulator's mode generator increases `mode_seq` at every publication (`docs/SIM_SPEC.md` S-16). Whether the real `vmode` publisher does so is `[VERIFY]` at step D. If it does not, either the publisher or the SPEC rule (accept an equal-`mode_seq` sample with a newer `ts` as a refresh) must change; the SPEC is not changed in B2. | D8, SPEC §3.6, §9.3, plan §992 | **decided** (user, PROMPT 19-D): default kept; the real vehicle-mode publisher is verified at step D |
+ | Q-41 | BI-11 compares the terminal state with the observed world at every step. If an effect that the core resolved by timeout takes place later (a delayed route restore applied after ATTENTION `route_not_restored:timeout`), the world no longer matches the reported shortfall and BI-11 as implemented would FAIL, although the report was true when it was made. | Not injected in B2: the simulator's timeout fault is a hang that never takes effect (`docs/SIM_SPEC.md` S-28). Step C decides whether BI-11 is judged at the terminal step only or whether a later world change must be reported (a new record). | SPEC §13 BI-11, plan §7.2 (a killed `qcmctl` is not a cancellation) | **decided** (user, PROMPT 19-D): decided with Q-46: BI-11 holds in its observation-based form after a late effect; the result is PASS_WITH_UNKNOWN (SPEC §8.3, §13) |
+ | Q-42 | **Decided (user, PROMPT 19-B).** T-16 subscribes `candidate_alive` at START entry, so a `NOT_RUNNING` sample taken while the start effect is still in flight was accepted and was still fresh (max age 1000 ms) when VALIDATE began; T-21 then rolled a healthy candidate back with `evidence_fail candidate_alive m1=2` on the first VALIDATE tick. A poll-based alive publisher (`docs/SIM_SPEC.md` S-14) produces exactly this sample. OBSERVED before the fix (E-H, simulated clock): 58 of 200 seeds of clean scenario 1 and 64 of 200 of scenario 8, under both policies (`results/logs/b2-sim-alive-race.txt`). Plan §6.3 P63-07 says evidence collection begins at VALIDATE. | **DECIDED: A + timestamp guard; B and C rejected.** VALIDATE entry (T-17) starts a candidate evidence epoch for the candidate-scoped signals `candidate_ready`, `candidate_alive`, `candidate_priority` (`t_sub` = VALIDATE entry time, flags cleared); a candidate-scoped sample counts in VALIDATE and later only if `ts ≥ t_sub`, earlier samples (also when delivered after entry) are ignored as `stale_sample` (§9.3, T-81); UNKNOWN timers run from `t_sub` until the first counted sample (§9.2, the F-21 model); protected functions and the mode are not re-subscribed; T-18 (`candidate_crash` in START) is unchanged. Placement is not a core signal (Q-36) and `route_confirmed` is proxy-scoped (already re-subscribed at T-17, Q-17). Rejected: (C) hides a true reading and pushes an obligation onto an adapter that does not exist; (B) alone duplicates state logic in a sample filter. | plan §6.3 P63-07, SPEC T-16, T-17, T-21, T-81, §9.2, §9.3 | decided (applied in SPEC) |
+@@ -114,6 +114,7 @@ leftover not reported; D = an in-time confirmation unused, or unexplained. Paste
+ | Q-49 | rc3 margin note: busy_us 2500 gave a per-trial worst e2e of 4733 and 4207 us in the ladder (4366 and 4452 us in the confirmation) against the 5000 us deadline (`results/qnx/a13-rc3-tuning.md`, margin note). A rare rc3 miss in a step-D/F scenario is this known thin margin, **not** a reason to retune rc3. | `results/qnx/a13-rc3-tuning.md` | note (step D/F) |
+ | Q-55 | **Step D adapter rule (Q-50, DR-C2 option (c), decided 2026-12-06):** when the adapter executes `route_restore` and finds the previous container not running, it starts the **existing** object (`qcmctl` start), never removes or re-creates it, and reports `restored` only when the proxy observes PREV authoritative and serving. Needs an adapter test (no remove/create call on any rollback path) and a scenario test (PREV stopped before rollback). **ACCEPTANCE CRITERION (PROMPT 24 E4; all five must hold in the scenario test):** (1) the same container ID across the rollback (the previous container's `qcmctl` status `id` before and after is identical); (2) if PREV was stopped, the same object is started, never re-created; (3) data survives (root-side checksums of the previous version's data directory before and after, as in the P-A9-1 fallback-F test); (4) traffic is restored to the previous backend; (5) the journal and the runtime show no remove or create for the previous container. | SPEC §8.1; P-A9-1 | open (step D) |
+ | Q-56 | **Step D measurement items (P-A15-1 accepted (a), 2026-12-06):** in the live rollback scenarios, (1) measure how often a graceful `qcmctl` stop times out after containment (count per scenario run, with the number of runs); (2) record the duration of every `kill()` call of the escalation; (3) assert zero late `lka_steer` cycles (e2e > 5000 µs) for the rest of each trial after containment completed. | `docs/PLAN_CHANGE_PROPOSALS.md` P-A15-1; plan §4A.7, §7.2 | open (step D) |
++| Q-57 | **Crash during recovery (CP-11) under the decided idempotence rule (DR-C1 (a), 2026-12-06): OPEN decision request.** The decision says "running recovery again on the journal extended by its own output produces no further actions". The output of `core_recover` ends with the DECISION rollback reason `recovery` and, when an item is pending, no terminal record; so the rule needs "a DECISION rollback with reason `recovery` present → no action" (SPEC RV-2 (c)). Consequence: if the supervisor is killed again after that record and before the terminal record, the next recovery takes no action and does not re-issue contain, route restore or stop, and the transaction stays non-terminal. Plan §7.3 step 6 ("including a crash during recovery") and §7.4 CP-11 ("recovery resumes; result identical") ask for the effects to be resumed. Options: (a) keep RV-2 (c) as decided (record sequence idempotent; CP-11 not met, the README states it); (b) on a prefix whose last rollback reason is `recovery` and that has no terminal record, re-issue the §8.1 items without new records (effects are idempotent toward PREV; changes RV-2 (c) and BI-7 (2)); (c) as (b) but with a second NOTE `recovery` and no new DECISION. Recommendation [ASSUMPTION]: (b) (the effects are idempotent, the journal is not extended twice). Implemented now: (a), as decided. | SPEC §12.8 RV-2, RV-7; plan §7.3 step 6, §7.4 CP-11; DR-C1 | open (decision request) |
+ | Q-50 | ROLLBACK and the previous container object (P-A9-1: restart the existing 1.4.0 object, never re-create): the SPEC never stops, removes or re-creates PREV before COMMITTED and ROLLBACK restores the route to it; it does not say "restart" and does not cover a PREV found not running. | `docs/PLAN_CHANGE_PROPOSALS.md` P-A9-1; SPEC T-49, §8.1, §5.3, T-46/T-47 | **DECIDED 2026-12-06 (project lead)**: DR-C2 option (c); SPEC §8.1 sentence; adapter rule = step D item Q-55; tests `Q50_pos_rollback_never_removes_or_recreates_prev`, `Q50_neg_commit_path_removes_prev` (PD-2 stays: the adapter part is step D) |
+ | Q-51 | The `CHECK` event's mode (§3.6 "the `CHECK` event and the `MODE` event set `mode_ts_us` from their `ts`"; T-03/T-05): the SPEC does not say what happens when that mode is invalid, not newer than the current sample, or has a future `ts` (for a `MODE` event these are `invalid_sample`, `mode_stale`, `future_timestamp` NOTEs, §9.3). | SPEC §3.6, §9.3, T-03, T-05 | **DECIDED 2026-12-06 (project lead)**: DR-C3 option (a); SPEC §3.6 sentence; tests `Q51_pos_check_mode_not_applicable_not_applied_no_note`, `Q51_neg_check_mode_newer_valid_applied` |
+ | Q-52 | T-32 "promote condition (T-30) not met" on the tick where T-28 would set `hold_since` and `hold_down_s = 0`: with the would-be `hold_since = now`, T-30 is met (T-27 `hold_cleared` before T-30's `precondition_restored`); with `hold_since` still unset, T-32 fires first (`precondition_restored` before `hold_cleared`). The record order differs. | SPEC T-27, T-28, T-30, T-32, §7.2 | **DECIDED 2026-12-06 (project lead)**: DR-C3 option (a); SPEC T-32 condition; tests `Q52_pos_hold_down_zero_promotes_hold_cleared_first`, `Q52_neg_hold_down_nonzero_t32_restores_without_promote` |
+@@ -124,6 +125,8 @@ leftover not reported; D = an in-time confirmation unused, or unexplained. Paste
+ 
+ ### DR-C1: Q-39 recovery mapping (DECISION REQUEST)
+ 
++**DECIDED 2026-12-06 (project lead)**: option (a). Every non-terminal transaction in the journal is rolled back toward last-known-good with one fixed record sequence (NOTE `recovery`, DECISION rollback reason `recovery`, then the §8.1 items); a new core entry `core_recover` (SPEC §12.8 RV-1 … RV-9); BI-7 becomes CORE-EXECUTABLE for recovery (SPEC §13); plan §7.3 step 5 and the §7.4 same-boot restart rule (CP-8/CP-9) are not implemented, the supervisor fails closed instead (plan change proposal P-C11-1, ACCEPTED; plan-revision row 31). PD-1 is removed (`docs/REFMODEL_SCOPE.md`). The text below is the request as it was made.
++
+ **Guard check 2026-12-06 (PROMPT 23-B D2(b)): not applied; the request stays OPEN.** Option (a) was approved only if it maps recovery onto the existing decision trace. It does not: it needs a recovery NOTE name and a rollback reason `recovery` (neither exists in the trace vocabulary, `core/src/trace.c`) and a core entry for recovery (none exists: SPEC §12.8, D7; BI-7 SPECIFIED-LATER). PD-1 stays; the plan change proposal is not recorded.
+ 
+ Q-39 (above) left recovery "specified at step C"; the simulator alone uses the fail-closed "Q-39 default" (terminal
+diff --git a/docs/TRACE.md b/docs/TRACE.md
+index 07058dd..fe22555 100644
+--- a/docs/TRACE.md
++++ b/docs/TRACE.md
+@@ -121,7 +121,7 @@ Every row of plan §6.3, numbered in plan order; From is the plan's cell verbati
+ | BI-4 | CORE-EXECUTABLE | `core/src/invariants.c` step predicate |
+ | BI-5 | CORE-EXECUTABLE | `core/src/invariants.c` step predicate |
+ | BI-6 | CORE-EXECUTABLE | `core/src/invariants.c` step predicate |
+-| BI-7 | SPECIFIED-LATER | recovery: step C explorer (CP-1…CP-18), step D/E; interface only in B1 |
++| BI-7 | CORE-EXECUTABLE | `core/src/invariants.c` recovery-step predicate on `core_recover` (C-11, SPEC §12.8 RV, §13); the actual-state part: step D/E |
+ | BI-8 | CORE-EXECUTABLE | `core/src/invariants.c` step predicate |
+ | BI-9 | EXTERNAL | B2 journal-record parser + fuzzing; step D journal adapter |
+ | BI-10 | EXTERNAL | step D supervisor structure, F-16, mutant M-09 |
+@@ -247,7 +247,7 @@ Tests in `core/tests/test_core_b2.c` (and the purity-gate script test for the he
+ | SPEC §13 BI-11 UNCONFIRMED items (Q-44, Q-46): `timeout` and `error` give PASS_WITH_UNKNOWN with and without the world leftover; a late completion changes nothing | `BI11_pos_timeout_and_error_items_pass_with_unknown`, `BI11_pos_late_completion_keeps_pass_with_unknown` | `BI11_neg_confirmed_mismatch_item_is_not_unknown` | E-H `results/logs/b2-bi11-green.txt` |
+ | SPEC §13 summary with PASS_WITH_UNKNOWN; NOT_EVALUABLE reasons unchanged (readiness_only, external, specified later) | `BI11_pos_summary_counts_pass_with_unknown` | `BI11_neg_not_evaluable_reasons_unchanged`, `BI11_neg_pass_with_unknown_is_never_verified` | E-H `results/logs/b2-bi11-green.txt` |
+ | SPEC §13 BI-2, BI-8 under D9 | `inv_ro_bi2_bi8_not_evaluable` | `inv_full_bi2_bi8_evaluated` | E-H `results/logs/b2-tests-green.txt` |
+-| SPEC §12.8 no `core_recover` (D7) | `test-check-core-purity.sh` `header_declares_no_recover` | `test-check-core-purity.sh` `fake_header_with_recover_refused` | E-H `results/logs/b2-tests-green.txt` |
++| SPEC §12.8 no `core_recover` (D7; superseded by C-11, Step C recovery section below: the purity rule changes in C-12) | `test-check-core-purity.sh` `header_declares_no_recover` | `test-check-core-purity.sh` `fake_header_with_recover_refused` | E-H `results/logs/b2-tests-green.txt` |
+ 
+ ## Step C decisions (PROMPT 23-B D2: Q-50 … Q-54, project lead 2026-12-06; tests in `core/tests/test_core_b2.c`)
+ 
+@@ -259,6 +259,30 @@ Tests in `core/tests/test_core_b2.c` (and the purity-gate script test for the he
+ | SPEC §6 T-63 Q-54: ignored-event name map, the terminal case first | `Q54_pos_repeated_cunav_after_terminal_unexpected` | `Q54_neg_repeated_cunav_before_terminal_duplicate` | E-H `results/logs/stepc-d2-sentences.txt` |
+ | SPEC §8.1 Q-50: ROLLBACK never removes or re-creates the previous container (core part; adapter part = step D Q-55) | `Q50_pos_rollback_never_removes_or_recreates_prev` | `Q50_neg_commit_path_removes_prev` | E-H `results/logs/stepc-d2-sentences.txt` |
+ 
++## Step C recovery (PROMPT 25, C-11: Q-39 / DR-C1 option (a), project lead 2026-12-06)
++
++Trace vocabulary added by the decision (appended after the existing values, so earlier numeric values are unchanged):
++
++| item | name | where |
++|---|---|---|
++| NOTE name (informational, not capped) | `recovery` (`ref` = the `last_rec` of the journal prefix) | SPEC §12.8 RV-4, §12.4; plan §7.3 step 4 "`NOTE:recovery`" |
++| rollback reason | `recovery` (`what=-`, `m1` = `intent_mask`, `m2` = `max_aid`) | SPEC §11, §12.8 RV-4 |
++| core entry | `core_recover(st, in, now, out)` with input `core_recovery_in_t` | SPEC §12.8 RV-1 … RV-9 |
++| trace line | `EV n now RECOVER tx= last= aid= intents= terminal= recovery=` | SPEC §14.1 |
++| invariant reasons | `NO_RECOVERY` (NOT_EVALUABLE), `RECOVERY_MISMATCH`, `RECOVERY_NOT_IDEMPOTENT` (FAIL) | SPEC §13 BI-7, `docs/INVARIANTS.md` |
++
++Requirement rows (tests are written first in C-12, `core/tests/test_core_recover.c`; names are filled in then):
++
++| requirement | positive test | negative / boundary test | evidence |
++|---|---|---|---|
++| SPEC §12.8 RV-2 no action: empty journal, terminal record, earlier recovery | C-12 | C-12 | C-12 |
++| SPEC §12.8 RV-3, RV-4 fixed record sequence: start INTENT only; route_switch and start INTENTs; no INTENT | C-12 | C-12 | C-12 |
++| SPEC §12.8 RV-5 in-flight WATCH and `commit_lost_by_design` rolled back | C-12 | C-12 | C-12 |
++| SPEC §12.8 RV-6 (Q-50) recovery never emits import, stage, start or remove_previous | C-12 | C-12 | C-12 |
++| SPEC §12.8 RV-7 determinism and idempotence | C-12 | C-12 | C-12 |
++| SPEC §12.8 RV-8 errors | C-12 | C-12 | C-12 |
++| SPEC §13 BI-7 recovery-step predicate | C-12 | C-12 | C-12 |
++
+ ## B2 manifest parser tests (Prompt 19 Task 4: rules M-1..M-23 of `docs/MANIFEST_FORMAT.md`; tests written before the parser)
+ 
+ Tests in `parse/tests/test_manifest.c`, built strict and with ASan/UBSan (`make test-parse test-parse-san`). `scripts/check-spec-trace.py --rules` checks that every rule **M-n** in the format document has a row here with a positive and a negative test registered in `parse/tests/`. The template comparison (`tests/scripts/test_manifest_templates.py`) and the differential (`scripts/manifest-differential.py`) are recorded separately in `results/logs/b2-manifest-diff-part1.txt`.
+check-spec-trace: OK: 24 plan §6.3 rows mapped, 81 T-rows with plan_ref, 13 invariants classified, 81 T-rows with positive and negative tests, 207 named C tests registered; 23 MANIFEST_FORMAT rules with positive and negative tests (46 named, registered); 29 JOURNAL_FORMAT rules with positive and negative tests (58 named, registered)
+R1 CHECKPOINT: docs written, committing C-11
+=== COMMIT PROCEDURE 2026-12-06T19:43:06+05:30: C-11: Q-39 option (a) recovery decided; SPEC 12.8, trace vocabulary, BI-7, plan change proposal
+--- (a) git status --short
+ M docs/INVARIANTS.md
+ M docs/JOURNAL_FORMAT.md
+ M docs/PLAN_CHANGE_PROPOSALS.md
+ M docs/PLAN_REVISION_LIST.md
+ M docs/REFMODEL.md
+ M docs/REFMODEL_SCOPE.md
+ M docs/SPEC.md
+ M docs/SPEC_QUESTIONS.md
+ M docs/TRACE.md
+ M results/logs/stepc-recovery-progress.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc3-20261206-055509.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-052641-verify-81678.txt
+?? results/logs/pin-20261206-123638-apply-368775.txt
+?? results/logs/pin-20261206-123638-verify-368871.txt
+?? results/logs/pin-20261206-124114-verify-371226.txt
+?? results/logs/pin-20261206-125251-verify-376397.txt
+?? results/logs/pin-20261206-125303-verify-376623.txt
+?? results/logs/pin-20261206-125434-verify-379012.txt
+?? results/logs/pin-20261206-125440-verify-379836.txt
+?? results/logs/pin-20261206-125541-verify-380730.txt
+?? results/logs/pin-20261206-125708-verify-382503.txt
+?? results/logs/pin-20261206-125837-verify-384749.txt
+?? results/logs/pin-20261206-130007-verify-386939.txt
+?? results/logs/pin-20261206-130136-verify-390298.txt
+?? results/logs/pin-20261206-130306-verify-392518.txt
+?? results/logs/pin-20261206-130431-verify-394023.txt
+?? results/logs/pin-20261206-130557-verify-395543.txt
+?? results/logs/pin-20261206-130723-verify-397040.txt
+?? results/logs/pin-20261206-130853-verify-399227.txt
+?? results/logs/pin-20261206-154003-apply-7368.txt
+?? results/logs/pin-20261206-154003-verify-7473.txt
+?? results/logs/pin-20261206-154219-verify-8514.txt
+?? results/logs/pin-20261206-155000-verify-16698.txt
+?? results/logs/pin-20261206-155044-verify-17074.txt
+?? results/logs/pin-20261206-155047-verify-17228.txt
+?? results/logs/pin-20261206-155126-verify-18480.txt
+?? results/logs/pin-20261206-155253-verify-20431.txt
+?? results/logs/pin-20261206-155422-verify-22638.txt
+?? results/logs/pin-20261206-155551-verify-24813.txt
+?? results/logs/pin-20261206-155720-verify-27009.txt
+?? results/logs/pin-20261206-155849-verify-29146.txt
+?? results/logs/pin-20261206-160015-verify-30675.txt
+?? results/logs/pin-20261206-160140-verify-32216.txt
+?? results/logs/pin-20261206-160306-verify-33741.txt
+?? results/logs/pin-20261206-160436-verify-35922.txt
+?? results/logs/pin-20261206-160601-verify-37428.txt
+?? results/logs/pin-20261206-160731-verify-39603.txt
+?? results/logs/pin-20261206-160900-verify-41750.txt
+?? results/logs/pin-20261206-161030-verify-43912.txt
+?? results/logs/pin-20261206-161159-verify-46058.txt
+?? results/logs/pin-20261206-161329-verify-48211.txt
+?? results/logs/pin-20261206-161454-verify-49728.txt
+?? results/logs/pin-20261206-161623-verify-51882.txt
+?? results/logs/pin-20261206-161753-verify-54047.txt
+?? results/logs/pin-20261206-161758-verify-54872.txt
+?? results/logs/pin-20261206-161938-verify-55920.txt
+?? results/logs/pin-20261206-162029-verify-58134.txt
+?? results/logs/pin-20261206-162104-verify-59168.txt
+?? results/logs/pin-20261206-162156-verify-61368.txt
+?? results/logs/pin-20261206-162201-verify-62074.txt
+?? results/logs/pin-20261206-162206-verify-62325.txt
+?? results/logs/pin-20261206-162308-verify-64670.txt
+?? results/logs/pin-20261206-162356-verify-65871.txt
+?? results/logs/pin-20261206-162447-verify-68094.txt
+?? results/logs/pin-20261206-162452-verify-68782.txt
+?? results/logs/pin-20261206-162519-verify-69430.txt
+?? results/logs/pin-20261206-162610-verify-71687.txt
+?? results/logs/pin-20261206-162700-verify-73626.txt
+?? results/logs/pin-20261206-162749-verify-75567.txt
+?? results/logs/pin-20261206-162839-verify-77537.txt
+?? results/logs/pin-20261206-162931-verify-79496.txt
+?? results/logs/pin-20261206-163037-verify-81590.txt
+?? results/logs/pin-20261206-163420-verify-83783.txt
+?? results/logs/pin-20261206-163551-verify-84474.txt
+?? results/logs/pin-20261206-163558-verify-84646.txt
+?? results/logs/pin-20261206-163602-verify-84764.txt
+?? results/logs/pin-20261206-163608-verify-84889.txt
+?? results/logs/pin-20261206-163609-verify-84985.txt
+?? results/logs/pin-20261206-163628-verify-85234.txt
+?? results/logs/pin-20261206-163638-verify-85438.txt
+?? results/logs/pin-20261206-163730-verify-87650.txt
+?? results/logs/pin-20261206-163735-verify-88349.txt
+?? results/logs/pin-20261206-163754-verify-88911.txt
+?? results/logs/pin-20261206-163846-verify-91253.txt
+?? results/logs/pin-20261206-163936-verify-93218.txt
+?? results/logs/pin-20261206-164026-verify-95196.txt
+?? results/logs/pin-20261206-164117-verify-97325.txt
+?? results/logs/pin-20261206-164256-verify-100329.txt
+?? results/logs/pin-20261206-164301-verify-100505.txt
+?? results/logs/pin-20261206-164420-verify-103300.txt
+?? results/logs/pin-20261206-164533-verify-105192.txt
+?? results/logs/pin-20261206-165319-verify-116835.txt
+?? results/logs/pin-20261206-165324-verify-117022.txt
+?? results/logs/pin-20261206-165416-verify-120461.txt
+?? results/logs/pin-20261206-165506-verify-122580.txt
+?? results/logs/pin-20261206-165556-verify-124658.txt
+?? results/logs/pin-20261206-165646-verify-126728.txt
+?? results/logs/pin-20261206-165736-verify-128803.txt
+?? results/logs/pin-20261206-165826-verify-130889.txt
+?? results/logs/pin-20261206-165916-verify-132968.txt
+?? results/logs/pin-20261206-170007-verify-135074.txt
+?? results/logs/pin-20261206-170057-verify-137162.txt
+?? results/logs/pin-20261206-170147-verify-139296.txt
+?? results/logs/pin-20261206-170237-verify-141379.txt
+?? results/logs/pin-20261206-170327-verify-143462.txt
+?? results/logs/pin-20261206-170417-verify-145540.txt
+?? results/logs/pin-20261206-170507-verify-147638.txt
+?? results/logs/pin-20261206-170557-verify-149722.txt
+?? results/logs/pin-20261206-170647-verify-151788.txt
+?? results/logs/pin-20261206-170737-verify-153869.txt
+?? results/logs/pin-20261206-170827-verify-155969.txt
+?? results/logs/pin-20261206-170918-verify-158052.txt
+?? results/logs/pin-20261206-171008-verify-160156.txt
+?? results/logs/pin-20261206-171058-verify-162266.txt
+?? results/logs/pin-20261206-171148-verify-164342.txt
+?? results/logs/pin-20261206-171238-verify-166430.txt
+?? results/logs/pin-20261206-171328-verify-168510.txt
+?? results/logs/pin-20261206-171418-verify-170596.txt
+?? results/logs/pin-20261206-171508-verify-172704.txt
+?? results/logs/pin-20261206-171558-verify-174785.txt
+?? results/logs/pin-20261206-171648-verify-176860.txt
+?? results/logs/pin-20261206-171738-verify-178948.txt
+?? results/logs/pin-20261206-171829-verify-181042.txt
+?? results/logs/pin-20261206-171919-verify-183139.txt
+?? results/logs/pin-20261206-172009-verify-185215.txt
+?? results/logs/pin-20261206-172059-verify-187294.txt
+?? results/logs/pin-20261206-172149-verify-189365.txt
+?? results/logs/pin-20261206-172239-verify-191434.txt
+?? results/logs/pin-20261206-172329-verify-193502.txt
+?? results/logs/pin-20261206-172419-verify-195595.txt
+?? results/logs/pin-20261206-172509-verify-197676.txt
+?? results/logs/pin-20261206-172559-verify-199735.txt
+?? results/logs/pin-20261206-172650-verify-201814.txt
+?? results/logs/pin-20261206-172740-verify-203892.txt
+?? results/logs/pin-20261206-172830-verify-205982.txt
+?? results/logs/pin-20261206-172920-verify-208043.txt
+?? results/logs/pin-20261206-173010-verify-210125.txt
+?? results/logs/pin-20261206-173100-verify-212245.txt
+?? results/logs/pin-20261206-173151-verify-214331.txt
+?? results/logs/pin-20261206-173241-verify-216403.txt
+?? results/logs/pin-20261206-173331-verify-218485.txt
+?? results/logs/pin-20261206-173421-verify-220573.txt
+?? results/logs/pin-20261206-173511-verify-222664.txt
+?? results/logs/pin-20261206-173601-verify-224741.txt
+?? results/logs/pin-20261206-173651-verify-226822.txt
+?? results/logs/pin-20261206-173741-verify-228910.txt
+?? results/logs/pin-20261206-173831-verify-230976.txt
+?? results/logs/pin-20261206-173922-verify-233068.txt
+?? results/logs/pin-20261206-174012-verify-235148.txt
+?? results/logs/pin-20261206-174102-verify-237230.txt
+?? results/logs/pin-20261206-174152-verify-239317.txt
+?? results/logs/pin-20261206-174242-verify-241402.txt
+?? results/logs/pin-20261206-174332-verify-243493.txt
+?? results/logs/pin-20261206-174422-verify-245560.txt
+?? results/logs/pin-20261206-174512-verify-247633.txt
+?? results/logs/pin-20261206-174603-verify-249711.txt
+?? results/logs/pin-20261206-174653-verify-251767.txt
+?? results/logs/pin-20261206-174743-verify-253827.txt
+?? results/logs/pin-20261206-174833-verify-255913.txt
+?? results/logs/pin-20261206-174923-verify-257973.txt
+?? results/logs/pin-20261206-174928-verify-258694.txt
+?? results/logs/pin-20261206-174946-verify-259086.txt
+?? results/logs/pin-20261206-174953-verify-259317.txt
+?? results/logs/pin-20261206-175045-verify-261612.txt
+?? results/logs/pin-20261206-175136-verify-263682.txt
+?? results/logs/pin-20261206-175226-verify-265772.txt
+?? results/logs/pin-20261206-175312-verify-267326.txt
+?? results/logs/pin-20261206-175453-verify-268669.txt
+?? results/logs/pin-20261206-175546-verify-270905.txt
+?? results/logs/pin-20261206-175551-verify-271600.txt
+?? results/logs/pin-20261206-175620-verify-272142.txt
+?? results/logs/pin-20261206-175621-verify-272353.txt
+?? results/logs/pin-20261206-175713-verify-274658.txt
+?? results/logs/pin-20261206-175804-verify-276716.txt
+?? results/logs/pin-20261206-175854-verify-278793.txt
+?? results/logs/pin-20261206-175944-verify-280866.txt
+?? results/logs/pin-20261206-180034-verify-282999.txt
+?? results/logs/pin-20261206-180124-verify-285054.txt
+?? results/logs/pin-20261206-180214-verify-287134.txt
+?? results/logs/pin-20261206-180304-verify-289203.txt
+?? results/logs/pin-20261206-180354-verify-291270.txt
+?? results/logs/pin-20261206-180444-verify-293352.txt
+?? results/logs/pin-20261206-180534-verify-295425.txt
+?? results/logs/pin-20261206-180625-verify-297524.txt
+?? results/logs/pin-20261206-180715-verify-299575.txt
+?? results/logs/pin-20261206-180805-verify-301636.txt
+?? results/logs/pin-20261206-180855-verify-303685.txt
+?? results/logs/pin-20261206-180945-verify-305742.txt
+?? results/logs/pin-20261206-181035-verify-307812.txt
+?? results/logs/pin-20261206-181125-verify-309859.txt
+?? results/logs/pin-20261206-181215-verify-311919.txt
+?? results/logs/pin-20261206-181305-verify-313974.txt
+?? results/logs/pin-20261206-181310-verify-314691.txt
+?? results/logs/pin-20261206-181321-verify-315010.txt
+?? results/logs/pin-20261206-181331-verify-315322.txt
+?? results/logs/pin-20261206-181458-verify-317161.txt
+?? results/logs/pin-20261206-181628-verify-319510.txt
+?? results/logs/pin-20261206-181758-verify-321863.txt
+?? results/logs/pin-20261206-181928-verify-324160.txt
+?? results/logs/pin-20261206-182057-verify-326439.txt
+?? results/logs/pin-20261206-182224-verify-328102.txt
+?? results/logs/pin-20261206-182350-verify-329758.txt
+?? results/logs/pin-20261206-182516-verify-331419.txt
+?? results/logs/pin-20261206-182647-verify-333752.txt
+?? results/logs/pin-20261206-182812-verify-335383.txt
+?? results/logs/pin-20261206-182942-verify-337698.txt
+?? results/logs/pin-20261206-183112-verify-339984.txt
+?? results/logs/pin-20261206-183243-verify-342306.txt
+?? results/logs/pin-20261206-183412-verify-344590.txt
+?? results/logs/pin-20261206-183543-verify-346917.txt
+?? results/logs/pin-20261206-183709-verify-348549.txt
+?? results/logs/pin-20261206-183839-verify-350864.txt
+?? results/logs/pin-20261206-184009-verify-353183.txt
+?? results/logs/pin-20261206-184015-verify-354029.txt
+--- (b) git add -- docs/INVARIANTS.md docs/JOURNAL_FORMAT.md docs/PLAN_CHANGE_PROPOSALS.md docs/PLAN_REVISION_LIST.md docs/REFMODEL.md docs/REFMODEL_SCOPE.md docs/SPEC.md docs/SPEC_QUESTIONS.md docs/TRACE.md results/logs/stepc-recovery-progress.txt
