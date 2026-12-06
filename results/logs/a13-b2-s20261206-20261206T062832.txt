@@ -1,0 +1,3 @@
+# run-conditions a13-b2-s20261206-20261206T062832 2026-12-06T06:28:32+05:30: seed 20261206 block 2 trials/condition 2 conditions C0,C1,C2,C3,R0-cpu3 telemetry default on
+# order: C0 R0-cpu3 C1 C3 C2 R0-cpu3 C3 C2 C0 C1
+host turbo check before the block: {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true}

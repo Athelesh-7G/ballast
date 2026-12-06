@@ -104,3 +104,11 @@ leftover not reported; D = an in-time confirmation unused, or unexplained. Paste
 | D | Defect | Fix in SPEC | Section |
 |---|---|---|---|
 | D10 | The B2-1 text of §12.8 gave `core_signal_status(NULL, …)` the reason `CORE_R_NONE`; B1 returns `never_published` (the reason of an unsubscribed signal), and D7 asks the SPEC to describe the B1 behaviour. Found while writing `T68_pos_null_arguments_e_arg`. | §12.8 says `never_published`. | §12.8 |
+
+## Step C open items for step D (PROMPT 23 C1(e); from the A12+A13 PILOT, `results/qnx/a13-pilot-observations.md`)
+
+| Q | Item | Source | Status |
+|---|---|---|---|
+| Q-47 | Step D must **measure** the timer tick period and the tick quantisation of timer wake-ups on the target (the F-21 window arithmetic assumes P = 1 ms), and decide whether step F needs a per-boot baseline covariate: in the PILOT the C0 e2e p50 and lka wake p50 differ between QEMU boots and wake p50 moves monotonically with trial order inside every block (numbers in the observations file; the expected "p99 within about 12 us of p50" did not hold, so no cause is claimed). | plan §9.2 F-21, Q-43; `results/qnx/a13-pilot-observations.md` | open (step D) |
+| Q-48 | **HARD REQUIREMENT for step D:** the rc2 and rc3 deployments must carry `--worker-period-us 10050`. The deployment manifests (`config/manifests`) carry no worker arguments and the compiled image default period is 10000 us, which phase-locks the worker with lka_steer (P-A13-1, `docs/PLAN_CHANGE_PROPOSALS.md`). Every live scenario must read `/health` and assert `period_us = 10050` for rc2 and rc3 (fail the scenario otherwise). | P-A13-1; `scripts/lib/candidate-configs.py`; `docs/CANDIDATES.md` | open (step D) |
+| Q-49 | rc3 margin note: busy_us 2500 gave a per-trial worst e2e of 4733 and 4207 us in the ladder (4366 and 4452 us in the confirmation) against the 5000 us deadline (`results/qnx/a13-rc3-tuning.md`, margin note). A rare rc3 miss in a step-D/F scenario is this known thin margin, **not** a reason to retune rc3. | `results/qnx/a13-rc3-tuning.md` | note (step D/F) |

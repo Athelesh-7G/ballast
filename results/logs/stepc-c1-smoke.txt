@@ -1,0 +1,31 @@
+ok   c2_excluded
+ok   blocks_found
+ok   slope_b1_10_per_trial
+ok   slope_b2_minus_10
+ok   monotonic_directions
+ok   gap_max_and_count
+ok   c0_block_means
+ok   correlation_positive
+ok   skipped_top2_all_trials
+FAIL d6_exact_rule
+ok   not_monotonic
+ok   cli_ok_writes_md
+ok   cli_refuses_overwrite
+ok   cli_bad_input_exit2
+tests/scripts/test_a13_pilot_observations.py: 14 checks, 1 failed
+(attempt 1 above: d6_exact_rule FAIL = wrong fixture expectation, 1.25 x 2000 = 2500 dominates; fixture p99.9 changed to 1600)
+ok   c2_excluded
+ok   blocks_found
+ok   slope_b1_10_per_trial
+ok   slope_b2_minus_10
+ok   monotonic_directions
+ok   gap_max_and_count
+ok   c0_block_means
+ok   correlation_positive
+ok   skipped_top2_all_trials
+ok   d6_exact_rule
+ok   not_monotonic
+ok   cli_ok_writes_md
+ok   cli_refuses_overwrite
+ok   cli_bad_input_exit2
+tests/scripts/test_a13_pilot_observations.py: 14 checks, 0 failed
