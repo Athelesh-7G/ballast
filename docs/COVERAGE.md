@@ -69,3 +69,22 @@ Every line never executed, including every line of the B1 list above, is classif
 `docs/COVERAGE_CLASSIFICATION.md` as UNREACHABLE-BY-CONSTRUCTION (with a one-sentence argument), DEFENSIVE (kept), or
 MISSING-TEST. The 54 MISSING-TEST lines got their tests in Task 9 and are now executed. Two public inputs without a
 specified result stay untested on purpose (SPEC_QUESTIONS Q-45).
+
+## C-12 core recovery entry (`core/src/recover.c`, BI-7 evaluator), host (E-H)
+
+Measured by `scripts/coverage.sh` (gcc/gcov 13.3.0, `-O0 --coverage`) after C-12, with the same runs as B2 plus
+`test_core_recover`. Output before and after the three coverage-driven checks (`RV8_neg_capacity_e_capacity_state_unchanged`,
+`BI7_neg_each_field_forged_mismatch`, the NULL-trace checks in `RV8_pos_null_arguments_e_arg`):
+`results/logs/stepc-recovery-r2-coverage.txt`. Only the changed core files are listed; the others are unchanged.
+
+| file | lines executed | lines never executed |
+|---|---|---|
+| `core/src/invariants.c` | 100.00% of 235 | 0 |
+| `core/src/recover.c` | 98.11% of 53 | 1 |
+| `core/src/trace.c` | 98.86% of 351 | 4 (the B2 lines) |
+| module core | 1798 of 1817 (98.95%) | 19 |
+| module parse | 1099 of 1106 (99.37%) | 7 |
+| module sim | 1147 of 1183 (96.96%) | 36 |
+
+The one new line never executed is classified in `docs/COVERAGE_CLASSIFICATION.md` §6. The three checks were written
+after the code, driven by coverage (before them: `recover.c` 92.45% of 53, `invariants.c` 97.45% of 235).

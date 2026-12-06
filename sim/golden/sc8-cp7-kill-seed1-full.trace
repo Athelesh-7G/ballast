@@ -456,7 +456,7 @@ RC stop forced=0 running=0
 # inv BI-4 pass=410 fail=0 ne=0
 # inv BI-5 pass=410 fail=0 ne=0
 # inv BI-6 pass=410 fail=0 ne=0
-# inv BI-7 pass=0 fail=0 ne=410 SPECIFIED_LATER=410
+# inv BI-7 pass=0 fail=0 ne=410 NO_RECOVERY=410
 # inv BI-8 pass=410 fail=0 ne=0
 # inv BI-9 pass=0 fail=0 ne=410 EXTERNAL=410
 # inv BI-10 pass=0 fail=0 ne=410 EXTERNAL=410

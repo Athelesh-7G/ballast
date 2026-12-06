@@ -1,0 +1,104 @@
+# C-12 coverage (PROMPT 25 R2), scripts/coverage.sh, host E-H, 2026-12-06T14:37:47Z
+## before the two coverage-driven tests (scripts/coverage.sh --summary; never-executed lines from the full run)
+run test_core_b2: exit 0
+run test_core_evidence: exit 0
+run test_core_golden: exit 0
+run test_core_invariants: exit 0
+run test_core_misc: exit 0
+run test_core_recover: exit 0
+run test_core_rollback: exit 0
+run test_core_rows_a: exit 0
+run test_core_rows_b: exit 0
+run test_journal: exit 0
+run test_manifest: exit 0
+run test_prng: exit 0
+run test_props 1..100: exit 0
+run test_sim: exit 0
+run test_sim_scenarios: exit 0
+run fuzz-quick inputs: exit 0
+run manifest-differential: exit 0
+# coverage: gcov 13.3.0, gcc -O0 --coverage; counters accumulated over the runs above
+File 'core/src/actions.c' Lines executed:93.81% of 97
+File 'core/src/core.c' Lines executed:99.13% of 686
+File 'core/src/evidence.c' Lines executed:98.97% of 194
+File 'core/src/invariants.c' Lines executed:97.45% of 235
+File 'core/src/profile.c' Lines executed:100.00% of 59
+File 'core/src/recover.c' Lines executed:92.45% of 53
+File 'core/src/rollback.c' Lines executed:100.00% of 142
+File 'core/src/trace.c' Lines executed:98.58% of 351
+File 'parse/src/journal.c' Lines executed:99.72% of 721
+File 'parse/src/manifest.c' Lines executed:98.70% of 385
+File 'sim/src/prng.c' Lines executed:100.00% of 29
+File 'sim/src/sim.c' Lines executed:96.88% of 1154
+module core: lines executed 1788 of 1817 (98.40%)
+module parse: lines executed 1099 of 1106 (99.37%)
+module sim: lines executed 1147 of 1183 (96.96%)
+# lines never executed: 72
+# coverage: done
+core/src/invariants.c:244:        return res(CORE_INV_FAIL, CORE_IR_RECOVERY_MISMATCH, r);
+core/src/invariants.c:282:            return res(CORE_INV_FAIL, CORE_IR_RECOVERY_MISMATCH, r);
+core/src/invariants.c:288:            return res(CORE_INV_FAIL, CORE_IR_RECOVERY_MISMATCH, r);
+core/src/invariants.c:293:        return res(CORE_INV_FAIL, CORE_IR_RECOVERY_MISMATCH, r);
+core/src/invariants.c:295:        return res(CORE_INV_FAIL, CORE_IR_RECOVERY_MISMATCH, r);
+core/src/invariants.c:297:        return res(CORE_INV_FAIL, CORE_IR_RECOVERY_MISMATCH, r);
+core/src/recover.c:65:        out->n_trans = 0;
+core/src/recover.c:66:        out->n_act = 0;
+core/src/recover.c:67:        return CORE_E_CAPACITY;
+core/src/recover.c:74:        out->act[n++] = c.rep[i];
+core/src/trace.c:465:        return;
+## after RV8_neg_capacity_e_capacity_state_unchanged and BI7_neg_each_field_forged_mismatch (scripts/coverage.sh, full)
+run test_core_b2: exit 0
+run test_core_evidence: exit 0
+run test_core_golden: exit 0
+run test_core_invariants: exit 0
+run test_core_misc: exit 0
+run test_core_recover: exit 0
+run test_core_rollback: exit 0
+run test_core_rows_a: exit 0
+run test_core_rows_b: exit 0
+run test_journal: exit 0
+run test_manifest: exit 0
+run test_prng: exit 0
+run test_props 1..100: exit 0
+run test_sim: exit 0
+run test_sim_scenarios: exit 0
+run fuzz-quick inputs: exit 0
+run manifest-differential: exit 0
+# coverage: gcov 13.3.0, gcc -O0 --coverage; counters accumulated over the runs above
+File 'core/src/actions.c' Lines executed:93.81% of 97
+File 'core/src/core.c' Lines executed:99.13% of 686
+File 'core/src/evidence.c' Lines executed:98.97% of 194
+File 'core/src/invariants.c' Lines executed:100.00% of 235
+File 'core/src/profile.c' Lines executed:100.00% of 59
+File 'core/src/recover.c' Lines executed:98.11% of 53
+File 'core/src/rollback.c' Lines executed:100.00% of 142
+File 'core/src/trace.c' Lines executed:98.58% of 351
+File 'parse/src/journal.c' Lines executed:99.72% of 721
+File 'parse/src/manifest.c' Lines executed:98.70% of 385
+File 'sim/src/prng.c' Lines executed:100.00% of 29
+File 'sim/src/sim.c' Lines executed:96.88% of 1154
+module core: lines executed 1797 of 1817 (98.90%)
+module parse: lines executed 1099 of 1106 (99.37%)
+module sim: lines executed 1147 of 1183 (96.96%)
+# coverage: done
+## lines never executed in core/src after
+core/src/actions.c:18:        c->overflow = 1;
+core/src/actions.c:19:        a = &c->scratch;
+core/src/actions.c:85:        c->overflow = 1;
+core/src/actions.c:100:        c->overflow = 1;
+core/src/actions.c:101:        a = &s->actions[CORE_ACTION_MAX - 1]; /* never committed: the step fails with E_CAPACITY */
+core/src/actions.c:130:    return NULL;
+core/src/core.c:87:        return;
+core/src/core.c:576:            default:
+core/src/core.c:577:                break;
+core/src/core.c:846:            core_action_t t = c->eff[j];
+core/src/core.c:847:            c->eff[j] = c->eff[j - 1];
+core/src/core.c:848:            c->eff[j - 1] = t;
+core/src/evidence.c:22:    return NULL;
+core/src/evidence.c:87:        return 0;
+core/src/recover.c:74:        out->act[n++] = c.rep[i];
+core/src/trace.c:59:            l->bad = 1;
+core/src/trace.c:60:            return;
+core/src/trace.c:85:        put_s(l, "-");
+core/src/trace.c:86:        put_u(l, (uint64_t)(-(v + 1)) + 1u);
+core/src/trace.c:465:        return;

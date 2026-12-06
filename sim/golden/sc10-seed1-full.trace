@@ -395,7 +395,7 @@ EV 354 1480000 TICK
 # inv BI-4 pass=354 fail=0 ne=0
 # inv BI-5 pass=354 fail=0 ne=0
 # inv BI-6 pass=354 fail=0 ne=0
-# inv BI-7 pass=0 fail=0 ne=354 SPECIFIED_LATER=354
+# inv BI-7 pass=0 fail=0 ne=354 NO_RECOVERY=354
 # inv BI-8 pass=354 fail=0 ne=0
 # inv BI-9 pass=0 fail=0 ne=354 EXTERNAL=354
 # inv BI-10 pass=0 fail=0 ne=354 EXTERNAL=354

@@ -210,3 +210,18 @@ those at 64bd18f.
 | sim/src/sim.c | 1292–1299 | `invariants`: the `I <step> BI-<k> FAIL <reason>` trace line | DEFENSIVE | The report of the S-33 detector. It is reached only when an invariant FAILs, which is a core or SPEC defect. Before B2-11 the Q-44 BI-11 over-reports reached it. The detection itself is checked by `P1_neg_invariant_fail_or_null_violation_detected` and by `inv_bi11_world_terminal`, `BI11_neg_*` (core). | — |
 | sim/src/sim.c | 96, 97 | `sim_err_name`, `sim_model_name` | MISSING-TEST (open) | These are public name lookups (sim.h) with a specified result. Their only callers are the CLI and the failure printouts of `test_props` and `test_sim_scenarios`, and no run reaches those now. No test was added in PROMPT 19-D, a proportionality decision; the test is a proposal. | — (proposal: `API_pos_name_lookups`) |
 
+
+## 6. After C-12 (core recovery entry, PROMPT 25)
+
+`scripts/coverage.sh` after C-12 (`results/logs/stepc-recovery-r2-coverage.txt`): core 1798 of 1817 lines, 19 never
+executed: the 18 core lines of §1 (renumbered by C-12 in `trace.c`) and one new line. Before the coverage-driven checks
+named in `docs/COVERAGE.md` (C-12), 11 new lines were never executed: the E_CAPACITY branch of `core_recover` (3 lines,
+MISSING-TEST, now `RV8_neg_capacity_e_capacity_state_unchanged`), six RECOVERY_MISMATCH returns of `bi7` (MISSING-TEST,
+now `BI7_neg_each_field_forged_mismatch`), the NULL guard of `core_trace_recover` (MISSING-TEST, now in
+`RV8_pos_null_arguments_e_arg`) and the line below. `sim/src/sim.c` has 36 lines never executed: the §5 list without
+its two MISSING-TEST lines (`sim_err_name`, `sim_model_name`), which name-lookup checks in `sim/tests/test_sim.c`
+execute (not added by C-12).
+
+| File | Line | Code (function: snippet) | Class | Reason | Test |
+|---|---|---|---|---|---|
+| core/src/recover.c | 74 | `core_recover`: `out->act[n++] = c.rep[i];` | UNREACHABLE-BY-CONSTRUCTION | `cx_report` is called only from `on_durable` in `core.c` (the T-35 promotion report and the T-57 terminal report, both after a `JD`), which `core_step` reaches and `core_recover` never calls; `cx_rb_enter` and `cx_note` do not report. The loop is kept for the same emission order as `core_step` (§7.3). | — |

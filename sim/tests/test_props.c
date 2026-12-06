@@ -663,7 +663,127 @@ static uint32_t j_before(const char *tr, uint64_t k)
 typedef struct {
     uint64_t runs, prefix, journal, pure, failclosed, term_same, commit_lost;
     uint32_t bad;
+    /* C-12: core_recover (SPEC §12.8) against the simulator's Q-39 default on every journal prefix */
+    uint64_t rv_prefixes, rv_same, rv_records_only, rv_contain_extra, rv_aid_shift, rv_bi7_pass, rv_idem;
+    uint32_t rv_bad;
 } p7_t;
+
+/* C-12 (PROMPT 25 R2): the core recovery entry on one journal prefix, compared with j_q39_default (J-29, the
+ * simulator's recovery). Same act / restore / stop is required. Differences that SPEC §12.8 RV-4 implies and the
+ * Q-39 default lacks are counted per class, never hidden: records_only (no start or switch INTENT: the core still
+ * journals NOTE, DECISION rollback, DECISION terminal; Q-39 takes no action), contain_extra (a start INTENT: the core
+ * also contains, §8.1), aid_shift (with a contain the restore and stop aids are one higher than Q-39's). Every other
+ * difference, a BI-7 result other than PASS, or a recovery that is not idempotent (RV-7) is bad. */
+static const core_action_t *p7_eff(const core_output_t *o, uint32_t kind)
+{
+    uint32_t i;
+    for (i = 0; i < o->n_act && i < CORE_ACT_CAP_MAX; i++)
+        if (o->act[i].cls == CORE_ACT_EFF && o->act[i].eff.kind == kind)
+            return &o->act[i];
+    return NULL;
+}
+static void p7_recover_prefix(const uint8_t *buf, size_t len, p7_t *t, int quiet)
+{
+    static core_state_t st, before;
+    static core_output_t o, o2;
+    j_recovery_t a;
+    j_q39_t q;
+    core_recovery_in_t in, x;
+    core_snapshot_t sn;
+    const core_action_t *er, *es, *ec;
+    uint32_t i, nj = 0, r = 0, bad = 0, act;
+    memset(&a, 0, sizeof a);
+    memset(&q, 0, sizeof q);
+    (void)j_recovery_input(buf, len, SIM.boot, &a);
+    (void)j_q39_default(&a, &q);
+    memset(&in, 0, sizeof in);
+    in.has_tx = a.has_tx;
+    in.txid = a.txid;
+    in.last_rec = a.last_rec;
+    in.max_aid = a.max_aid;
+    in.intent_mask = a.intent_mask;
+    in.has_terminal = a.has_terminal;
+    in.has_recovery = a.has_rollback && a.rollback_reason == CORE_R_RECOVERY;
+    t->rv_prefixes++;
+    if (core_init(&st, a.has_tx ? a.txid : 1u, SIM.st.nfn, SIM.st.prof, &SIM.st.cfg, 0) != CORE_OK) {
+        bad = 1;
+        goto out;
+    }
+    before = st;
+    memset(&o, 0, sizeof o);
+    if (core_recover(&st, &in, 1000, &o) != CORE_OK) {
+        bad = 2;
+        goto out;
+    }
+    er = p7_eff(&o, CORE_K_ROUTE_RESTORE);
+    es = p7_eff(&o, CORE_K_STOP_GRACEFUL);
+    ec = p7_eff(&o, CORE_K_CONTAIN);
+    act = o.n_act > 0u;
+    if ((er != NULL) != (q.restore != 0u) || (es != NULL) != (q.stop != 0u))
+        bad = 3;
+    else if (act != q.act) {
+        if (!q.act && act && !er && !es)
+            t->rv_records_only++;
+        else
+            bad = 4;
+    } else
+        t->rv_same++;
+    if ((ec != NULL) != (es != NULL))
+        bad = 5;
+    else if (ec)
+        t->rv_contain_extra++;
+    if (er && er->eff.aid != q.next_aid) {
+        if (ec && er->eff.aid == q.next_aid + 1u)
+            t->rv_aid_shift++;
+        else
+            bad = 6;
+    }
+    memset(&sn, 0, sizeof sn);
+    sn.before = &before;
+    sn.after = &st;
+    sn.now_us = 1000;
+    sn.output = &o;
+    sn.recovery = &in;
+    if (core_invariant(7, &sn, &r) == CORE_INV_PASS)
+        t->rv_bi7_pass++;
+    else
+        bad = 7;
+    x = in;
+    for (i = 0; i < o.n_act; i++)
+        if (o.act[i].cls == CORE_ACT_J) {
+            nj++;
+            if (o.act[i].j.type == CORE_J_DECISION && o.act[i].j.name == CORE_D_ROLLBACK &&
+                o.act[i].j.reason == CORE_R_RECOVERY)
+                x.has_recovery = 1;
+            if (o.act[i].j.type == CORE_J_DECISION && o.act[i].j.name == CORE_D_TERMINAL)
+                x.has_terminal = 1;
+        }
+    x.last_rec = in.last_rec + nj;
+    (void)core_init(&st, a.has_tx ? a.txid : 1u, SIM.st.nfn, SIM.st.prof, &SIM.st.cfg, 0);
+    memset(&o2, 0, sizeof o2);
+    if (core_recover(&st, &x, 2000, &o2) == CORE_OK && o2.n_act == 0u)
+        t->rv_idem++;
+    else
+        bad = 8;
+out:
+    if (bad && t->rv_bad++ == 0 && !quiet)
+        printf("  P-7 core_recover FAIL class=%u len=%zu tx=%u last=%u aid=%u mask=%u term=%u q39=%u/%u/%u n_act=%u\n",
+               bad, len, in.txid, in.last_rec, in.max_aid, in.intent_mask, in.has_terminal, q.act, q.restore, q.stop,
+               o.n_act);
+}
+/* every record-boundary prefix of the journal in SIM (the empty prefix and the header-only prefix included) */
+static void p7_recover_all_prefixes(p7_t *t, int quiet)
+{
+    static uint8_t buf[SIM_J_MAX];
+    j_reader_t r;
+    j_record_t x;
+    size_t len = SIM.jlen;
+    memcpy(buf, SIM.jbuf, len);
+    p7_recover_prefix(buf, 0, t, quiet);
+    j_reader_init(&r, buf, len);
+    while (j_reader_next(&r, &x))
+        p7_recover_prefix(buf, r.off, t, quiet);
+}
 
 static int p7_one(uint64_t seed, uint32_t pol, uint32_t power, p7_t *t, int quiet)
 {
@@ -680,6 +800,8 @@ static int p7_one(uint64_t seed, uint32_t pol, uint32_t power, p7_t *t, int quie
     campaign(seed, pol, &r);
     r.su.crash.point = SIM_CP_NONE;
     do_run(&r, &o, TR, &u);
+    if (!power)
+        p7_recover_all_prefixes(t, quiet); /* C-12: every prefix of the uninterrupted run's journal */
     if (u.steps < 2)
         return 1;
     x = seed * UINT64_C(0x9E3779B97F4A7C15) + power;
@@ -715,6 +837,7 @@ static int p7_one(uint64_t seed, uint32_t pol, uint32_t power, p7_t *t, int quie
         t->pure++;
     else
         ok = 0;
+    p7_recover_prefix(SIM.jbuf, SIM.jlen, t, quiet); /* C-12: the journal the crash left (kill or power) */
     /* (d) */
     if (!a.has_terminal) { /* Q-39 acts (or there is nothing to undo): fail-closed toward last-known-good */
         if (c.end_backend == SIM_BE_PREV && !c.end_running)
@@ -754,6 +877,12 @@ static void P7_crash_recovery_equivalence(void)
            " fail_closed=%" PRIu64 " terminal_same=%" PRIu64 " commit_lost_by_design=%" PRIu64 " bad=%u\n",
            t.runs, t.prefix, t.journal, t.pure, t.failclosed, t.term_same, t.commit_lost, t.bad);
     CK(t.runs > 0 && t.bad == 0 && t.prefix == t.runs && t.failclosed > 0 && t.term_same > 0);
+    printf("  P-7 core_recover prefixes=%" PRIu64 " same_act_restore_stop=%" PRIu64 " records_only=%" PRIu64
+           " contain_extra=%" PRIu64 " aid_shift=%" PRIu64 " bi7_pass=%" PRIu64 " idempotent=%" PRIu64 " bad=%u\n",
+           t.rv_prefixes, t.rv_same, t.rv_records_only, t.rv_contain_extra, t.rv_aid_shift, t.rv_bi7_pass, t.rv_idem,
+           t.rv_bad);
+    CK(t.rv_prefixes > 0 && t.rv_bad == 0 && t.rv_bi7_pass == t.rv_prefixes && t.rv_idem == t.rv_prefixes);
+    CK(t.rv_same + t.rv_records_only == t.rv_prefixes);
 }
 
 /* ------------------------------------------------------------------------------------------------ P-9 */

@@ -85,7 +85,8 @@ static const char *const IR_NAME[] = {
     "DRAIN_EXCEEDED", "PROMOTE_NOT_ALL_PASS", "PROMOTE_HOLD_SHORT", "UNKNOWN_TO_PASS_WITHOUT_SAMPLE",
     "REMOVE_BEFORE_COMMIT_DURABLE", "SWITCH_OK_WITHOUT_CONFIRMATION", "PROMOTION_REPORTED_UNDURABLE",
     "REPORT_UNDURABLE", "FAILED_TRANSITION_ADVANCED", "ROLLED_BACK_WORLD_MISMATCH", "ATTENTION_SHORTFALL_MISMATCH",
-    "EFFECT_WITHOUT_CHECK", "POLICY_READINESS_ONLY", "UNCONFIRMED_ITEM"};
+    "EFFECT_WITHOUT_CHECK", "POLICY_READINESS_ONLY", "UNCONFIRMED_ITEM", "NO_RECOVERY", "RECOVERY_MISMATCH",
+    "RECOVERY_NOT_IDEMPOTENT"};
 #define IR_N (sizeof IR_NAME / sizeof IR_NAME[0])
 static const char *const ERR_NAME[SIM_E_COUNT] = {"SIM_OK",      "SIM_E_ARG",  "SIM_E_CONFIG",
                                                   "SIM_E_QUEUE", "SIM_E_JOURNAL", "SIM_E_JCHECK",
@@ -1281,6 +1282,7 @@ static void invariants(sim_t *s, const core_event_t *ev)
     sn.now_us = s->now;
     sn.output = &s->out;
     sn.world = &w;
+    sn.recovery = NULL; /* C-11: a core_step snapshot */
     core_invariants_all(&sn, &sum);
     for (k = 1; k <= 13; k++) {
         uint32_t r = sum.result[k] <= CORE_INV_PASS_WITH_UNKNOWN ? sum.result[k] : CORE_INV_FAIL;

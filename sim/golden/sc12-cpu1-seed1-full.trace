@@ -402,7 +402,7 @@ EV 361 1480000 TICK
 # inv BI-4 pass=361 fail=0 ne=0
 # inv BI-5 pass=361 fail=0 ne=0
 # inv BI-6 pass=361 fail=0 ne=0
-# inv BI-7 pass=0 fail=0 ne=361 SPECIFIED_LATER=361
+# inv BI-7 pass=0 fail=0 ne=361 NO_RECOVERY=361
 # inv BI-8 pass=361 fail=0 ne=0
 # inv BI-9 pass=0 fail=0 ne=361 EXTERNAL=361
 # inv BI-10 pass=0 fail=0 ne=361 EXTERNAL=361

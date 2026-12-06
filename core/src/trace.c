@@ -20,7 +20,8 @@ static const char *const N_NAMES[] = {
     "future_timestamp",     "invalid_sample",        "not_subscribed",        "mode_stale",
     "unknown_completion",   "invalid_completion",    "late_completion",       "obsolete_completion",
     "duplicate_completion", "conflicting_completion", "duplicate_durable",    "unknown_record",
-    "conflicting_journal",  "busy",                  "unexpected_event",      "duplicate_event"};
+    "conflicting_journal",  "busy",                  "unexpected_event",      "duplicate_event",
+    "recovery"}; /* C-11 (SPEC §12.8 RV-4) */
 static const char *const R_NAMES[] = {
     "-",                    "target_mismatch",        "running_version_mismatch", "digest_mismatch",
     "precondition_timeout", "check_timeout",          "journal_failed",           "journal_timeout",
@@ -30,7 +31,8 @@ static const char *const R_NAMES[] = {
     "evidence_unavailable", "watch_evidence_unavailable", "awaiting_first_sample", "never_published",
     "missing_heartbeat",    "stale_sample",           "probe_timeout",            "not_ready",
     "unavailable",          "incomplete",             "route_in_transition",      "mode_not_allowed",
-    "error",                "mismatch",               "timeout",                  "mode_unavailable"};
+    "error",                "mismatch",               "timeout",                  "mode_unavailable",
+    "recovery"}; /* C-11 (SPEC §11) */
 static const char *const RES_NAMES[] = {"ok", "failed", "timeout", "unavailable"};
 static const char *const CAUSE_NAMES[] = {"-", "error", "mismatch", "candidate_crash", "timeout"};
 static const char *const CT_NAMES[] = {"not_needed", "pending", "done", "unavailable", "failed", "timeout"};
@@ -397,18 +399,11 @@ static void j_fields(line_t *l, const core_jrec_t *j)
     }
 }
 
-void core_trace_step(core_trace_t *t, uint64_t step_no, int64_t now_us, const core_event_t *ev,
-                     const core_output_t *out)
+/* the ST and AC lines of one step (§14.1) */
+static void st_ac_lines(core_trace_t *t, uint64_t step_no, const core_output_t *out)
 {
     line_t l;
     uint32_t i;
-    if (!t || !ev)
-        return;
-    line_init(&l);
-    ev_line(&l, step_no, now_us, ev);
-    emit(t, &l);
-    if (!out)
-        return;
     for (i = 0; i < out->n_trans && i < CORE_TRANS_MAX; i++) {
         line_init(&l);
         put_s(&l, "ST ");
@@ -444,4 +439,56 @@ void core_trace_step(core_trace_t *t, uint64_t step_no, int64_t now_us, const co
         }
         emit(t, &l);
     }
+}
+
+void core_trace_step(core_trace_t *t, uint64_t step_no, int64_t now_us, const core_event_t *ev,
+                     const core_output_t *out)
+{
+    line_t l;
+    if (!t || !ev)
+        return;
+    line_init(&l);
+    ev_line(&l, step_no, now_us, ev);
+    emit(t, &l);
+    if (out)
+        st_ac_lines(t, step_no, out);
+}
+
+/* §14.1 RECOVER line (C-11, SPEC §12.8): the journal facts the recovery decided on; tx=- and zeros without a
+ * transaction; intents as forward kind names in §3.1 order */
+void core_trace_recover(core_trace_t *t, uint64_t step_no, int64_t now_us, const core_recovery_in_t *in,
+                        const core_output_t *out)
+{
+    line_t l;
+    uint32_t k, first = 1, tx;
+    if (!t || !in)
+        return;
+    tx = in->has_tx ? 1u : 0u;
+    line_init(&l);
+    put_s(&l, "EV ");
+    put_u(&l, step_no);
+    put_s(&l, " ");
+    put_i(&l, now_us);
+    put_s(&l, " RECOVER");
+    if (tx)
+        kv_u(&l, "tx", in->txid);
+    else
+        kv_s(&l, "tx", "-");
+    kv_u(&l, "last", tx ? in->last_rec : 0u);
+    kv_u(&l, "aid", tx ? in->max_aid : 0u);
+    put_s(&l, " intents=");
+    for (k = CORE_K_IMPORT; k <= CORE_K_REMOVE_PREVIOUS; k++)
+        if (tx && ((in->intent_mask >> k) & 1u)) {
+            if (!first)
+                put_s(&l, ",");
+            put_s(&l, KIND_NAMES[k]);
+            first = 0;
+        }
+    if (first)
+        put_s(&l, "-");
+    kv_u(&l, "terminal", tx ? in->has_terminal : 0u);
+    kv_u(&l, "recovery", tx ? in->has_recovery : 0u);
+    emit(t, &l);
+    if (out)
+        st_ac_lines(t, step_no, out);
 }

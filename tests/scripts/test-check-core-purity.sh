@@ -79,11 +79,17 @@ r="$(mk "${SRC}int32_t ok_bad(void) { return undefined_symbol_zz; }
 ck "compile_error_is_exit_2" "$([ "${rc}" = 2 ]; echo $?)"
 mkdir -p "${T}/empty/core/src"; rc="$(run "${T}/empty")"
 ck "no_sources_is_exit_2" "$([ "${rc}" = 2 ]; echo $?)"
-# D7 (Prompt 19, SPEC §12.8): the public headers declare no recovery function (core_recover)
+# C-12 (Q-39 / DR-C1 (a), SPEC §12.8 RV): the public header declares the recovery entry core_recover, and the gate
+# accepts it (the D7 refusal was removed); its body is held to the same purity rules as every core source
 r="$(mk "${SRC}")"; rc="$(run "${r}")"
-ck "header_declares_no_recover" "$([ "${rc}" = 0 ] && ! grep -q core_recover "${REPO}/core/include/ballast_core.h"; echo $?)"
-fails_with "fake_header_with_recover_refused" "${SRC}" "${HDR}int core_recover(ok_t *p);
-" "core/include/ok.h"
+ck "header_declares_recover" "$([ "${rc}" = 0 ] && grep -q 'int core_recover(' "${REPO}/core/include/ballast_core.h"; echo $?)"
+r="$(mk "${SRC}" "${HDR}int core_recover(ok_t *p);
+")"; rc="$(run "${r}")"
+ck "fake_header_with_recover_accepted" "$([ "${rc}" = 0 ]; echo $?)"
+fails_with "recover_body_with_stdio_refused" "#include <stdio.h>
+${SRC}
+int core_recover(void) { return printf(\"x\"); }
+"
 # B2 Task 4: the same gate on another module (--module NAME scans ROOT/NAME/{include,src}; default: core)
 mkm() {  # mkm MODULE SRC_BODY -> prints the root of a new tree with ROOT/core (clean) and ROOT/MODULE
     local r; r="$(mk "${SRC}")"

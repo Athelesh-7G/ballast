@@ -29,6 +29,7 @@ static core_snapshot_t snap(const core_world_t *w)
     s.now_us = now_saved;
     s.output = &out_saved;
     s.world = w;
+    s.recovery = NULL; /* C-11: a core_step snapshot */
     return s;
 }
 static uint32_t inv(uint32_t bi, const core_snapshot_t *s, uint32_t want_reason)
@@ -44,7 +45,7 @@ static uint32_t inv(uint32_t bi, const core_snapshot_t *s, uint32_t want_reason)
 static void inv_classification_table(void)
 {
     static const char *const want[14] = {"?", "CORE-EXECUTABLE", "CORE-EXECUTABLE", "CORE-EXECUTABLE",
-                                         "CORE-EXECUTABLE", "CORE-EXECUTABLE", "CORE-EXECUTABLE", "SPECIFIED-LATER",
+                                         "CORE-EXECUTABLE", "CORE-EXECUTABLE", "CORE-EXECUTABLE", "CORE-EXECUTABLE", /* BI-7 since C-11 */
                                          "CORE-EXECUTABLE", "EXTERNAL", "EXTERNAL", "CORE-EXECUTABLE", "EXTERNAL",
                                          "CORE-EXECUTABLE"};
     uint32_t i;
@@ -60,7 +61,7 @@ static void inv_not_evaluable_in_core(void)
     th_to_check(&m);
     step_keep(2000, e_check(1, 1, 1, CORE_MODE_DRIVE, 5, 1500));
     s = snap(NULL);
-    CK(inv(7, &s, CORE_IR_SPECIFIED_LATER) == CORE_INV_NOT_EVALUABLE);
+    CK(inv(7, &s, CORE_IR_NO_RECOVERY) == CORE_INV_NOT_EVALUABLE); /* C-11: BI-7 only on a recovery step */
     CK(inv(9, &s, CORE_IR_EXTERNAL) == CORE_INV_NOT_EVALUABLE);
     CK(inv(10, &s, CORE_IR_EXTERNAL) == CORE_INV_NOT_EVALUABLE);
     CK(inv(12, &s, CORE_IR_EXTERNAL) == CORE_INV_NOT_EVALUABLE);
@@ -101,7 +102,7 @@ static void inv_summary_never_complete_in_b1(void)
     CK(sum.pass == p && sum.fail == f && sum.not_evaluable == n && p + f + n == 13);
     CK(sum.fail == 0 && sum.pass == 9 && sum.not_evaluable == 4);
     CK(sum.complete == 0 && sum.verified == 0);
-    /* a stub is never a pass: the four non-core invariants stay NOT_EVALUABLE even with a world */
+    /* a stub is never a pass: BI-9, BI-10, BI-12 and (outside a recovery step, C-11) BI-7 stay NOT_EVALUABLE */
     CK(sum.result[7] == CORE_INV_NOT_EVALUABLE && sum.result[9] == CORE_INV_NOT_EVALUABLE &&
        sum.result[10] == CORE_INV_NOT_EVALUABLE && sum.result[12] == CORE_INV_NOT_EVALUABLE);
     s = snap(NULL);
@@ -366,6 +367,7 @@ static void inv_hook(const core_state_t *before, const core_event_t *ev, int64_t
     s.now_us = now;
     s.output = &T->out;
     s.world = hook_world;
+    s.recovery = NULL; /* C-11: a core_step snapshot */
     core_invariants_all(&s, &sum);
     hook_steps++;
     hook_fail += sum.fail;

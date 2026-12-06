@@ -271,17 +271,18 @@ Trace vocabulary added by the decision (appended after the existing values, so e
 | trace line | `EV n now RECOVER tx= last= aid= intents= terminal= recovery=` | SPEC §14.1 |
 | invariant reasons | `NO_RECOVERY` (NOT_EVALUABLE), `RECOVERY_MISMATCH`, `RECOVERY_NOT_IDEMPOTENT` (FAIL) | SPEC §13 BI-7, `docs/INVARIANTS.md` |
 
-Requirement rows (tests are written first in C-12, `core/tests/test_core_recover.c`; names are filled in then):
+Requirement rows (tests written first in C-12, `core/tests/test_core_recover.c`; red run `results/logs/stepc-recovery-r2-red.txt`, green run `results/logs/stepc-recovery-r2-green.txt`):
 
 | requirement | positive test | negative / boundary test | evidence |
 |---|---|---|---|
-| SPEC §12.8 RV-2 no action: empty journal, terminal record, earlier recovery | C-12 | C-12 | C-12 |
-| SPEC §12.8 RV-3, RV-4 fixed record sequence: start INTENT only; route_switch and start INTENTs; no INTENT | C-12 | C-12 | C-12 |
-| SPEC §12.8 RV-5 in-flight WATCH and `commit_lost_by_design` rolled back | C-12 | C-12 | C-12 |
-| SPEC §12.8 RV-6 (Q-50) recovery never emits import, stage, start or remove_previous | C-12 | C-12 | C-12 |
-| SPEC §12.8 RV-7 determinism and idempotence | C-12 | C-12 | C-12 |
-| SPEC §12.8 RV-8 errors | C-12 | C-12 | C-12 |
-| SPEC §13 BI-7 recovery-step predicate | C-12 | C-12 | C-12 |
+| SPEC §12.8 RV-2 no action: empty journal, terminal record, earlier recovery | `RV2_pos_empty_journal_no_action`, `RV2_pos_terminal_record_no_action`, `RV2_pos_earlier_recovery_no_action` | `RV2_neg_non_terminal_transaction_acts` | E-H `results/logs/stepc-recovery-r2-green.txt` |
+| SPEC §12.8 RV-3, RV-4 fixed record sequence: start INTENT only; route_switch and start INTENTs; no INTENT | `RV4_pos_start_intent_only_note_decision_contain_stop`, `RV4_pos_route_switch_and_start_restore_and_stop`, `RV4_pos_no_intent_rolled_back_at_once`, `RV4_pos_import_stage_left_behind`, `RV4_pos_rollback_continues_by_core_step` | `RV4_neg_start_only_no_route_restore`, `RV4_neg_no_start_no_contain_no_stop` | E-H `results/logs/stepc-recovery-r2-green.txt` |
+| SPEC §12.8 RV-5 in-flight WATCH and `commit_lost_by_design` rolled back; a rollback in progress | `RV5_pos_inflight_watch_rolled_back`, `RV5_pos_commit_lost_by_design_rolled_back`, `RV5_pos_rollback_in_progress_recovered_with_reason_recovery` | `RV5_neg_commit_durable_no_action` | E-H `results/logs/stepc-recovery-r2-green.txt` |
+| SPEC §12.8 RV-6 (Q-50) recovery never emits import, stage, start or remove_previous | `RV6_pos_never_emits_forward_effects` | `RV6_neg_remove_previous_intent_sets_nothing` | E-H `results/logs/stepc-recovery-r2-green.txt` |
+| SPEC §12.8 RV-7 determinism and idempotence | `RV7_pos_idempotent_on_own_output`, `RV7_pos_deterministic` | `RV7_neg_extension_without_recovery_flag_acts_again`, `RV7_neg_different_now_changes_only_deadlines` | E-H `results/logs/stepc-recovery-r2-green.txt`; P-7 on every simulator journal prefix `results/logs/stepc-recovery-r2-props.txt` |
+| SPEC §12.8 RV-8 errors | `RV8_pos_null_arguments_e_arg`, `RV8_pos_boundary_values_accepted` | `RV8_neg_invalid_inputs_e_arg_state_unchanged`, `RV8_neg_capacity_e_capacity_state_unchanged` | E-H `results/logs/stepc-recovery-r2-green.txt` |
+| SPEC §12.8 C-12 purity gate: `core_recover` declared and accepted, its body held to the purity rules | `test-check-core-purity.sh` `header_declares_recover`, `fake_header_with_recover_accepted` | `test-check-core-purity.sh` `recover_body_with_stdio_refused` | E-H `results/logs/stepc-recovery-r2-green.txt` |
+| SPEC §13 BI-7 recovery-step predicate | `BI7_pos_recovery_steps_pass_all_inputs` | `BI7_neg_forged_output_mismatch`, `BI7_neg_each_field_forged_mismatch`, `BI7_neg_forged_output_not_idempotent`, `BI7_neg_no_recovery_input_not_evaluable` | E-H `results/logs/stepc-recovery-r2-green.txt` |
 
 ## B2 manifest parser tests (Prompt 19 Task 4: rules M-1..M-23 of `docs/MANIFEST_FORMAT.md`; tests written before the parser)
 

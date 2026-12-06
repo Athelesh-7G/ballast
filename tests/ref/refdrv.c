@@ -29,7 +29,7 @@ static const char *const IR_N[] = {
     "DRAIN_EXCEEDED", "PROMOTE_NOT_ALL_PASS", "PROMOTE_HOLD_SHORT", "UNKNOWN_TO_PASS_WITHOUT_SAMPLE",
     "REMOVE_BEFORE_COMMIT_DURABLE", "SWITCH_OK_WITHOUT_CONFIRMATION", "PROMOTION_REPORTED_UNDURABLE", "REPORT_UNDURABLE",
     "FAILED_TRANSITION_ADVANCED", "ROLLED_BACK_WORLD_MISMATCH", "ATTENTION_SHORTFALL_MISMATCH", "EFFECT_WITHOUT_CHECK",
-    "POLICY_READINESS_ONLY", "UNCONFIRMED_ITEM"};
+    "POLICY_READINESS_ONLY", "UNCONFIRMED_ITEM", "NO_RECOVERY", "RECOVERY_MISMATCH", "RECOVERY_NOT_IDEMPOTENT"};
 
 typedef struct {
     core_state_t st;
@@ -246,6 +246,7 @@ static void do_event(char *line)
     snap.now_us = now;
     snap.output = &out;
     snap.world = CUR.have_world ? &CUR.world : NULL;
+    snap.recovery = NULL; /* C-11: a core_step snapshot (recovery steps: RECOVER lines) */
     core_invariants_all(&snap, &sum);
     for (uint32_t k = 1; k <= 13; k++)
         if (sum.result[k] == CORE_INV_FAIL) {

@@ -1236,7 +1236,7 @@ EV 1187 3830000 TICK
 # inv BI-4 pass=1187 fail=0 ne=0
 # inv BI-5 pass=1187 fail=0 ne=0
 # inv BI-6 pass=1187 fail=0 ne=0
-# inv BI-7 pass=0 fail=0 ne=1187 SPECIFIED_LATER=1187
+# inv BI-7 pass=0 fail=0 ne=1187 NO_RECOVERY=1187
 # inv BI-8 pass=1187 fail=0 ne=0
 # inv BI-9 pass=0 fail=0 ne=1187 EXTERNAL=1187
 # inv BI-10 pass=0 fail=0 ne=1187 EXTERNAL=1187

@@ -105,7 +105,8 @@ pure function of those members:
    `RECOVERY_MISMATCH`.
 2. **Idempotence.** The input extended by the step's own journal records (`last_rec` plus the number of `J` actions;
    `has_recovery = 1` if the output holds the `DECISION rollback` reason `recovery`; `has_terminal = 1` if it holds a
-   `DECISION terminal`) satisfies RV-2. Else FAIL `RECOVERY_NOT_IDEMPOTENT`.
+   `DECISION terminal`) satisfies RV-2. Else FAIL `RECOVERY_NOT_IDEMPOTENT`. Check 2 is evaluated before check 1 (C-12):
+   an output without the recovery DECISION fails as `RECOVERY_NOT_IDEMPOTENT`.
 
 Without a recovery input (every `core_step` snapshot) BI-7 is NOT_EVALUABLE `NO_RECOVERY`; with one but without the
 output or the state after, `NO_STEP`. On a recovery snapshot the step invariants that need an event (BI-2 … BI-6,

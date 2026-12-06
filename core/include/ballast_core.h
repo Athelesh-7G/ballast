@@ -73,7 +73,9 @@ enum core_note {
     CORE_N_INVALID_SAMPLE, CORE_N_NOT_SUBSCRIBED, CORE_N_MODE_STALE, CORE_N_UNKNOWN_COMPLETION,
     CORE_N_INVALID_COMPLETION, CORE_N_LATE_COMPLETION, CORE_N_OBSOLETE_COMPLETION, CORE_N_DUPLICATE_COMPLETION,
     CORE_N_CONFLICTING_COMPLETION, CORE_N_DUPLICATE_DURABLE, CORE_N_UNKNOWN_RECORD, CORE_N_CONFLICTING_JOURNAL,
-    CORE_N_BUSY, CORE_N_UNEXPECTED_EVENT, CORE_N_DUPLICATE_EVENT, CORE_N_COUNT
+    CORE_N_BUSY, CORE_N_UNEXPECTED_EVENT, CORE_N_DUPLICATE_EVENT,
+    /* informational, appended in C-11 (SPEC §12.8 RV-4, Q-39 DR-C1 (a)) */
+    CORE_N_RECOVERY, CORE_N_COUNT
 };
 /* reasons (§11): reject, rollback, UNKNOWN and HOLD reasons share one enumeration */
 enum core_reason {
@@ -89,7 +91,9 @@ enum core_reason {
     /* HOLD reasons */
     CORE_R_MODE_NOT_ALLOWED, CORE_R_ERROR, CORE_R_MISMATCH, CORE_R_TIMEOUT,
     /* D8: rollback (T-69, T-70) and HOLD reason (T-71, T-73) */
-    CORE_R_MODE_UNAVAILABLE, CORE_R_COUNT
+    CORE_R_MODE_UNAVAILABLE,
+    /* C-11: rollback reason of the recovery entry (SPEC §11, §12.8 RV-4) */
+    CORE_R_RECOVERY, CORE_R_COUNT
 };
 enum { CORE_RES_OK = 0, CORE_RES_FAILED, CORE_RES_TIMEOUT, CORE_RES_UNAVAILABLE };
 enum { CORE_CAUSE_NONE = 0, CORE_CAUSE_ERROR, CORE_CAUSE_MISMATCH, CORE_CAUSE_CANDIDATE_CRASH, CORE_CAUSE_TIMEOUT };
@@ -251,6 +255,17 @@ typedef struct {
     uint64_t ignored_events, ignored_notes, ignored_suppressed;
 } core_state_t;
 
+/* ---- recovery input (SPEC §12.8 RV-1; filled by the caller from docs/JOURNAL_FORMAT.md J-28) ---- */
+typedef struct {
+    uint32_t has_tx;       /* 0 = the journal prefix holds no transaction */
+    uint32_t txid;
+    uint32_t last_rec;     /* the transaction's highest record id */
+    uint32_t max_aid;      /* highest aid in an INTENT or DONE (0 = none) */
+    uint32_t intent_mask;  /* bit k: a forward INTENT of kind k (CORE_K_IMPORT … CORE_K_REMOVE_PREVIOUS) */
+    uint32_t has_terminal; /* a DECISION reject, commit or terminal record */
+    uint32_t has_recovery; /* the transaction's last DECISION rollback has reason recovery */
+} core_recovery_in_t;
+
 /* ---- core API ---- */
 /* Validation (§3.2–§3.4): return 1 if valid, 0 if not. core_manifest_valid uses the state's profiles and config. */
 int core_config_valid(const core_config_t *cfg);
@@ -265,6 +280,12 @@ int core_init(core_state_t *st, uint32_t txid, uint32_t nfn, const core_profile_
 /* One atomic step (§7.1). CORE_OK: *st and *out hold the new state and the output. CORE_E_CAPACITY (T-66):
  * *st unchanged, *out empty. CORE_E_ARG on NULL. */
 int core_step(core_state_t *st, const core_event_t *ev, int64_t now_us, core_output_t *out);
+
+/* Recovery entry (SPEC §12.8 RV-1 … RV-9; Q-39 DR-C1 (a)): the first step after core_init at supervisor recovery.
+ * Pure, as core_step. CORE_OK: *st and *out hold the new state and the output (empty when RV-2 applies).
+ * CORE_E_ARG on NULL or an input or state outside RV-8: nothing written. CORE_E_CAPACITY (T-66): *st unchanged,
+ * *out empty. */
+int core_recover(core_state_t *st, const core_recovery_in_t *in, int64_t now_us, core_output_t *out);
 
 /* Evidence queries (§9, §10): status of a signal (fn = function id for CORE_SIG_FN) or of the set P / C at now.
  * reason (may be NULL) receives the UNKNOWN reason or CORE_R_NONE. An unsubscribed signal is UNKNOWN. */
@@ -298,6 +319,9 @@ void core_trace_init_line(core_trace_t *t, int64_t now_us, uint32_t txid, uint32
 void core_trace_init_line_p(core_trace_t *t, int64_t now_us, uint32_t txid, uint32_t nfn, uint32_t policy_mode);
 void core_trace_step(core_trace_t *t, uint64_t step_no, int64_t now_us, const core_event_t *ev,
                      const core_output_t *out);
+/* the recovery step (§14.1 RECOVER line, then the ST and AC lines as core_trace_step); nothing if t or in is NULL */
+void core_trace_recover(core_trace_t *t, uint64_t step_no, int64_t now_us, const core_recovery_in_t *in,
+                        const core_output_t *out);
 /* "-" or "route_not_restored:<cause>,candidate_not_stopped:<cause>" (§8.3); returns the length written. */
 size_t core_shortfall_text(uint32_t route_short, uint32_t stop_short, char *buf, size_t cap);
 
@@ -309,7 +333,9 @@ enum core_inv_reason {
     CORE_IR_PROMOTE_HOLD_SHORT, CORE_IR_UNKNOWN_TO_PASS_WITHOUT_SAMPLE, CORE_IR_REMOVE_BEFORE_COMMIT_DURABLE,
     CORE_IR_SWITCH_OK_WITHOUT_CONFIRMATION, CORE_IR_PROMOTION_REPORTED_UNDURABLE, CORE_IR_REPORT_UNDURABLE,
     CORE_IR_FAILED_TRANSITION_ADVANCED, CORE_IR_ROLLED_BACK_WORLD_MISMATCH, CORE_IR_ATTENTION_SHORTFALL_MISMATCH,
-    CORE_IR_EFFECT_WITHOUT_CHECK, CORE_IR_POLICY_READINESS_ONLY, CORE_IR_UNCONFIRMED_ITEM
+    CORE_IR_EFFECT_WITHOUT_CHECK, CORE_IR_POLICY_READINESS_ONLY, CORE_IR_UNCONFIRMED_ITEM,
+    /* C-11, BI-7 (SPEC §13) */
+    CORE_IR_NO_RECOVERY, CORE_IR_RECOVERY_MISMATCH, CORE_IR_RECOVERY_NOT_IDEMPOTENT
 };
 typedef struct {
     uint32_t present;              /* 0 = no observed world (BI-1, BI-11 NOT_EVALUABLE) */
@@ -325,6 +351,7 @@ typedef struct { /* §3.11; any member may be NULL (then the invariants that nee
     int64_t now_us;
     const core_output_t *output;
     const core_world_t *world;
+    const core_recovery_in_t *recovery; /* C-11: set only for the core_recover step (BI-7) */
 } core_snapshot_t;
 typedef struct {
     uint32_t result[14], reason[14]; /* index 1 … 13 */

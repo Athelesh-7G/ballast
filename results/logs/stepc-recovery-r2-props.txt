@@ -1,0 +1,66 @@
+gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -Wshadow -Wconversion -O2 -Icore/include -Icore/tests -Iparse/include -Isim/include -o build/host/sim/test_props sim/tests/test_props.c core/tests/th.c sim/src/prng.c sim/src/sim.c parse/src/journal.c parse/src/manifest.c core/src/actions.c core/src/core.c core/src/evidence.c core/src/invariants.c core/src/profile.c core/src/recover.c core/src/rollback.c core/src/trace.c
+gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -Wshadow -Wconversion -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -Icore/include -Icore/tests -Iparse/include -Isim/include -o build/host/sim-san/test_props sim/tests/test_props.c core/tests/th.c sim/src/prng.c sim/src/sim.c parse/src/journal.c parse/src/manifest.c core/src/actions.c core/src/core.c core/src/evidence.c core/src/invariants.c core/src/profile.c core/src/recover.c core/src/rollback.c core/src/trace.c
+build/host/sim/test_props 1..100
+test_props: seeds 1..100 (E-H, simulated clock, not a QNX measurement)
+  runs: campaign seeds=1..100 plain (A0) and adversarial (A) + named scenarios x first 10 seeds (B), x 2 policies: runs=1380 crashed=90 steps=2868275 time_limit=0
+  failing runs per property: P-1=0 P-1_pass_with_unknown=31 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0
+  ends: COMMITTED=316 REJECTED=144 ROLLED_BACK=799 ATTENTION=31
+  oracle checks: promote=636 commit=316 fail_closed=223 forward_effects=4252 reports=1675
+  adversarial injections: dup=784 late=540 stale=28537 delayed=228239 mode_flip=1011 unknown=2121 null_steps=70410 jd_dup=2514 null_calls=211230
+ok   P0_every_adversarial_class_exercised
+ok   P1_invariants_hold_for_all_seeds
+ok   P1_neg_invariant_fail_or_null_violation_detected
+ok   P2_deterministic_per_seed
+ok   P2_neg_one_changed_byte_detected
+ok   P3_no_effect_or_report_before_durable
+ok   P3_neg_effect_before_intent_durable_detected
+ok   P3_neg_report_before_terminal_durable_detected
+ok   P4_promote_and_commit_only_after_hold
+ok   P4_neg_promote_with_short_hold_detected
+ok   P4_neg_promote_with_member_not_pass_detected
+ok   P5_fail_closed_unknown_beyond_timeout
+ok   P5_neg_unknown_beyond_timeout_without_rollback_detected
+ok   P6_terminal_or_attention_never_silent
+ok   P6_neg_stall_and_wrong_shortfall_detected
+  P-7 runs=400 prefix_identical=400 journal_prefix=400 recovery_input_pure=400 fail_closed=228 terminal_same=172 commit_lost_by_design=52 bad=0
+  P-7 core_recover prefixes=4751 same_act_restore_stop=2760 records_only=1991 contain_extra=1848 aid_shift=300 bi7_pass=4751 idempotent=4751 bad=0
+ok   P7_crash_recovery_equivalence
+ok   P7_neg_changed_prefix_detected
+  P-9 sweep runs=800 committed=800
+ok   P9_healthy_candidate_commits
+ok   P9_neg_crashing_candidate_never_commits
+test_props: 19 tests, 0 failed (48 checks, 0 failed)
+build/host/sim-san/test_props 1..20
+test_props: seeds 1..20 (E-H, simulated clock, not a QNX measurement)
+  runs: campaign seeds=1..20 plain (A0) and adversarial (A) + named scenarios x first 10 seeds (B), x 2 policies: runs=1060 crashed=80 steps=2493370 time_limit=0
+  failing runs per property: P-1=0 P-1_pass_with_unknown=31 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0
+  ends: COMMITTED=267 REJECTED=76 ROLLED_BACK=606 ATTENTION=31
+  oracle checks: promote=542 commit=267 fail_closed=193 forward_effects=3477 reports=1354
+  adversarial injections: dup=657 late=469 stale=22418 delayed=178915 mode_flip=833 unknown=1788 null_steps=58182 jd_dup=2161 null_calls=174546
+ok   P0_every_adversarial_class_exercised
+ok   P1_invariants_hold_for_all_seeds
+ok   P1_neg_invariant_fail_or_null_violation_detected
+ok   P2_deterministic_per_seed
+ok   P2_neg_one_changed_byte_detected
+ok   P3_no_effect_or_report_before_durable
+ok   P3_neg_effect_before_intent_durable_detected
+ok   P3_neg_report_before_terminal_durable_detected
+ok   P4_promote_and_commit_only_after_hold
+ok   P4_neg_promote_with_short_hold_detected
+ok   P4_neg_promote_with_member_not_pass_detected
+ok   P5_fail_closed_unknown_beyond_timeout
+ok   P5_neg_unknown_beyond_timeout_without_rollback_detected
+ok   P6_terminal_or_attention_never_silent
+ok   P6_neg_stall_and_wrong_shortfall_detected
+  P-7 runs=80 prefix_identical=80 journal_prefix=80 recovery_input_pure=80 fail_closed=46 terminal_same=34 commit_lost_by_design=13 bad=0
+  P-7 core_recover prefixes=952 same_act_restore_stop=516 records_only=436 contain_extra=330 aid_shift=48 bi7_pass=952 idempotent=952 bad=0
+ok   P7_crash_recovery_equivalence
+ok   P7_neg_changed_prefix_detected
+  P-9 sweep runs=160 committed=160
+ok   P9_healthy_candidate_commits
+ok   P9_neg_crashing_candidate_never_commits
+test_props: 19 tests, 0 failed (48 checks, 0 failed)
+
+real	0m56.123s
+user	0m55.474s
+sys	0m0.631s

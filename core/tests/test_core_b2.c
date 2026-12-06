@@ -904,6 +904,7 @@ static core_snapshot_t q_snap(uint32_t prev, uint32_t cand, uint32_t running)
     s.now_us = q_now;
     s.output = &q_out;
     s.world = &q_w;
+    s.recovery = NULL; /* C-11: a core_step snapshot */
     return s;
 }
 static uint32_t q_bi11(const core_snapshot_t *s, uint32_t *r)
@@ -1060,7 +1061,7 @@ static void BI11_neg_not_evaluable_reasons_unchanged(void)
     s = q_snap(1, 0, 0);
     CK(core_invariant(2, &s, &r) == CORE_INV_NOT_EVALUABLE && r == CORE_IR_POLICY_READINESS_ONLY);
     CK(core_invariant(8, &s, &r) == CORE_INV_NOT_EVALUABLE && r == CORE_IR_POLICY_READINESS_ONLY);
-    CK(core_invariant(7, &s, &r) == CORE_INV_NOT_EVALUABLE && r == CORE_IR_SPECIFIED_LATER);
+    CK(core_invariant(7, &s, &r) == CORE_INV_NOT_EVALUABLE && r == CORE_IR_NO_RECOVERY); /* C-11 */
     CK(core_invariant(9, &s, &r) == CORE_INV_NOT_EVALUABLE && r == CORE_IR_EXTERNAL);
     CK(core_invariant(10, &s, &r) == CORE_INV_NOT_EVALUABLE && r == CORE_IR_EXTERNAL);
     CK(core_invariant(12, &s, &r) == CORE_INV_NOT_EVALUABLE && r == CORE_IR_EXTERNAL);

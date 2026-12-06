@@ -1,0 +1,185 @@
+    check failed core/tests/test_core_recover.c:99: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:100: no_action()
+    check failed core/tests/test_core_recover.c:101: T->st.step_count == 1 && T->st.last_now_us == 10000
+    text mismatch core/tests/test_core_recover.c:102
+    --- want
+EV 1 10000 RECOVER tx=- last=0 aid=0 intents=- terminal=0 recovery=0
+    --- got
+    ---
+FAIL RV2_pos_empty_journal_no_action
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    check failed core/tests/test_core_recover.c:109: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:110: no_action()
+    text mismatch core/tests/test_core_recover.c:115
+    --- want
+EV 1 10000 RECOVER tx=7 last=14 aid=5 intents=import,stage,start,route_switch,remove_previous terminal=1 recovery=0
+    --- got
+    ---
+FAIL RV2_pos_terminal_record_no_action
+    check failed core/tests/test_core_recover.c:122: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:123: no_action()
+    text mismatch core/tests/test_core_recover.c:124
+    --- want
+EV 1 10000 RECOVER tx=7 last=13 aid=4 intents=import,stage,start,route_switch terminal=0 recovery=1
+    --- got
+    ---
+FAIL RV2_pos_earlier_recovery_no_action
+    check failed core/tests/test_core_recover.c:129: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:130: T->out.n_act > 0 && T->st.state != CORE_IDLE
+FAIL RV2_neg_non_terminal_transaction_acts
+    check failed core/tests/test_core_recover.c:137: fresh_R(10000, &in) == CORE_OK
+    text mismatch core/tests/test_core_recover.c:138
+    --- want
+EV 1 10000 RECOVER tx=7 last=8 aid=3 intents=import,stage,start terminal=0 recovery=0
+ST 1 IDLE ROLLBACK
+AC 1 0 J rec=9 tx=7 type=NOTE name=recovery ref=8
+AC 1 1 J rec=10 tx=7 type=DECISION name=rollback reason=recovery what=- fn=- m1=7 m2=3 m3=0 contain=pending route=not_needed stop=pending
+AC 1 2 EFF kind=contain tx=7 aid=4 deadline=60000 arg=0
+AC 1 3 EFF kind=stop_graceful tx=7 aid=5 deadline=210000 arg=0
+    --- got
+    ---
+    check failed core/tests/test_core_recover.c:145: T->st.state == CORE_ROLLBACK && T->st.next_rec == 11 && T->st.next_aid == 6 && T->st.durable_upto == 0
+    check failed core/tests/test_core_recover.c:146: T->st.start_attempted == 1 && T->st.route_switch_attempted == 0 && T->st.containment_unavailable == 0
+FAIL RV4_pos_start_intent_only_note_decision_contain_stop
+ok   RV4_neg_start_only_no_route_restore
+    check failed core/tests/test_core_recover.c:157: fresh_R(10000, &in) == CORE_OK
+    text mismatch core/tests/test_core_recover.c:158
+    --- want
+EV 1 10000 RECOVER tx=7 last=11 aid=4 intents=import,stage,start,route_switch terminal=0 recovery=0
+ST 1 IDLE ROLLBACK
+AC 1 0 J rec=12 tx=7 type=NOTE name=recovery ref=11
+AC 1 1 J rec=13 tx=7 type=DECISION name=rollback reason=recovery what=- fn=- m1=15 m2=4 m3=0 contain=pending route=pending stop=pending
+AC 1 2 EFF kind=contain tx=7 aid=5 deadline=60000 arg=0
+AC 1 3 EFF kind=route_restore tx=7 aid=6 deadline=110000 arg=0
+AC 1 4 EFF kind=stop_graceful tx=7 aid=7 deadline=210000 arg=0
+    --- got
+    ---
+FAIL RV4_pos_route_switch_and_start_restore_and_stop
+    check failed core/tests/test_core_recover.c:172: T->st.state == CORE_ROLLED_BACK
+FAIL RV4_neg_no_start_no_contain_no_stop
+    check failed core/tests/test_core_recover.c:177: fresh_R(10000, &in) == CORE_OK
+    text mismatch core/tests/test_core_recover.c:178
+    --- want
+EV 1 10000 RECOVER tx=7 last=2 aid=0 intents=- terminal=0 recovery=0
+ST 1 IDLE ROLLBACK
+ST 1 ROLLBACK ROLLED_BACK
+AC 1 0 J rec=3 tx=7 type=NOTE name=recovery ref=2
+AC 1 1 J rec=4 tx=7 type=DECISION name=rollback reason=recovery what=- fn=- m1=0 m2=0 m3=0 contain=not_needed route=not_needed stop=not_needed
+AC 1 2 J rec=5 tx=7 type=DECISION name=terminal outcome=ROLLED_BACK contain=not_needed route=not_needed stop=not_needed shortfall=- left=- ignored=0 suppressed=0
+    --- got
+    ---
+FAIL RV4_pos_no_intent_rolled_back_at_once
+    check failed core/tests/test_core_recover.c:194: d != NULL && d->j.left == (CORE_LEFT_IMAGE | CORE_LEFT_CONTAINER) && d->j.outcome == CORE_ROLLED_BACK
+FAIL RV4_pos_import_stage_left_behind
+    check failed core/tests/test_core_recover.c:205: T->st.state == CORE_ROLLED_BACK && T->st.term_rec == 14
+    check failed core/tests/test_core_recover.c:206: strstr(T->last, "name=terminal outcome=ROLLED_BACK contain=done route=restored stop=graceful_done") != NULL
+    check failed core/tests/test_core_recover.c:208: th_rep(CORE_REP_ROLLED_BACK) != NULL
+FAIL RV4_pos_rollback_continues_by_core_step
+    check failed core/tests/test_core_recover.c:221: fresh_R(2000000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:222: T->st.state == CORE_ROLLBACK && th_note(CORE_N_RECOVERY)
+    check failed core/tests/test_core_recover.c:223: th_eff(CORE_K_ROUTE_RESTORE) != NULL && th_eff(CORE_K_STOP_GRACEFUL) != NULL && th_eff(CORE_K_CONTAIN) != NULL
+FAIL RV5_pos_inflight_watch_rolled_back
+    check failed core/tests/test_core_recover.c:240: fresh_R(3000000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:241: T->st.state == CORE_ROLLBACK && th_eff(CORE_K_ROUTE_RESTORE) != NULL
+FAIL RV5_pos_commit_lost_by_design_rolled_back
+    check failed core/tests/test_core_recover.c:255: fresh_R(3000000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:256: no_action()
+FAIL RV5_neg_commit_durable_no_action
+    check failed core/tests/test_core_recover.c:263: has_j(&T->out, CORE_J_DECISION, CORE_D_ROLLBACK, CORE_R_RECOVERY)
+    check failed core/tests/test_core_recover.c:264: th_eff(CORE_K_STOP_GRACEFUL) != NULL
+FAIL RV5_pos_rollback_in_progress_recovered_with_reason_recovery
+    check failed core/tests/test_core_recover.c:290: bad == 0
+FAIL RV6_pos_never_emits_forward_effects
+    check failed core/tests/test_core_recover.c:295: fresh_R(10000, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:296: th_eff(CORE_K_REMOVE_PREVIOUS) == NULL && T->st.state == CORE_ROLLED_BACK
+    check failed core/tests/test_core_recover.c:299: d != NULL && d->j.contain == CORE_CT_NOT_NEEDED && d->j.route == CORE_RT_NOT_NEEDED && d->j.stop == CORE_SP_NOT_NEEDED && d->j.m1 == (int64_t)M_REMOVE
+FAIL RV6_neg_remove_previous_intent_sets_nothing
+    check failed core/tests/test_core_recover.c:322: bad == 0
+    check failed core/tests/test_core_recover.c:323: acted == 32
+FAIL RV7_pos_idempotent_on_own_output
+    check failed core/tests/test_core_recover.c:331: fresh_R(20000, &x) == CORE_OK && T->out.n_act > 0
+FAIL RV7_neg_extension_without_recovery_flag_acts_again
+ok   RV7_pos_deterministic
+    check failed core/tests/test_core_recover.c:356: strstr(RT, "deadline=60000") != NULL
+    check failed core/tests/test_core_recover.c:358: strstr(RT, "deadline=70000") != NULL && strstr(RT, "name=recovery ref=8") != NULL
+FAIL RV7_neg_different_now_changes_only_deadlines
+ok   RV8_pos_null_arguments_e_arg
+    check failed core/tests/test_core_recover.c:407: R(5000, &base) == CORE_OK
+    check failed core/tests/test_core_recover.c:411: R(20000, &base) == CORE_E_ARG && T->st.step_count == 1
+FAIL RV8_neg_invalid_inputs_e_arg_state_unchanged
+    check failed core/tests/test_core_recover.c:422: fresh_R(CORE_NOW_MAX_US, &in) == CORE_OK
+    check failed core/tests/test_core_recover.c:423: T->st.state == CORE_ROLLBACK && T->st.next_aid == 0xFFFFFFF4u
+    check failed core/tests/test_core_recover.c:426: fresh_R(10000, &in) == CORE_OK && no_action()
+FAIL RV8_pos_boundary_values_accepted
+    check failed core/tests/test_core_recover.c:463: bad == 0
+    check failed core/tests/test_core_recover.c:464: strcmp(core_invariant_class(7), "CORE-EXECUTABLE") == 0
+FAIL BI7_pos_recovery_steps_pass_all_inputs
+    check failed core/tests/test_core_recover.c:474: T->out.n_act == 5u
+FAIL BI7_neg_forged_output_mismatch
+    check failed core/tests/test_core_recover.c:506: T->out.n_act == 5u
+FAIL BI7_neg_forged_output_not_idempotent
+    check failed core/tests/test_core_recover.c:530: core_invariant(7, &s, &r) == CORE_INV_NOT_EVALUABLE && r == CORE_IR_NO_RECOVERY
+    check failed core/tests/test_core_recover.c:533: core_invariant(7, &s, &r) == CORE_INV_NOT_EVALUABLE && r == CORE_IR_NO_STEP
+FAIL BI7_neg_no_recovery_input_not_evaluable
+test_core_recover: 28 tests, 25 failed (1354 checks, 116 failed)

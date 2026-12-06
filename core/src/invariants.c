@@ -1,11 +1,12 @@
 /* core/src/invariants.c: BI-1 … BI-13 as classified in SPEC §13 and docs/INVARIANTS.md. Three-valued:
  * PASS, FAIL, NOT_EVALUABLE (with a reason). A NOT_EVALUABLE result is never counted as a pass; the summary is
- * complete only when nothing is NOT_EVALUABLE, so in B1 it is never complete (BI-7, BI-9, BI-10, BI-12). */
+ * complete only when nothing is NOT_EVALUABLE, so it is never complete (BI-9, BI-10, BI-12; BI-7 outside a recovery
+ * step, C-11). */
 #include "core_int.h"
 
 static const char *const CLASS_NAMES[14] = {"?",
                                             "CORE-EXECUTABLE", "CORE-EXECUTABLE", "CORE-EXECUTABLE", "CORE-EXECUTABLE",
-                                            "CORE-EXECUTABLE", "CORE-EXECUTABLE", "SPECIFIED-LATER", "CORE-EXECUTABLE",
+                                            "CORE-EXECUTABLE", "CORE-EXECUTABLE", "CORE-EXECUTABLE", "CORE-EXECUTABLE",
                                             "EXTERNAL",        "EXTERNAL",        "CORE-EXECUTABLE", "EXTERNAL",
                                             "CORE-EXECUTABLE"};
 
@@ -217,11 +218,91 @@ static uint32_t bi13(const core_snapshot_t *s, uint32_t *r)
     return res(CORE_INV_PASS, CORE_IR_OK, r);
 }
 
+/* BI-7 (C-11, SPEC §13, §12.8 RV): on a recovery snapshot, (2) idempotence first, then (1) the output is exactly the
+ * RV-4 sequence for the input (empty under RV-2), with the state after that it implies */
+static int j_is(const core_action_t *a, uint32_t type, uint32_t name, uint32_t rec, uint32_t txid)
+{
+    return a->cls == CORE_ACT_J && a->j.type == type && a->j.name == name && a->j.rec == rec && a->j.txid == txid;
+}
+static int eff_is(const core_action_t *a, uint32_t kind, uint32_t aid, uint32_t txid)
+{
+    return a->cls == CORE_ACT_EFF && a->eff.kind == kind && a->eff.aid == aid && a->eff.txid == txid;
+}
+static uint32_t bi7(const core_snapshot_t *s, uint32_t *r)
+{
+    const core_recovery_in_t *in;
+    const core_output_t *o;
+    core_recovery_in_t x;
+    uint32_t i, nj = 0, k, start, sw, pend, n_exp, aid, last, tx;
+    if (!s || !s->recovery)
+        return res(CORE_INV_NOT_EVALUABLE, CORE_IR_NO_RECOVERY, r);
+    if (!s->output || !s->after)
+        return res(CORE_INV_NOT_EVALUABLE, CORE_IR_NO_STEP, r);
+    in = s->recovery;
+    o = s->output;
+    if (o->n_act > CORE_ACT_CAP_MAX)
+        return res(CORE_INV_FAIL, CORE_IR_RECOVERY_MISMATCH, r);
+    /* (2) RV-7: the input extended by the step's own journal records takes no action */
+    x = *in;
+    for (i = 0; i < o->n_act; i++) {
+        const core_action_t *a = &o->act[i];
+        if (a->cls != CORE_ACT_J)
+            continue;
+        nj++;
+        if (a->j.type == CORE_J_DECISION && a->j.name == CORE_D_ROLLBACK && a->j.reason == CORE_R_RECOVERY)
+            x.has_recovery = 1;
+        if (a->j.type == CORE_J_DECISION && a->j.name == CORE_D_TERMINAL)
+            x.has_terminal = 1;
+    }
+    x.last_rec = in->last_rec + nj;
+    if (!cx_recovery_no_action(&x))
+        return res(CORE_INV_FAIL, CORE_IR_RECOVERY_NOT_IDEMPOTENT, r);
+    /* (1) RV-2 / RV-4 */
+    if (cx_recovery_no_action(in))
+        return o->n_act == 0u && s->after->state == CORE_IDLE ? res(CORE_INV_PASS, CORE_IR_OK, r)
+                                                             : res(CORE_INV_FAIL, CORE_IR_RECOVERY_MISMATCH, r);
+    start = (in->intent_mask >> CORE_K_START) & 1u;
+    sw = (in->intent_mask >> CORE_K_ROUTE_SWITCH) & 1u;
+    pend = start | sw;
+    n_exp = 2u + (pend ? 0u : 1u) + (start ? 2u : 0u) + sw;
+    last = in->last_rec;
+    tx = in->txid;
+    if (o->n_act != n_exp || s->after->state != (pend ? CORE_ROLLBACK : CORE_ROLLED_BACK))
+        return res(CORE_INV_FAIL, CORE_IR_RECOVERY_MISMATCH, r);
+    if (!j_is(&o->act[0], CORE_J_NOTE, CORE_N_RECOVERY, last + 1u, tx) || o->act[0].j.ref != last)
+        return res(CORE_INV_FAIL, CORE_IR_RECOVERY_MISMATCH, r);
+    {
+        const core_jrec_t *d = &o->act[1].j;
+        if (!j_is(&o->act[1], CORE_J_DECISION, CORE_D_ROLLBACK, last + 2u, tx) || d->reason != CORE_R_RECOVERY ||
+            d->what_cls != CORE_WHAT_NONE || d->fn != CORE_NONE || d->m1 != (int64_t)in->intent_mask ||
+            d->m2 != (int64_t)in->max_aid || d->m3 != 0 ||
+            d->contain != (start ? CORE_CT_PENDING : CORE_CT_NOT_NEEDED) ||
+            d->route != (sw ? CORE_RT_PENDING : CORE_RT_NOT_NEEDED) ||
+            d->stop != (start ? CORE_SP_PENDING : CORE_SP_NOT_NEEDED))
+            return res(CORE_INV_FAIL, CORE_IR_RECOVERY_MISMATCH, r);
+    }
+    k = 2;
+    if (!pend) {
+        if (!j_is(&o->act[2], CORE_J_DECISION, CORE_D_TERMINAL, last + 3u, tx) ||
+            o->act[2].j.outcome != CORE_ROLLED_BACK)
+            return res(CORE_INV_FAIL, CORE_IR_RECOVERY_MISMATCH, r);
+        k = 3;
+    }
+    aid = in->max_aid + 1u;
+    if (start && !eff_is(&o->act[k++], CORE_K_CONTAIN, aid++, tx))
+        return res(CORE_INV_FAIL, CORE_IR_RECOVERY_MISMATCH, r);
+    if (sw && !eff_is(&o->act[k++], CORE_K_ROUTE_RESTORE, aid++, tx))
+        return res(CORE_INV_FAIL, CORE_IR_RECOVERY_MISMATCH, r);
+    if (start && !eff_is(&o->act[k++], CORE_K_STOP_GRACEFUL, aid, tx))
+        return res(CORE_INV_FAIL, CORE_IR_RECOVERY_MISMATCH, r);
+    return res(CORE_INV_PASS, CORE_IR_OK, r);
+}
+
 uint32_t core_invariant(uint32_t bi, const core_snapshot_t *s, uint32_t *reason)
 {
     switch (bi) {
     case 1: return bi1(s, reason);
-    case 7: return res(CORE_INV_NOT_EVALUABLE, CORE_IR_SPECIFIED_LATER, reason);
+    case 7: return bi7(s, reason);
     case 9:
     case 10:
     case 12: return res(CORE_INV_NOT_EVALUABLE, CORE_IR_EXTERNAL, reason);

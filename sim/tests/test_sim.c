@@ -520,11 +520,11 @@ static void S33_pos_three_valued_count_every_step(void)
     }
     CK(sum == R.inv_pass + R.inv_fail + R.inv_ne + R.inv_pwu);
     CK(R.inv_fail == 0);
-    CK(R.inv[7][2] == (uint32_t)R.steps && R.inv_reason[7][CORE_IR_SPECIFIED_LATER] == (uint32_t)R.steps);
+    CK(R.inv[7][2] == (uint32_t)R.steps && R.inv_reason[7][CORE_IR_NO_RECOVERY] == (uint32_t)R.steps); /* C-11 */
     CK(R.inv[1][2] == 0 && R.inv[11][2] == 0); /* the world makes BI-1 and BI-11 evaluable */
     CK(R.inv[1][0] == (uint32_t)R.steps && R.inv[11][0] == (uint32_t)R.steps);
     CK(has(TR, "\n# inv BI-7 pass=0 fail=0 ne="));
-    CK(has(TR, " SPECIFIED_LATER="));
+    CK(has(TR, " NO_RECOVERY="));
 }
 
 static void S33_neg_readiness_only_never_counts_bi2_bi8_as_pass(void)

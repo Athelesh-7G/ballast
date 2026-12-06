@@ -1181,7 +1181,7 @@ EV 1132 3835000 TICK
 # inv BI-4 pass=1132 fail=0 ne=0
 # inv BI-5 pass=1132 fail=0 ne=0
 # inv BI-6 pass=1132 fail=0 ne=0
-# inv BI-7 pass=0 fail=0 ne=1132 SPECIFIED_LATER=1132
+# inv BI-7 pass=0 fail=0 ne=1132 NO_RECOVERY=1132
 # inv BI-8 pass=0 fail=0 ne=1132 POLICY_READINESS_ONLY=1132
 # inv BI-9 pass=0 fail=0 ne=1132 EXTERNAL=1132
 # inv BI-10 pass=0 fail=0 ne=1132 EXTERNAL=1132

@@ -76,4 +76,7 @@ void cx_rb_timeout(cx_t *c, core_act_entry_t *a);
 void cx_rb_terminal_check(cx_t *c);
 uint32_t cx_left(const core_state_t *s);
 
+/* recovery (recover.c, SPEC §12.8): 1 if RV-2 applies (no action) */
+int cx_recovery_no_action(const core_recovery_in_t *in);
+
 #endif
