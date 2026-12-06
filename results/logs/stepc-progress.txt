@@ -695,3 +695,225 @@ C4 2026-12-06: SPEC-only reference model + C trace driver + harness (tests/ref/)
 ?? results/logs/stepc-divergences.txt
 ?? tests/ref/
 --- (b) git add -- Makefile tests/ref/EVENTS.md tests/ref/refmodel.py tests/ref/refdrv.c tests/ref/simexport.c tests/ref/drive.py tests/ref/spec_examples.py tests/ref/compare.py tests/ref/test_compare.py tests/ref/pd_probes.py tests/ref/run.sh docs/REFMODEL.md docs/REFMODEL_SCOPE.md docs/SPEC_QUESTIONS.md results/logs/stepc-c4-refcheck.txt results/logs/stepc-c4-coverage.txt results/logs/stepc-c4-pd-probes.txt results/logs/stepc-c4-spec-questions-diff.txt results/logs/stepc-c4-verify-diag.txt results/logs/stepc-divergences.txt results/logs/stepc-progress.txt
+--- (c) git diff --cached --stat
+ Makefile                                      |   18 +-
+ docs/REFMODEL.md                              |   77 ++
+ docs/REFMODEL_SCOPE.md                        |    7 +-
+ docs/SPEC_QUESTIONS.md                        |   18 +
+ results/logs/stepc-c4-coverage.txt            |   98 +++
+ results/logs/stepc-c4-pd-probes.txt           |  249 ++++++
+ results/logs/stepc-c4-refcheck.txt            |   32 +
+ results/logs/stepc-c4-spec-questions-diff.txt |   33 +
+ results/logs/stepc-c4-verify-diag.txt         |   18 +
+ results/logs/stepc-divergences.txt            |   22 +
+ results/logs/stepc-progress.txt               |  166 ++++
+ tests/ref/EVENTS.md                           |   28 +
+ tests/ref/compare.py                          |  111 +++
+ tests/ref/drive.py                            |  124 +++
+ tests/ref/pd_probes.py                        |   48 ++
+ tests/ref/refdrv.c                            |  357 ++++++++
+ tests/ref/refmodel.py                         | 1082 +++++++++++++++++++++++++
+ tests/ref/run.sh                              |   29 +
+ tests/ref/simexport.c                         |  217 +++++
+ tests/ref/spec_examples.py                    |   86 ++
+ tests/ref/test_compare.py                     |   79 ++
+ 21 files changed, 2897 insertions(+), 2 deletions(-)
+--- (c) --name-only
+Makefile
+docs/REFMODEL.md
+docs/REFMODEL_SCOPE.md
+docs/SPEC_QUESTIONS.md
+results/logs/stepc-c4-coverage.txt
+results/logs/stepc-c4-pd-probes.txt
+results/logs/stepc-c4-refcheck.txt
+results/logs/stepc-c4-spec-questions-diff.txt
+results/logs/stepc-c4-verify-diag.txt
+results/logs/stepc-divergences.txt
+results/logs/stepc-progress.txt
+tests/ref/EVENTS.md
+tests/ref/compare.py
+tests/ref/drive.py
+tests/ref/pd_probes.py
+tests/ref/refdrv.c
+tests/ref/refmodel.py
+tests/ref/run.sh
+tests/ref/simexport.c
+tests/ref/spec_examples.py
+tests/ref/test_compare.py
+--- (d) personal-path check (staged files)
+no new personal paths in staged files
+--- (e) git commit -F -
+[main c15e325] C-3: SPEC-only reference model, C trace driver, comparison harness, REFMODEL.md
+ 21 files changed, 2897 insertions(+), 2 deletions(-)
+ create mode 100644 docs/REFMODEL.md
+ create mode 100644 results/logs/stepc-c4-coverage.txt
+ create mode 100644 results/logs/stepc-c4-pd-probes.txt
+ create mode 100644 results/logs/stepc-c4-refcheck.txt
+ create mode 100644 results/logs/stepc-c4-spec-questions-diff.txt
+ create mode 100644 results/logs/stepc-c4-verify-diag.txt
+ create mode 100644 results/logs/stepc-divergences.txt
+ create mode 100644 tests/ref/EVENTS.md
+ create mode 100644 tests/ref/compare.py
+ create mode 100644 tests/ref/drive.py
+ create mode 100644 tests/ref/pd_probes.py
+ create mode 100644 tests/ref/refdrv.c
+ create mode 100644 tests/ref/refmodel.py
+ create mode 100755 tests/ref/run.sh
+ create mode 100644 tests/ref/simexport.c
+ create mode 100644 tests/ref/spec_examples.py
+ create mode 100644 tests/ref/test_compare.py
+--- (f)
+C-3: SPEC-only reference model, C trace driver, comparison harness, REFMODEL.md
+
+PROMPT 23 C4 (step C, L3b). tests/ref/refmodel.py re-derives the core from docs/SPEC.md
+and SPEC_QUESTIONS.md only (code-read record in docs/REFMODEL.md); refdrv.c runs the real
+core_step on the same ref-events sequences (tests/ref/EVENTS.md) and runs the BI-1..BI-13
+evaluator on every reached state; compare.py diffs both traces with cmp and reports the
+first differing line, event index and sequence, PENDING-tagged branches apart.
+
+Inputs: SPEC examples 14.3-14.6, simulator scenarios and seeded campaigns (simexport.c;
+the driver reproduces the simulator's own core lines), the fuzz-corpus manifest the real
+parser accepts (drive.py happy path). make ref-check: 370 sequences, 0 divergences,
+0 excluded-pending, inv_fail=0 (results/logs/stepc-c4-refcheck.txt, stepc-divergences.txt).
+
+New SPEC silences PD-3..PD-6 (Q-51..Q-54, decision request DR-C3), probed black-box:
+the core follows the model's reading on all four. No core change.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+commit c15e325ae579869a428aec9e706d52c6ae11f316
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    C-3: SPEC-only reference model, C trace driver, comparison harness, REFMODEL.md
+
+ Makefile                                      |   18 +-
+ docs/REFMODEL.md                              |   77 ++
+ docs/REFMODEL_SCOPE.md                        |    7 +-
+ docs/SPEC_QUESTIONS.md                        |   18 +
+ results/logs/stepc-c4-coverage.txt            |   98 +++
+ results/logs/stepc-c4-pd-probes.txt           |  249 ++++++
+ results/logs/stepc-c4-refcheck.txt            |   32 +
+ results/logs/stepc-c4-spec-questions-diff.txt |   33 +
+ results/logs/stepc-c4-verify-diag.txt         |   18 +
+ results/logs/stepc-divergences.txt            |   22 +
+ results/logs/stepc-progress.txt               |  166 ++++
+ tests/ref/EVENTS.md                           |   28 +
+ tests/ref/compare.py                          |  111 +++
+ tests/ref/drive.py                            |  124 +++
+ tests/ref/pd_probes.py                        |   48 ++
+ tests/ref/refdrv.c                            |  357 ++++++++
+ tests/ref/refmodel.py                         | 1082 +++++++++++++++++++++++++
+ tests/ref/run.sh                              |   29 +
+ tests/ref/simexport.c                         |  217 +++++
+ tests/ref/spec_examples.py                    |   86 ++
+ tests/ref/test_compare.py                     |   79 ++
+ 21 files changed, 2897 insertions(+), 2 deletions(-)
+--- (g) git status --short
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+ M results/logs/import-images-2026-12-06.txt
+ M results/logs/stepc-progress.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc3-20261206-055509.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-052641-verify-81678.txt
+C5 2026-12-06: bounded explorer tests/ref/explore.py in make ref-check (results/logs/stepc-c5-refcheck.txt).
+  alphabet 25, depth 3, grid +5/+200/+1100 ms, 5 roots x 12 prefixes = 45 explored sequences (all prefixes reached): 237887 sequences, 251044 explored events, excluded-pending 64 (PD-6), 0 divergences, inv_fail=0 on 285575 core steps.
+  BI-11 entries: A=3524 B=0 C=0 D=0 (by construction) RB=0 PASS=1408. Runtime explorer-only 19.4 s (10.6 gen + 8.8 compare); ref-check total 36.5 s. Depth 4 not run (19x growth measured depth 2->3: ~6 min > 5 min bound).
+  fixes while building (explorer only, no core/model behaviour change): restricted manifests need ev_s/wev_s > mode_max_age (T-76): 4 s; prefix rounds 20 ms (LKA max_age 30 ms); START at 10 s so aged/stale timestamps stay >= 0 (D8 path reached); world set from the post-event state on rollback entry.
+=== COMMIT PROCEDURE 2026-12-06T11:27:58+05:30: C-4: bounded explorer
+--- (a) git status --short
+ M docs/REFMODEL.md
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+ M results/logs/import-images-2026-12-06.txt
+ M results/logs/stepc-divergences.txt
+ M results/logs/stepc-progress.txt
+ M tests/ref/drive.py
+ M tests/ref/run.sh
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc3-20261206-055509.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-052641-verify-81678.txt
+?? results/logs/stepc-c5-refcheck.txt
+?? tests/ref/explore.py
+--- (b) git add -- tests/ref/explore.py tests/ref/drive.py tests/ref/run.sh docs/REFMODEL.md results/logs/stepc-c5-refcheck.txt results/logs/stepc-divergences.txt results/logs/stepc-progress.txt

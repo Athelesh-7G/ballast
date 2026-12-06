@@ -75,3 +75,33 @@ thin in these streams; the bounded explorer (C5, below) targets them.
 
 Every difference is classified once in `results/logs/stepc-divergences.txt`: MODEL BUG, CORE BUG (unambiguous SPEC;
 failing test first, then the fix as `C-fix-N`, at most 3), SPEC AMBIGUITY (decision request), or EXCLUDED-PENDING.
+
+## Bounded explorer (C5, `tests/ref/explore.py`, part of `make ref-check`)
+
+Exhaustive depth-bounded enumeration, deterministic (no PRNG). The alphabet (25 abstract symbols, one concrete event
+each, mapped from the model's state; a symbol that does not apply to the state is skipped) and the world rule for BI-11
+are listed in the file's docstring. Summary: TICK on the time grid +5 ms, +200 ms, +1100 ms (the long tick is the
+timeout symbol); candidate alive / not alive, fresh and stale; readiness true / false; priority below / above the cap;
+route at the expected backend; protected heartbeat present (complete window) / missing (empty window); mode fresh /
+not allowed / aged `mode_max_age_ms` (D8 stale); CHECK ok / failed; JD; completion of the oldest outstanding action
+ok / error / mismatch (shortfall confirmation ok / error, timeout by the long tick); late (a second completion of a
+resolved action); CUNAV. Placement (manifest `cpu_affinity`, the only core placement rule) is a root variant.
+
+- **Roots** (5): policy `full` and `readiness_only` × unrestricted (`modes=6`, no recheck) and restricted
+  (`modes=2`, recheck START and PROMOTE) manifests, plus a placement-violating manifest (`cpu=0`). Profiles E-MIRROR
+  (CPU 3, co-located with the candidate) and E-LKA (CPU 1, safety-relevant); configuration §14.2; START at 10 s.
+- **Prefixes** (12, reached by the happy responder, rounds 20 ms): CHECK awaiting, CHECK hold (restricted), IMPORT
+  effect wait, START pre-hold (restricted), START effect wait, VALIDATE entry, VALIDATE with `hold_since` set,
+  PROMOTE effect wait, WATCH, ROLLBACK from WATCH, ROLLBACK from WATCH after CUNAV, COMMITTED with `remove_previous`
+  outstanding: 45 root × prefix sequences, every prefix reached.
+- **Bound: depth 3** below every prefix. Result (`results/logs/stepc-c5-refcheck.txt`):
+  `alphabet 25 symbols, depth 3, grid +5/+200/+1100 ms; sequences 237887, explored events 251044, excluded-pending 64 (PD-6=64), not-applicable 78942; BI-11 entries A=3524 B=0 C=0 D=0 RB=0 PASS=1408; time 10.6s`
+- **Comparison:** `explore: seqs=45 lines=997568 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=285575 errors=0 inv_fail=0 b11 pass=2108 fail=0 ne=0 pwu=3984 b11=PASS:2108,PASS_WITH_UNKNOWN:3984 t_c=0.7s t_py=8.1s`
+- **Runtime (explorer only):** generation 10.6 s + comparison of its file 8.8 s (driver 0.7 s, model 8.1 s). Depth 4 was
+  not run: the explored events grew 19× from depth 2 (13157, the last line of the log: a separate depth-2 run) to depth 3
+  (251044) on the same roots and prefixes, so
+  depth 4 would need about 19 × 19.4 s ≈ 6 min, over the 5 min bound (SUPPORTED INFERENCE from the measured growth).
+- **Excluded-pending:** 64 branches, all PD-6 (a second CUNAV after the terminal state), counted and not emitted.
+- **BI-11** at each entry into ROLLED_BACK / ATTENTION, by class: A (PASS_WITH_UNKNOWN, an UNCONFIRMED item) 3524,
+  B (soundness FAIL) 0, C (completeness FAIL) 0, D (in-time confirmation unused) 0 by construction, ROLLED_BACK world
+  mismatch 0, PASS 1408. The driver's own BI-11 lines (on every step after the entry) match the model's byte for byte.

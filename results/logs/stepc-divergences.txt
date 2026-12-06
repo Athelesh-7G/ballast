@@ -20,3 +20,9 @@ ref: total files=5 divergences=0 excluded_pending=0 pending_seqs=0 -> PASS
 ref: pd: seqs=6 lines=420 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=6 core_steps=292
 ref: total files=1 divergences=0 excluded_pending=0 pending_seqs=6 -> PASS
 # rows: none; the core follows the model's reading on PD-3 ... PD-6 (decision request DR-C3)
+#
+# == C5 bounded explorer (make ref-check; results/logs/stepc-c5-refcheck.txt) ==
+explore: alphabet 25 symbols, depth 3, grid +5/+200/+1100 ms; sequences 237887, explored events 251044, excluded-pending 64 (PD-6=64), not-applicable 78942; BI-11 entries A=3524 B=0 C=0 D=0 RB=0 PASS=1408; time 10.6s
+ref: explore: seqs=45 lines=997568 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core_steps=285575 b11=PASS:2108,PASS_WITH_UNKNOWN:3984
+ref: total files=6 divergences=0 excluded_pending=0 pending_seqs=0 -> PASS
+# rows: none (no difference in any explored sequence); 64 branches excluded before emission (PD-6), so EXCLUDED-PENDING rows: 0

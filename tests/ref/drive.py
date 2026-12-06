@@ -65,8 +65,8 @@ def samples(m, now):
     return out
 
 
-def happy(m, now):
-    """the next events of the happy path for model state m at time now: (event lines, new now)."""
+def happy(m, now, dt=DT_US):
+    """the next events of the happy path for model state m at time now (rounds dt apart): (event lines, new now)."""
     if not m.journal_broken and m.durable_upto < m.next_rec - 1:
         return [ev("JD", now, rec=m.next_rec - 1)], now
     outst = sorted((a for a in m.actions.values() if a.status == "outstanding"), key=lambda a: a.aid)
@@ -76,7 +76,7 @@ def happy(m, now):
         pre = [] if m.mode_known else [ev("MODE", now, mode=allowed_mode(m), seq=m.mode_seq + 1, ts=now)]
         mode, seq, ts = (m.mode, m.mode_seq, m.mode_ts) if m.mode_known else (allowed_mode(m), m.mode_seq + 1, now)
         return pre + [ev("CHECK", now, target=1, version=1, digest=1, mode=mode, seq=seq, ts=ts)], now
-    now += DT_US
+    now += dt
     pre = []
     if m.state not in R.TERMINAL and m.state != "ROLLBACK" and (not m.mode_known or now - m.mode_ts >= 1000000):
         pre = [ev("MODE", now, mode=allowed_mode(m), seq=m.mode_seq + 1, ts=now)]
@@ -87,11 +87,11 @@ def done(m):
     return m.state in R.TERMINAL and (m.reported or m.journal_broken)
 
 
-def drive(m, lines, now, limit=MAX_EVENTS, stop=done):
+def drive(m, lines, now, limit=MAX_EVENTS, stop=done, dt=DT_US):
     """feed happy-path events to m (appending the event lines to lines) until stop(m) or limit events."""
     n = 0
     while not stop(m) and n < limit:
-        evs, now = happy(m, now)
+        evs, now = happy(m, now, dt)
         for e in evs:
             m.step(R.parse_ev(e)); lines.append(e); n += 1
     return now
