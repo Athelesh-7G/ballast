@@ -1,7 +1,7 @@
 # Step C fixed mutant list (PROMPT 23 C6)
 
 Written **before** any mutant was run; the list is not extended after the results (PROMPT 23 C6). Twelve mutants
-from the decision points of groups 1-4 (`docs/REFMODEL_SCOPE.md`; none on the PENDING list). Each is one mechanical
+from the decision points of groups 1-4 (M13-M16, group 5 recovery, appended before any of them was run, PROMPT 25 R4) (`docs/REFMODEL_SCOPE.md`; none on the PENDING list). Each is one mechanical
 string replacement in a **copy** of the committed tree (`git archive HEAD` into a `mktemp -d` directory); the
 committed core is never edited. `tests/ref/mutants.sh` reads the block below (single source), checks that the `-`
 text occurs exactly once in the named file, applies the `+` text (`\n` = newline) and runs:
@@ -56,6 +56,18 @@ M11 core/src/core.c G4 removed guard: §12.3 row 4, a completion in a terminal s
 M12 core/src/core.c G3 T-18 crash detection: start out=1 with running=0 is candidate_crash, not success
 - uint32_t ok = e->out == 1u && (a->kind != CORE_K_START || e->running == 1u);
 + uint32_t ok = e->out == 1u;
+M13 core/src/recover.c G5 negated: §12.8 RV-2 (b) a terminal record means no action (shared predicate, also used by the BI-7 evaluator)
+- return !in->has_tx || in->has_terminal || in->has_recovery;
++ return !in->has_tx || !in->has_terminal || in->has_recovery;
+M14 core/src/recover.c G5 removed guard: §12.8 RV-3 / RV-4 route_restore only iff a route_switch INTENT
+- w.route_switch_attempted = (m >> CORE_K_ROUTE_SWITCH) & 1u;
++ w.route_switch_attempted = 1u;
+M15 core/src/recover.c G5 removed guard: §12.8 RV-3 / RV-4 contain and stop_graceful only iff a start INTENT
+- w.start_attempted = (m >> CORE_K_START) & 1u;
++ w.start_attempted = 1u;
+M16 core/src/recover.c G5 commit_lost_by_design treated as terminal: §12.8 RV-5 / RV-9 (J-28 facts cannot tell WATCH from a lost commit, so the mutant takes a route_switch INTENT as terminal, in the entry only)
+- if (!cx_recovery_no_action(in)) {
++ if (!cx_recovery_no_action(in) && !((in->intent_mask >> CORE_K_ROUTE_SWITCH) & 1u)) {
 ```
 
 ## Results (appended after the run; the list above is unchanged: sha256 as recorded in `results/logs/stepc-progress.txt`)
@@ -72,3 +84,11 @@ above unchanged; appended to `results/logs/stepc-c6-mutants.txt`): M01, M02 and 
 DIVERGENCEs). The other 9 were not re-run; the new alphabet contains the old one (same roots, prefixes and depth), so
 their C6 kills by (ii) stand (SUPPORTED INFERENCE, not re-measured).
 
+
+Group 5 recovery (PROMPT 25 R4, C-14; M13-M16 appended to the list before any of them ran, sha256 in
+`results/logs/stepc-recovery-progress.txt`; run on copies of HEAD 2187ab1, kill table appended to
+`results/logs/stepc-c6-mutants.txt`): baseline M00 passed both suites; **4 of 4 KILLED-BY (i)+(ii)**. Suite (i) failed
+at `make test-core` for each (failing `test_core_recover` tests: M13 20, M14 8, M15 6, M16 11); suite (ii) found
+DIVERGENCEs on the recovery sources (M13 5766, M14 5022, M15 2654, M16 517). M13 changes the predicate that the BI-7
+evaluator shares with the entry, so the evaluator alone could not catch it; the unit tests and the model did. No
+survivor, so no equivalence argument or new test was needed.
