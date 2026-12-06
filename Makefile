@@ -18,7 +18,8 @@ VCOMMON := vehicle/common
 VSRC := $(VCOMMON)/bv_params.c $(VCOMMON)/bv_model.c $(VCOMMON)/bv_shm.c $(VCOMMON)/bv_gw.c $(VCOMMON)/bv_lka.c \
         $(VCOMMON)/bv_rec.c $(VCOMMON)/bv_mode.c $(VCOMMON)/bv_tring.c $(VCOMMON)/bv_status.c vehicle/mirror_ctl/mc_logic.c vehicle/telemetry/tl_logic.c
 VHDR := $(wildcard $(VCOMMON)/*.h) tests/vehicle/bvtest.h tests/vehicle/bvparams_load.h
-TESTS := test_params test_model test_shm test_gw test_lka_rec_mode test_tring test_mirror test_telemetry test_status
+TESTS := test_params test_model test_shm test_gw test_lka_rec_mode test_tring test_mirror test_telemetry test_status \
+         test_p0
 TESTBINS := $(addprefix $(HOSTDIR)/,$(TESTS))
 PARAMS := $(HOSTDIR)/a8.params
 
@@ -65,6 +66,10 @@ $(HOSTDIR):
 
 $(PARAMS): config/functions.json scripts/lib/a8-params.py | $(HOSTDIR)
 	python3 scripts/lib/a8-params.py render config/functions.json > $@.tmp && mv $@.tmp $@
+
+# P0 reaction-probe stub logic (PROMPT 24 E2): pure, its own sources only
+$(HOSTDIR)/test_p0: tests/vehicle/test_p0.c vehicle/diag/p0_logic.c vehicle/diag/p0_logic.h tests/vehicle/bvtest.h | $(HOSTDIR)
+	$(CC) $(CFLAGS) -o $@ tests/vehicle/test_p0.c vehicle/diag/p0_logic.c -lm
 
 $(HOSTDIR)/test_%: tests/vehicle/test_%.c $(VSRC) $(VHDR) | $(HOSTDIR)
 	$(CC) $(CFLAGS) -pthread -o $@ $< $(VSRC) -lm

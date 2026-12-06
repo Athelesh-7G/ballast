@@ -43,6 +43,9 @@ A11_DATA = {"X": {"mount": ("/data/telematics", "/data/telematics"), "env": None
 A11_DATA_VARIANTS = ("140", "150", "200")
 # The agent's own bounds for --worker-period-us (workloads/telematics-agent/ta_logic.c), plus busy_us < period_us.
 PERIOD_MIN_US, PERIOD_MAX_US = 1000, 1000000
+# PROMPT 24 E2 (P0-rc2-cpu2): DIAGNOSTIC placements, never a normal deployment: accepted only with diag=True
+# (--diag); not in combos(). 0x4 = CPU 2, the planned supervisor CPU.
+DIAG_MASKS = {"150rc2": ["0x4"]}
 
 
 def parse_period_us(v):
@@ -76,7 +79,7 @@ def data_combos():
     return [(v, m) for v in DATA_VARIANTS for m in VARIANTS[v]["masks"]]
 
 
-def render_args(v, mask, pod_id, port=PORT, data_mount=False, data_variant=None, period_us=None):
+def render_args(v, mask, pod_id, port=PORT, data_mount=False, data_variant=None, period_us=None, diag=False):
     if data_mount and data_variant:
         raise ValueError("data_mount (A10) and data_variant (A11) are exclusive")
     if data_variant is not None and data_variant not in A11_DATA:
@@ -87,7 +90,7 @@ def render_args(v, mask, pod_id, port=PORT, data_mount=False, data_variant=None,
         raise ValueError(f"the data-directory test configs are for {DATA_VARIANTS} only")
     if v not in VARIANTS:
         raise ValueError(f"unknown variant {v}")
-    if mask not in VARIANTS[v]["masks"]:
+    if mask not in VARIANTS[v]["masks"] + (DIAG_MASKS.get(v, []) if diag else []):
         raise ValueError(f"mask {mask} is not a test placement of {v} ({VARIANTS[v]['masks']})")
     a = ["--pod-id", pod_id, "--name", container_name(v, mask, data_mount, data_variant), "--image", image_ref(v), "--run-as", "10:10",
          "--command=/telematics_agent", "--arg=--port", f"--arg={port}"]
@@ -115,9 +118,10 @@ def main():
     ap.add_argument("--args", nargs=3, metavar=("VARIANT", "MASK", "POD_ID"))
     ap.add_argument("--data-mount", action="store_true", help="A10 P-A9-1 test configs (1.4.0/1.5.0 with the data directory mount)")
     ap.add_argument("--data-variant", choices=sorted(A11_DATA), help="A11 P-A9-1 retest mount variant (with --args only)")
+    ap.add_argument("--diag", action="store_true", help="allow a DIAGNOSTIC placement (DIAG_MASKS; PROMPT 24 P0 only; with --args)")
     a = ap.parse_args()
     if a.args:
-        print("\n".join(render_args(a.args[0], a.args[1], a.args[2], a.port, a.data_mount, a.data_variant)))
+        print("\n".join(render_args(a.args[0], a.args[1], a.args[2], a.port, a.data_mount, a.data_variant, diag=a.diag)))
         return 0
     if not (a.out and a.pod_id):
         ap.error("--out and --pod-id are required")

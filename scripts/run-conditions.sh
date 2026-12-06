@@ -36,6 +36,14 @@
 # exited non-zero, a placement self-check is not OK, an output is missing, keep-hot failed or the candidate was not
 # as declared; trial.json then says valid=false with the reason and the INVALID-TRIAL POLICY above applies.
 # Summaries: scripts/summarize.py --warn-us W results/raw/<block-run-id> ... Log: results/logs/<block-run-id>.txt.
+# P0 reaction probe (PROMPT 24 E2; scripts/run-p0.sh): conditions P0-C0 (harness as C0), P0-rc2-cpu1 (rc2, mask 0x2)
+# and P0-rc2-cpu2 (rc2, mask 0x4: DIAGNOSTIC placement from config/diag-p0-rc2-cpu2.json, refused unless its header
+# says DIAGNOSTIC). Per P0 trial, after the harness has printed its "started" line: the CPU 2 residents snapshot
+# (pidin, once per condition until a trial of that condition is valid; before the stub starts), then, start_delay_s
+# after the harness launch, build/a14/p0stub (config/a14-p0.json: CPU, FIFO priority, period, duration, lead) as root.
+# INVALID also if the stub exit is not 0, its placement is not "-> OK", sleep_error or drops is not 0, its CSV fetch
+# (sha256) fails, or its release window is not inside the lka_steer release window. Every environment.json records
+# the QEMU process start time (ps lstart) next to the guest boot id.
 set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${REPO}"
@@ -102,8 +110,17 @@ fi
 [ "${TELE_DEF}" = on ] || [ "${TELE_DEF}" = off ] || { echo "error: telemetry must be on or off" >&2; exit 2; }
 IFS=, read -r -a CL <<< "${CONDS}"
 for c in "${CL[@]}"; do
-  [[ "${c}" =~ ^(C0|C1|C2|C3|R0-cpu3|RC3-[1-9][0-9]{2,4})(:on|:off)?$ ]] || { echo "error: bad condition '${c}' (R0-cpu1 = C2, reused)" >&2; exit 2; }
+  [[ "${c}" =~ ^(C0|C1|C2|C3|R0-cpu3|RC3-[1-9][0-9]{2,4}|P0-C0|P0-rc2-cpu1|P0-rc2-cpu2)(:on|:off)?$ ]] || { echo "error: bad condition '${c}' (R0-cpu1 = C2, reused)" >&2; exit 2; }
 done
+P0ANY=0 DIAGV="" DIAGM=""
+[[ ",${CONDS}," == *,P0-* ]] && P0ANY=1
+P0CFG=config/a14-p0.json DIAGCFG=config/diag-p0-rc2-cpu2.json
+p0cfg() { python3 -c "import json; print(json.load(open('${P0CFG}'))['$1'])"; }
+if [[ ",${CONDS}," == *,P0-rc2-cpu2* ]]; then
+  read -r DIAGV DIAGM < <(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); sys.exit(1) if 'DIAGNOSTIC' not in d.get('_header','') else print(d['variant'], d['mask'])" "${DIAGCFG}") ||
+    { echo "error: ${DIAGCFG} missing or its _header does not say DIAGNOSTIC: P0-rc2-cpu2 refused" >&2; exit 2; }
+  echo "# P0-rc2-cpu2: DIAGNOSTIC placement ${DIAGV} ${DIAGM} (${DIAGCFG}; never a normal deployment)"
+fi
 mapfile -t ORDER < <(python3 -c '
 import random, sys
 seed, block, n = sys.argv[1], sys.argv[2], int(sys.argv[3])
@@ -142,6 +159,7 @@ cleanup() {
   local rc=$?
   set +e
   [ -n "${RP}" ] && kill -TERM "${RP}" 2> /dev/null
+  [ -n "${P0P:-}" ] && kill -TERM "${P0P}" 2> /dev/null
   [ -n "${KH_PID:-}" ] && kh_stop "${CUR:-cleanup}" > /dev/null 2>&1
   if [ "${#A7_CTRS[@]}" -gt 0 ] || [ "${#A7_PODS[@]}" -gt 0 ] || [ "${#A7_JSON[@]}" -gt 0 ]; then a7_cleanup; fi
   echo "# exit ${rc}"
@@ -169,6 +187,15 @@ ts="$(tssh 60 "cd ${TD} && openssl dgst -sha256 ${FILES} mirror_ctl ballast_tele
 for f in ${FILES}; do grep -q "$(sha256sum "build/a8/${f}" | cut -c1-64)" <<< "${ts}" || { echo "STOP: target copy of ${f} differs"; exit 1; }; done
 for f in mirror_ctl ballast_telemetry; do grep -q "$(sha256sum "build/a10/${f}" | cut -c1-64)" <<< "${ts}" || { echo "STOP: target copy of ${f} differs"; exit 1; }; done
 grep -q "$(sha256sum scripts/target/cond-trial.sh | cut -c1-64)" <<< "${ts}" || { echo "STOP: target copy of cond-trial.sh differs"; exit 1; }
+if [ "${P0ANY}" = 1 ]; then # P0 stub: build/a14 (scripts/build-a14.sh), sha256 on both sides
+  (cd build/a14 && sha256sum -c --quiet SHA256SUMS) || { echo "STOP: build/a14 differs from SHA256SUMS"; exit 1; }
+  timeout 60 "${T}" put root build/a14/p0stub "${TD}/p0stub" > /dev/null && tssh 30 "chmod 755 ${TD}/p0stub" || exit 1
+  grep -q "$(sha256sum build/a14/p0stub | cut -c1-64)" <<< "$(tssh 30 "openssl dgst -sha256 ${TD}/p0stub")" || { echo "STOP: target copy of p0stub differs"; exit 1; }
+  grep -q p0stub <<< "$(tssh 30 "pidin -f an | grep p0stub | grep -v grep" || true)" && { echo "REFUSED: p0stub running"; exit 4; }
+  P0CPU="$(p0cfg cpu)" P0PRIO="$(p0cfg prio)" P0PER="$(p0cfg period_us)" P0DUR="$(p0cfg duration_s)" P0LEAD="$(p0cfg lead_us)"
+  P0DEL="$(p0cfg start_delay_s)" P0MAR="$(p0cfg stub_margin_s)"
+  echo "p0stub copied and verified (sha256 $(sha256sum build/a14/p0stub | cut -c1-64)); cpu ${P0CPU} FIFO ${P0PRIO} period ${P0PER} us duration ${P0DUR} s lead ${P0LEAD} us start delay ${P0DEL} s"
+fi
 SPIN="$(kh_install build/a8e)" || { echo "STOP: keep-hot install failed"; exit 1; }
 echo "target copies verified (sha256); spinhot ${SPIN}"
 pre="$(tssh 60 "sh ${TD}/cond-trial.sh check; sh ${KH_TD}/keephot.sh check")"
@@ -177,7 +204,7 @@ grep -q 'spinhot' <<< "$(tssh 30 "pidin -f an | grep spinhot | grep -v grep" || 
 [ "$(grep -c '^  none$' <<< "${pre}")" -ge 2 ] || { echo "REFUSED: target not clean (scripts/target/cond-trial.sh clean)"; exit 4; }
 [ -z "$(a7_leftovers)" ] || { echo "REFUSED: leftover ${A7_PREFIX} objects on the target"; exit 4; }
 need=""
-for c in "${ORDER[@]}"; do case "${c%%:*}" in C1) need+=" telematics-agent-150" ;; C2 | C3 | R0-cpu3) need+=" telematics-agent-150rc2" ;; RC3-*) need+=" telematics-agent-150rc3" ;; esac; done
+for c in "${ORDER[@]}"; do case "${c%%:*}" in C1) need+=" telematics-agent-150" ;; C2 | C3 | R0-cpu3 | P0-rc2-*) need+=" telematics-agent-150rc2" ;; RC3-*) need+=" telematics-agent-150rc3" ;; esac; done
 need="$(tr ' ' '\n' <<< "${need}" | sort -u | tr '\n' ' ')"
 if [ -n "${need// /}" ]; then
   scripts/import-images.sh --verify-only ${need} > "${RAWB}/images-verify.txt" 2>&1 || { cat "${RAWB}/images-verify.txt"; echo "STOP: candidate images not present as locked (scripts/import-images.sh)"; exit 1; }
@@ -196,16 +223,23 @@ def sh(c):
     except Exception as e: return f"error: {e}"
 cmd = open(f"/proc/{qpid}/cmdline").read().split("\0") if os.path.exists(f"/proc/{qpid}/cmdline") else []
 tenv = dict(l.split("=", 1) for l in """${TENV}""".splitlines() if "=" in l)
+import datetime
+def iso(lst):
+    try: return datetime.datetime.strptime(" ".join(lst.split()), "%a %b %d %H:%M:%S %Y").astimezone().isoformat()
+    except Exception: return None
 env = {"qemu_version": sh(f"{cmd[0]} --version | head -1") if cmd else "unknown", "qemu_cmdline": " ".join(os.path.basename(x) if x.startswith("/") else x for x in cmd),
        "qemu_pid": qpid, "qemu_affinity": sh(f"taskset -cp {qpid} 2>/dev/null | sed 's/.*: //'"),
        "host_cpu_model": sh("grep -m1 'model name' /proc/cpuinfo | sed 's/.*: //'"), "host_kernel": sh("uname -r"),
        "guest_kernel": tenv.get("uname"), "guest_boot_id": tenv.get("boot_id"),
+       "qemu_start_lstart": sh(f"ps -o lstart= -p {qpid}") if cmd else None,
+       "p0stub_sha256": sh("sha256sum build/a14/p0stub | cut -c1-64") if os.path.exists("build/a14/p0stub") else None,
        "sdp": sh("qcc -V gcc_ntox86_64 --version 2>/dev/null | head -1") or open("build/a8/BUILDINFO").readline().strip(),
        "build_a8_buildinfo": open("build/a8/BUILDINFO").read().strip().splitlines()[:2] if os.path.exists("build/a8/BUILDINFO") else None,
        "git_sha": sh("git rev-parse HEAD"), "git_dirty_paths": sh("git status --porcelain -- vehicle scripts config | wc -l"),
        "build_a8_sha256sums": sh("sha256sum build/a8/SHA256SUMS | cut -c1-64"), "build_a10_sha256sums": sh("sha256sum build/a10/SHA256SUMS | cut -c1-64"),
        "spinhot_sha256": spin, "power_profile": prof, "timing_ready": vb, "timing_ready_log": lb,
        "host_turbo_check": json.loads(turbo), "host_tag": "host turbo OFF" if json.loads(turbo).get("ok") else "host turbo ON"}
+env["qemu_start_time"] = iso(env["qemu_start_lstart"]) if env.get("qemu_start_lstart") else None
 json.dump(env, open(out, "w"), indent=1)
 PY
 echo "environment: $(tr -d '\n' < "${ENVF}" | cut -c1-400)"
@@ -222,7 +256,7 @@ start_cand() {
   POD="${A7_PREFIX}pod-${CUR: -12}"; CN="${A7_PREFIX}ta-${CUR: -12}"
   a7_pod_create "${POD}" 0 "${d}" 2>> "${d}/cand-create.txt" || { echo "pod create failed"; return 1; }
   local PODID="${A7_ID}"
-  mapfile -t args < <(python3 scripts/lib/candidate-configs.py --args "${v}" "${m}" "${PODID}")
+  mapfile -t args < <(python3 scripts/lib/candidate-configs.py --args "${v}" "${m}" "${PODID}" ${CDIAG:+--diag})
   while [ $i -lt ${#args[@]} ]; do
     if [ "${args[$i]}" = --name ]; then i=$((i + 2)); continue; fi
     if [ -n "${busy}" ] && [ "${args[$i]}" = "--arg=--worker-busy-us" ]; then R+=("${args[$i]}" "--arg=${busy}"); i=$((i + 2)); continue; fi
@@ -259,6 +293,7 @@ stop_cand() { # stop_cand <tdir>: logs, stop, gone check, remove container and p
   grep -q 'pid gone' "${d}/cand-stop.txt"
 }
 
+declare -A SNAPOK=()
 FORCE=""
 if [ -n "${BALLAST_FORCE_INVALID:-}" ]; then
   [[ "${TAG}" == smoke* ]] || { echo "REFUSED: BALLAST_FORCE_INVALID is a smoke-test hook (needs --tag smoke...)"; exit 2; }
@@ -287,9 +322,10 @@ while [ "${N}" -le "${#ORDER[@]}" ]; do
   python3 "${IDLE_SNAP}" --out "${TDIR}/idle.jsonl" --label start --cpus "${HCPUS}" --max-temp-c "${TLIM}" > "${TDIR}/idle-start.txt" 2>&1
   trc=$?; [ "${trc}" = 3 ] && fail "temperature limit at the start"; [ "${trc}" = 0 ] || [ "${trc}" = 3 ] || fail "start snapshot failed (${trc})"
   if [ -n "${FORCE}" ] && [[ "${FORCE}" == *",${NN}:${ATT},"* ]]; then FORCED=true; fail "forced invalid (smoke-test hook BALLAST_FORCE_INVALID)"; fi
-  CAND="" CN="" BUSY=""
+  CAND="" CN="" BUSY="" CDIAG="" P0P="" P0RC="" P0SNAP=0
   case "${BASE}" in
-    C1) CAND="150 0x8" ;; C2 | C3) CAND="150rc2 0x2" ;; R0-cpu3) CAND="150rc2 0x8" ;; RC3-*) CAND="150rc3 0x2"; BUSY="${BASE#RC3-}" ;;
+    C1) CAND="150 0x8" ;; C2 | C3 | P0-rc2-cpu1) CAND="150rc2 0x2" ;; R0-cpu3) CAND="150rc2 0x8" ;; RC3-*) CAND="150rc3 0x2"; BUSY="${BASE#RC3-}" ;;
+    P0-rc2-cpu2) CAND="${DIAGV} ${DIAGM}"; CDIAG=1 ;;
   esac
   if [ -z "${REASON}" ] && [ -n "${CAND}" ]; then
     # shellcheck disable=SC2086
@@ -316,9 +352,24 @@ while [ "${N}" -le "${#ORDER[@]}" ]; do
     python3 scripts/thermal-gate.py sample --interval-s "${TGS}" --duration-s "$((DUR + 20))" --out "${TDIR}/pkg-temp.txt" > /dev/null 2>&1 &
     SP=$!
     tssh "$((DUR + MARGIN))" "sh ${TD}/cond-trial.sh trial ${CUR} ${DUR} ${TF} ${HOSTADDR} ${PORT}" > "${TDIR}/target.txt" 2>&1 &
-    TP=$!
+    TP=$!; TL=$(date +%s.%N)
+    if [[ "${BASE}" == P0-* ]]; then
+      for _ in $(seq 1 100); do grep -q '^started ' "${TDIR}/target.txt" && break; sleep 0.1; done
+      grep -q '^started ' "${TDIR}/target.txt" || fail "P0: harness 'started' line not seen within 10 s"
+      if [ -z "${REASON}" ] && [ -z "${SNAPOK[${BASE}]:-}" ]; then # CPU 2 residents, before the stub starts
+        tssh 30 "pidin -F '%a %b %N %p %J %i'" > "${TDIR}/p0-residents-pidin.txt" 2>&1 && P0SNAP=1
+        echo "P0: CPU ${P0CPU} residents snapshot ($(date -Iseconds)): $(python3 scripts/lib/pidin_residents.py --brief "${TDIR}/p0-residents-pidin.txt" "${P0CPU}")"
+      fi
+      w="$(python3 -c "import sys,time; print(max(0.0, ${TL} + ${P0DEL} - time.time()))")"; sleep "${w}"
+      if [ -z "${REASON}" ]; then
+        date -Iseconds > "${TDIR}/p0stub-launch.txt"
+        tssh "$((P0DUR + P0MAR))" "${TD}/p0stub --run-id ${CUR} --cpu ${P0CPU} --prio ${P0PRIO} --duration-s ${P0DUR} --period-us ${P0PER} --lead-us ${P0LEAD}" > "${TDIR}/p0stub.txt" 2>&1 &
+        P0P=$!
+      fi
+    fi
     sleep 20; kh_readback "${CUR}" "${KPRIO}" || fail "keep-hot mid-run readback"
     wait "${TP}"; trc=$?
+    if [ -n "${P0P}" ]; then wait "${P0P}"; P0RC=$?; P0P=""; echo "p0stub exit ${P0RC}: $(tail -1 "${TDIR}/p0stub.txt")"; fi
     kill "${SP}" 2> /dev/null; wait "${SP}" 2> /dev/null
     echo "in-trial package temperature: $(python3 scripts/thermal-gate.py peak "${TDIR}/pkg-temp.txt")"
     [ "${trc}" = 0 ] || fail "target trial script exit ${trc}"
@@ -349,6 +400,28 @@ while [ "${N}" -le "${#ORDER[@]}" ]; do
     if [ "${want}" = "${got}" ]; then tssh 30 "rm -f ${src}"; n=$((n + 1)); else fail "fetch mismatch $(basename "${src}")"; fi
   done
   [ "${n}" = 8 ] || fail "fetched ${n} of 8 output files"
+  if [[ "${BASE}" == P0-* ]]; then # P0 stub result, CSV fetch (sha256), window inside the lka_steer release window
+    P0CSV="/dev/shmem/ballast_p0_${CUR}.csv"
+    if [ "${P0RC}" != 0 ]; then fail "P0: p0stub exit ${P0RC:-not started}"; fi
+    grep -q '^p0stub done .*-> OK.* sleep_error=0 ' "${TDIR}/p0stub.txt" || fail "P0: p0stub placement not OK or sleep_error"
+    grep -q ' drops=0 ' "${TDIR}/p0stub.txt" || fail "P0: p0stub recorder drops"
+    want="$(tssh 30 "openssl dgst -sha256 ${P0CSV}" 2> /dev/null | sed 's/.*= //')"
+    timeout 120 "${T}" get root "${P0CSV}" "${TDIR}/$(basename "${P0CSV}")" > /dev/null 2>&1
+    got="$(sha256sum "${TDIR}/$(basename "${P0CSV}")" 2> /dev/null | cut -d' ' -f1)"
+    if [ -n "${want}" ] && [ "${want}" = "${got}" ]; then tssh 30 "rm -f ${P0CSV}"; else fail "P0: stub CSV fetch mismatch or missing"; fi
+    python3 - "${TDIR}/$(basename "${P0CSV}")" "${TDIR}/ballast_run_${CUR}_lka_steer.csv" > "${TDIR}/p0-window.txt" 2>&1 <<'PY' || fail "P0: stub window not inside the lka_steer release window ($(tail -1 "${TDIR}/p0-window.txt"))"
+import csv, sys
+m = {l[1:].split("=", 1)[0].strip(): l.split("=", 1)[1].strip() for l in open(sys.argv[1]) if l.startswith("#") and "=" in l}
+s0 = int(m["t0_us"]); s1 = s0 + int(m["releases"]) * int(m["period_us"])
+r = [int(x["release_us"]) for x in csv.DictReader(open(sys.argv[2]))]
+l0, l1 = min(r), max(r)
+print(f"stub window [{s0}, {s1}) us; lka_steer releases [{l0}, {l1}] us; margins start {s0 - l0} us end {l1 - s1} us")
+sys.exit(0 if l0 <= s0 and s1 <= l1 else 1)
+PY
+    cat "${TDIR}/p0-window.txt"
+    if [ -f "${TDIR}/p0-residents-pidin.txt" ]; then python3 scripts/lib/pidin_residents.py "${TDIR}/p0-residents-pidin.txt" "${P0CPU}" > "${TDIR}/p0-residents.json" || fail "P0: residents parse"; fi
+    [ -n "$(tssh 30 "ls /dev/shmem/ballast_p0_* 2> /dev/null; pidin -f an | grep p0stub | grep -v grep" || true)" ] && fail "P0: stub output or process left on the target"
+  fi
   for f in lka_steer.meta actuator_gw.meta vehicle_plant.meta mirror_ctl.csv.meta; do
     grep -q -- '-> OK' "${TDIR}/ballast_run_${CUR}_${f}" 2> /dev/null || fail "placement self-check not OK in ${f}"
   done
@@ -375,13 +448,21 @@ t["environment"]["package_temp_c"] = {"before": sn.get("start", 0) / 1000 if sn.
 hc = [json.loads(l) for l in open(d + "/hostcpu.jsonl")] if os.path.exists(d + "/hostcpu.jsonl") else []
 t["environment"]["host_cpu"] = {"diagnostic_only": True, "samples": hc}
 t["environment"]["host_tag"] = "host turbo OFF" if hc and all(x.get("no_turbo") == "1" for x in hc) else "host turbo NOT verified OFF"
+if t["condition"].startswith("P0-"):
+    rd = lambda f: open(d + "/" + f).read().strip() if os.path.exists(d + "/" + f) else None
+    t["p0"] = {"config": json.load(open("${P0CFG}")), "diagnostic_placement": "${CDIAG}" == "1",
+               "diagnostic_config": json.load(open("${DIAGCFG}")) if "${CDIAG}" == "1" else None,
+               "stub_launch": rd("p0stub-launch.txt"), "stub_exit": "${P0RC}" or None, "stub_summary": rd("p0stub.txt"),
+               "window_check": rd("p0-window.txt"),
+               "cpu2_residents": json.load(open(d + "/p0-residents.json")) if os.path.exists(d + "/p0-residents.json") else None,
+               "cpu2_residents_note": "pidin -F '%a %b %N %p %J %i' after the harness 'started' line, before the stub; once per condition until a valid trial has it"}
 json.dump(t, open(d + "/trial.json", "w"), indent=1)
 PY
   echo "{\"slot\": ${N}, \"attempt\": ${ATT}, \"valid\": $([ -z "${REASON}" ] && echo true || echo false), \"dir\": \"$(basename "${TDIR}")\"}" >> "${RAWB}/attempts.jsonl"
   POL="$(python3 scripts/lib/trial_policy.py "${RAWB}/attempts.jsonl")" || { echo "STOP: trial policy error (${RAWB}/attempts.jsonl)"; exit 1; }
   [ "${NOREP}" = 1 ] && [ "${POL%% *}" = repeat ] && POL="stop --no-repeat: an INVALID trial stops the block (policy would have said: ${POL})"
   case "${POL%% *}" in
-    next) echo "trial ${NN} ${COND} attempt ${ATT}: valid; raw ${TDIR}"; N=$((N + 1)); ATT=1 ;;
+    next) echo "trial ${NN} ${COND} attempt ${ATT}: valid; raw ${TDIR}"; [ "${P0SNAP}" = 1 ] && SNAPOK[${BASE}]=1; N=$((N + 1)); ATT=1 ;;
     repeat) echo "trial ${NN} ${COND} attempt ${ATT} INVALID (discarded, kept as evidence): ${REASON} (raw ${TDIR}); policy: ${POL}"; ATT=$((ATT + 1)) ;;
     *) echo "STOP: trial ${NN} ${COND} attempt ${ATT} INVALID: ${REASON} (raw ${TDIR}); policy: ${POL}"; exit 1 ;;
   esac

@@ -39,6 +39,13 @@ check("refuses_unknown_variant", raises(lambda: C.render_args("150rc9", "0x8", "
 check("refuses_mask_not_in_plan_for_140", raises(lambda: C.render_args("140", "0x2", "POD", 18080)))
 check("refuses_list_mask", raises(lambda: C.render_args("150rc2", "[1]", "POD", 18080)))
 check("container_name_prefix", C.container_name("150rc2", "0x2").startswith("ballast-a9-"))
+# PROMPT 24 E2 (P0-rc2-cpu2): mask 0x4 (CPU 2) is a DIAGNOSTIC placement of rc2 only, accepted only with diag=True
+check("diag_mask_refused_without_flag", raises(lambda: C.render_args("150rc2", "0x4", "POD", 18080)))
+check("diag_mask_accepted_with_flag", "0x4" in C.render_args("150rc2", "0x4", "POD", 18080, diag=True)[-1:])
+check("diag_mask_only_rc2", raises(lambda: C.render_args("150rc3", "0x4", "POD", 18080, diag=True))
+      and raises(lambda: C.render_args("150", "0x4", "POD", 18080, diag=True)))
+check("diag_flag_does_not_widen_other_masks", raises(lambda: C.render_args("150rc2", "0x1", "POD", 18080, diag=True)))
+check("diag_combos_not_in_six", ("150rc2", "0x4") not in C.combos())
 with tempfile.TemporaryDirectory() as d:
     r = subprocess.run([sys.executable, os.path.join(HERE, "../../scripts/lib/candidate-configs.py"), "--out", d, "--pod-id", "0000000000000000000000000000000000000000000000000000000000000000"], capture_output=True, text=True)
     files = sorted(os.listdir(d))

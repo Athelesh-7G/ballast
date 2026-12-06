@@ -1,0 +1,15 @@
+{
+  "_note": "PROMPT 24 E2: P0 reaction probe (plan 5.2, 13 A) run by scripts/run-p0.sh through scripts/run-conditions.sh. The stub is vehicle/diag/p0stub.c (build/a14/p0stub). REPORT ONLY: no threshold.",
+  "_assumptions": ["lead_us", "start_delay_s", "stub_margin_s"],
+  "cpu": 2,
+  "prio": 70,
+  "period_us": 1000,
+  "duration_s": 60,
+  "lead_us": 2000,
+  "_start_delay_s": "seconds after the harness is launched (its 'started' line seen) before the stub is launched; the stub window must lie inside the lka_steer release window (checked per trial, else INVALID)",
+  "start_delay_s": 2,
+  "stub_margin_s": 30,
+  "trials_per_condition": 6,
+  "conditions": ["P0-C0", "P0-rc2-cpu1", "P0-rc2-cpu2"],
+  "telemetry": "on"
+}

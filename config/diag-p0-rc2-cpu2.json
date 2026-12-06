@@ -1,0 +1,5 @@
+{
+  "_header": "DIAGNOSTIC placement for the P0 reaction probe only (PROMPT 24 E2, condition P0-rc2-cpu2): telematics-agent 1.5.0-rc2 started with placement mask 0x4 = CPU 2, the planned supervisor CPU. NEVER a normal deployment. scripts/run-conditions.sh refuses P0-rc2-cpu2 unless this header says DIAGNOSTIC; scripts/lib/candidate-configs.py accepts 0x4 for 150rc2 only with --diag.",
+  "variant": "150rc2",
+  "mask": "0x4"
+}
