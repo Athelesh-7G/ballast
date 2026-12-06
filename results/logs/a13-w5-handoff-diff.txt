@@ -1,0 +1,14 @@
+1,3c1,5
+< # A13 hand-off: pilot blocks 2 and 3 (PROMPT 21 R4; P-A12-1 pilot scale; host turbo OFF, P-A12-2).
+< # The USER runs these. Block 1 is done (a13-b1-s20261206-20261206T044239, 10/10 VALID). warn_us is frozen at 3100 us
+< # (results/qnx/a13-warn-us.md). The rc3 ladder STOPPED (P-A13-1 OPEN): blocks 2 and 3 do not include rc3.
+---
+> # A13 hand-off: pilot blocks 2 and 3 (PROMPT 21 R4, updated PROMPT 22 W5; P-A12-1 pilot scale; host turbo OFF, P-A12-2).
+> # The USER runs these. Block 1 is done with the final images (a13-b1-s20261206-20261206T055625, 10/10 VALID; rc2 worker
+> # period_us 10050 per P-A13-1, rc3 busy 2500). The earlier block-1 run a13-b1-s20261206-20261206T044239 is SUPERSEDED
+> # (pre-detune rc2) and is NOT part of the combined summary. warn_us is frozen at 3100 us (results/qnx/a13-warn-us.md).
+> # Blocks 2 and 3 keep the block-1 condition list (C0, C1, C2, C3, R0-cpu3; rc3 is not a pilot condition).
+30c32
+< cd ~/ballast && scripts/summarize.py --warn-us 3100 --out-md results/qnx/a13-pilot.md --out-json results/qnx/a13-pilot.json results/raw/a13-b1-s20261206-20261206T044239 results/raw/a13-b2-s20261206-* results/raw/a13-b3-s20261206-*
+---
+> cd ~/ballast && scripts/summarize.py --warn-us 3100 --out-md results/qnx/a13-pilot.md --out-json results/qnx/a13-pilot.json results/raw/a13-b1-s20261206-20261206T055625 results/raw/a13-b2-s20261206-* results/raw/a13-b3-s20261206-*

@@ -1,0 +1,100 @@
+# run-conditions a13-b1-s20261206-20261206T055625 2026-12-06T05:56:25+05:30: seed 20261206 block 1 trials/condition 2 conditions C0,C1,C2,C3,R0-cpu3 telemetry default on
+# order: R0-cpu3 C0 C3 C2 C0 C1 C1 R0-cpu3 C2 C3
+host turbo check before the block: {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true}
+pin verify before the block: TIMING-READY (results/logs/pin-20261206-055625-verify-121229.txt); power profile: performance
+target copies verified (sha256); spinhot 9a5fc9e99358edb6414bc9a78cbecb7b717cb026362dec47ab3800c4dad2fc29
+check: processes:
+  none
+check: objects:
+  none
+check: spinhot:
+  none
+candidate images verified on the target: telematics-agent-150 telematics-agent-150rc2 
+environment: { "qemu_version": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)", "qemu_cmdline": "qemu-system-x86_64 -smp 4 --enable-kvm --cpu host -m 4G -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 -netdev bridge,br=br0,id=net0 -device virtio-net-pci,netdev=net0,mac=52:54:00:0b:c8:d5 -pidfile output/qemu.pid -nographic -kernel output/ifs.bin -serial mon:stdio -object rng-random,filename=/dev/
+thermal gate: T_gate 70 C, poll 10 s, bound 600 s (evidence: config/a13.json thermal_gate._evidence); in-trial package sampler every 5 s
+
+== trial 01/10 attempt 1 R0-cpu3 (telemetry on) run a13b1t01-R0-cpu3-on-055631 2026-12-06T05:56:31+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 50.0, "temp_pass_c": 50.0, "lowest_c": 50.0, "samples": 1}
+candidate ballast-a13-ta-u3-on-055631 variant 150rc2 mask 0x8 pid 108834842 ip 172.17.0.44: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x8 runmask_rc=0
+in-trial package temperature: peak_c=52.0 samples=15
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["0d3c1fd3347700ee4d22e1cceab94e72"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90293, "violations_total": 0}
+trial 01 R0-cpu3 attempt 1: valid; raw results/raw/a13-b1-s20261206-20261206T055625/t01-R0-cpu3-on
+
+== trial 02/10 attempt 1 C0 (telemetry on) run a13b1t02-C0-on-055759 2026-12-06T05:57:59+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 51.0, "temp_pass_c": 51.0, "lowest_c": 51.0, "samples": 1}
+in-trial package temperature: peak_c=53.0 samples=15
+receiver exit 0: {"boot_ids": ["0d3c1fd3347700ee4d22e1cceab94e72"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90405, "violations_total": 0}
+trial 02 C0 attempt 1: valid; raw results/raw/a13-b1-s20261206-20261206T055625/t02-C0-on
+
+== trial 03/10 attempt 1 C3 (telemetry on) run a13b1t03-C3-on-055924 2026-12-06T05:59:24+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 50.0, "temp_pass_c": 50.0, "lowest_c": 50.0, "samples": 1}
+candidate ballast-a13-ta-C3-on-055924 variant 150rc2 mask 0x2 pid 112943130 ip 172.17.0.45: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+C3: candidate runs 10 s, then scripted qcmctl stop
+C3: candidate stopped, pid gone, removed (1796516979.646753168 1796516979.872385340 )
+in-trial package temperature: peak_c=52.0 samples=15
+receiver exit 0: {"boot_ids": ["0d3c1fd3347700ee4d22e1cceab94e72"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90353, "violations_total": 0}
+trial 03 C3 attempt 1: valid; raw results/raw/a13-b1-s20261206-20261206T055625/t03-C3-on
+
+== trial 04/10 attempt 1 C2 (telemetry on) run a13b1t04-C2-on-060104 2026-12-06T06:01:04+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 50.0, "temp_pass_c": 50.0, "lowest_c": 50.0, "samples": 1}
+candidate ballast-a13-ta-C2-on-060104 variant 150rc2 mask 0x2 pid 115367962 ip 172.17.0.46: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+in-trial package temperature: peak_c=53.0 samples=15
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["0d3c1fd3347700ee4d22e1cceab94e72"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90400, "violations_total": 0}
+trial 04 C2 attempt 1: valid; raw results/raw/a13-b1-s20261206-20261206T055625/t04-C2-on
+
+== trial 05/10 attempt 1 C0 (telemetry on) run a13b1t05-C0-on-060232 2026-12-06T06:02:32+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 51.0, "temp_pass_c": 51.0, "lowest_c": 51.0, "samples": 1}
+in-trial package temperature: peak_c=53.0 samples=15
+receiver exit 0: {"boot_ids": ["0d3c1fd3347700ee4d22e1cceab94e72"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90354, "violations_total": 0}
+trial 05 C0 attempt 1: valid; raw results/raw/a13-b1-s20261206-20261206T055625/t05-C0-on
+
+== trial 06/10 attempt 1 C1 (telemetry on) run a13b1t06-C1-on-060357 2026-12-06T06:03:57+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 50.0, "temp_pass_c": 50.0, "lowest_c": 50.0, "samples": 1}
+candidate ballast-a13-ta-C1-on-060357 variant 150 mask 0x8 pid 119578650 ip 172.17.0.47: no worker line
+in-trial package temperature: peak_c=53.0 samples=15
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["0d3c1fd3347700ee4d22e1cceab94e72"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90376, "violations_total": 0}
+trial 06 C1 attempt 1: valid; raw results/raw/a13-b1-s20261206-20261206T055625/t06-C1-on
+
+== trial 07/10 attempt 1 C1 (telemetry on) run a13b1t07-C1-on-060526 2026-12-06T06:05:26+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 51.0, "temp_pass_c": 51.0, "lowest_c": 51.0, "samples": 1}
+candidate ballast-a13-ta-C1-on-060526 variant 150 mask 0x8 pid 122044442 ip 172.17.0.48: no worker line
+in-trial package temperature: peak_c=53.0 samples=15
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["0d3c1fd3347700ee4d22e1cceab94e72"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90322, "violations_total": 0}
+trial 07 C1 attempt 1: valid; raw results/raw/a13-b1-s20261206-20261206T055625/t07-C1-on
+
+== trial 08/10 attempt 1 R0-cpu3 (telemetry on) run a13b1t08-R0-cpu3-on-060655 2026-12-06T06:06:55+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 49.0, "temp_pass_c": 49.0, "lowest_c": 49.0, "samples": 1}
+candidate ballast-a13-ta-u3-on-060655 variant 150rc2 mask 0x8 pid 124510234 ip 172.17.0.49: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x8 runmask_rc=0
+in-trial package temperature: peak_c=52.0 samples=15
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["0d3c1fd3347700ee4d22e1cceab94e72"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90358, "violations_total": 0}
+trial 08 R0-cpu3 attempt 1: valid; raw results/raw/a13-b1-s20261206-20261206T055625/t08-R0-cpu3-on
+
+== trial 09/10 attempt 1 C2 (telemetry on) run a13b1t09-C2-on-060824 2026-12-06T06:08:24+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 51.0, "temp_pass_c": 51.0, "lowest_c": 51.0, "samples": 1}
+candidate ballast-a13-ta-C2-on-060824 variant 150rc2 mask 0x2 pid 126976026 ip 172.17.0.50: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+in-trial package temperature: peak_c=53.0 samples=15
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["0d3c1fd3347700ee4d22e1cceab94e72"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90400, "violations_total": 0}
+trial 09 C2 attempt 1: valid; raw results/raw/a13-b1-s20261206-20261206T055625/t09-C2-on
+
+== trial 10/10 attempt 1 C3 (telemetry on) run a13b1t10-C3-on-060952 2026-12-06T06:09:52+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 51.0, "temp_pass_c": 51.0, "lowest_c": 51.0, "samples": 1}
+candidate ballast-a13-ta-C3-on-060952 variant 150rc2 mask 0x2 pid 129441818 ip 172.17.0.51: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+C3: candidate runs 10 s, then scripted qcmctl stop
+C3: candidate stopped, pid gone, removed (1796517607.522679308 1796517607.749098703 )
+in-trial package temperature: peak_c=52.0 samples=15
+receiver exit 0: {"boot_ids": ["0d3c1fd3347700ee4d22e1cceab94e72"], "connections": 1, "listen": "172.31.1.1:18300", "records": 90369, "violations_total": 0}
+trial 10 C3 attempt 1: valid; raw results/raw/a13-b1-s20261206-20261206T055625/t10-C3-on
+pin verify after the block: TIMING-READY (results/logs/pin-20261206-061132-verify-140974.txt)
+block a13-b1-s20261206-20261206T055625 done: 10 slots valid, 0 INVALID attempt(s) discarded (kept as evidence); host turbo OFF; raw results/raw/a13-b1-s20261206-20261206T055625; log results/logs/a13-b1-s20261206-20261206T055625.txt
+next block: scripts/run-conditions.sh --seed 20261206 --block 2 --trials-per-condition 2 --conditions C0,C1,C2,C3,R0-cpu3
+-- a7 cleanup: containers=() pods=() staged=16
+-- a7 leftovers (prefix ballast-a13-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+# exit 0
