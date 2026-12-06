@@ -1,0 +1,33 @@
+diff --git a/docs/SPEC_QUESTIONS.md b/docs/SPEC_QUESTIONS.md
+index b16abf6..2dcacc6 100644
+--- a/docs/SPEC_QUESTIONS.md
++++ b/docs/SPEC_QUESTIONS.md
+@@ -113,6 +113,10 @@ leftover not reported; D = an in-time confirmation unused, or unexplained. Paste
+ | Q-48 | **HARD REQUIREMENT for step D:** the rc2 and rc3 deployments must carry `--worker-period-us 10050`. The deployment manifests (`config/manifests`) carry no worker arguments and the compiled image default period is 10000 us, which phase-locks the worker with lka_steer (P-A13-1, `docs/PLAN_CHANGE_PROPOSALS.md`). Every live scenario must read `/health` and assert `period_us = 10050` for rc2 and rc3 (fail the scenario otherwise). | P-A13-1; `scripts/lib/candidate-configs.py`; `docs/CANDIDATES.md` | open (step D) |
+ | Q-49 | rc3 margin note: busy_us 2500 gave a per-trial worst e2e of 4733 and 4207 us in the ladder (4366 and 4452 us in the confirmation) against the 5000 us deadline (`results/qnx/a13-rc3-tuning.md`, margin note). A rare rc3 miss in a step-D/F scenario is this known thin margin, **not** a reason to retune rc3. | `results/qnx/a13-rc3-tuning.md` | note (step D/F) |
+ | Q-50 | ROLLBACK and the previous container object (P-A9-1: restart the existing 1.4.0 object, never re-create): the SPEC never stops, removes or re-creates PREV before COMMITTED and ROLLBACK restores the route to it; it does not say "restart" and does not cover a PREV found not running. | `docs/PLAN_CHANGE_PROPOSALS.md` P-A9-1; SPEC T-49, §8.1, §5.3, T-46/T-47 | **DECISION REQUEST DR-C2** (below); PENDING-DECISION PD-2 |
++| Q-51 | The `CHECK` event's mode (§3.6 "the `CHECK` event and the `MODE` event set `mode_ts_us` from their `ts`"; T-03/T-05): the SPEC does not say what happens when that mode is invalid, not newer than the current sample, or has a future `ts` (for a `MODE` event these are `invalid_sample`, `mode_stale`, `future_timestamp` NOTEs, §9.3). | SPEC §3.6, §9.3, T-03, T-05 | **DECISION REQUEST DR-C3** (below); PENDING-DECISION PD-3 |
++| Q-52 | T-32 "promote condition (T-30) not met" on the tick where T-28 would set `hold_since` and `hold_down_s = 0`: with the would-be `hold_since = now`, T-30 is met (T-27 `hold_cleared` before T-30's `precondition_restored`); with `hold_since` still unset, T-32 fires first (`precondition_restored` before `hold_cleared`). The record order differs. | SPEC T-27, T-28, T-30, T-32, §7.2 | **DECISION REQUEST DR-C3**; PENDING-DECISION PD-4 |
++| Q-53 | `route_confirmed` `UNAVAILABLE` while the expected backend is undefined (PROMOTE EFFECT_WAIT): the §9.3 table gives both `route_in_transition` (by phase) and `unavailable` (by value) without an order. | SPEC §9.3 `route_confirmed` row (Q-17) | **DECISION REQUEST DR-C3**; PENDING-DECISION PD-5 |
++| Q-54 | T-63 lists "a repeated `CUNAV`" and "`CUNAV` in a terminal state" with the names `busy|unexpected_event|duplicate_event` but no class-to-name map and no order when both hold (a second `CUNAV` after the terminal state). | SPEC T-63, T-64 | **DECISION REQUEST DR-C3**; PENDING-DECISION PD-6 |
+ 
+ ## Step C decision requests (PROMPT 23 C3; nothing below is implemented in the core or the reference model)
+ 
+@@ -158,3 +162,17 @@ rollback time (crashed or stopped by someone else): `route_restore` would then b
+ **Recommendation: (c)** (= (a) in the SPEC, plus the step D adapter obligation): it matches the SPEC's existing
+ behaviour, keeps the core unchanged, and covers the P-A9-1 case where PREV is not running. (b) adds a core action the
+ current design does not need. Recorded as PENDING-DECISION PD-2; no core behaviour depends on it.
++
++### Q-51 … Q-54 / DR-C3: four SPEC silences found by the reference model (DECISION REQUEST)
++
++Found while writing the step C reference model (`tests/ref/refmodel.py`, PROMPT 23 C4). Each is PENDING-DECISION
++(`docs/REFMODEL_SCOPE.md` PD-3 … PD-6): a sequence that exercises one is tagged and any difference on it is reported as
++EXCLUDED-PENDING, not as a divergence. Core behaviour below is OBSERVED black-box (no core source read) with
++`tests/ref/pd_probes.py` (`results/logs/stepc-c4-pd-probes.txt`); the model follows the same reading, so no probe differs.
++
++| id | option (a) = what the core does now (OBSERVED) | option (b) | recommendation |
++|---|---|---|---|
++| Q-51 / PD-3 | the `CHECK` event's mode is applied only when it would be applied as a `MODE` sample (valid, newer, `ts ≤ now`); otherwise it is silently not applied (no NOTE) and the check is decided on the current mode (probe: future `ts`, mode 3, older `seq` all gave `check_passed mode=1 seq=1`) | as (a) but with the `MODE` NOTEs (`future_timestamp`, `invalid_sample`, `mode_stale`) | **(a)**: one sentence in §3.6 ("the `CHECK` event's mode is a mode sample under §9.3's rules, without an ignored-event NOTE"); no code change |
++| Q-52 / PD-4 | the would-be `hold_since`: T-30 is evaluated as if T-28 had already set `hold_since := now`, so with `hold_down_s = 0` T-30 promotes on that tick and emits `precondition_restored` itself, after T-27 `hold_cleared` (probe `pd4`: `hold_cleared`, `precondition_restored`, `DECISION promote hold_us=0`) | literal order: T-32 fires before T-27 (`precondition_restored`, `hold_cleared`, `promote`) | **(a)**: add to T-32 "T-30 not met (with `hold_since` as T-28 would set it on this tick)"; no code change |
++| Q-53 / PD-5 | `UNAVAILABLE` stays UNKNOWN `unavailable` in EFFECT_WAIT (value before phase); not observable in the probe (the switch timed out first) | `route_in_transition` (phase before value) | **(a)**: one sentence in §9.3; both readings are UNKNOWN (neither can promote or commit), only the recorded reason differs |
++| Q-54 / PD-6 | terminal first: `CUNAV` in a terminal state is `unexpected_event` even when repeated; a repeated `CUNAV` before the terminal state is `duplicate_event` (probe `pd6`: `containment_unavailable` in WATCH, then `unexpected_event` after COMMITTED) | repeated first (`duplicate_event`) | **(a)**: name the map in T-63 ("`START` outside IDLE `busy`; a repeated `CUNAV` `duplicate_event`; otherwise `unexpected_event`, the terminal case first"); no code change |

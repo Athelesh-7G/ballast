@@ -1,0 +1,249 @@
+# stepc C4: PENDING-reading probes (tests/ref/pd_probes.py), core = build/host/ref/refdrv, 2026-12-06T05:42:36Z
+pd4 pending: ('PD-4',)
+pd6 pending: ('PD-6',) COMMITTED
+ref: pd: seqs=6 lines=420 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=6 core: steps=292 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 b11=- t_c=0.0s t_py=0.0s
+ref: total files=1 divergences=0 excluded_pending=0 pending_seqs=6 -> PASS
+## core trace (build/host/ref/pd.c.trace), SMP lines dropped
+SEQ pd3-future
+EV 0 0 INIT tx=7 nfn=1
+EV 1 1000 START update=1 from=1 to=2 running=1 modes=2 cpu=3 cap=60 recheck=3 window_ms=1000 pre_s=120 hold_s=1 rbw_s=1 ev_s=30 wev_s=5 probe_ms=2000 ready_s=30
+ST 1 IDLE CHECK
+AC 1 0 J rec=1 tx=7 type=DECISION name=update_request update=1 from=1 to=2
+EV 2 1200 MODE mode=1 seq=1 ts=1200
+EV 3 1300 JD rec=1
+EV 4 2000 CHECK target=1 version=1 digest=1 mode=1 seq=2 ts=99999999
+ST 4 CHECK IMPORT
+AC 4 0 J rec=2 tx=7 type=DECISION name=check_passed mode=1 seq=1
+AC 4 1 J rec=3 tx=7 type=INTENT name=import aid=1
+EV 5 1002000 TICK
+ST 5 IMPORT ROLLBACK
+ST 5 ROLLBACK ROLLED_BACK
+AC 5 0 J rec=4 tx=7 type=DECISION name=rollback reason=journal_timeout what=- fn=- m1=3 m2=0 m3=0 contain=not_needed route=not_needed stop=not_needed
+AC 5 1 J rec=5 tx=7 type=DECISION name=terminal outcome=ROLLED_BACK contain=not_needed route=not_needed stop=not_needed shortfall=- left=- ignored=0 suppressed=0
+EV 6 2002000 TICK
+AC 6 0 J rec=6 tx=7 type=NOTE name=report_blocked ref=5
+EV 7 3002000 TICK
+EV 8 4002000 TICK
+END
+SEQ pd3-invalid
+EV 0 0 INIT tx=7 nfn=1
+EV 1 1000 START update=1 from=1 to=2 running=1 modes=2 cpu=3 cap=60 recheck=3 window_ms=1000 pre_s=120 hold_s=1 rbw_s=1 ev_s=30 wev_s=5 probe_ms=2000 ready_s=30
+ST 1 IDLE CHECK
+AC 1 0 J rec=1 tx=7 type=DECISION name=update_request update=1 from=1 to=2
+EV 2 1200 MODE mode=1 seq=1 ts=1200
+EV 3 1300 JD rec=1
+EV 4 2000 CHECK target=1 version=1 digest=1 mode=3 seq=2 ts=1500
+ST 4 CHECK IMPORT
+AC 4 0 J rec=2 tx=7 type=DECISION name=check_passed mode=1 seq=1
+AC 4 1 J rec=3 tx=7 type=INTENT name=import aid=1
+EV 5 1002000 TICK
+ST 5 IMPORT ROLLBACK
+ST 5 ROLLBACK ROLLED_BACK
+AC 5 0 J rec=4 tx=7 type=DECISION name=rollback reason=journal_timeout what=- fn=- m1=3 m2=0 m3=0 contain=not_needed route=not_needed stop=not_needed
+AC 5 1 J rec=5 tx=7 type=DECISION name=terminal outcome=ROLLED_BACK contain=not_needed route=not_needed stop=not_needed shortfall=- left=- ignored=0 suppressed=0
+EV 6 2002000 TICK
+AC 6 0 J rec=6 tx=7 type=NOTE name=report_blocked ref=5
+EV 7 3002000 TICK
+EV 8 4002000 TICK
+END
+SEQ pd3-older
+EV 0 0 INIT tx=7 nfn=1
+EV 1 1000 START update=1 from=1 to=2 running=1 modes=2 cpu=3 cap=60 recheck=3 window_ms=1000 pre_s=120 hold_s=1 rbw_s=1 ev_s=30 wev_s=5 probe_ms=2000 ready_s=30
+ST 1 IDLE CHECK
+AC 1 0 J rec=1 tx=7 type=DECISION name=update_request update=1 from=1 to=2
+EV 2 1200 MODE mode=1 seq=1 ts=1200
+EV 3 1300 JD rec=1
+EV 4 2000 CHECK target=1 version=1 digest=1 mode=2 seq=1 ts=1500
+ST 4 CHECK IMPORT
+AC 4 0 J rec=2 tx=7 type=DECISION name=check_passed mode=1 seq=1
+AC 4 1 J rec=3 tx=7 type=INTENT name=import aid=1
+EV 5 1002000 TICK
+ST 5 IMPORT ROLLBACK
+ST 5 ROLLBACK ROLLED_BACK
+AC 5 0 J rec=4 tx=7 type=DECISION name=rollback reason=journal_timeout what=- fn=- m1=3 m2=0 m3=0 contain=not_needed route=not_needed stop=not_needed
+AC 5 1 J rec=5 tx=7 type=DECISION name=terminal outcome=ROLLED_BACK contain=not_needed route=not_needed stop=not_needed shortfall=- left=- ignored=0 suppressed=0
+EV 6 2002000 TICK
+AC 6 0 J rec=6 tx=7 type=NOTE name=report_blocked ref=5
+EV 7 3002000 TICK
+EV 8 4002000 TICK
+END
+SEQ pd5
+EV 0 0 INIT tx=7 nfn=1
+EV 1 1000 START update=1 from=1 to=2 running=1 modes=6 cpu=3 cap=60 recheck=0 window_ms=1000 pre_s=120 hold_s=1 rbw_s=1 ev_s=30 wev_s=5 probe_ms=2000 ready_s=30
+ST 1 IDLE CHECK
+AC 1 0 J rec=1 tx=7 type=DECISION name=update_request update=1 from=1 to=2
+EV 2 1000 JD rec=1
+EV 3 1000 MODE mode=1 seq=1 ts=1000
+EV 4 1000 CHECK target=1 version=1 digest=1 mode=1 seq=1 ts=1000
+ST 4 CHECK IMPORT
+AC 4 0 J rec=2 tx=7 type=DECISION name=check_passed mode=1 seq=1
+AC 4 1 J rec=3 tx=7 type=INTENT name=import aid=1
+EV 5 1000 JD rec=3
+AC 5 0 EFF kind=import tx=7 aid=1 deadline=5001000 arg=0
+EV 6 1000 CMP tx=7 aid=1 kind=import out=1 backend=0 running=0 mode=0 seq=0
+AC 6 0 J rec=4 tx=7 type=DONE name=import aid=1 result=ok cause=-
+EV 7 1000 JD rec=4
+ST 7 IMPORT STAGE
+AC 7 0 J rec=5 tx=7 type=INTENT name=stage aid=2
+EV 8 1000 JD rec=5
+AC 8 0 EFF kind=stage tx=7 aid=2 deadline=5001000 arg=0
+EV 9 1000 CMP tx=7 aid=2 kind=stage out=1 backend=0 running=0 mode=0 seq=0
+AC 9 0 J rec=6 tx=7 type=DONE name=stage aid=2 result=ok cause=-
+EV 10 1000 JD rec=6
+ST 10 STAGE START
+AC 10 0 J rec=7 tx=7 type=INTENT name=start aid=3
+EV 11 1000 JD rec=7
+AC 11 0 EFF kind=start tx=7 aid=3 deadline=5001000 arg=0
+EV 12 1000 CMP tx=7 aid=3 kind=start out=1 backend=0 running=1 mode=0 seq=0
+AC 12 0 J rec=8 tx=7 type=DONE name=start aid=3 result=ok cause=-
+EV 13 1000 JD rec=8
+ST 13 START VALIDATE
+EV 19 101000 TICK
+EV 25 201000 TICK
+EV 31 301000 TICK
+EV 37 401000 TICK
+EV 43 501000 TICK
+EV 49 601000 TICK
+EV 55 701000 TICK
+EV 61 801000 TICK
+EV 67 901000 TICK
+EV 68 1001000 MODE mode=1 seq=2 ts=1001000
+EV 74 1001000 TICK
+EV 80 1101000 TICK
+ST 80 VALIDATE PROMOTE
+AC 80 0 J rec=9 tx=7 type=DECISION name=promote hold_us=1000000 f0=0/0/20
+AC 80 1 J rec=10 tx=7 type=INTENT name=route_switch aid=4
+EV 81 1101000 JD rec=10
+AC 81 0 EFF kind=route_switch tx=7 aid=4 deadline=1201000 arg=2
+EV 83 1102000 TICK
+EV 84 1152000 TICK
+EV 85 1202000 TICK
+ST 85 PROMOTE ROLLBACK
+AC 85 0 J rec=11 tx=7 type=DONE name=route_switch aid=4 result=timeout cause=timeout
+AC 85 1 J rec=12 tx=7 type=HOLD name=route_switch_failed what=- fn=- reason=timeout
+AC 85 2 J rec=13 tx=7 type=DECISION name=rollback reason=action_timeout what=route_switch fn=- m1=4 m2=0 m3=0 contain=pending route=pending stop=pending
+AC 85 3 EFF kind=contain tx=7 aid=5 deadline=1252000 arg=0
+AC 85 4 EFF kind=route_restore tx=7 aid=6 deadline=1302000 arg=0
+AC 85 5 EFF kind=stop_graceful tx=7 aid=7 deadline=1402000 arg=0
+END
+SEQ pd4
+EV 0 0 INIT tx=7 nfn=1
+EV 1 1000 START update=1 from=1 to=2 running=1 modes=2 cpu=3 cap=60 recheck=2 window_ms=1000 pre_s=120 hold_s=0 rbw_s=1 ev_s=30 wev_s=5 probe_ms=2000 ready_s=30
+ST 1 IDLE CHECK
+AC 1 0 J rec=1 tx=7 type=DECISION name=update_request update=1 from=1 to=2
+EV 2 1000 JD rec=1
+EV 3 1000 MODE mode=1 seq=1 ts=1000
+EV 4 1000 CHECK target=1 version=1 digest=1 mode=1 seq=1 ts=1000
+ST 4 CHECK IMPORT
+AC 4 0 J rec=2 tx=7 type=DECISION name=check_passed mode=1 seq=1
+AC 4 1 J rec=3 tx=7 type=INTENT name=import aid=1
+EV 5 1000 JD rec=3
+AC 5 0 EFF kind=import tx=7 aid=1 deadline=5001000 arg=0
+EV 6 1000 CMP tx=7 aid=1 kind=import out=1 backend=0 running=0 mode=0 seq=0
+AC 6 0 J rec=4 tx=7 type=DONE name=import aid=1 result=ok cause=-
+EV 7 1000 JD rec=4
+ST 7 IMPORT STAGE
+AC 7 0 J rec=5 tx=7 type=INTENT name=stage aid=2
+EV 8 1000 JD rec=5
+AC 8 0 EFF kind=stage tx=7 aid=2 deadline=5001000 arg=0
+EV 9 1000 CMP tx=7 aid=2 kind=stage out=1 backend=0 running=0 mode=0 seq=0
+AC 9 0 J rec=6 tx=7 type=DONE name=stage aid=2 result=ok cause=-
+EV 10 1000 JD rec=6
+ST 10 STAGE START
+AC 10 0 J rec=7 tx=7 type=INTENT name=start aid=3
+EV 11 1000 JD rec=7
+AC 11 0 EFF kind=start tx=7 aid=3 deadline=5001000 arg=0
+EV 12 1000 CMP tx=7 aid=3 kind=start out=1 backend=0 running=1 mode=0 seq=0
+AC 12 0 J rec=8 tx=7 type=DONE name=start aid=3 result=ok cause=-
+EV 13 1000 JD rec=8
+ST 13 START VALIDATE
+EV 14 101000 MODE mode=2 seq=2 ts=101000
+EV 20 101000 TICK
+AC 20 0 J rec=9 tx=7 type=HOLD name=precondition_changed what=- fn=- reason=mode_not_allowed
+EV 22 201000 TICK
+AC 22 0 J rec=10 tx=7 type=HOLD name=unknown what=candidate_ready fn=- reason=not_ready
+EV 23 301000 MODE mode=1 seq=3 ts=301000
+EV 29 301000 TICK
+ST 29 VALIDATE PROMOTE
+AC 29 0 J rec=11 tx=7 type=NOTE name=hold_cleared ref=0
+AC 29 1 J rec=12 tx=7 type=NOTE name=precondition_restored ref=0
+AC 29 2 J rec=13 tx=7 type=DECISION name=promote hold_us=0 f0=0/0/20
+AC 29 3 J rec=14 tx=7 type=INTENT name=route_switch aid=4
+END
+SEQ pd6
+EV 0 0 INIT tx=7 nfn=1
+EV 1 1000 START update=1 from=1 to=2 running=1 modes=6 cpu=3 cap=60 recheck=0 window_ms=1000 pre_s=120 hold_s=1 rbw_s=1 ev_s=30 wev_s=5 probe_ms=2000 ready_s=30
+ST 1 IDLE CHECK
+AC 1 0 J rec=1 tx=7 type=DECISION name=update_request update=1 from=1 to=2
+EV 2 1000 JD rec=1
+EV 3 1000 MODE mode=1 seq=1 ts=1000
+EV 4 1000 CHECK target=1 version=1 digest=1 mode=1 seq=1 ts=1000
+ST 4 CHECK IMPORT
+AC 4 0 J rec=2 tx=7 type=DECISION name=check_passed mode=1 seq=1
+AC 4 1 J rec=3 tx=7 type=INTENT name=import aid=1
+EV 5 1000 JD rec=3
+AC 5 0 EFF kind=import tx=7 aid=1 deadline=5001000 arg=0
+EV 6 1000 CMP tx=7 aid=1 kind=import out=1 backend=0 running=0 mode=0 seq=0
+AC 6 0 J rec=4 tx=7 type=DONE name=import aid=1 result=ok cause=-
+EV 7 1000 JD rec=4
+ST 7 IMPORT STAGE
+AC 7 0 J rec=5 tx=7 type=INTENT name=stage aid=2
+EV 8 1000 JD rec=5
+AC 8 0 EFF kind=stage tx=7 aid=2 deadline=5001000 arg=0
+EV 9 1000 CMP tx=7 aid=2 kind=stage out=1 backend=0 running=0 mode=0 seq=0
+AC 9 0 J rec=6 tx=7 type=DONE name=stage aid=2 result=ok cause=-
+EV 10 1000 JD rec=6
+ST 10 STAGE START
+AC 10 0 J rec=7 tx=7 type=INTENT name=start aid=3
+EV 11 1000 JD rec=7
+AC 11 0 EFF kind=start tx=7 aid=3 deadline=5001000 arg=0
+EV 12 1000 CMP tx=7 aid=3 kind=start out=1 backend=0 running=1 mode=0 seq=0
+AC 12 0 J rec=8 tx=7 type=DONE name=start aid=3 result=ok cause=-
+EV 13 1000 JD rec=8
+ST 13 START VALIDATE
+EV 19 101000 TICK
+EV 25 201000 TICK
+EV 31 301000 TICK
+EV 37 401000 TICK
+EV 43 501000 TICK
+EV 49 601000 TICK
+EV 55 701000 TICK
+EV 61 801000 TICK
+EV 67 901000 TICK
+EV 68 1001000 MODE mode=1 seq=2 ts=1001000
+EV 74 1001000 TICK
+EV 80 1101000 TICK
+ST 80 VALIDATE PROMOTE
+AC 80 0 J rec=9 tx=7 type=DECISION name=promote hold_us=1000000 f0=0/0/20
+AC 80 1 J rec=10 tx=7 type=INTENT name=route_switch aid=4
+EV 81 1101000 JD rec=10
+AC 81 0 EFF kind=route_switch tx=7 aid=4 deadline=1201000 arg=2
+EV 82 1101000 CMP tx=7 aid=4 kind=route_switch out=1 backend=2 running=0 mode=1 seq=2
+AC 82 0 J rec=11 tx=7 type=DONE name=route_switch aid=4 result=ok cause=-
+EV 83 1101000 JD rec=11
+ST 83 PROMOTE WATCH
+AC 83 0 REPORT tx=7 what=promotion_successful rec=11
+EV 84 1101000 CUNAV
+AC 84 0 J rec=12 tx=7 type=NOTE name=containment_unavailable ref=0
+EV 85 1101000 JD rec=12
+EV 91 1201000 TICK
+EV 97 1301000 TICK
+EV 103 1401000 TICK
+EV 109 1501000 TICK
+EV 115 1601000 TICK
+EV 121 1701000 TICK
+EV 127 1801000 TICK
+EV 133 1901000 TICK
+EV 134 2001000 MODE mode=1 seq=3 ts=2001000
+EV 140 2001000 TICK
+EV 146 2101000 TICK
+EV 152 2201000 TICK
+ST 152 WATCH COMMITTED
+AC 152 0 J rec=13 tx=7 type=DECISION name=commit pass_us=1000000 offcpu=0 ignored=0 suppressed=0
+AC 152 1 J rec=14 tx=7 type=INTENT name=remove_previous aid=5
+EV 153 2201000 JD rec=14
+AC 153 0 EFF kind=remove_previous tx=7 aid=5 deadline=7201000 arg=0
+AC 153 1 REPORT tx=7 what=committed rec=13
+EV 154 2202000 CUNAV
+AC 154 0 J rec=15 tx=7 type=NOTE name=unexpected_event ref=0
+END

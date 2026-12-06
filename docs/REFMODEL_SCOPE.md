@@ -169,5 +169,10 @@ claims until the user approves the decision. An unresolved question is never tur
 | PD-1 | recovery after a supervisor crash (Q-39 mapping; BI-7) | `docs/SPEC_QUESTIONS.md` Q-39 decision request DR-C1 | no recovery is modelled; simulator crash-point runs are compared only on the core trace before the crash (the `RC` lines are simulator output, not core output) |
 | PD-2 | ROLLBACK and the previous container object (P-A9-1) | `docs/SPEC_QUESTIONS.md` Q-50 decision request DR-C2 | no core rule depends on it (the core has no restart or re-create action); nothing excluded from the comparison |
 
-SPEC ambiguities found while writing the model or classifying divergences are added here (PD-3 …) with their decision
+| PD-3 | the `CHECK` event's mode when invalid, not newer or future-dated (Q-51) | DR-C3 | the model tags the branch when it happens (`Model.pend`); differences after it are EXCLUDED-PENDING |
+| PD-4 | T-32 vs T-30 on the T-28 tick with `hold_down_s = 0` (Q-52) | DR-C3 | as PD-3 |
+| PD-5 | `route_confirmed` `UNAVAILABLE` in PROMOTE EFFECT_WAIT (Q-53) | DR-C3 | as PD-3 |
+| PD-6 | a repeated `CUNAV` in a terminal state: `unexpected_event` or `duplicate_event` (Q-54) | DR-C3 | as PD-3 |
+
+SPEC ambiguities found while writing the model or classifying divergences are added here with their decision
 request, and the sequences that exercise them are tagged and reported apart.

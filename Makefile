@@ -57,7 +57,7 @@ FUZZ_LINK := $(SIM_SRC) $(PARSE_SRC) $(CORE_SRC)
 
 .PHONY: build-host verify-host test-vehicle host-artifacts build-qnx clean-host build-core test-core test-core-san \
         check-core-purity check-spec-trace build-parse test-parse test-parse-san build-sim test-sim test-sim-san \
-        build-fuzz fuzz-quick fuzz-long sim-manifests-check sim-determinism sim-sweep sim-golden props props-long props-p8 coverage
+        build-fuzz fuzz-quick fuzz-long sim-manifests-check sim-determinism sim-sweep sim-golden props props-long props-p8 coverage ref-check
 build-host: $(PARAMS) $(TESTBINS) $(HOSTDIR)/plant_errtab
 
 $(HOSTDIR):
@@ -74,6 +74,22 @@ $(HOSTDIR)/plant_errtab: vehicle/tools/plant_errtab.c $(VSRC) $(VHDR) | $(HOSTDI
 
 $(HOSTDIR)/core $(HOSTDIR)/core-san:
 	mkdir -p $@
+
+# ---- step C reference-model comparison (tests/ref/, docs/REFMODEL.md): the C trace driver over the real core ----
+REF_DRV := $(HOSTDIR)/ref/refdrv
+REF_SIMEXP := $(HOSTDIR)/ref/simexport
+$(HOSTDIR)/ref:
+	mkdir -p $@
+
+$(REF_DRV): tests/ref/refdrv.c $(CORE_SRC) $(CORE_HDR) | $(HOSTDIR)/ref
+	$(CORE_CC) $(CORE_CFLAGS) -Icore/include -o $@ tests/ref/refdrv.c $(CORE_SRC)
+
+$(REF_SIMEXP): tests/ref/simexport.c $(SIM_DEPS) | $(HOSTDIR)/ref
+	$(CORE_CC) $(CORE_CFLAGS) $(SIM_INC) -o $@ tests/ref/simexport.c $(SIM_SRC) $(PARSE_SRC) $(CORE_SRC)
+
+# make ref-check: build every input, compare the core with the SPEC-only Python model (tests/ref/run.sh)
+ref-check: $(REF_DRV) $(REF_SIMEXP)
+	tests/ref/run.sh $(HOSTDIR)/ref $(REF_DRV) $(REF_SIMEXP)
 
 $(HOSTDIR)/core/%: core/tests/%.c $(CORE_SRC) $(CORE_HDR) $(CORE_TH) | $(HOSTDIR)/core
 	$(CORE_CC) $(CORE_CFLAGS) -Icore/include -Icore/tests -o $@ $< core/tests/th.c $(CORE_SRC)

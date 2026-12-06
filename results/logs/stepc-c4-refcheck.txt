@@ -1,0 +1,32 @@
+# stepc C4: make ref-check, 2026-12-06T05:42:52Z, HEAD 1128afe + working tree
+tests/ref/run.sh build/host/ref build/host/ref/refdrv build/host/ref/simexport
+# ref: inputs
+ok   spec-ex1: 86 lines identical to the SPEC text
+ok   spec-ex2: 42 lines identical to the SPEC text
+ok   spec-ex3: 82 lines identical to the SPEC text
+ok   spec-ex4: 31 lines identical to the SPEC text
+spec_examples: 4 of 4 examples match
+simexport: 204 runs exported, 0 with an unexpected INIT count
+simexport: 80 runs exported, 0 with an unexpected INIT count
+simexport: 80 runs exported, 0 with an unexpected INIT count
+corpus: 1 accepted, 26 refused by the parser (never reach the core)
+drive.py: 1 corpus manifests x 2 policies written to build/host/ref/corpus.events
+# ref: the driver reproduces the simulator's own core lines
+sc: driver output identical to the simulator trace
+cp0: driver output identical to the simulator trace
+cp1: driver output identical to the simulator trace
+# ref: harness self-test
+ok   identical traces pass
+ok   an altered line is one DIVERGENCE with sequence, event index and line
+ok   inv_fail > 0 fails even with identical traces
+ok   a difference after a PENDING reading is EXCLUDED-PENDING and passes
+test_compare: 4 of 4 checks pass
+# ref: core vs model
+ref: spec: seqs=4 lines=249 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=130 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 b11=- t_c=0.0s t_py=0.0s
+ref: sc: seqs=204 lines=636627 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=630547 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 b11=- t_c=0.8s t_py=10.3s
+ref: cp0: seqs=80 lines=77427 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=75615 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 b11=- t_c=0.1s t_py=1.0s
+ref: cp1: seqs=80 lines=92706 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=90177 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 b11=- t_c=0.1s t_py=1.2s
+ref: corpus: seqs=2 lines=8660 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=8598 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 b11=- t_c=0.0s t_py=0.2s
+ref: total files=5 divergences=0 excluded_pending=0 pending_seqs=0 -> PASS
+# wall 16.55 s
+# exit 0

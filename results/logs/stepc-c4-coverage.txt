@@ -1,0 +1,98 @@
+# C4 stream coverage: counts over the core traces build/host/ref/{spec,sc,cp0,cp1,corpus}.c.trace (grep -o | sort | uniq -c; command in the C4 entry of stepc-progress.txt)
+## transitions
+    370 IDLE->CHECK
+    322 CHECK->IMPORT
+    288 IMPORT->STAGE
+    256 STAGE->START
+    226 START->VALIDATE
+    209 ROLLBACK->ROLLED_BACK
+    152 VALIDATE->PROMOTE
+    118 PROMOTE->WATCH
+     83 WATCH->COMMITTED
+     73 VALIDATE->ROLLBACK
+     48 CHECK->REJECTED
+     34 IMPORT->ROLLBACK
+     32 STAGE->ROLLBACK
+     30 START->ROLLBACK
+     25 WATCH->ROLLBACK
+     20 PROMOTE->ROLLBACK
+      5 ROLLBACK->ATTENTION
+## J type/name
+    517 type=NOTE name=stale_sample
+    416 type=HOLD name=unknown
+    370 type=DECISION name=update_request
+    322 type=INTENT name=import
+    322 type=DECISION name=check_passed
+    312 type=DONE name=import
+    288 type=INTENT name=stage
+    288 type=DONE name=stage
+    256 type=INTENT name=start
+    250 type=DONE name=start
+    214 type=DECISION name=terminal
+    214 type=DECISION name=rollback
+    179 type=NOTE name=duplicate_durable
+    158 type=NOTE name=hold_cleared
+    152 type=INTENT name=route_switch
+    152 type=DECISION name=promote
+    142 type=DONE name=stop_graceful
+    142 type=DONE name=contain
+    134 type=DONE name=route_switch
+     83 type=INTENT name=remove_previous
+     83 type=DECISION name=commit
+     79 type=DONE name=remove_previous
+     48 type=DECISION name=reject
+     41 type=DONE name=route_restore
+     34 type=NOTE name=unexpected_event
+     34 type=NOTE name=invalid_sample
+     32 type=NOTE name=duplicate_completion
+     26 type=NOTE name=report_blocked
+     18 type=HOLD name=precondition_changed
+     12 type=HOLD name=route_switch_failed
+      9 type=NOTE name=late_completion
+      7 type=DONE name=stop_forced
+      6 type=NOTE name=precondition_restored
+      5 type=NOTE name=containment_not_effective
+      4 type=NOTE name=offcpu_not_pass
+      4 type=HOLD name=precondition
+      2 type=NOTE name=journal_failed
+## rollback reasons
+     44 name=rollback reason=evidence_fail
+     30 name=rollback reason=stage_failed
+     24 name=rollback reason=candidate_crash
+     18 name=rollback reason=import_failed
+     16 name=rollback reason=readiness_timeout
+     14 name=rollback reason=protected_evidence_unknown
+     14 name=rollback reason=journal_timeout
+     12 name=rollback reason=precondition_timeout
+     10 name=rollback reason=route_switch_failed
+     10 name=rollback reason=evidence_unavailable
+      6 name=rollback reason=journal_failed
+      6 name=rollback reason=action_timeout
+      4 name=rollback reason=watch_evidence_unavailable
+      4 name=rollback reason=mode_changed_at_switch
+      2 name=rollback reason=offcpu_protected_unknown
+## reject reasons
+     32 name=reject reason=digest_mismatch
+     12 name=reject reason=running_version_mismatch
+      4 name=reject reason=target_mismatch
+## terminal outcomes/shortfall
+      4 outcome=ATTENTION shortfall=route_not_restored:error
+      1 outcome=ATTENTION shortfall=route_not_restored:mismatch
+    209 outcome=ROLLED_BACK shortfall=-
+## event types
+     63 0
+     14 10
+      9 11
+      6 12
+     10 13
+     21 14
+     10 15
+    370 CHECK
+   1446 CMP
+    370 INIT
+   5150 JD
+      8 JF
+   5921 MODE
+ 165789 SMP
+    370 START
+ 625880 TICK

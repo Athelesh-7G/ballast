@@ -1,0 +1,22 @@
+# stepc divergences (PROMPT 23 C4 divergence policy): every core-vs-model difference, exactly one class each:
+#   MODEL BUG | CORE BUG (unambiguous SPEC; failing test first, fix as C-fix-N) | SPEC AMBIGUITY (decision request)
+# plus EXCLUDED-PENDING (a difference on a branch that exercised a PENDING reading, docs/REFMODEL_SCOPE.md).
+# Format per row: <class> <source> <sequence> event=<n> rule=<id> <note>
+#
+# == C4 (make ref-check; results/logs/stepc-c4-refcheck.txt) ==
+ref: spec: seqs=4 lines=249 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core_steps=130
+ref: sc: seqs=204 lines=636627 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core_steps=630547
+ref: cp0: seqs=80 lines=77427 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core_steps=75615
+ref: cp1: seqs=80 lines=92706 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core_steps=90177
+ref: corpus: seqs=2 lines=8660 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core_steps=8598
+ref: total files=5 divergences=0 excluded_pending=0 pending_seqs=0 -> PASS
+# rows: none (no difference in any sequence)
+# development history (honest record): the model draft was compared first on the SPEC examples (4/4 identical), then
+# on the simulator streams; no core-vs-model difference occurred on any input during C4, so no row was classified.
+# Changes made to the model during C4 were PENDING tagging only (PD-3 narrowed to readings that can differ; PD-4,
+# PD-5, PD-6 added), none changed a trace line.
+#
+# == PENDING probes (tests/ref/pd_probes.py; results/logs/stepc-c4-pd-probes.txt) ==
+ref: pd: seqs=6 lines=420 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=6 core_steps=292
+ref: total files=1 divergences=0 excluded_pending=0 pending_seqs=6 -> PASS
+# rows: none; the core follows the model's reading on PD-3 ... PD-6 (decision request DR-C3)
