@@ -45,6 +45,7 @@ confirmation: PASS
 **Result:** rc3 default busy_us = **2500 µs** (period 10050 µs from the configuration). Configuration
 (`scripts/lib/candidate-configs.py`) and image default (`workloads/telematics-agent/variants/v150rc3.c`) set to 2500; the rc3
 image is rebuilt from that commit (lock, digest and in-container checks: the commit after A13-8).
+**rc3 image rebuilt (A13-8a):** `local/telematics-agent-150rc3:1.5.0-rc3` image_id `sha256:469b80c223312d4e499c6407d0a3ba99f119373929dcc4eb73d5dedf2a5eecd8`, archive sha256 `fc5dba3143154bfd1a0f9a7074dbb1afaf8ab9d427365ba8b4ad0a50f97ae30c`, binary sha256 `498b1df6d45b077d71cc9fbd5d84b241900371093401a737528207b57ecf4549`, source_commit `683473a` (generated from `workloads/images.lock.json`); imported after removing the stale target image by ref (`results/logs/a13-w4-rc3-replace-20261206T055532.txt`; verify-only exit 0); in-container checks `results/logs/a13-cand-check-150rc3-20261206T055539.txt` all PASS (FIFO 60, masks 0x2/0x8, uid 10, /health 200, priority 70 refused), /health readback period_us 10050 busy_us 2500 (`results/logs/a13-w4-rc3-health.txt`).
 **Margin note (OBSERVED):** 2500 is the smallest ladder value, and the RC3-2500 per-trial max e2e (4733 and 4207 µs in the ladder,
 4366 and 4452 µs in the confirmation; tables in the md files above) is below the 5000 µs deadline with a margin of a few hundred µs.
 The values 3000, 3500 and 4000 each had misses. Below 2500 was not tested (the ladder is fixed).

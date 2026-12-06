@@ -375,28 +375,28 @@
     },
     "telematics-agent-150rc3": {
       "archive": "telematics-agent-150rc3-1.5.0-rc3.tar",
-      "archive_sha256": "d6ce9d2db13a8d02918075a0a9dbc7ecc39d37ff374dc1109d14f2820f35d68b",
+      "archive_sha256": "fc5dba3143154bfd1a0f9a7074dbb1afaf8ab9d427365ba8b4ad0a50f97ae30c",
       "binary": "telematics_agent",
-      "binary_sha256": "e0b915aec6e14a40b77ef5c3e17162998281cb581809046b860c4663fd88f683",
-      "built_at": "2026-12-06T00:20:29+05:30",
+      "binary_sha256": "498b1df6d45b077d71cc9fbd5d84b241900371093401a737528207b57ecf4549",
+      "built_at": "2026-12-06T05:55:10+05:30",
       "compiler": "ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0",
       "docker_tag": "local/telematics-agent-150rc3:1.5.0-rc3",
       "entrypoint": "/telematics_agent",
-      "image_created": "2026-12-06T00:20:29.252453713+05:30",
-      "image_id": "sha256:453d347ddb635cf9c69ac3294d996cbf951ce420e1619f009a667614b72526cb",
+      "image_created": "2026-12-06T05:55:09.995213268+05:30",
+      "image_id": "sha256:469b80c223312d4e499c6407d0a3ba99f119373929dcc4eb73d5dedf2a5eecd8",
       "image_ref": "local/telematics-agent-150rc3:1.5.0-rc3",
       "interp_symlink": true,
       "interpreter": "/usr/lib/ldqnx-64.so.2",
-      "layer_diff_id": "sha256:01144e7443ac52910f24078149c2b97243ed61d04827a773b0f54d61f0b917c9",
+      "layer_diff_id": "sha256:bfd91fbbc7fc7f52b68cf6cde29c43bb7ee5e5628773b78a4b205071569e90ef",
       "link": "dynamic-sdp",
       "link_libs": "-lsocket",
-      "manifest_digest": "sha256:73f10c80d74ddffd6ba593376fc8b6f2536fcf5221d637821e028b3486f7d078",
+      "manifest_digest": "sha256:ba84a2a1bd2d2000e257af5ba4159c33677a1d478691e29ce6fc862f2cc29354",
       "needed": [
         "libsocket.so.4",
         "libc.so.6",
         "libgcc_s.so.1"
       ],
-      "rootfs_tar_sha256": "01144e7443ac52910f24078149c2b97243ed61d04827a773b0f54d61f0b917c9",
+      "rootfs_tar_sha256": "bfd91fbbc7fc7f52b68cf6cde29c43bb7ee5e5628773b78a4b205071569e90ef",
       "sdp_libs": [
         {
           "name": "ldqnx-64.so.2",
@@ -420,14 +420,14 @@
         }
       ],
       "source": "workloads/telematics-agent/variants/v150rc3.c",
-      "source_commit": "c10c84a886b08ba9446c57f3bba56e11d9f702bf",
+      "source_commit": "683473a786448b186a755cfac2752c40b4d898e0",
       "source_deps": [
         "workloads/telematics-agent/agent.c",
         "workloads/telematics-agent/ta_logic.c",
         "workloads/telematics-agent/ta_logic.h",
         "workloads/telematics-agent/variants/v150rc3.c"
       ],
-      "source_sha256": "f351fc81cb1f5cd30b680c594c74a46cc87bc2e30b085147d53d586b0bbb091b"
+      "source_sha256": "6b38c4d765b6e07338d13d2f3327057475ce8a1fa4a06b8f346b861effc711c3"
     },
     "telematics-agent-150rc4": {
       "archive": "telematics-agent-150rc4-1.5.0-rc4.tar",
