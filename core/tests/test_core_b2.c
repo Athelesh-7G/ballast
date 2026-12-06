@@ -1088,6 +1088,187 @@ static void BI11_neg_pass_with_unknown_is_never_verified(void)
     CK(a.pass + 1u == b.pass); /* the same invariants pass, except BI-11, which is not counted as a pass in a */
 }
 
+/* ---------------------------------------------------------------- step C decisions (project lead 2026-12-06):
+ * Q-50 (DR-C2 option c), Q-51 … Q-54 (DR-C3 option a); docs/SPEC_QUESTIONS.md. Each pins the decided reading. */
+
+/* Q-51: the CHECK event's mode is a mode sample under §9.3's rules, without an ignored-event NOTE: a carried mode
+ * that a MODE event could not apply (future ts, invalid mode, not newer) is not applied and the check is decided on
+ * the current mode (drive-only manifest: the carried PARKED would hold, the current DRIVE passes). */
+static void q51_check(uint32_t mode, uint32_t seq, int64_t ts)
+{
+    core_manifest_t m = th_m_drive_only();
+    th_init_mirror();
+    th_to_check(&m);
+    S(1200, e_mode(CORE_MODE_DRIVE, 5, 1200));
+    S(2000, e_check(1, 1, 1, mode, seq, ts));
+    CK_LAST("ST * CHECK IMPORT\n"
+            "AC * 0 J rec=2 tx=7 type=DECISION name=check_passed mode=2 seq=5\n"
+            "AC * 1 J rec=3 tx=7 type=INTENT name=import aid=1\n");
+    CK(T->st.mode == CORE_MODE_DRIVE && T->st.mode_seq == 5 && T->st.mode_ts_us == 1200);
+    CK(T->st.ignored_events == 0);
+}
+static void Q51_pos_check_mode_not_applicable_not_applied_no_note(void)
+{
+    q51_check(CORE_MODE_PARKED, 6, 2500); /* future ts */
+    q51_check(3, 6, 1500);                /* invalid mode */
+    q51_check(CORE_MODE_PARKED, 5, 1500); /* not newer (same seq) */
+    q51_check(CORE_MODE_PARKED, 4, 1500); /* older seq */
+}
+static void Q51_neg_check_mode_newer_valid_applied(void)
+{
+    core_manifest_t m = th_m_drive_only();
+    th_init_mirror();
+    th_to_check(&m);
+    S(1200, e_mode(CORE_MODE_DRIVE, 5, 1200));
+    S(2000, e_check(1, 1, 1, CORE_MODE_PARKED, 6, 1500));
+    CK_LAST("AC * 0 J rec=2 tx=7 type=HOLD name=precondition what=- fn=- reason=mode_not_allowed\n");
+    CK(T->st.mode == CORE_MODE_PARKED && T->st.mode_seq == 6 && T->st.mode_ts_us == 1500);
+}
+
+/* Q-52: T-32 needs "T-30 not met (with hold_since as T-28 would set it on this tick)": with hold_down_s = 0 the tick
+ * that restores the mode and makes P all PASS promotes, T-27 hold_cleared first, then precondition_restored. */
+static void q52_to_prehold_with_unknown_hold(core_manifest_t *m)
+{
+    *m = th_m_drive_only();
+    m->hold_down_s = 0;
+    th_init_mirror();
+    th_to_validate(m);
+    S(20000, e_mode(CORE_MODE_PARKED, 6, 20000));
+    th_all_pass(20000);
+    S(20000, e_tick()); /* T-31: the promote boundary with the mode not allowed */
+    CK_LAST("AC * 0 J rec=9 tx=7 type=HOLD name=precondition_changed what=- fn=- reason=mode_not_allowed\n");
+    S(30000, e_smp(CORE_SIG_ALIVE, 0, 30000, CORE_SIG_UNAVAILABLE, 0, 0));
+    S(30000, e_tick());
+    CK_LAST("AC * 0 J rec=10 tx=7 type=HOLD name=unknown what=candidate_alive fn=- reason=unavailable\n");
+    CK(T->st.state == CORE_VALIDATE && T->st.pre_hold == 1 && T->st.hold_set == 0);
+}
+static void Q52_pos_hold_down_zero_promotes_hold_cleared_first(void)
+{
+    core_manifest_t m;
+    q52_to_prehold_with_unknown_hold(&m);
+    S(40000, e_mode(CORE_MODE_DRIVE, 7, 40000));
+    th_all_pass(40000);
+    S(40000, e_tick());
+    CK_LAST("ST * VALIDATE PROMOTE\n"
+            "AC * 0 J rec=11 tx=7 type=NOTE name=hold_cleared ref=0\n"
+            "AC * 1 J rec=12 tx=7 type=NOTE name=precondition_restored ref=0\n"
+            "AC * 2 J rec=13 tx=7 type=DECISION name=promote hold_us=0 f0=0/0/20\n"
+            "AC * 3 J rec=14 tx=7 type=INTENT name=route_switch aid=4\n");
+}
+static void Q52_neg_hold_down_nonzero_t32_restores_without_promote(void)
+{
+    core_manifest_t m;
+    q52_to_prehold_with_unknown_hold(&m);
+    T->st.man.hold_down_s = 1; /* same state, hold_down 1 s: T-30 not met even with hold_since = now */
+    S(40000, e_mode(CORE_MODE_DRIVE, 7, 40000));
+    th_all_pass(40000);
+    S(40000, e_tick());
+    CK_LAST("AC * 0 J rec=11 tx=7 type=NOTE name=precondition_restored ref=0\n"
+            "AC * 1 J rec=12 tx=7 type=NOTE name=hold_cleared ref=0\n");
+    CK(T->st.state == CORE_VALIDATE && T->st.pre_hold == 0 && T->st.hold_set == 1);
+}
+
+/* Q-53: route_confirmed UNAVAILABLE stays UNKNOWN unavailable in PROMOTE EFFECT_WAIT (value before phase) */
+static void Q53_pos_route_unavailable_in_effect_wait_reason_unavailable(void)
+{
+    core_manifest_t m = th_m1();
+    uint32_t r = 0;
+    th_init_mirror();
+    th_to_switch(&m);
+    S(1021500, e_smp(CORE_SIG_ROUTE, 0, 1021500, CORE_SIG_UNAVAILABLE, 0, 0));
+    CK(core_signal_status(&T->st, CORE_SIG_ROUTE, 0, 1021500, &r) == CORE_UNKNOWN);
+    CK(r == CORE_R_UNAVAILABLE);
+}
+static void Q53_neg_route_observed_in_effect_wait_in_transition(void)
+{
+    core_manifest_t m = th_m1();
+    uint32_t r = 0;
+    th_init_mirror();
+    th_to_switch(&m);
+    S(1021500, e_smp(CORE_SIG_ROUTE, 0, 1021500, CORE_OBSERVED, CORE_BACKEND_CAND, 0));
+    CK(core_signal_status(&T->st, CORE_SIG_ROUTE, 0, 1021500, &r) == CORE_UNKNOWN);
+    CK(r == CORE_R_ROUTE_IN_TRANSITION);
+}
+
+/* Q-54: T-63 map, the terminal case first: a CUNAV in a terminal state is unexpected_event even when repeated */
+static void Q54_pos_repeated_cunav_after_terminal_unexpected(void)
+{
+    core_manifest_t m = th_m1();
+    th_init_mirror();
+    th_to_check(&m);
+    S(1500, e_cunav());
+    CK_LAST("AC * 0 J rec=2 tx=7 type=NOTE name=containment_unavailable ref=0\n");
+    S(2000, e_check(0, 1, 1, CORE_MODE_DRIVE, 5, 1500));
+    CK(T->st.state == CORE_REJECTED);
+    S(3000, e_cunav());
+    CK_LAST("AC * 0 J rec=4 tx=7 type=NOTE name=unexpected_event ref=0\n");
+    CK(!th_note(CORE_N_DUPLICATE_EVENT));
+}
+static void Q54_neg_repeated_cunav_before_terminal_duplicate(void)
+{
+    core_manifest_t m = th_m1();
+    th_init_mirror();
+    th_to_check(&m);
+    S(1500, e_cunav());
+    S(1600, e_cunav());
+    CK_LAST("AC * 0 J rec=3 tx=7 type=NOTE name=duplicate_event ref=0\n");
+    CK(T->st.state == CORE_CHECK);
+}
+
+/* Q-50: ROLLBACK restarts the existing previous container object; it never removes or re-creates it. The core's
+ * rollback emits only contain, route_restore and the candidate stops: never import/stage/start/remove_previous. */
+static int q50_prev_ops(void) /* INTENT or EFF that removes or (re-)creates a container in the last step's output */
+{
+    int n = 0;
+    uint32_t i;
+    for (i = 0; i < T->out.n_act; i++) {
+        const core_action_t *a = &T->out.act[i];
+        uint32_t k = a->cls == CORE_ACT_EFF ? a->eff.kind
+                   : (a->cls == CORE_ACT_J && a->j.type == CORE_J_INTENT) ? a->j.kind : CORE_K_COUNT;
+        if (k == CORE_K_IMPORT || k == CORE_K_STAGE || k == CORE_K_START || k == CORE_K_REMOVE_PREVIOUS)
+            n++;
+    }
+    return n;
+}
+static void Q50_pos_rollback_never_removes_or_recreates_prev(void)
+{
+    int n = 0;
+    th_init_mirror();
+    th_watch_rollback();
+    n += q50_prev_ops();
+    CK(th_eff(CORE_K_ROUTE_RESTORE) != NULL);
+    S(1150000, e_jd(12)); n += q50_prev_ops();
+    S(1151000, e_cmp(5, CORE_K_CONTAIN, 1, 0, 0, 0, 0)); n += q50_prev_ops();
+    S(1152000, e_cmp(6, CORE_K_ROUTE_RESTORE, 1, CORE_BACKEND_PREV, 0, 0, 0)); n += q50_prev_ops();
+    S(1153000, e_cmp(7, CORE_K_STOP_GRACEFUL, 1, 0, 0, 0, 0)); n += q50_prev_ops();
+    CK(T->st.state == CORE_ROLLED_BACK);
+    S(1160000, e_jd(T->st.next_rec - 1)); n += q50_prev_ops();
+    S(2160000, e_tick()); n += q50_prev_ops();
+    CK(n == 0);
+    th_init_mirror();
+    th_validate_rollback();
+    n += q50_prev_ops();
+    S(31000, e_cmp(4, CORE_K_CONTAIN, 1, 0, 0, 0, 0)); n += q50_prev_ops();
+    S(32000, e_cmp(5, CORE_K_STOP_GRACEFUL, 1, 0, 0, 0, 0)); n += q50_prev_ops();
+    CK(T->st.state == CORE_ROLLED_BACK);
+    S(40000, e_tick()); n += q50_prev_ops();
+    CK(n == 0);
+}
+static void Q50_neg_commit_path_removes_prev(void) /* the detector sees remove_previous where the SPEC emits it */
+{
+    core_manifest_t m = th_m1();
+    int n = 0;
+    th_init_mirror();
+    th_to_watch(&m);
+    th_feed(1120000, 1120000);
+    S(1120000, e_tick());
+    th_feed(1220000, 2120000);
+    S(2120000, e_tick()); n += q50_prev_ops(); /* INTENT remove_previous */
+    CK(T->st.state == CORE_COMMITTED);
+    S(2121000, e_jd(13)); n += q50_prev_ops(); /* EFF remove_previous */
+    CK(n == 2);
+}
+
 static const th_case_t cases[] = {
     {"T36_pos_invalid_mode_changed_seq_rolls_back", T36_pos_invalid_mode_changed_seq_rolls_back},
     {"T36_neg_invalid_mode_same_seq_confirms", T36_neg_invalid_mode_same_seq_confirms},
@@ -1155,6 +1336,16 @@ static const th_case_t cases[] = {
     {"BI11_pos_summary_counts_pass_with_unknown", BI11_pos_summary_counts_pass_with_unknown},
     {"BI11_neg_not_evaluable_reasons_unchanged", BI11_neg_not_evaluable_reasons_unchanged},
     {"BI11_neg_pass_with_unknown_is_never_verified", BI11_neg_pass_with_unknown_is_never_verified},
+    {"Q51_pos_check_mode_not_applicable_not_applied_no_note", Q51_pos_check_mode_not_applicable_not_applied_no_note},
+    {"Q51_neg_check_mode_newer_valid_applied", Q51_neg_check_mode_newer_valid_applied},
+    {"Q52_pos_hold_down_zero_promotes_hold_cleared_first", Q52_pos_hold_down_zero_promotes_hold_cleared_first},
+    {"Q52_neg_hold_down_nonzero_t32_restores_without_promote", Q52_neg_hold_down_nonzero_t32_restores_without_promote},
+    {"Q53_pos_route_unavailable_in_effect_wait_reason_unavailable", Q53_pos_route_unavailable_in_effect_wait_reason_unavailable},
+    {"Q53_neg_route_observed_in_effect_wait_in_transition", Q53_neg_route_observed_in_effect_wait_in_transition},
+    {"Q54_pos_repeated_cunav_after_terminal_unexpected", Q54_pos_repeated_cunav_after_terminal_unexpected},
+    {"Q54_neg_repeated_cunav_before_terminal_duplicate", Q54_neg_repeated_cunav_before_terminal_duplicate},
+    {"Q50_pos_rollback_never_removes_or_recreates_prev", Q50_pos_rollback_never_removes_or_recreates_prev},
+    {"Q50_neg_commit_path_removes_prev", Q50_neg_commit_path_removes_prev},
 };
 
 int main(void) { return th_run("test_core_b2", cases, sizeof cases / sizeof cases[0]); }

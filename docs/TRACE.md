@@ -249,6 +249,16 @@ Tests in `core/tests/test_core_b2.c` (and the purity-gate script test for the he
 | SPEC §13 BI-2, BI-8 under D9 | `inv_ro_bi2_bi8_not_evaluable` | `inv_full_bi2_bi8_evaluated` | E-H `results/logs/b2-tests-green.txt` |
 | SPEC §12.8 no `core_recover` (D7) | `test-check-core-purity.sh` `header_declares_no_recover` | `test-check-core-purity.sh` `fake_header_with_recover_refused` | E-H `results/logs/b2-tests-green.txt` |
 
+## Step C decisions (PROMPT 23-B D2: Q-50 … Q-54, project lead 2026-12-06; tests in `core/tests/test_core_b2.c`)
+
+| requirement | positive test | negative / boundary test | evidence |
+|---|---|---|---|
+| SPEC §3.6 Q-51: the `CHECK` event's mode is a mode sample under §9.3's rules, no ignored-event NOTE | `Q51_pos_check_mode_not_applicable_not_applied_no_note` | `Q51_neg_check_mode_newer_valid_applied` | E-H `results/logs/stepc-d2-sentences.txt` |
+| SPEC §6 T-32 Q-52: T-30 evaluated with the would-be `hold_since` (`hold_cleared` before `precondition_restored`) | `Q52_pos_hold_down_zero_promotes_hold_cleared_first` | `Q52_neg_hold_down_nonzero_t32_restores_without_promote` | E-H `results/logs/stepc-d2-sentences.txt` |
+| SPEC §9.3 Q-53: `route_confirmed` UNAVAILABLE is `unavailable` also in PROMOTE EFFECT_WAIT | `Q53_pos_route_unavailable_in_effect_wait_reason_unavailable` | `Q53_neg_route_observed_in_effect_wait_in_transition` | E-H `results/logs/stepc-d2-sentences.txt` |
+| SPEC §6 T-63 Q-54: ignored-event name map, the terminal case first | `Q54_pos_repeated_cunav_after_terminal_unexpected` | `Q54_neg_repeated_cunav_before_terminal_duplicate` | E-H `results/logs/stepc-d2-sentences.txt` |
+| SPEC §8.1 Q-50: ROLLBACK never removes or re-creates the previous container (core part; adapter part = step D Q-55) | `Q50_pos_rollback_never_removes_or_recreates_prev` | `Q50_neg_commit_path_removes_prev` | E-H `results/logs/stepc-d2-sentences.txt` |
+
 ## B2 manifest parser tests (Prompt 19 Task 4: rules M-1..M-23 of `docs/MANIFEST_FORMAT.md`; tests written before the parser)
 
 Tests in `parse/tests/test_manifest.c`, built strict and with ASan/UBSan (`make test-parse test-parse-san`). `scripts/check-spec-trace.py --rules` checks that every rule **M-n** in the format document has a row here with a positive and a negative test registered in `parse/tests/`. The template comparison (`tests/scripts/test_manifest_templates.py`) and the differential (`scripts/manifest-differential.py`) are recorded separately in `results/logs/b2-manifest-diff-part1.txt`.
