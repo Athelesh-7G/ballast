@@ -66,3 +66,9 @@ KILLED-BY (ii) the model comparison + exploration. No survivor, so no equivalenc
 (ii) alone does not kill M01 (freshness boundary), M02 (F-21 window end) and M04 (Q-42 `ts ≥ t_sub` guard): the
 explorer's time grid never puts a sample age exactly at `max_age` / `unknown_reaction_ms`, and its samples are never
 older than the epoch's `t_sub`. That is a coverage limit of (ii), reported, not fixed in step C.
+
+Re-check after the explorer's boundary symbols (PROMPT 23-B D4, C-10; suite (ii) only on M01, M02, M04, the list
+above unchanged; appended to `results/logs/stepc-c6-mutants.txt`): M01, M02 and M04 are now **KILLED-BY (ii)** (explorer
+DIVERGENCEs). The other 9 were not re-run; the new alphabet contains the old one (same roots, prefixes and depth), so
+their C6 kills by (ii) stand (SUPPORTED INFERENCE, not re-measured).
+

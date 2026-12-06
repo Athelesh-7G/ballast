@@ -27,6 +27,17 @@ Alphabet (one event each; timestamps from the grid +5 ms, +200 ms, +1100 ms, sam
   late                                    a second completion of the newest resolved action (duplicate, late,
                                           obsolete), only if one exists
   cunav                                   containment unavailable
+Boundary symbols (PROMPT 23-B D4; exact SPEC boundaries, 1 us resolution):
+  tick1                                   TICK after advancing now by 1 us (an admitted sample reaches its limit
+                                          exactly at evaluation: §9.1 fresh iff age < max_age, Q-1)
+  alive_lim_in alive_lim_out              candidate_alive RUNNING aged max_age - 1 us / max_age + 1 us at arrival
+                                          (age exactly max_age is alive_ok_stale)
+  hb_lim_at hb_lim_in hb_lim_out          every protected function: a complete window aged exactly max_age_ms /
+                                          1 us inside / 1 us outside at arrival
+  alive_pre_tsub alive_at_tsub            candidate_alive RUNNING with ts = t_sub - 1 / ts = t_sub (T-81, Q-42)
+  f21_end f21_after                       TICK at the F-21 window end of the first co-located function
+                                          (el = unknown_reaction_ms exactly, T-22 / T-42) / 1 us after; VALIDATE,
+                                          PROMOTE, WATCH only, and only if that time is not before now
 Placement (manifest cpu_affinity, the only core placement rule, Q-36) and mode absence are root variants.
 
 World (BI-11): before every event in ROLLBACK the explorer sets the observed world from the branch's completions:
@@ -47,10 +58,13 @@ import spec_examples as SX  # noqa: E402
 DEPTH = 3
 T0 = 10000000                                                          # START at 10 s: stale and aged timestamps stay >= 0
 DT_US = 20000                                                          # prefix rounds: below LKA max_age_ms 30
-GRID = {"tick5": 5000, "tick200": 200000, "tick1100": 1100000}
+GRID = {"tick5": 5000, "tick200": 200000, "tick1100": 1100000, "tick1": 1}
 ALPHABET = ("tick5", "tick200", "tick1100", "alive_ok", "alive_bad", "alive_ok_stale", "alive_bad_stale", "ready_t",
             "ready_f", "prio_ok", "prio_bad", "route_ok", "hb_ok", "hb_miss", "mode_fresh", "mode_bad", "mode_old",
-            "check_ok", "check_bad", "jd", "cmp_ok", "cmp_err", "cmp_mis", "late", "cunav")
+            "check_ok", "check_bad", "jd", "cmp_ok", "cmp_err", "cmp_mis", "late", "cunav",
+            "tick1", "alive_lim_in", "alive_lim_out", "hb_lim_at", "hb_lim_in", "hb_lim_out", "alive_pre_tsub",
+            "alive_at_tsub", "f21_end", "f21_after")
+LIM = {"alive_lim_in": -1, "alive_lim_out": 1, "hb_lim_at": 0, "hb_lim_in": -1, "hb_lim_out": 1}  # age - max_age, us
 START = ("EV 0 {now} START update=1 from=140 to=150 running=140 modes={modes} cpu={cpu} cap=60 recheck={rc} "
          "window_ms=1000 pre_s=1 hold_s=1 rbw_s=1 ev_s=4 wev_s=4 probe_ms=2000 ready_s=2")
 PROFS = (SX.MIRROR, SX.LKA)
@@ -74,6 +88,31 @@ def concrete(m, sym, now):
         now += GRID[sym]
         return ev("TICK", now), now
     term = m.state in R.TERMINAL
+    if sym in ("alive_lim_in", "alive_lim_out", "alive_pre_tsub", "alive_at_tsub"):
+        s = m.sigs[R.ALIVE]
+        if not s.subscribed or term:
+            return None
+        if sym in LIM:
+            ts = now - m.max_age_us(R.ALIVE) - LIM[sym]
+        else:
+            ts = s.t_sub - (1 if sym == "alive_pre_tsub" else 0)
+        return (ev("SMP", now, sig=R.ALIVE, ts=ts, a=1), now) if ts >= 0 else None
+    if sym in ("hb_lim_at", "hb_lim_in", "hb_lim_out"):
+        if term or not m.sigs[4].subscribed:
+            return None
+        lines = []
+        for f in range(m.nfn):
+            ts = now - m.profs[f]["max_age_ms"] * 1000 - LIM[sym]
+            lines.append(ev("SMP", now, sig=R.FN, fn=f, ts=ts, a=m.profs[f]["budget_samples"]))
+        return lines, now
+    if sym in ("f21_end", "f21_after"):
+        if m.state not in ("VALIDATE", "PROMOTE", "WATCH"):
+            return None
+        f = next((f for f in range(m.nfn) if m.colocated(f) and m.sigs[4 + f].subscribed), None)
+        if f is None:
+            return None
+        t = now - m.el(4 + f, now) + m.profs[f]["unknown_reaction_ms"] * 1000 + (1 if sym == "f21_after" else 0)
+        return (ev("TICK", t), t) if t >= now else None
     if sym.startswith(("alive", "ready", "prio", "route")):
         sig = {"alive": R.ALIVE, "ready": R.READY, "prio": R.PRIO, "route": R.ROUTE}[sym.split("_")[0]]
         if not m.sigs[sig].subscribed or term:
@@ -354,7 +393,7 @@ def main(argv):
     open(argv[0], "w").write("\n".join(out) + "\n")
     for s in stats:
         print("explore: " + s)
-    print(f"explore: alphabet {len(ALPHABET)} symbols, depth {depth}, grid +5/+200/+1100 ms; "
+    print(f"explore: alphabet {len(ALPHABET)} symbols, depth {depth}, grid +1 us/+5/+200/+1100 ms; "
           f"sequences {ex.leaves}, explored events {ex.nodes}, excluded-pending {ex.excluded} "
           f"({' '.join(f'{k}={v}' for k, v in sorted(ex.ex_tags.items())) or '-'}), "
           f"not-applicable {ex.skipped}; BI-11 entries " + " ".join(f"{k}={v}" for k, v in ex.b11.items())

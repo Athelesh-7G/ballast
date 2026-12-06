@@ -110,3 +110,29 @@ M00 baseline: suite (i) PASS (97 s), suite (ii) PASS (40 s)
   (ii) ref: total files=6 divergences=30 excluded_pending=0 pending_seqs=0 -> FAIL
   (ii) make: *** [Makefile:92: ref-check] Error 1
   (ii) # FAILED rc=2
+# stepc C6 mutants: tests/ref/MUTANTS.md (3 mutants: M01,M02,M04) on copies of the tracked working-tree files (HEAD c05874f + uncommitted changes) under ballast-mutants-ktg2en97 (mktemp -d); suites ii; 2026-12-06T12:11:14+0530
+# suite (i): not run
+# suite (ii): make ref-check
+M00 baseline: suite (i) not run (0 s), suite (ii) PASS (83 s)
+
+| id | rule | (i) existing tests | (ii) model comparison + exploration | verdict |
+|---|---|---|---|---|
+| M01 | G2 boundary flip: §9.3 / Q-1 fresh PASS needs age < max_age (stale at age = max_age) | not run | KILLED | KILLED-BY (ii) |
+| M02 | G3 F-21 window-end off-by-one: T-22 / T-42 co-located function el >= unknown_reaction_ms | not run | KILLED | KILLED-BY (ii) |
+| M04 | G1 removed guard: Q-42 epoch, a first sample counts only if ts >= t_sub (T-81) | not run | KILLED | KILLED-BY (ii) |
+
+## M01 (suite i 0 s, suite ii 87 s)
+  (ii) DIVERGENCE	explore	x-readiness_only-r-validate-near	event=24	line=98732
+  (ii) ref: total files=6 divergences=4 excluded_pending=0 pending_seqs=0 -> FAIL
+  (ii) make: *** [Makefile:92: ref-check] Error 1
+  (ii) # FAILED rc=2
+## M02 (suite i 0 s, suite ii 88 s)
+  (ii) DIVERGENCE	explore	x-full-r-watch	event=377	line=512
+  (ii) ref: total files=6 divergences=8 excluded_pending=0 pending_seqs=0 -> FAIL
+  (ii) make: *** [Makefile:92: ref-check] Error 1
+  (ii) # FAILED rc=2
+## M04 (suite i 0 s, suite ii 88 s)
+  (ii) DIVERGENCE	explore	x-readiness_only-r-validate-entry	event=16	line=109
+  (ii) ref: total files=6 divergences=10 excluded_pending=0 pending_seqs=0 -> FAIL
+  (ii) make: *** [Makefile:92: ref-check] Error 1
+  (ii) # FAILED rc=2

@@ -124,3 +124,22 @@ generic (on model tags) and now excludes nothing. Every source identical, `inv_f
 - Divergence classes: MODEL BUG 0, CORE BUG 0 (no C-fix), SPEC AMBIGUITY 0 new, EXCLUDED-PENDING 0.
 - Harness self-test: `test_compare: 5 of 5 checks pass` (the PENDING check now uses a test-only tag, plus the same
   difference untagged as a DIVERGENCE).
+
+## Boundary symbols (PROMPT 23-B D4, C-10; `results/logs/stepc-d4-refcheck.txt`)
+
+Ten deterministic symbols added to the alphabet (listed in `tests/ref/explore.py`'s docstring): `tick1` (+1 us),
+candidate_alive aged max_age ∓ 1 us at arrival (`alive_lim_in`, `alive_lim_out`; exactly max_age is the existing
+`alive_ok_stale`), protected windows aged exactly / 1 us inside / 1 us outside max_age_ms (`hb_lim_at`, `hb_lim_in`,
+`hb_lim_out`), candidate_alive with `ts = t_sub − 1` / `ts = t_sub` (`alive_pre_tsub`, `alive_at_tsub`), and a TICK at
+the F-21 window end of the first co-located function and 1 us after (`f21_end`, `f21_after`). Roots, prefixes, depth
+and the world rule are unchanged; no model rule changed.
+
+- Bound and size: `alphabet 35 symbols, depth 3, grid +1 us/+5/+200/+1100 ms; sequences 713891, explored events 740918, excluded-pending 0 (-), not-applicable 206602; BI-11 entries A=5024 B=0 C=0 D=0 RB=0 PASS=2602; time 32.8s`
+- Comparison: `ref: explore: seqs=45 lines=2992091 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=882173 errors=0 inv_fail=0 b11 pass=3702 fail=0 ne=0 pwu=5612 b11=PASS:3702,PASS_WITH_UNKNOWN:5612 t_c=2.4s t_py=25.2s`;
+  all six sources `divergences=0 excluded_pending=0 -> PASS`.
+- Runtime: explorer generation 32.8 s + comparison of its file 27.6 s (driver 2.4 s, model 25.2 s); the whole
+  `make ref-check` `wall 78.43 s` (`/usr/bin/time`), under the 5 min bound, so depth and grid were not reduced.
+- Mutant re-check (suite (ii) only, M01, M02, M04; list not extended; `results/logs/stepc-c6-mutants.txt`, appended):
+  baseline M00 PASS; **M01, M02, M04 KILLED-BY (ii)**, each by explorer DIVERGENCEs (4, 8 and 10 rows). The C6 coverage
+  limit of (ii) (no sample age exactly at the limit, no F-21 window end, no sample older than `t_sub`) is closed.
+

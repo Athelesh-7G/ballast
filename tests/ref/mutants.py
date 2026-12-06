@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""tests/ref/mutants.py OUT [-j N]: run the fixed mutant list of tests/ref/MUTANTS.md (PROMPT 23 C6).
+"""tests/ref/mutants.py OUT [-j N] [--only M01,M02,...] [--suite ii] [--worktree] [--append]: run the fixed mutant
+list of tests/ref/MUTANTS.md (PROMPT 23 C6). --only runs a subset (never adds mutants), --suite ii runs only the model
+comparison, --worktree copies the tracked files of the working tree instead of `git archive HEAD` (to check an
+uncommitted change before its commit), --append appends to OUT (PROMPT 23-B D4).
 
 For the baseline M00 (no edit) and each mutant: a fresh copy of the committed tree (`git archive HEAD`, extracted into
 its own directory under one `mktemp -d` root; nothing is ever deleted), the mechanical replacement (the `-` text must
@@ -51,10 +54,17 @@ def tail_of(log, n=4):
     return (keep or lines)[-n:]
 
 
+WORKTREE = False
+SUITES = ("i", "ii")
+
+
 def one(root, m):
     d = os.path.join(root, m["id"])
     os.mkdir(d)
-    subprocess.run(f"git -C {ROOT} archive HEAD | tar -x -C {d}", shell=True, check=True)
+    if WORKTREE:
+        subprocess.run(f"cd {ROOT} && git ls-files -z | tar --null -T - -c | tar -x -C {d}", shell=True, check=True)
+    else:
+        subprocess.run(f"git -C {ROOT} archive HEAD | tar -x -C {d}", shell=True, check=True)
     if "old" in m:
         p = os.path.join(d, m["file"])
         s = open(p).read()
@@ -62,9 +72,9 @@ def one(root, m):
             return dict(m, status="NOT-APPLIED", d=d)
         open(p, "w").write(s.replace(m["old"], m["new"]))
     t0 = time.monotonic()
-    fi, _ = run_suite(d, SUITE_I, os.path.join(d, "suite-i.log"))
+    fi = run_suite(d, SUITE_I, os.path.join(d, "suite-i.log"))[0] if "i" in SUITES else None
     t1 = time.monotonic()
-    fii, _ = run_suite(d, SUITE_II, os.path.join(d, "suite-ii.log"))
+    fii = run_suite(d, SUITE_II, os.path.join(d, "suite-ii.log"))[0] if "ii" in SUITES else None
     t2 = time.monotonic()
     return dict(m, d=d, fi=fi, fii=fii, ti=t1 - t0, tii=t2 - t1)
 
@@ -72,20 +82,43 @@ def one(root, m):
 def main(argv):
     if not argv:
         print(__doc__); return 2
+    global WORKTREE, SUITES
     out = argv[0]
-    jobs = int(argv[2]) if len(argv) == 3 and argv[1] == "-j" else 4
+    jobs, only, append, a = 4, None, False, argv[1:]
+    while a:
+        k = a.pop(0)
+        if k == "-j":
+            jobs = int(a.pop(0))
+        elif k == "--only":
+            only = a.pop(0).split(",")
+        elif k == "--suite":
+            SUITES = (a.pop(0),)
+        elif k == "--worktree":
+            WORKTREE = True
+        elif k == "--append":
+            append = True
+        else:
+            print(__doc__); return 2
     muts = parse()
+    if only:
+        unknown = [x for x in only if x not in [m["id"] for m in muts]]
+        if unknown:
+            print("mutants.py: not in the fixed list: " + ",".join(unknown)); return 2
+        muts = [m for m in muts if m["id"] in only]
     root = tempfile.mkdtemp(prefix="ballast-mutants-")
     head = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
-    L = [f"# stepc C6 mutants: tests/ref/MUTANTS.md ({len(muts)} mutants) on copies of HEAD {head} under {os.path.basename(root)} "
-         f"(mktemp -d); {time.strftime('%Y-%m-%dT%H:%M:%S%z')}",
-         "# suite (i): " + " ; ".join(" ".join(c) for c in SUITE_I), "# suite (ii): make ref-check"]
+    src = f"the tracked working-tree files (HEAD {head} + uncommitted changes)" if WORKTREE else f"HEAD {head}"
+    L = [f"# stepc C6 mutants: tests/ref/MUTANTS.md ({len(muts)} mutants: {','.join(m['id'] for m in muts)}) on copies of "
+         f"{src} under {os.path.basename(root)} (mktemp -d); suites {'+'.join(SUITES)}; {time.strftime('%Y-%m-%dT%H:%M:%S%z')}",
+         "# suite (i): " + (" ; ".join(" ".join(c) for c in SUITE_I) if "i" in SUITES else "not run"),
+         "# suite (ii): " + ("make ref-check" if "ii" in SUITES else "not run")]
     base = one(root, {"id": "M00", "file": "-", "what": "baseline, no edit"})
-    L.append(f"M00 baseline: suite (i) {'PASS' if not base['fi'] else 'FAIL ' + base['fi']} ({base['ti']:.0f} s), "
-             f"suite (ii) {'PASS' if not base['fii'] else 'FAIL ' + base['fii']} ({base['tii']:.0f} s)")
+    st = lambda s, f: "not run" if s not in SUITES else ("PASS" if not f else "FAIL " + f)
+    L.append(f"M00 baseline: suite (i) {st('i', base['fi'])} ({base['ti']:.0f} s), "
+             f"suite (ii) {st('ii', base['fii'])} ({base['tii']:.0f} s)")
     if base["fi"] or base["fii"]:
         L.append("# BASELINE FAILED: no kill is claimed")
-        open(out, "w").write("\n".join(L) + "\n"); print("\n".join(L)); return 1
+        open(out, "a" if append else "w").write("\n".join(L) + "\n"); print("\n".join(L)); return 1
     with cf.ThreadPoolExecutor(jobs) as ex:
         res = list(ex.map(lambda m: one(root, m), muts))
     L.append("")
@@ -96,8 +129,8 @@ def main(argv):
         if r.get("status") == "NOT-APPLIED":
             bad += 1
             L.append(f"| {r['id']} | {r['what']} | - | - | NOT APPLIED |"); continue
-        ki = f"KILLED ({r['fi']})" if r["fi"] else "survived"
-        kii = "KILLED" if r["fii"] else "survived"
+        ki = "not run" if "i" not in SUITES else (f"KILLED ({r['fi']})" if r["fi"] else "survived")
+        kii = "not run" if "ii" not in SUITES else ("KILLED" if r["fii"] else "survived")
         by = "+".join(x for x, f in (("(i)", r["fi"]), ("(ii)", r["fii"])) if f)
         L.append(f"| {r['id']} | {r['what']} | {ki} | {kii} | {'KILLED-BY ' + by if by else 'SURVIVED'} |")
     L.append("")
@@ -108,7 +141,7 @@ def main(argv):
         for s, f in (("i", r["fi"]), ("ii", r["fii"])):
             if f:
                 L += [f"  ({s}) " + l[:220] for l in tail_of(os.path.join(r["d"], f"suite-{s}.log"))]
-    open(out, "w").write("\n".join(L) + "\n")
+    open(out, "a" if append else "w").write("\n".join(L) + "\n")
     print("\n".join(L[:len(muts) + 8]))
     return 1 if bad else 0
 
