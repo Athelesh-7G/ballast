@@ -35,5 +35,6 @@ echo "== tests/scripts/test_pidin_residents.py (A14 CPU 2 residents)"; python3 t
 echo "== tests/scripts/test_contain_analyze.py (A15 containment analysis)"; python3 tests/scripts/test_contain_analyze.py | tail -1
 echo "== tests/scripts/test_host_power.py (AC-online and power-profile precondition)"; python3 tests/scripts/test_host_power.py | tail -1
 echo "== tests/scripts/test-target-clean.sh (block-start cleanliness check per section)"; bash tests/scripts/test-target-clean.sh | tail -1
+echo "== tests/scripts/test-runid-length.sh (run ids fit the harness rule at plan time)"; bash tests/scripts/test-runid-length.sh | tail -1
 echo "== make verify-host"; make -s verify-host
 echo "verify-diag: all A8b, A8c, A8d, A8e, A8f, A9 and A8 host tests passed"

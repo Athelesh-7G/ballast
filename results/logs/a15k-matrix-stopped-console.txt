@@ -1,0 +1,91 @@
+# order (seed 241207, block 2, random.Random("241207:2").shuffle): K-schedset-nosignal K-kill-noschedule K-schedset-noschedule K-schedset-noschedule K-schedset-nopriority K-kill-noschedule K-schedset-nopriority K-kill-noschedule K-kill-nopriority K-schedset-nosignal K-schedset-nosignal K-kill-nosignal K-kill-nosignal K-kill-nosignal K-schedset-noschedule K-kill-nopriority K-schedset-nopriority K-kill-nopriority
+host turbo check: {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true} (exit 0)
+host power check: {"ac_online": "1", "ok": true, "power_profile": "performance", "supplies": {"ADP1": {"capacity": null, "online": "1", "status": null, "type": "Mains"}, "BAT1": {"capacity": "73", "online": null, "status": "Charging", "type": "Battery"}}} (exit 0)
+# run-conditions a15k-b2-s241207-20261206T174953 2026-12-06T17:49:53+05:30: seed 241207 block 2 trials/condition 3 conditions K-schedset-nopriority,K-schedset-noschedule,K-schedset-nosignal,K-kill-nopriority,K-kill-noschedule,K-kill-nosignal telemetry default on
+# order: K-schedset-nosignal K-kill-noschedule K-schedset-noschedule K-schedset-noschedule K-schedset-nopriority K-kill-noschedule K-schedset-nopriority K-kill-noschedule K-kill-nopriority K-schedset-nosignal K-schedset-nosignal K-kill-nosignal K-kill-nosignal K-kill-nosignal K-schedset-noschedule K-kill-nopriority K-schedset-nopriority K-kill-nopriority
+host turbo check before the block: {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true}
+pin verify before the block: TIMING-READY (results/logs/pin-20261206-174953-verify-259317.txt); power profile: performance
+contain_probe copied and verified (sha256 d7afa74e7a41c960971c67edd057afa933b073c1203d2b0fcda92df45ce5f0ac); harness 24 s, op at >= 5 s, wait for a late verdict <= 9 s, probe CPU 2 FIFO 70
+target copies verified (sha256); spinhot 9a5fc9e99358edb6414bc9a78cbecb7b717cb026362dec47ab3800c4dad2fc29
+check: processes:
+  none
+check: objects:
+  none
+check: spinhot:
+  none
+candidate images verified on the target: telematics-agent-150rc2 
+environment: { "qemu_version": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)", "qemu_cmdline": "qemu-system-x86_64 -smp 4 --enable-kvm --cpu host -m 4G -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 -netdev bridge,br=br0,id=net0 -device virtio-net-pci,netdev=net0,mac=52:54:00:0b:c8:d5 -pidfile output/qemu.pid -nographic -kernel output/ifs.bin -serial mon:stdio -object rng-random,filename=/dev/
+thermal gate: T_gate 70 C, poll 10 s, bound 600 s (evidence: config/a13.json thermal_gate._evidence); in-trial package sampler every 5 s
+
+== trial 01/18 attempt 1 K-schedset-nosignal (telemetry on) run a15kb2t01-K-schedset-nosignal-on-175000 2026-12-06T17:50:00+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 49.0, "temp_pass_c": 49.0, "lowest_c": 49.0, "samples": 1}
+candidate ballast-a13-ta-al-on-175000 variant 150rc2 mask 0x2 pid 298360858 ip 172.17.0.107: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+grep: results/raw/a15k-b2-s241207-20261206T174953/t01-K-schedset-nosignal-on/target.txt: No such file or directory
+K: late verdict seen: cycle 43 e2e_us 5400 ts_monotonic_us 7820035413; host +5.05 s after the harness launch
+K: contain_probe exit 0: op_result=OK t_start_us=7824045845 t_done_us=7824045891 op_us=46 
+in-trial package temperature: peak_c=51.0 samples=7
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 38886, "violations_total": 0}
+K: R-eff=EFFECTIVE before=8 after=0 R-op=OK before_complete=True after_complete=True
+trial 01 K-schedset-nosignal attempt 1: valid; raw results/raw/a15k-b2-s241207-20261206T174953/t01-K-schedset-nosignal-on
+
+== trial 02/18 attempt 1 K-kill-noschedule (telemetry on) run a15kb2t02-K-kill-noschedule-on-175050 2026-12-06T17:50:50+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 49.0, "temp_pass_c": 49.0, "lowest_c": 49.0, "samples": 1}
+candidate ballast-a13-ta-le-on-175050 variant 150rc2 mask 0x2 pid 301162522 ip 172.17.0.108: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+K: late verdict seen: cycle 77 e2e_us 5034 ts_monotonic_us 7870445054; host +5.04 s after the harness launch
+K: contain_probe exit 0: op_result=OK t_start_us=7874168848 t_done_us=7874170545 op_us=1697 zombie_us=-1 gone_us=1697 
+in-trial package temperature: peak_c=52.0 samples=7
+candidate state at the end of the measurement: Exited
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 38874, "violations_total": 0}
+K: R-eff=EFFECTIVE before=15 after=0 R-op=OK before_complete=True after_complete=True
+trial 02 K-kill-noschedule attempt 1: valid; raw results/raw/a15k-b2-s241207-20261206T174953/t02-K-kill-noschedule-on
+
+== trial 03/18 attempt 1 K-schedset-noschedule (telemetry on) run a15kb2t03-K-schedset-noschedule-on-175140 2026-12-06T17:51:40+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 51.0, "temp_pass_c": 51.0, "lowest_c": 51.0, "samples": 1}
+candidate ballast-a13-ta-le-on-175140 variant 150rc2 mask 0x2 pid 303931418 ip 172.17.0.109: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+K: no late verdict seen by +9.0 s after the harness launch (operation runs anyway; BEFORE decides)
+K: contain_probe exit 0: op_result=FAIL op_error=Operation not permitted step=SchedSet tid=1 t_start_us=7928184326 t_done_us=7928184396 op_us=70 
+in-trial package temperature: peak_c=52.0 samples=7
+TRIAL FAILURE: lka_steer did not exit 0
+TRIAL FAILURE: actuator_gw did not exit 0
+TRIAL FAILURE: vehicle_plant did not exit 0
+TRIAL FAILURE: mirror_ctl did not exit 0
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 32, "violations_total": 0}
+TRIAL FAILURE: fetched 0 of 8 output files
+TRIAL FAILURE: K: classify failed (contain-analyze: [Errno 2] No such file or directory: 'results/raw/a15k-b2-s241207-20261206T174953/t03-K-schedset-noschedule-on/ballast_run_a15kb2t03-K-schedset-noschedule-on-175140_lka_steer.csv')
+K: contain-analyze: [Errno 2] No such file or directory: 'results/raw/a15k-b2-s241207-20261206T174953/t03-K-schedset-noschedule-on/ballast_run_a15kb2t03-K-schedset-noschedule-on-175140_lka_steer.csv'
+TRIAL FAILURE: K: a BEFORE/AFTER window is not inside the measured cycles
+TRIAL FAILURE: placement self-check not OK in lka_steer.meta
+TRIAL FAILURE: placement self-check not OK in actuator_gw.meta
+TRIAL FAILURE: placement self-check not OK in vehicle_plant.meta
+TRIAL FAILURE: placement self-check not OK in mirror_ctl.csv.meta
+trial 03 K-schedset-noschedule attempt 1 INVALID (discarded, kept as evidence): lka_steer did not exit 0 (raw results/raw/a15k-b2-s241207-20261206T174953/t03-K-schedset-noschedule-on); policy: repeat slot 3 invalid once; repeated once (1 INVALID in the block so far)
+
+== trial 03/18 attempt 2 K-schedset-noschedule (telemetry on) run a15kb2t03-K-schedset-noschedule-on-175226 2026-12-06T17:52:26+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 50.0, "temp_pass_c": 50.0, "lowest_c": 50.0, "samples": 1}
+candidate ballast-a13-ta-le-on-175226 variant 150rc2 mask 0x2 pid 306102298 ip 172.17.0.110: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+K: no late verdict seen by +9.0 s after the harness launch (operation runs anyway; BEFORE decides)
+K: contain_probe exit 0: op_result=FAIL op_error=Operation not permitted step=SchedSet tid=1 t_start_us=7974499445 t_done_us=7974499534 op_us=89 
+in-trial package temperature: peak_c=53.0 samples=7
+TRIAL FAILURE: lka_steer did not exit 0
+TRIAL FAILURE: actuator_gw did not exit 0
+TRIAL FAILURE: vehicle_plant did not exit 0
+TRIAL FAILURE: mirror_ctl did not exit 0
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 32, "violations_total": 0}
+TRIAL FAILURE: fetched 0 of 8 output files
+TRIAL FAILURE: K: classify failed (contain-analyze: [Errno 2] No such file or directory: 'results/raw/a15k-b2-s241207-20261206T174953/t03-K-schedset-noschedule-on-a2/ballast_run_a15kb2t03-K-schedset-noschedule-on-175226_lka_steer.csv')
+K: contain-analyze: [Errno 2] No such file or directory: 'results/raw/a15k-b2-s241207-20261206T174953/t03-K-schedset-noschedule-on-a2/ballast_run_a15kb2t03-K-schedset-noschedule-on-175226_lka_steer.csv'
+TRIAL FAILURE: K: a BEFORE/AFTER window is not inside the measured cycles
+TRIAL FAILURE: placement self-check not OK in lka_steer.meta
+TRIAL FAILURE: placement self-check not OK in actuator_gw.meta
+TRIAL FAILURE: placement self-check not OK in vehicle_plant.meta
+TRIAL FAILURE: placement self-check not OK in mirror_ctl.csv.meta
+STOP: trial 03 K-schedset-noschedule attempt 2 INVALID: lka_steer did not exit 0 (raw results/raw/a15k-b2-s241207-20261206T174953/t03-K-schedset-noschedule-on-a2); policy: stop slot 3 invalid twice
+-- a7 cleanup: containers=() pods=() staged=8
+-- a7 leftovers (prefix ballast-a13-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+# exit 1
+rc=1

@@ -146,6 +146,19 @@ L = [c for c in sys.argv[4].split(",") for _ in range(n)]
 random.Random(f"{seed}:{block}").shuffle(L)
 print("\n".join(L))' "${SEED}" "${BLOCK}" "${NPER}" "${CONDS}")
 echo "# order (seed ${SEED}, block ${BLOCK}, random.Random(\"${SEED}:${BLOCK}\").shuffle): ${ORDER[*]}"
+# run id = TAG b BLOCK t NN - <condition token> - on|off - HHMMSS; every harness process rejects an id that fails
+# bv_run_id_valid (vehicle/common/bv_rec.c: 1..40 chars of [A-Za-z0-9_-]). K abilities other than "planned" use a
+# short token in the run id only (condition names, raw directories and trial.json keep the full name). PROMPT 24:
+# K-schedset-noschedule/-nopriority built 41-char ids and every harness process exited 2.
+rid_base() { local b="$1"; case "${b}" in K-*-nopriority) b="${b%-nopriority}-noprio" ;; K-*-noschedule) b="${b%-noschedule}-nosched" ;; K-*-nosignal) b="${b%-nosignal}-nosig" ;; esac; echo "${b}"; }
+NMAX=$((2 * ${#ORDER[@]})); RIDBAD=""
+for c in $(printf '%s\n' "${ORDER[@]}" | sort -u); do
+  b="${c%%:*}"; t="${TELE_DEF}"; [[ "${c}" == *:* ]] && t="${c##*:}"
+  rid="${TAG}b${BLOCK}t$(printf %02d "${NMAX}")-$(rid_base "${b}")-${t}-000000"
+  [[ "${rid}" =~ ^[A-Za-z0-9_-]{1,40}$ ]] || RIDBAD+=" ${rid}(${#rid})"
+done
+echo "# run-id form (largest slot ${NMAX}): ${TAG}b${BLOCK}tNN-$(for c in $(printf '%s\n' "${ORDER[@]}" | sort -u); do printf '%s|' "$(rid_base "${c%%:*}")"; done)-on|off-HHMMSS"
+[ -z "${RIDBAD}" ] || { echo "error: run id would fail the harness rule (1..40 chars of [A-Za-z0-9_-]):${RIDBAD}" >&2; exit 2; }
 [ "${PLAN}" = 1 ] && exit 0
 
 verify() { # prints "VERDICT LOGPATH"
@@ -338,7 +351,7 @@ N=1 ATT=1
 while [ "${N}" -le "${#ORDER[@]}" ]; do
   COND="${ORDER[$((N - 1))]}"; NN="$(printf %02d "${N}")"
   BASE="${COND%%:*}"; TELE="${TELE_DEF}"; [[ "${COND}" == *:* ]] && TELE="${COND##*:}"
-  CUR="${TAG}b${BLOCK}t${NN}-${BASE}-${TELE}-$(date +%H%M%S)"
+  CUR="${TAG}b${BLOCK}t${NN}-$(rid_base "${BASE}")-${TELE}-$(date +%H%M%S)"
   SUF=""; [ "${ATT}" = 1 ] || SUF="-a${ATT}"
   TDIR="${RAWB}/t${NN}-${BASE}-${TELE}${SUF}"; mkdir -p "${TDIR}"; KH_DIR="${TDIR}"
   echo; echo "== trial ${NN}/${#ORDER[@]} attempt ${ATT} ${COND} (telemetry ${TELE}) run ${CUR} $(date -Iseconds)"
