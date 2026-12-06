@@ -128,6 +128,7 @@ Placement is not core evidence (SPEC §10, Q-36): its only core rule is the mani
 |---|---|---|
 | Q-39 | recovery mapping from the journal to a recovery action: SPEC §12.8 RV-1 … RV-9 (`core_recover`; DR-C1 (a), C-11; was P = PD-1) | M |
 | BI-7 | recovery reconciliation with the journal and idempotence (CORE-EXECUTABLE for recovery since C-11; was P = PD-1) | M |
+| Q-57 | crash during recovery: a recovery in progress re-issues its unfinished rollback effects without a new NOTE or DECISION (SPEC §12.8 RV-10, RV-7; BI-7 restated; decided (b) 2026-12-06, C-16; modelled in C-17) | M |
 | Q-50 | ROLLBACK never removes or re-creates the previous container object (SPEC §8.1, decided 2026-12-06, DR-C2 (c)): no `import`/`stage`/`start`/`remove_previous` in ROLLBACK; the restart of a stopped PREV is the step D adapter's (Q-55) | M (core part; the adapter part is outside the core) |
 
 ## Group 6: everything else

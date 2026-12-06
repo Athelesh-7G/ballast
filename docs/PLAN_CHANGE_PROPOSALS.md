@@ -418,3 +418,23 @@ All proposals below are from A6 (27 Nov 2026). None is applied; each awaits appr
   before its terminal record, is not resumed; plan §7.3 step 6 and CP-11 ask for resumption. Decision request Q-57.
 - **Status:** ACCEPTED (a) (project lead, 2026-12-06, PROMPT 25: "Q-39 / DR-C1 = option (a)"; do not reopen).
   Plan-revision row 31.
+
+## P-C16-1: a crash during recovery is resumed by re-issuing the unfinished rollback effects (plan §7.3 step 6, §7.4 CP-11, F-15; SPEC_QUESTIONS Q-57)
+
+- **Evidence:** under P-C11-1 as first implemented (C-12), recovery took no action when the journal's last
+  `DECISION rollback` had reason `recovery` (SPEC §12.8 RV-2 (c)), so a second kill after that record and before the
+  terminal record left the candidate running and the route unrestored for good. Plan §7.4 CP-11 says "during recovery
+  itself: recovery resumes; result identical (idempotent)", F-15 "supervisor killed during recovery (CP-11): identical
+  result", and §7.3 (b) never assumes that containment applied by the dead supervisor still holds.
+- **Decision (project lead, 2026-12-06, PROMPT 26):** "Q-57 option (b): after a crash during recovery, the next
+  recovery re-issues the unfinished rollback effects WITHOUT new NOTE and WITHOUT a new DECISION record. Option (c)
+  (second recovery NOTE) is rejected."
+- **Plan text clarified (not changed):** CP-11 "recovery resumes; result identical" and F-15 "identical result" are
+  read as: the resumed recovery re-issues the rollback effects that have no resolving record, **containment always
+  re-applied**, and reaches the same terminal result (outcome and per-item statuses) as an uninterrupted recovery.
+  SPEC §12.8 RV-10, RV-7; §13 BI-7 (2).
+- **Impact:** SPEC §12.8 RV-1 (the recovery input also carries the rollback items' `DONE` records after the last
+  `DECISION rollback`, from the existing journal vocabulary; no new record type), RV-2 (c) removed, RV-10 added, RV-7
+  and BI-7 restated; `core_recover`, the J-28 reader, the reference model and the tests change (C-17). P-C11-1 is
+  unchanged otherwise: an in-flight rollout is still rolled back, not resumed.
+- **Status:** ACCEPTED (b) (project lead, 2026-12-06, PROMPT 26). Plan-revision row 32.

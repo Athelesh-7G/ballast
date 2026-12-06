@@ -220,7 +220,9 @@ option (a), 2026-12-06) the recovery decision is the core entry `core_recover` (
   forward actions with an `INTENT` and no `DONE` (kind, aid), the set of forward kinds with an `INTENT` (with or
   without `DONE`) and the highest `aid` in an `INTENT` or `DONE` (both needed by the Q-39 default, `docs/SIM_SPEC.md`
   S-21), whether `DONE route_switch` with result ok exists,
-  whether a `DECISION rollback` exists (with its reason), whether a terminal record exists (`DECISION reject`,
+  whether a `DECISION rollback` exists (with the reason of the last one), **(C-16, Q-57 (b))** for each of `route_restore`,
+  `stop_graceful` and `stop_forced` whether a `DONE` of that kind follows the last `DECISION rollback` and the `result` and
+  `cause` of the last such `DONE` (SPEC §12.8 RV-1, RV-10), whether a terminal record exists (`DECISION reject`,
   `commit` or `terminal`), the `boot_id` and `ts_us` of the last record, whether that `boot_id` differs from the
   current one (plan §7.3 step 5 cross-boot), the header's policy and digest, and the reader's stop status and tail.
 - **J-29** The mapping from this input to a recovery action is not specified (SPEC D7). The default that B2 uses in

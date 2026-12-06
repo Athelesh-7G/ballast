@@ -27,7 +27,7 @@ The classes must match `docs/SPEC.md` §13 and `docs/TRACE.md` ("B1 BI-n → cla
 | BI-4 | last-known-good not deleted before the window expires and COMMITTED is journaled | CORE-EXECUTABLE | `core/src/invariants.c`, step predicate |
 | BI-5 | promotion not journaled successful before the route is confirmed | CORE-EXECUTABLE | `core/src/invariants.c`, step predicate |
 | BI-6 | every terminal decision durable before it is externally reported | CORE-EXECUTABLE | `core/src/invariants.c`, step predicate |
-| BI-7 | recovery reconciles intent with actual state, idempotently | CORE-EXECUTABLE | `core/src/invariants.c`, recovery-step predicate on `core_recover` (SPEC §12.8 RV, §13; DR-C1 (a), C-11, section below); the actual-state part (plan §7.3 steps 2–3, CP-1…CP-18): steps D/E |
+| BI-7 | recovery reconciles intent with actual state; a completed recovery yields nothing and an interrupted one converges with an identical result | CORE-EXECUTABLE | `core/src/invariants.c`, recovery-step predicate on `core_recover` (SPEC §12.8 RV, §13; DR-C1 (a), C-11; restated for Q-57 (b) in C-16, sections below); (2) convergence: P-7 crash-point sweep and the step C comparison; the actual-state part (plan §7.3 steps 2–3, CP-1…CP-18): steps D/E |
 | BI-8 | any failed or uncertain transition fails closed, never promotes | CORE-EXECUTABLE | `core/src/invariants.c`, step predicate |
 | BI-9 | journal append-only, sequence monotonic, CRC chain valid | EXTERNAL | B2 journal-record parser and fuzzing; step D journal adapter |
 | BI-10 | rollback path independent of candidate, console, AI | EXTERNAL | step D supervisor structure, F-16, mutant M-09 |
@@ -113,4 +113,28 @@ output or the state after, `NO_STEP`. On a recovery snapshot the step invariants
 BI-8, BI-13) are NOT_EVALUABLE `NO_STEP` as before; RV-6 is the recovery's counterpart of BI-4 and BI-13 (no forward
 effect at all). What BI-7 does **not** establish: that the effects reach the world (plan §7.3 steps 2–3,
 reconciliation with the actual container and proxy state), boot-id and descriptor handling, and a kill during the
-recovery rollback (CP-11; decision request Q-57): steps D/E.
+recovery rollback (CP-11; decision request Q-57, decided (b) in C-16: section "C-16" below): steps D/E.
+
+## C-16: BI-7 restated (Q-57 option (b), project lead 2026-12-06)
+
+The C-11 check 2 ("the input extended by the step's own records takes no action") no longer holds: a recovery in
+progress (SPEC §12.8 RV-10) now re-issues its unfinished effects. BI-7 is restated as two parts:
+
+1. **A completed recovery yields nothing** (CORE-EXECUTABLE, per recovery step): if RV-2 holds for the input (no
+   transaction, or a terminal record, a completed recovery's included), the output is empty and the state after is
+   IDLE. On every other recovery step the output is exactly, for the input, the RV-4 sequence (no recovery in progress)
+   or the RV-10 re-issue set (recovery in progress: no `J` record except, with nothing pending, the `DECISION
+   terminal`; `EFF contain` always when a `start` INTENT exists; `EFF route_restore` and `EFF stop_graceful` /
+   `EFF stop_forced` by the rollback items' `DONE` records; aids from `max_aid + 1`; state after ROLLBACK, or
+   ROLLED_BACK with nothing pending), with no `EFF import`, `stage`, `start` or `remove_previous`; else FAIL
+   `RECOVERY_MISMATCH`. Evaluated first: a recovery-in-progress step whose output holds a `NOTE recovery` or a
+   `DECISION rollback` is FAIL `RECOVERY_NOT_IDEMPOTENT` (the journal would get a second recovery record sequence).
+2. **Convergence, result identical** (PROPERTY over executions): for every crash point inside a recovery (every prefix
+   of the records and `DONE`s that the recovery and its effects produce), repeated recovery converges to the terminal
+   record, ROLLED_BACK when the effects succeed, and the terminal record's `outcome`, `contain`, `route`, `stop`,
+   `shortfall` and `left` equal those of the uninterrupted recovery under the same completions (SPEC RV-7). A single
+   snapshot cannot show this; it is checked by P-7's crash-point sweep (every crash point, and chains of two further
+   crashes, `docs/SIM_SPEC.md` §12) and by the step C comparison of the "interrupted recovery" source.
+
+NOT_EVALUABLE reasons are unchanged (`NO_RECOVERY`, `NO_STEP`). Not established: that the effects reach the world, the
+actual container and proxy state, boot ids and descriptors, and crash timing outside the core: steps D/E.

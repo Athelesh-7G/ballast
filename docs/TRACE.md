@@ -267,7 +267,7 @@ Trace vocabulary added by the decision (appended after the existing values, so e
 |---|---|---|
 | NOTE name (informational, not capped) | `recovery` (`ref` = the `last_rec` of the journal prefix) | SPEC §12.8 RV-4, §12.4; plan §7.3 step 4 "`NOTE:recovery`" |
 | rollback reason | `recovery` (`what=-`, `m1` = `intent_mask`, `m2` = `max_aid`) | SPEC §11, §12.8 RV-4 |
-| core entry | `core_recover(st, in, now, out)` with input `core_recovery_in_t` | SPEC §12.8 RV-1 … RV-9 |
+| core entry | `core_recover(st, in, now, out)` with input `core_recovery_in_t` | SPEC §12.8 RV-1 … RV-10 (RV-10 since C-16) |
 | trace line | `EV n now RECOVER tx= last= aid= intents= terminal= recovery=` | SPEC §14.1 |
 | invariant reasons | `NO_RECOVERY` (NOT_EVALUABLE), `RECOVERY_MISMATCH`, `RECOVERY_NOT_IDEMPOTENT` (FAIL) | SPEC §13 BI-7, `docs/INVARIANTS.md` |
 
@@ -283,6 +283,22 @@ Requirement rows (tests written first in C-12, `core/tests/test_core_recover.c`;
 | SPEC §12.8 RV-8 errors | `RV8_pos_null_arguments_e_arg`, `RV8_pos_boundary_values_accepted` | `RV8_neg_invalid_inputs_e_arg_state_unchanged`, `RV8_neg_capacity_e_capacity_state_unchanged` | E-H `results/logs/stepc-recovery-r2-green.txt` |
 | SPEC §12.8 C-12 purity gate: `core_recover` declared and accepted, its body held to the purity rules | `test-check-core-purity.sh` `header_declares_recover`, `fake_header_with_recover_accepted` | `test-check-core-purity.sh` `recover_body_with_stdio_refused` | E-H `results/logs/stepc-recovery-r2-green.txt` |
 | SPEC §13 BI-7 recovery-step predicate | `BI7_pos_recovery_steps_pass_all_inputs` | `BI7_neg_forged_output_mismatch`, `BI7_neg_each_field_forged_mismatch`, `BI7_neg_forged_output_not_idempotent`, `BI7_neg_no_recovery_input_not_evaluable` | E-H `results/logs/stepc-recovery-r2-green.txt` |
+
+## Step C recovery in progress (PROMPT 26, C-16: Q-57 option (b), project lead 2026-12-06)
+
+No new record type, NOTE name, reason or invariant reason. The recovery input and the RECOVER trace line gain the
+rollback items' `DONE` records after the last `DECISION rollback` (`route_restore=`, `stop_graceful=`, `stop_forced=`,
+values `result:cause` of the existing DONE vocabulary; SPEC §12.8 RV-1, §14.1; J-28). Requirement rows (tests written
+first in C-17; names filled in then):
+
+| requirement | positive test | negative / boundary test | evidence |
+|---|---|---|---|
+| SPEC §12.8 RV-10 recovery in progress: contain always re-issued; route_restore and stop by their DONE records; stop_forced resumes a failed graceful stop; no NOTE and no DECISION rollback | C-17 | C-17 | C-17 |
+| SPEC §12.8 RV-10 nothing pending (no start INTENT): DECISION terminal only | C-17 | C-17 | C-17 |
+| SPEC §12.8 RV-2 a completed recovery (terminal record) yields nothing | C-17 | C-17 | C-17 |
+| SPEC §12.8 RV-7 convergence, result identical (every crash point inside a recovery, chains of two further crashes) | C-17 | C-17 | C-17 |
+| SPEC §13 BI-7 restated: (1) per-step evaluator, (2) convergence property | C-17 | C-17 | C-17 |
+| JOURNAL_FORMAT J-28 rollback-item DONEs after the last DECISION rollback | C-17 | C-17 | C-17 |
 
 ## B2 manifest parser tests (Prompt 19 Task 4: rules M-1..M-23 of `docs/MANIFEST_FORMAT.md`; tests written before the parser)
 
