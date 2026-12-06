@@ -1,0 +1,17 @@
+# verify-host: step 1 purity: PASS (6.5 s)
+# verify-host: step 2 spec-trace: PASS (1.2 s)
+# verify-host: step 3 lock-diff: PASS (0.1 s)
+# verify-host: step 4 personal-paths: PASS (0.7 s)
+# verify-host: step 5 unit-tests: PASS (100.5 s)
+# verify-host: step 6 parser-differential: PASS (13.3 s)
+# verify-host: step 7 journal: PASS (6.0 s)
+# verify-host: step 8 fuzz-quick: PASS (12.4 s)
+# verify-host: step 9 sim-determinism: PASS (6.3 s)
+# verify-host: step 10 scenarios: PASS (69.8 s)
+# verify-host: step 11 props: PASS (57.2 s)
+#   props seeds 1..100: failing runs per property: P-1=0 P-1_pass_with_unknown=31 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0
+#   props seeds 1..20: failing runs per property: P-1=0 P-1_pass_with_unknown=31 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0
+# verify-host: step 12 coverage: PASS (99.3 s)
+# verify-host: step 13 ref-model: PASS (79.8 s)
+# verify-host: wall 453.2 s
+# verify-host: PASS

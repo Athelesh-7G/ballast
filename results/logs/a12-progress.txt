@@ -3098,3 +3098,162 @@ W5 | 2026-12-06T00:42:26Z | block a13-b1-s20261206-20261206T055625 10/10 VALID, 
 ?? results/logs/pin-20261206-061132-verify-140974.txt
 ?? results/qnx/a13-pilot-block1-predetune.md
 --- (b) git add -- results/qnx/a13-pilot-block1-predetune.md results/qnx/a13-pilot-block1.md results/qnx/a13-pilot-block1.json results/logs/a13-pilot-block1-summarize.txt results/logs/a13-blocks-2-3-commands.txt results/logs/a13-w5-block1-diff.txt results/logs/a13-w5-handoff-diff.txt results/logs/a13-b1-s20261206-20261206T055625.txt results/logs/pin-20261206-055625-verify-121121.txt results/logs/pin-20261206-055625-verify-121229.txt results/logs/pin-20261206-055755-verify-123395.txt results/logs/pin-20261206-055919-verify-124727.txt results/logs/pin-20261206-060100-verify-126920.txt results/logs/pin-20261206-060228-verify-128885.txt results/logs/pin-20261206-060353-verify-130244.txt results/logs/pin-20261206-060521-verify-132237.txt results/logs/pin-20261206-060650-verify-134248.txt results/logs/pin-20261206-060819-verify-136252.txt results/logs/pin-20261206-060947-verify-138225.txt results/logs/pin-20261206-061128-verify-140292.txt results/logs/pin-20261206-061132-verify-140974.txt results/logs/a12-progress.txt
+--- (c) git diff --cached --stat
+ results/logs/a12-progress.txt                      |  181 +++
+ results/logs/a13-b1-s20261206-20261206T055625.txt  |  100 ++
+ results/logs/a13-blocks-2-3-commands.txt           |   10 +-
+ results/logs/a13-pilot-block1-summarize.txt        |   63 +-
+ results/logs/a13-w5-block1-diff.txt                |  102 ++
+ results/logs/a13-w5-handoff-diff.txt               |   14 +
+ results/logs/pin-20261206-055625-verify-121121.txt |   17 +
+ results/logs/pin-20261206-055625-verify-121229.txt |   17 +
+ results/logs/pin-20261206-055755-verify-123395.txt |   19 +
+ results/logs/pin-20261206-055919-verify-124727.txt |   18 +
+ results/logs/pin-20261206-060100-verify-126920.txt |   18 +
+ results/logs/pin-20261206-060228-verify-128885.txt |   20 +
+ results/logs/pin-20261206-060353-verify-130244.txt |   18 +
+ results/logs/pin-20261206-060521-verify-132237.txt |   19 +
+ results/logs/pin-20261206-060650-verify-134248.txt |   20 +
+ results/logs/pin-20261206-060819-verify-136252.txt |   18 +
+ results/logs/pin-20261206-060947-verify-138225.txt |   21 +
+ results/logs/pin-20261206-061128-verify-140292.txt |   19 +
+ results/logs/pin-20261206-061132-verify-140974.txt |   19 +
+ results/qnx/a13-pilot-block1-predetune.md          |   75 ++
+ results/qnx/a13-pilot-block1.json                  | 1192 ++++++++++----------
+ results/qnx/a13-pilot-block1.md                    |   82 +-
+ 22 files changed, 1366 insertions(+), 696 deletions(-)
+--- (c) --name-only
+results/logs/a12-progress.txt
+results/logs/a13-b1-s20261206-20261206T055625.txt
+results/logs/a13-blocks-2-3-commands.txt
+results/logs/a13-pilot-block1-summarize.txt
+results/logs/a13-w5-block1-diff.txt
+results/logs/a13-w5-handoff-diff.txt
+results/logs/pin-20261206-055625-verify-121121.txt
+results/logs/pin-20261206-055625-verify-121229.txt
+results/logs/pin-20261206-055755-verify-123395.txt
+results/logs/pin-20261206-055919-verify-124727.txt
+results/logs/pin-20261206-060100-verify-126920.txt
+results/logs/pin-20261206-060228-verify-128885.txt
+results/logs/pin-20261206-060353-verify-130244.txt
+results/logs/pin-20261206-060521-verify-132237.txt
+results/logs/pin-20261206-060650-verify-134248.txt
+results/logs/pin-20261206-060819-verify-136252.txt
+results/logs/pin-20261206-060947-verify-138225.txt
+results/logs/pin-20261206-061128-verify-140292.txt
+results/logs/pin-20261206-061132-verify-140974.txt
+results/qnx/a13-pilot-block1-predetune.md
+results/qnx/a13-pilot-block1.json
+results/qnx/a13-pilot-block1.md
+--- (d) personal-path check (staged files)
+no new personal paths in staged files
+--- (e) git commit -F -
+[main 2c94601] A13-9: pilot block 1 re-run with final images, superseded pre-detune summary kept, hand-off update
+ 22 files changed, 1366 insertions(+), 696 deletions(-)
+ create mode 100644 results/logs/a13-b1-s20261206-20261206T055625.txt
+ create mode 100644 results/logs/a13-w5-block1-diff.txt
+ create mode 100644 results/logs/a13-w5-handoff-diff.txt
+ create mode 100644 results/logs/pin-20261206-055625-verify-121121.txt
+ create mode 100644 results/logs/pin-20261206-055625-verify-121229.txt
+ create mode 100644 results/logs/pin-20261206-055755-verify-123395.txt
+ create mode 100644 results/logs/pin-20261206-055919-verify-124727.txt
+ create mode 100644 results/logs/pin-20261206-060100-verify-126920.txt
+ create mode 100644 results/logs/pin-20261206-060228-verify-128885.txt
+ create mode 100644 results/logs/pin-20261206-060353-verify-130244.txt
+ create mode 100644 results/logs/pin-20261206-060521-verify-132237.txt
+ create mode 100644 results/logs/pin-20261206-060650-verify-134248.txt
+ create mode 100644 results/logs/pin-20261206-060819-verify-136252.txt
+ create mode 100644 results/logs/pin-20261206-060947-verify-138225.txt
+ create mode 100644 results/logs/pin-20261206-061128-verify-140292.txt
+ create mode 100644 results/logs/pin-20261206-061132-verify-140974.txt
+ create mode 100644 results/qnx/a13-pilot-block1-predetune.md
+--- (f)
+A13-9: pilot block 1 re-run with final images, superseded pre-detune summary kept, hand-off update
+
+results/qnx/a13-pilot-block1-predetune.md: a copy of the previous block-1 summary with the header "SUPERSEDED: pre-detune
+rc2, host turbo OFF, PILOT"; its raw directory a13-b1-s20261206-20261206T044239 is untouched. Block 1 re-run with the
+final images (rc2 period_us 10050, rc3 busy 2500): a13-b1-s20261206-20261206T055625, seed 20261206, 2 per condition
+C0,C1,C2,C3,R0-cpu3, 10/10 VALID, 0 INVALID; a13-pilot-block1.md/.json regenerated by scripts/summarize.py (warn_us
+3100, PILOT, host turbo OFF, E-Q). C2 pooled miss fraction 0.2477. warn_us not re-frozen: the new pooled C0 p99.9/max
+are reported next to the frozen basis as information only. Hand-off: the final summarize command uses the new block-1
+directory and excludes the superseded one.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+commit 2c94601c8a6d7c0231d7c474177093ff5840a7c9
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    A13-9: pilot block 1 re-run with final images, superseded pre-detune summary kept, hand-off update
+
+ results/logs/a12-progress.txt                      |  181 +++
+ results/logs/a13-b1-s20261206-20261206T055625.txt  |  100 ++
+ results/logs/a13-blocks-2-3-commands.txt           |   10 +-
+ results/logs/a13-pilot-block1-summarize.txt        |   63 +-
+ results/logs/a13-w5-block1-diff.txt                |  102 ++
+ results/logs/a13-w5-handoff-diff.txt               |   14 +
+ results/logs/pin-20261206-055625-verify-121121.txt |   17 +
+ results/logs/pin-20261206-055625-verify-121229.txt |   17 +
+ results/logs/pin-20261206-055755-verify-123395.txt |   19 +
+ results/logs/pin-20261206-055919-verify-124727.txt |   18 +
+ results/logs/pin-20261206-060100-verify-126920.txt |   18 +
+ results/logs/pin-20261206-060228-verify-128885.txt |   20 +
+ results/logs/pin-20261206-060353-verify-130244.txt |   18 +
+ results/logs/pin-20261206-060521-verify-132237.txt |   19 +
+ results/logs/pin-20261206-060650-verify-134248.txt |   20 +
+ results/logs/pin-20261206-060819-verify-136252.txt |   18 +
+ results/logs/pin-20261206-060947-verify-138225.txt |   21 +
+ results/logs/pin-20261206-061128-verify-140292.txt |   19 +
+ results/logs/pin-20261206-061132-verify-140974.txt |   19 +
+ results/qnx/a13-pilot-block1-predetune.md          |   75 ++
+ results/qnx/a13-pilot-block1.json                  | 1192 ++++++++++----------
+ results/qnx/a13-pilot-block1.md                    |   82 +-
+ 22 files changed, 1366 insertions(+), 696 deletions(-)
+--- (g) git status --short
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+ M results/logs/import-images-2026-12-06.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc3-20261206-055509.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-052641-verify-81678.txt
+W6 | 2026-12-06T00:42:35Z | final report delivered; 4 commits ahead of origin/main (5de8a66, 683473a, a0cfe39, 2c94601); push allowed | DONE | -

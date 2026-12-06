@@ -2300,3 +2300,133 @@ one prose claim corrected before applying ("more than its whole within-block ran
 ?? results/logs/stepc-c7-verify-host-clone.txt
 ?? results/logs/stepc-d5-observations.txt
 --- (b) git add -- scripts/a13-pilot-observations.py tests/scripts/test_a13_pilot_observations.py results/qnx/a13-pilot-observations.md results/logs/stepc-d5-observations.txt results/logs/stepc-progress.txt results/logs/stepc-c7-verify-host-clone.txt results/logs/stepc-c7-verify-diag-clone.txt
+--- (c) git diff --cached --stat
+ results/logs/stepc-c7-verify-diag-clone.txt  |  19 +
+ results/logs/stepc-c7-verify-host-clone.txt  |  13 +
+ results/logs/stepc-d5-observations.txt       |  82 +++
+ results/logs/stepc-progress.txt              | 822 +++++++++++++++++++++++++++
+ results/qnx/a13-pilot-observations.md        | 129 +++--
+ scripts/a13-pilot-observations.py            |  61 +-
+ tests/scripts/test_a13_pilot_observations.py |  23 +-
+ 7 files changed, 1099 insertions(+), 50 deletions(-)
+--- (c) --name-only
+results/logs/stepc-c7-verify-diag-clone.txt
+results/logs/stepc-c7-verify-host-clone.txt
+results/logs/stepc-d5-observations.txt
+results/logs/stepc-progress.txt
+results/qnx/a13-pilot-observations.md
+scripts/a13-pilot-observations.py
+tests/scripts/test_a13_pilot_observations.py
+--- (d) personal-path check (staged files)
+no new personal paths in staged files
+--- (e) git commit -F -
+[main bd9afd8] A13-11: observations restated from the printed numbers; stepc logs
+ 7 files changed, 1099 insertions(+), 50 deletions(-)
+ create mode 100644 results/logs/stepc-c7-verify-diag-clone.txt
+ create mode 100644 results/logs/stepc-c7-verify-host-clone.txt
+ create mode 100644 results/logs/stepc-d5-observations.txt
+--- (f)
+A13-11: observations restated from the printed numbers; stepc logs
+
+scripts/a13-pilot-observations.py (tests first, 24 checks): trial order
+is the rank among the non-C2 trials of a block (the tNN slope is kept,
+relabelled); per block and condition the mean e2e p50 and wake p50; per
+block the wake p50 values in rank order, the slope vs rank and every
+consecutive difference with its sign, "monotonic" only if all share one
+sign (0 = tie at 1 us), else "trend" with the pairs against the slope;
+the overall count of wake p99 - p50 > 12 us and its maximum.
+
+results/qnx/a13-pilot-observations.md is restated so that each statement
+stands on a printed number: (i) block-to-block baseline shift (wake p50
+ranges do not overlap; comparable e2e shift supported b2->b3 only; boot
+identity per block not recorded, UNVERIFIED); (ii) monotonic drift holds
+in every block (all 7 differences of one sign, no tie); (iii) r = 0.9591
+mixes between-block shift and within-block variation, within-block
+coupling not supported; (iv) 7 of 24 trials exceed 12 us, max 25 us, so
+"within about 12 us" is not supported. Cause stays UNVERIFIED (Q-47).
+
+Also commits the step C logs stepc-progress.txt and the C7 clone logs.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+commit bd9afd87298685d478ba8bfb49a7fc9b7068b169
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    A13-11: observations restated from the printed numbers; stepc logs
+
+ results/logs/stepc-c7-verify-diag-clone.txt  |  19 +
+ results/logs/stepc-c7-verify-host-clone.txt  |  13 +
+ results/logs/stepc-d5-observations.txt       |  82 +++
+ results/logs/stepc-progress.txt              | 822 +++++++++++++++++++++++++++
+ results/qnx/a13-pilot-observations.md        | 129 +++--
+ scripts/a13-pilot-observations.py            |  61 +-
+ tests/scripts/test_a13_pilot_observations.py |  23 +-
+ 7 files changed, 1099 insertions(+), 50 deletions(-)
+--- (g) git status --short
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+ M results/logs/import-images-2026-12-06.txt
+ M results/logs/stepc-progress.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc3-20261206-055509.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-052641-verify-81678.txt
+
+== D6 (PROMPT 23-B) 2026-12-06
+tree: verify-host FAIL at step 4 only (results/logs/import-images-2026-12-06.txt, 2 lines; tracked, locally modified, not mine); steps 1-3 PASS
+clone (git clone --no-hardlinks, HEAD bd9afd8):
+# verify-host: step 1 purity: PASS (6.5 s)
+# verify-host: step 2 spec-trace: PASS (1.1 s)
+# verify-host: step 3 lock-diff: PASS (0.1 s)
+# verify-host: step 4 personal-paths: PASS (0.7 s)
+# verify-host: step 5 unit-tests: PASS (100.4 s)
+# verify-host: step 6 parser-differential: PASS (13.5 s)
+# verify-host: step 7 journal: PASS (6.0 s)
+# verify-host: step 8 fuzz-quick: PASS (12.6 s)
+# verify-host: step 9 sim-determinism: PASS (6.4 s)
+# verify-host: step 10 scenarios: PASS (70.4 s)
+# verify-host: step 11 props: PASS (57.4 s)
+# verify-host: step 12 coverage: PASS (99.6 s)
+# verify-host: step 13 ref-model: PASS (80.7 s)
+# verify-host: wall 455.5 s
+# verify-host: PASS
