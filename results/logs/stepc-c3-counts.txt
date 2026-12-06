@@ -1,0 +1,14 @@
+Group 1: rollout path | model M | 58
+Group 1: rollout path | total 58
+Group 2: evidence | model M | 19
+Group 2: evidence | total 19
+Group 3: reaction windows (F-21, T-18) | model M | 12
+Group 3: reaction windows (F-21, T-18) | total 12
+Group 4: BI-11 shortfall bookkeeping | model G | 1
+Group 4: BI-11 shortfall bookkeeping | model M | 3
+Group 4: BI-11 shortfall bookkeeping | total 4
+Group 5: recovery | model P | 3
+Group 5: recovery | total 3
+Group 6: everything else | model G | 8
+Group 6: everything else | model M | 14
+Group 6: everything else | total 22

@@ -391,3 +391,141 @@ C2 2026-12-06T10:46:39+05:30: sim_err_name/sim_model_name tests added (API_pos_e
 ?? results/logs/pin-20261206-052641-verify-81678.txt
 ?? results/logs/stepc-c2-tests.txt
 --- (b) git add -- sim/tests/test_sim.c results/logs/stepc-c2-tests.txt results/logs/stepc-progress.txt
+--- (c) git diff --cached --stat
+ results/logs/stepc-c2-tests.txt |   6 +
+ results/logs/stepc-progress.txt | 300 ++++++++++++++++++++++++++++++++++++++++
+ sim/tests/test_sim.c            |  35 +++++
+ 3 files changed, 341 insertions(+)
+--- (c) --name-only
+results/logs/stepc-c2-tests.txt
+results/logs/stepc-progress.txt
+sim/tests/test_sim.c
+--- (d) personal-path check (staged files)
+no new personal paths in staged files
+--- (e) git commit -F -
+[main c33061e] C-1: test for sim error/model name helpers
+ 3 files changed, 341 insertions(+)
+ create mode 100644 results/logs/stepc-c2-tests.txt
+--- (f)
+C-1: test for sim error/model name helpers
+
+sim/tests/test_sim.c: API_pos_err_and_model_names_defined_and_distinct (every SIM_E_* and SIM_M_* value maps to a
+non-NULL, non-empty, distinct name, spot values exact) and API_neg_out_of_range_names_are_a_fixed_string (-1, COUNT,
+COUNT+1, INT_MIN, INT_MAX, UINT32_MAX give "?", never NULL). Both pass in the strict and the ASan+UBSan build
+(test_sim: 54 tests, 0 failed); no defect found, sim/src/sim.c unchanged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SPPWCJE6vZmKwtnHVaVXPz
+
+commit c33061e32581367a2e8bbb103aacbc62ae4728a8
+Author: Athelesh Balachandran <140423587+Athelesh-7G@users.noreply.github.com>
+
+    C-1: test for sim error/model name helpers
+
+ results/logs/stepc-c2-tests.txt |   6 +
+ results/logs/stepc-progress.txt | 300 ++++++++++++++++++++++++++++++++++++++++
+ sim/tests/test_sim.c            |  35 +++++
+ 3 files changed, 341 insertions(+)
+--- (g) git status --short
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+ M results/logs/import-images-2026-12-06.txt
+ M results/logs/stepc-progress.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc3-20261206-055509.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-052641-verify-81678.txt
+C3 2026-12-06T10:54:49+05:30: docs/REFMODEL_SCOPE.md inventory (G1 58, G2 19, G3 12, G4 4, G5 3, G6 22 rules; results/logs/stepc-c3-counts.txt); decision requests DR-C1 (Q-39, recommend (a)) and Q-50/DR-C2 (previous container: SPEC never re-creates or stops PREV before COMMITTED; recommend (c)); PENDING PD-1, PD-2
+=== COMMIT PROCEDURE 2026-12-06T10:54:49+05:30: C-2: reference-model scope inventory and decision requests (Q-39, rollback restarts existing container)
+--- (a) git status --short
+ M docs/SPEC_QUESTIONS.md
+ M results/logs/a12-progress.txt
+ M results/logs/b2-progress.txt
+ M results/logs/import-images-2026-12-06.txt
+ M results/logs/stepc-progress.txt
+?? docs/PLAN_V13_3_TRACE.md
+?? docs/PLAN_V13_4_TRACE.md
+?? docs/PLAN_V13_5_TRACE.md
+?? docs/PLAN_V13_8_TRACE.md
+?? docs/REFMODEL_SCOPE.md
+?? qnx-vm/
+?? results/logs/a13-b0-s1-20261206T042850.txt
+?? results/logs/a13-cand-check-150rc2-20261206T002111.txt
+?? results/logs/b1-range-audit.txt
+?? results/logs/b2-open-decisions.txt
+?? results/logs/b2-q44-classify-19d.txt
+?? results/logs/b2-q44-classify.txt
+?? results/logs/b2-q44-spec-red.txt
+?? results/logs/b2-range-audit.txt
+?? results/logs/b2-report.txt
+?? results/logs/build-container-telematics-agent-140-20261204-185839.txt
+?? results/logs/build-container-telematics-agent-140-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150-20261204-190009.txt
+?? results/logs/build-container-telematics-agent-150rc3-20261206-055509.txt
+?? results/logs/build-container-telematics-agent-150rc4-20261204-185840.txt
+?? results/logs/build-container-telematics-agent-150rc5-20261204-185841.txt
+?? results/logs/build-container-telematics-agent-200-20261204-185841.txt
+?? results/logs/pin-20261203-030931-verify-34027.txt
+?? results/logs/pin-20261205-234603-apply-55116.txt
+?? results/logs/pin-20261205-234603-verify-55212.txt
+?? results/logs/pin-20261205-235627-verify-58924.txt
+?? results/logs/pin-20261205-235807-apply-59609.txt
+?? results/logs/pin-20261205-235807-verify-59702.txt
+?? results/logs/pin-20261205-235859-verify-60079.txt
+?? results/logs/pin-20261206-000654-verify-63969.txt
+?? results/logs/pin-20261206-002231-verify-77504.txt
+?? results/logs/pin-20261206-042230-verify-16716.txt
+?? results/logs/pin-20261206-042454-verify-17742.txt
+?? results/logs/pin-20261206-042548-verify-18212.txt
+?? results/logs/pin-20261206-042848-verify-19426.txt
+?? results/logs/pin-20261206-042849-verify-19546.txt
+?? results/logs/pin-20261206-042850-verify-19684.txt
+?? results/logs/pin-20261206-042902-verify-20524.txt
+?? results/logs/pin-20261206-042908-verify-21316.txt
+?? results/logs/pin-20261206-042910-verify-21479.txt
+?? results/logs/pin-20261206-043032-verify-22453.txt
+?? results/logs/pin-20261206-043039-verify-23231.txt
+?? results/logs/pin-20261206-052641-verify-81678.txt
+?? results/logs/stepc-c3-counts.txt
+?? results/logs/stepc-c3-spec-questions-diff.txt
+--- (b) git add -- docs/REFMODEL_SCOPE.md docs/SPEC_QUESTIONS.md results/logs/stepc-c3-counts.txt results/logs/stepc-c3-spec-questions-diff.txt results/logs/stepc-progress.txt

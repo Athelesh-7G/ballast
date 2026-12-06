@@ -112,3 +112,49 @@ leftover not reported; D = an in-time confirmation unused, or unexplained. Paste
 | Q-47 | Step D must **measure** the timer tick period and the tick quantisation of timer wake-ups on the target (the F-21 window arithmetic assumes P = 1 ms), and decide whether step F needs a per-boot baseline covariate: in the PILOT the C0 e2e p50 and lka wake p50 differ between QEMU boots and wake p50 moves monotonically with trial order inside every block (numbers in the observations file; the expected "p99 within about 12 us of p50" did not hold, so no cause is claimed). | plan §9.2 F-21, Q-43; `results/qnx/a13-pilot-observations.md` | open (step D) |
 | Q-48 | **HARD REQUIREMENT for step D:** the rc2 and rc3 deployments must carry `--worker-period-us 10050`. The deployment manifests (`config/manifests`) carry no worker arguments and the compiled image default period is 10000 us, which phase-locks the worker with lka_steer (P-A13-1, `docs/PLAN_CHANGE_PROPOSALS.md`). Every live scenario must read `/health` and assert `period_us = 10050` for rc2 and rc3 (fail the scenario otherwise). | P-A13-1; `scripts/lib/candidate-configs.py`; `docs/CANDIDATES.md` | open (step D) |
 | Q-49 | rc3 margin note: busy_us 2500 gave a per-trial worst e2e of 4733 and 4207 us in the ladder (4366 and 4452 us in the confirmation) against the 5000 us deadline (`results/qnx/a13-rc3-tuning.md`, margin note). A rare rc3 miss in a step-D/F scenario is this known thin margin, **not** a reason to retune rc3. | `results/qnx/a13-rc3-tuning.md` | note (step D/F) |
+| Q-50 | ROLLBACK and the previous container object (P-A9-1: restart the existing 1.4.0 object, never re-create): the SPEC never stops, removes or re-creates PREV before COMMITTED and ROLLBACK restores the route to it; it does not say "restart" and does not cover a PREV found not running. | `docs/PLAN_CHANGE_PROPOSALS.md` P-A9-1; SPEC T-49, §8.1, §5.3, T-46/T-47 | **DECISION REQUEST DR-C2** (below); PENDING-DECISION PD-2 |
+
+## Step C decision requests (PROMPT 23 C3; nothing below is implemented in the core or the reference model)
+
+### DR-C1: Q-39 recovery mapping (DECISION REQUEST)
+
+Q-39 (above) left recovery "specified at step C"; the simulator alone uses the fail-closed "Q-39 default" (terminal
+record present → no action; otherwise route restore to PREV if a `route_switch` INTENT exists, and stop the candidate if
+a `start` INTENT exists). Plan §7.3 step 5 and §7.4 ask for more: a WATCH transaction re-validates after a reboot
+instead of rolling back, and a same-boot supervisor restart (CP-8, CP-9) leaves the route unchanged and re-evaluates
+from fresh evidence.
+
+| option | what it means | decision trace | step D |
+|---|---|---|---|
+| (a) Q-39 default becomes the specified recovery | every non-terminal transaction found in the journal is rolled back toward last-known-good (route restore if a switch was intended, stop if a start was intended); a terminal record means no action | one fixed record sequence per journal prefix (a recovery NOTE, then a rollback DECISION with reason `recovery` and the usual §8 items); deterministic and idempotent by construction; P-7 already checks it in the simulator | simplest supervisor; an in-flight WATCH or a COMMITTED whose commit record was not durable is rolled back (`commit_lost_by_design`); plan §7.3 step 5 (WATCH re-validation) and the §7.4 same-boot restart rule are NOT met, so a plan change proposal is needed |
+| (b) plan §7.3/§7.4 as written | state-dependent: IMPORT … VALIDATE, PROMOTE → rollback; WATCH after a reboot → route on last-known-good, candidate back to VALIDATE with fresh evidence and a full hold-down; same-boot restart (CP-8/CP-9) → route unchanged, every signal UNKNOWN with `t_sub` = restart, normal outcomes | new core entry (a recovery event or `core_recover`), new SPEC rows and trace records, BI-7 becomes CORE-EXECUTABLE; the explorer needs crash points CP-1 … CP-18 | needs boot-id and descriptor handling, a re-entry into VALIDATE and the same-boot rule; the largest change before the 15 Dec deadline |
+| (c) hybrid | (a) everywhere except the same-boot WATCH case (CP-8), which follows the plan's same-boot rule | as (a) plus one re-evaluation path | needs the same-boot detection of (b) for one case |
+
+**Recommendation: (a)**, with a plan change proposal that records the WATCH re-validation and the same-boot restart rule
+as not implemented (fail closed instead). It is the safe direction (never keeps an unvalidated candidate routed after a
+crash), it is already exercised by the simulator (P-7), and (b) is a new core feature with its own verification cost.
+Until decided, recovery is PENDING-DECISION PD-1 (`docs/REFMODEL_SCOPE.md`).
+
+### Q-50 / DR-C2: ROLLBACK and the previous container object (P-A9-1) (DECISION REQUEST)
+
+Platform constraint (P-A9-1, A13 outcome): data lives only as long as the container object, so returning to 1.4.0 must
+reuse the **existing** 1.4.0 container object, never remove or re-create it.
+
+What the SPEC says now: the core has no action that stops, removes or creates the previous container before COMMITTED.
+Forward actions are `import, stage, start, route_switch, remove_previous` (§3.1); `remove_previous` is emitted only in
+COMMITTED after the commit record is durable (T-46, T-47, BI-4). ROLLBACK (T-49, §8.1) emits `contain`, `route_restore`
+(the proxy routes back to PREV, §5.3: `out=1, backend=PREV` is `restored`) and the candidate stop. So the SPEC **cannot be
+read as re-create**: the previous container object is never stopped or removed on any rollback path, and ROLLBACK
+restores the route to it (rule ids T-49, §8.1, §5.3 `route_restore`, T-46/T-47). It does **not** say "restart" either,
+because nothing stops the previous container; and it does not cover a previous container that is found not running at
+rollback time (crashed or stopped by someone else): `route_restore` would then be judged on the proxy backend only.
+
+| option | change | trace and BI | step D |
+|---|---|---|---|
+| (a) clarifying sentence, no behaviour change | SPEC §8.1: "ROLLBACK never removes or re-creates the previous container object; the previous container keeps running from START until COMMITTED, and ROLLBACK restores the route to it." | none (no record, no BI changes) | the adapter must never use `qcmctl` remove/create for PREV on any rollback path (an adapter test) |
+| (b) the prompt's sentence as written | "ROLLBACK restarts the existing previous container object; it never removes or re-creates it." | would need a new rollback action kind (restart PREV) before or with `route_restore`, new DONE records, new Appendix A columns and a BI-11 world term (`previous_running`); it also interrupts a PREV that is serving | new adapter operation and tests |
+| (c) (a) plus an adapter obligation | (a), and: if the step D adapter finds PREV not running when it executes `route_restore`, it starts the existing object (`qcmctl` start, never create) and reports `restored` only when the proxy observes PREV authoritative and serving | none in the core | one adapter rule and a scenario test |
+
+**Recommendation: (c)** (= (a) in the SPEC, plus the step D adapter obligation): it matches the SPEC's existing
+behaviour, keeps the core unchanged, and covers the P-A9-1 case where PREV is not running. (b) adds a core action the
+current design does not need. Recorded as PENDING-DECISION PD-2; no core behaviour depends on it.
