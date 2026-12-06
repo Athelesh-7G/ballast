@@ -1,0 +1,91 @@
+# order (seed 241207, block 1, random.Random("241207:1").shuffle): K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned K-kill-planned K-schedset-planned K-schedset-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned K-schedset-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-schedset-planned K-schedset-planned K-schedset-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-schedset-planned K-schedset-planned K-kill-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned
+host turbo check: {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true} (exit 0)
+# run-conditions a15k-b1-s241207-20261206T162519 2026-12-06T16:25:19+05:30: seed 241207 block 1 trials/condition 30 conditions K-schedset-planned,K-kill-planned telemetry default on
+# order: K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned K-kill-planned K-schedset-planned K-schedset-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned K-schedset-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-schedset-planned K-schedset-planned K-schedset-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-schedset-planned K-schedset-planned K-kill-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned K-kill-planned K-schedset-planned K-kill-planned K-schedset-planned K-kill-planned K-kill-planned
+host turbo check before the block: {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true}
+pin verify before the block: TIMING-READY (results/logs/pin-20261206-162519-verify-69430.txt); power profile: performance
+contain_probe copied and verified (sha256 d7afa74e7a41c960971c67edd057afa933b073c1203d2b0fcda92df45ce5f0ac); harness 24 s, op at >= 5 s, wait for a late verdict <= 9 s, probe CPU 2 FIFO 70
+target copies verified (sha256); spinhot 9a5fc9e99358edb6414bc9a78cbecb7b717cb026362dec47ab3800c4dad2fc29
+check: processes:
+  none
+check: objects:
+  none
+check: spinhot:
+  none
+candidate images verified on the target: telematics-agent-150rc2 
+environment: { "qemu_version": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)", "qemu_cmdline": "qemu-system-x86_64 -smp 4 --enable-kvm --cpu host -m 4G -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 -netdev bridge,br=br0,id=net0 -device virtio-net-pci,netdev=net0,mac=52:54:00:0b:c8:d5 -pidfile output/qemu.pid -nographic -kernel output/ifs.bin -serial mon:stdio -object rng-random,filename=/dev/
+thermal gate: T_gate 70 C, poll 10 s, bound 600 s (evidence: config/a13.json thermal_gate._evidence); in-trial package sampler every 5 s
+
+== trial 01/60 attempt 1 K-schedset-planned (telemetry on) run a15kb1t01-K-schedset-planned-on-162525 2026-12-06T16:25:25+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 49.0, "temp_pass_c": 49.0, "lowest_c": 49.0, "samples": 1}
+candidate ballast-a13-ta-ed-on-162525 variant 150rc2 mask 0x2 pid 69849114 ip 172.17.0.26: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+K: late verdict seen: cycle 0 e2e_us -1 ts_monotonic_us 2742985509; host +5.03 s after the harness launch
+K: contain_probe exit 0: op_result=OK t_start_us=2747459198 t_done_us=2747459232 op_us=34 
+in-trial package temperature: peak_c=51.0 samples=7
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 38897, "violations_total": 0}
+K: R-eff=EFFECTIVE before=6 after=0 R-op=OK before_complete=True after_complete=True
+trial 01 K-schedset-planned attempt 1: valid; raw results/raw/a15k-b1-s241207-20261206T162519/t01-K-schedset-planned-on
+
+== trial 02/60 attempt 1 K-kill-planned (telemetry on) run a15kb1t02-K-kill-planned-on-162615 2026-12-06T16:26:15+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 49.0, "temp_pass_c": 49.0, "lowest_c": 49.0, "samples": 1}
+candidate ballast-a13-ta-ed-on-162615 variant 150rc2 mask 0x2 pid 72618010 ip 172.17.0.27: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+K: late verdict seen: cycle 89 e2e_us 5337 ts_monotonic_us 2793305350; host +5.04 s after the harness launch
+K: contain_probe exit 0: op_result=OK t_start_us=2796896555 t_done_us=2796898491 op_us=1936 zombie_us=-1 gone_us=1936 
+in-trial package temperature: peak_c=51.0 samples=7
+candidate state at the end of the measurement: Exited
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 38886, "violations_total": 0}
+K: R-eff=EFFECTIVE before=9 after=0 R-op=OK before_complete=True after_complete=True
+trial 02 K-kill-planned attempt 1: valid; raw results/raw/a15k-b1-s241207-20261206T162519/t02-K-kill-planned-on
+
+== trial 03/60 attempt 1 K-schedset-planned (telemetry on) run a15kb1t03-K-schedset-planned-on-162704 2026-12-06T16:27:04+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 49.0, "temp_pass_c": 49.0, "lowest_c": 49.0, "samples": 1}
+candidate ballast-a13-ta-ed-on-162704 variant 150rc2 mask 0x2 pid 75386906 ip 172.17.0.28: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+K: late verdict seen: cycle 0 e2e_us -1 ts_monotonic_us 2841885485; host +5.03 s after the harness launch
+K: contain_probe exit 0: op_result=OK t_start_us=2846353707 t_done_us=2846353749 op_us=42 
+in-trial package temperature: peak_c=51.0 samples=7
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 38866, "violations_total": 0}
+K: R-eff=EFFECTIVE before=1 after=0 R-op=OK before_complete=True after_complete=True
+trial 03 K-schedset-planned attempt 1: valid; raw results/raw/a15k-b1-s241207-20261206T162519/t03-K-schedset-planned-on
+
+== trial 04/60 attempt 1 K-kill-planned (telemetry on) run a15kb1t04-K-kill-planned-on-162754 2026-12-06T16:27:54+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 49.0, "temp_pass_c": 49.0, "lowest_c": 49.0, "samples": 1}
+candidate ballast-a13-ta-ed-on-162754 variant 150rc2 mask 0x2 pid 78188570 ip 172.17.0.29: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+K: late verdict seen: cycle 0 e2e_us -1 ts_monotonic_us 2891465476; host +5.03 s after the harness launch
+K: contain_probe exit 0: op_result=OK t_start_us=2895927553 t_done_us=2895929482 op_us=1929 zombie_us=-1 gone_us=1929 
+in-trial package temperature: peak_c=51.0 samples=7
+candidate state at the end of the measurement: Exited
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 38877, "violations_total": 0}
+K: R-eff=EFFECTIVE before=4 after=0 R-op=OK before_complete=True after_complete=True
+trial 04 K-kill-planned attempt 1: valid; raw results/raw/a15k-b1-s241207-20261206T162519/t04-K-kill-planned-on
+
+== trial 05/60 attempt 1 K-kill-planned (telemetry on) run a15kb1t05-K-kill-planned-on-162843 2026-12-06T16:28:43+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 50.0, "temp_pass_c": 50.0, "lowest_c": 50.0, "samples": 1}
+candidate ballast-a13-ta-ed-on-162843 variant 150rc2 mask 0x2 pid 80957466 ip 172.17.0.30: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+K: late verdict seen: cycle 73 e2e_us 5123 ts_monotonic_us 2941625134; host +5.03 s after the harness launch
+K: contain_probe exit 0: op_result=OK t_start_us=2945354141 t_done_us=2945355472 op_us=1331 zombie_us=-1 gone_us=1331 
+in-trial package temperature: peak_c=51.0 samples=7
+candidate state at the end of the measurement: Exited
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 38868, "violations_total": 0}
+TRIAL FAILURE: pinning lost: pin-qemu.sh --verify after the trial says NOT-READY (results/logs/pin-20261206-162931-verify-79496.txt)
+K: R-eff=EFFECTIVE before=14 after=0 R-op=OK before_complete=True after_complete=True
+trial 05 K-kill-planned attempt 1 INVALID (discarded, kept as evidence): pinning lost: pin-qemu.sh --verify after the trial says NOT-READY (results/logs/pin-20261206-162931-verify-79496.txt) (raw results/raw/a15k-b1-s241207-20261206T162519/t05-K-kill-planned-on); policy: repeat slot 5 invalid once; repeated once (1 INVALID in the block so far)
+
+== trial 05/60 attempt 2 K-kill-planned (telemetry on) run a15kb1t05-K-kill-planned-on-162942 2026-12-06T16:29:42+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 49.0, "temp_pass_c": 49.0, "lowest_c": 49.0, "samples": 1}
+candidate ballast-a13-ta-ed-on-162942 variant 150rc2 mask 0x2 pid 83726362 ip 172.17.0.31: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+K: late verdict seen: cycle 89 e2e_us 5403 ts_monotonic_us 3008265423; host +5.04 s after the harness launch
+K: contain_probe exit 0: op_result=OK t_start_us=3011845375 t_done_us=3011846461 op_us=1086 zombie_us=-1 gone_us=1086 
+in-trial package temperature: peak_c=49.0 samples=7
+candidate state at the end of the measurement: Exited
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 38859, "violations_total": 0}
+TRIAL FAILURE: pinning lost: pin-qemu.sh --verify after the trial says NOT-READY (results/logs/pin-20261206-163037-verify-81590.txt)
+K: R-eff=EFFECTIVE before=13 after=0 R-op=OK before_complete=True after_complete=True
+STOP: trial 05 K-kill-planned attempt 2 INVALID: pinning lost: pin-qemu.sh --verify after the trial says NOT-READY (results/logs/pin-20261206-163037-verify-81590.txt) (raw results/raw/a15k-b1-s241207-20261206T162519/t05-K-kill-planned-on-a2); policy: stop slot 5 invalid twice
+-- a7 cleanup: containers=() pods=() staged=12
+-- a7 leftovers (prefix ballast-a13-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+# exit 1
+rc=1

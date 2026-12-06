@@ -6,7 +6,8 @@
 # Default: wait (bounded) for QEMU, restrict ALL its threads to host CPUs 0,2,4,6
 # (taskset -a: a process-wide mask, not per-vCPU pinning), make sure the power profile is
 # "performance" (without sudo), then verify.
-# --verify: change nothing; re-check every thread and the profile. Timing scripts call this
+# --verify: change nothing; re-check every thread, the profile and the host power source (AC online,
+# scripts/host-power.py; PROMPT 24). Timing scripts call this
 #           before each run; a NOT-READY verdict blocks timing.
 # Verification is independent of taskset's own output: every TID in /proc/<pid>/task/ is read
 # from its status file (Cpus_allowed_list) and compared with the exact set {0,2,4,6}.
@@ -99,15 +100,20 @@ echo "threads checked: ${n}; mismatching: ${bad}"
 prof="$(powerprofilesctl get 2>/dev/null || echo unavailable)"
 echo "power profile: ${prof}"
 
+# 4b. Host power source (PROMPT 24 user decision 2026-12-06): AC online (and the profile) via scripts/host-power.py.
+powrc=0; pow="$(python3 "${REPO}/scripts/host-power.py" check 2>/dev/null)" || powrc=$?
+ac="$(printf '%s' "${pow}" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("ac_online"))' 2>/dev/null || echo None)"
+echo "host power: ${pow}"
+
 # 5. Metadata.
 echo "qemu cmdline: $(tr '\0' ' ' < "/proc/${pid}/cmdline")"
 echo "kernel: $(uname -srm)"
 echo "cpu model: $(lscpu | sed -n 's/^Model name:[[:space:]]*//p' | head -n1)"
 echo "repo HEAD: $(git -C "${REPO}" rev-parse --short HEAD 2>/dev/null || echo '?')"
 
-if [ "${n}" -gt 0 ] && [ "${bad}" -eq 0 ] && [ "${prof}" = "performance" ]; then
+if [ "${n}" -gt 0 ] && [ "${bad}" -eq 0 ] && [ "${prof}" = "performance" ] && [ "${powrc}" = 0 ] && [ "${ac}" = 1 ]; then
   echo "VERDICT: TIMING-READY"
   exit 0
 fi
-echo "VERDICT: NOT-READY ($([ "${n}" -eq 0 ] && echo 'no threads read; ')${bad} mismatching threads; profile=${prof})"
+echo "VERDICT: NOT-READY ($([ "${n}" -eq 0 ] && echo 'no threads read; ')${bad} mismatching threads; profile=${prof}; ac_online=${ac})"
 exit 1

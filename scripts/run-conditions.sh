@@ -3,6 +3,9 @@
 #   scripts/run-conditions.sh --seed S --block K --trials-per-condition N --conditions LIST [--tele on|off]
 #                             [--tag TAG] [--plan-only | --check-only] [--no-repeat]
 #   scripts/run-conditions.sh --thermal-idle [--tag TAG]     host thermal idle-delta check over one run length
+# Host power (PROMPT 24 user decision 2026-12-06): every block is REFUSED (exit 3) unless scripts/host-power.py check
+# passes (a Mains supply online = 1 and power profile = performance); re-checked before every trial (REFUSED, exit 3)
+# and after it (lost = INVALID); both readings go into trial.json; pin-qemu.sh --verify also requires AC online.
 # Host turbo OFF (P-A12-2, PROMPT 21): every block is REFUSED (exit 3) unless intel_pstate/no_turbo reads 1
 # (scripts/host-turbo.py check; the USER sets it with sudo, it does not persist across reboots); it is re-checked
 # before every trial (REFUSED, exit 3) and read again after it (changed during the trial = INVALID). no_turbo, the
@@ -153,6 +156,9 @@ verify() { # prints "VERDICT LOGPATH"
 TURBO="$(python3 scripts/host-turbo.py check 2> /dev/null)"; trb=$?
 echo "host turbo check: ${TURBO} (exit ${trb})"
 [ "${trb}" = 0 ] || { echo "REFUSED: host turbo is not disabled (P-A12-2). The user runs: echo 1 | sudo tee /sys/devices/system/cpu/intel_pstate/no_turbo"; exit 3; }
+POWER="$(python3 scripts/host-power.py check 2> /dev/null)"; pwr=$?
+echo "host power check: ${POWER} (exit ${pwr})"
+[ "${pwr}" = 0 ] || { echo "REFUSED: host power precondition (AC adapter online = 1 and power profile = performance; PROMPT 24 user decision 2026-12-06). The user plugs in AC and runs: powerprofilesctl set performance"; exit 3; }
 if [ "${CHECK}" = 1 ]; then
   read -r VB LB <<< "$(verify)"; PROF="$(powerprofilesctl get 2> /dev/null || echo unknown)"
   echo "pin verify: ${VB} (${LB}); power profile: ${PROF}"
@@ -236,9 +242,9 @@ fi
 QPID="$(cat qnx-vm/output/qemu.pid 2> /dev/null || echo 0)"
 ENVF="${RAWB}/environment.json"
 TENV="$(tssh 30 "sh ${TD}/cond-trial.sh env")"
-python3 - "${ENVF}" "${QPID}" "${LB}" "${VB}" "${PROF}" "${SPIN}" "${TURBO}" <<PY || { echo "STOP: environment snapshot failed"; exit 1; }
+python3 - "${ENVF}" "${QPID}" "${LB}" "${VB}" "${PROF}" "${SPIN}" "${TURBO}" "${POWER}" <<PY || { echo "STOP: environment snapshot failed"; exit 1; }
 import json, os, subprocess, sys
-out, qpid, lb, vb, prof, spin, turbo = sys.argv[1:]
+out, qpid, lb, vb, prof, spin, turbo, power = sys.argv[1:]
 def sh(c):
     try: return subprocess.run(c, shell=True, capture_output=True, text=True, timeout=20).stdout.strip()
     except Exception as e: return f"error: {e}"
@@ -261,6 +267,7 @@ env = {"qemu_version": sh(f"{cmd[0]} --version | head -1") if cmd else "unknown"
        "spinhot_sha256": spin, "power_profile": prof, "timing_ready": vb, "timing_ready_log": lb,
        "host_turbo_check": json.loads(turbo), "host_tag": "host turbo OFF" if json.loads(turbo).get("ok") else "host turbo ON"}
 env["qemu_start_time"] = iso(env["qemu_start_lstart"]) if env.get("qemu_start_lstart") else None
+env["host_power_block_start"] = json.loads(power)
 json.dump(env, open(out, "w"), indent=1)
 PY
 echo "environment: $(tr -d '\n' < "${ENVF}" | cut -c1-400)"
@@ -344,6 +351,7 @@ while [ "${N}" -le "${#ORDER[@]}" ]; do
   fi
   [ "${grc}" = 0 ] || { echo "STOP: thermal gate error (exit ${grc})"; exit 1; }
   python3 scripts/host-turbo.py check > "${TDIR}/turbo-check.txt" 2>&1 || { echo "REFUSED: host turbo is not disabled before trial ${NN} ($(head -1 "${TDIR}/turbo-check.txt")); the user runs: echo 1 | sudo tee /sys/devices/system/cpu/intel_pstate/no_turbo"; exit 3; }
+  python3 scripts/host-power.py check > "${TDIR}/power-before.json" 2>&1 || { echo "REFUSED: host power precondition not met before trial ${NN} ($(cat "${TDIR}/power-before.json")); the user plugs in AC and runs: powerprofilesctl set performance"; exit 3; }
   python3 scripts/host-turbo.py sample --cpus "${HCPUS}" --n 3 --interval-s 0.2 --label start --out "${TDIR}/hostcpu.jsonl"
   python3 "${IDLE_SNAP}" --out "${TDIR}/idle.jsonl" --label start --cpus "${HCPUS}" --max-temp-c "${TLIM}" > "${TDIR}/idle-start.txt" 2>&1
   trc=$?; [ "${trc}" = 3 ] && fail "temperature limit at the start"; [ "${trc}" = 0 ] || [ "${trc}" = 3 ] || fail "start snapshot failed (${trc})"
@@ -459,6 +467,7 @@ PY
   THR=$?; [ "${THR}" = 0 ] || fail "thermal_throttle counter increased (A8f rule: INVALID)"
   python3 scripts/host-turbo.py sample --cpus "${HCPUS}" --n 3 --interval-s 0.2 --label end --out "${TDIR}/hostcpu.jsonl"
   [ "$(python3 -c 'import json,sys; print(json.loads(open(sys.argv[1]).read().splitlines()[-1])["no_turbo"])' "${TDIR}/hostcpu.jsonl")" = 1 ] || fail "host no_turbo changed during the trial (P-A12-2)"
+  python3 scripts/host-power.py check > "${TDIR}/power-after.json" 2>&1 || fail "host power precondition lost during the trial (AC offline or power profile changed; $(head -c 200 "${TDIR}/power-after.json"))"
   read -r VT LT <<< "$(verify)"
   [ "${VT}" = TIMING-READY ] || fail "pinning lost: pin-qemu.sh --verify after the trial says ${VT} (${LT})"
   n=0
@@ -542,6 +551,11 @@ t["environment"]["package_temp_c"] = {"before": sn.get("start", 0) / 1000 if sn.
     "after": sn.get("end", 0) / 1000 if sn.get("end") is not None else None, "peak_in_trial": max(pk) if pk else None, "in_trial_samples": len(pk)}
 hc = [json.loads(l) for l in open(d + "/hostcpu.jsonl")] if os.path.exists(d + "/hostcpu.jsonl") else []
 t["environment"]["host_cpu"] = {"diagnostic_only": True, "samples": hc}
+def _pj(f):
+    try: return json.load(open(d + "/" + f))
+    except Exception: return None
+t["environment"]["host_power"] = {"before": _pj("power-before.json"), "after": _pj("power-after.json"),
+    "rule": "AC adapter online = 1 and power profile = performance before and after every trial (PROMPT 24 user decision 2026-12-06)"}
 t["environment"]["host_tag"] = "host turbo OFF" if hc and all(x.get("no_turbo") == "1" for x in hc) else "host turbo NOT verified OFF"
 if t["condition"].startswith("K-"):
     rd = lambda f: open(d + "/" + f).read().strip() if os.path.exists(d + "/" + f) else None

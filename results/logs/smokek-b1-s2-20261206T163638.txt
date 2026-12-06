@@ -1,0 +1,34 @@
+# run-conditions smokek-b1-s2-20261206T163638 2026-12-06T16:36:38+05:30: seed 2 block 1 trials/condition 1 conditions K-schedset-planned telemetry default on
+# order: K-schedset-planned
+host turbo check before the block: {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true}
+pin verify before the block: TIMING-READY (results/logs/pin-20261206-163638-verify-85438.txt); power profile: performance
+contain_probe copied and verified (sha256 d7afa74e7a41c960971c67edd057afa933b073c1203d2b0fcda92df45ce5f0ac); harness 24 s, op at >= 5 s, wait for a late verdict <= 9 s, probe CPU 2 FIFO 70
+target copies verified (sha256); spinhot 9a5fc9e99358edb6414bc9a78cbecb7b717cb026362dec47ab3800c4dad2fc29
+check: processes:
+  none
+check: objects:
+  none
+check: spinhot:
+  none
+candidate images verified on the target: telematics-agent-150rc2 
+environment: { "qemu_version": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)", "qemu_cmdline": "qemu-system-x86_64 -smp 4 --enable-kvm --cpu host -m 4G -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 -netdev bridge,br=br0,id=net0 -device virtio-net-pci,netdev=net0,mac=52:54:00:0b:c8:d5 -pidfile output/qemu.pid -nographic -kernel output/ifs.bin -serial mon:stdio -object rng-random,filename=/dev/
+thermal gate: T_gate 70 C, poll 10 s, bound 600 s (evidence: config/a13.json thermal_gate._evidence); in-trial package sampler every 5 s
+
+== trial 01/1 attempt 1 K-schedset-planned (telemetry on) run smokekb1t01-K-schedset-planned-on-163644 2026-12-06T16:36:44+05:30
+thermal gate: {"result": "pass", "t_gate_c": 70.0, "poll_s": 10.0, "bound_s": 600.0, "waited_s": 0.0, "temp_first_c": 51.0, "temp_pass_c": 51.0, "lowest_c": 51.0, "samples": 1}
+candidate ballast-a13-ta-ed-on-163644 variant 150rc2 mask 0x2 pid 87687194 ip 172.17.0.32: ev=worker setsched_fifo_prio=60 rc=0 (EOK) readback policy=1 prio=60 runmask=0x2 runmask_rc=0
+K: late verdict seen: cycle 39 e2e_us 5262 ts_monotonic_us 3422995283; host +5.05 s after the harness launch
+K: contain_probe exit 0: op_result=OK t_start_us=3427096943 t_done_us=3427096976 op_us=33 
+in-trial package temperature: peak_c=52.0 samples=7
+candidate state at the end of the measurement: Running
+receiver exit 0: {"boot_ids": ["47e1f5554d61f75bd71df99e9800eed5"], "connections": 1, "listen": "172.31.1.1:18300", "records": 38869, "violations_total": 0}
+K: R-eff=EFFECTIVE before=10 after=0 R-op=OK before_complete=True after_complete=True
+trial 01 K-schedset-planned attempt 1: valid; raw results/raw/smokek-b1-s2-20261206T163638/t01-K-schedset-planned-on
+pin verify after the block: TIMING-READY (results/logs/pin-20261206-163735-verify-88349.txt)
+block smokek-b1-s2-20261206T163638 done: 1 slots valid, 0 INVALID attempt(s) discarded (kept as evidence); host turbo OFF; raw results/raw/smokek-b1-s2-20261206T163638; log results/logs/smokek-b1-s2-20261206T163638.txt
+next block: scripts/run-conditions.sh --seed 2 --block 2 --trials-per-condition 1 --conditions K-schedset-planned
+-- a7 cleanup: containers=() pods=() staged=2
+-- a7 leftovers (prefix ballast-a13-): ''
+   NAME   CONTAINER ID   STATE   CREATED   
+   NAME   POD ID   STATE   CREATED   
+# exit 0
