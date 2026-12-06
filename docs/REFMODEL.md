@@ -13,7 +13,8 @@ requests (`docs/SPEC_QUESTIONS.md` DR-C3).
 | `refmodel.py` | the model: Python 3 standard library, written from `docs/SPEC.md` and `docs/SPEC_QUESTIONS.md` only; rules cited by id |
 | `EVENTS.md` | the `ref-events 1` input format (SPEC §14.1 `EV` lines plus CFG/PROF/SEQ/WORLD/PUSH/POP/END) |
 | `refdrv.c` | C trace driver: runs the real `core_step` on a ref-events file, prints the §14.1 trace, runs `core_invariants_all` (BI-1 … BI-13) on every reached state |
-| `simexport.c` | exports simulator scenario and campaign runs as ref-events, with the simulator's own core lines as an expected file (checks the driver); parses fuzz-corpus manifests with the real parser |
+| `simexport.c` | exports simulator scenario and campaign runs as ref-events, with the simulator's own core lines as an expected file (checks the driver); parses fuzz-corpus manifests with the real parser; (C-13) the recovery sequences of every record-boundary prefix of each run's journal bytes and of the journal corpus, through the real reader `j_recovery_input` (J-28) |
+| `recprefix.py` | (C-13) recovery sequences from a core trace: J-28 facts rebuilt from the `AC … J` lines of every prefix of every branch (PUSH/POP-aware), one sequence per distinct input; `--check` compares them with the reader's on the simulator runs |
 | `drive.py` | deterministic happy-path responder driven by the model's state (corpus sequences; explorer prefixes) |
 | `spec_examples.py` | the model against the SPEC's own worked examples §14.3 … §14.6 |
 | `compare.py` | harness: both traces, `cmp`, then per differing sequence the first differing line, the event index and the name; PENDING-tagged branches reported apart |
@@ -34,6 +35,8 @@ Docs only until the first full draft. Code lines read, and why:
 | after the draft | `parse/include/ballast_manifest.h` lines 22, 61, 72-73 (grep hits) | `MF_OK`, `mf_err_name` for the corpus export |
 | C4 and C5 | `core/src/*` | not read |
 | PROMPT 23-B D3 (C-9) | none | the decided readings Q-51 … Q-54 were already the model's readings; C-9 removed their PENDING tags and cites the SPEC sentences of C-8 (no core source read) |
+| C-13 (PROMPT 25 R3), model part | none for the model: `Model.recover` was drafted from SPEC §12.8 RV-1 … RV-9, §8.1, §11 (`recovery` reason), §12.4 (NOTE ref) and §14.1 (RECOVER line). **Limitation:** the same session wrote `core/src/recover.c` (C-12, R2 came first in the prompt's order), so the model's author knew the core code; this re-derivation is weaker than C4's | the prompt's order (R2 before R3) |
+| C-13, driver and generators | `core/include/ballast_core.h` (`core_recovery_in_t`, `core_recover`, `core_trace_recover`, snapshot `recovery`); `parse/include` journal reader API (`j_recovery_input`, `j_reader_*`); `sim/include/sim.h` (journal buffer of a run) | to write `refdrv.c` `do_recover` and the `simexport` recovery export |
 | C6, after C4 and C5 were committed (C-3, C-4) | `core/src/evidence.c` 55-100, 140-200; `core/src/core.c` 191-205, 215-250, 550-565, 694-740; `core/src/invariants.c` 165-200; grep hit lines for `t_sub`, `unknown_reaction`, `mode_max_age`, `policy_mode`, `candidate_crash`, `LATE`/`DUPLICATE_COMPLETION`, `UNCONFIRMED` in `core/src/*.c` | to write the mechanical edits of the fixed mutant list (`tests/ref/MUTANTS.md`); the model was not changed after this reading |
 
 ## Interpretations (READING) the model makes where the SPEC text settles it
@@ -60,7 +63,8 @@ From the inventory (`docs/REFMODEL_SCOPE.md`, status G): §13 summary counts (th
 reached state instead, not re-derived); BI-9, BI-10, BI-12 (EXTERNAL); §7.5 canonical same-`now` order (a property of
 the event source). Group 5 (recovery, Q-39/BI-7) is no longer a gap: DR-C1 option (a) was decided on 2026-12-06
 (C-11), PD-1 is removed, and recovery (SPEC §12.8 RV-1 … RV-9) is a modelled group from C-13 on (model part written
-from the SPEC text only; compared on journal prefixes; section "Recovery" added in C-13). Not modelled: the actual-state
+from the SPEC text only; compared on journal prefixes; section "Recovery (C-13)" below). Not modelled: the RV-8 refusals
+(API level, like T-68: the model raises on an invalid RECOVER input, the inputs of the comparison are valid), the actual-state
 reconciliation and CP-1 … CP-18 (step D). PD-2 covers only the step D adapter part of Q-50 (Q-55).
 
 ## Inputs and results (C4, `make ref-check`, `results/logs/stepc-c4-refcheck.txt`)
@@ -144,3 +148,36 @@ and the world rule are unchanged; no model rule changed.
   baseline M00 PASS; **M01, M02, M04 KILLED-BY (ii)**, each by explorer DIVERGENCEs (4, 8 and 10 rows). The C6 coverage
   limit of (ii) (no sample age exactly at the limit, no F-21 window end, no sample older than `t_sub`) is closed.
 
+
+## Recovery (C-13, PROMPT 25 R3; `make ref-check`, `results/logs/stepc-recovery-r3-refcheck.txt`)
+
+`Model.recover` (SPEC §12.8): RV-2 no action for `tx=-`, `terminal=1` or `recovery=1` (the step is counted); RV-3
+counters and history flags from the input, `durable_upto = 0`, containment not unavailable; RV-4 NOTE `recovery`
+`ref=last`, then the model's own §8.1 rollback entry with reason `recovery`, `m1` = the intent mask, `m2 = aid`. Every
+recovery sequence is `RECOVER` at 1 s, then `TICK` at 11 s and 21 s, so the rollback's timeouts, the forced stop and the
+terminal record after recovery are compared too.
+
+| source | how the prefixes are built | prefixes | sequences compared | result |
+|---|---|---|---|---|
+| journal corpus `tests/corpus/journal/*.hex` (26 files) | `simexport journal`: the real reader over every record boundary of the trusted prefix | 27 | 27 | IDENTICAL, `bi7_pass=27` |
+| simulator scenarios, seeds 1-2 | `simexport scenarios … RECOVER_OUT`: the run's journal bytes, the real reader | 3125 | 3125 | IDENTICAL, `bi7_pass=3125` |
+| campaign seeds 1-40, plain | the same | 891 | 891 | IDENTICAL, `bi7_pass=891` |
+| campaign seeds 1-40, adversarial | the same | 1614 | 1614 | IDENTICAL, `bi7_pass=1614` |
+| explorer at the current bound (depth 3, 35 symbols) | `recprefix.py` on the driver's trace of `explore.events`: every prefix of every branch | 469004 | 190 distinct inputs | IDENTICAL, `bi7_pass=190` |
+| second crash: every prefix of the journal each recovery run above wrote | `recprefix.py` on the core trace of each recovery file (facts start from its RECOVER line) | 31 / 18366 / 4650 / 9229 / 926 | 5 / 1013 / 691 / 1870 / 480 distinct inputs | IDENTICAL; 3154 inputs with `recovery=1`, none acted on (RV-2 (c), RV-7) |
+
+Total: `ref: total files=16 divergences=0 excluded_pending=0 pending_seqs=0 -> PASS`; MODEL BUG 0, CORE BUG 0, SPEC
+AMBIGUITY 0 new, EXCLUDED-PENDING 0 (`results/logs/stepc-divergences.txt`, C-13 section).
+
+- **Cross-check of `recprefix.py`:** on the simulator runs its trace-built inputs equal the real reader's for every
+  prefix the reader sees (`C prefixes 3125, identical 3125`; cp0 891 of 891; cp1 1614 of 1614); 11 scenario prefixes
+  exist only in the trace: records lost to a crash, never in the journal bytes (all 11 are in the crash runs F-17 torn
+  tail and scenario 8 CP-5 kill/power, checked by listing them).
+- **Boundary (sampling):** for the explorer and the second-crash sources, every prefix is enumerated and counted, and
+  each distinct (CFG, PROF, RECOVER) input is run once: `core_recover` and the model are pure functions of it (RV-7,
+  checked by `RV7_pos_deterministic`; the simulator and corpus sources run every prefix, duplicates included). Nothing
+  of the model is reduced. The explorer source covers the journals of the explored branches, not their crash timing.
+- **Thin source:** the journal corpus is the fuzz seed set; 25 of its 26 files have no transaction record in their
+  trusted prefix, so it contributes the empty-journal case and one one-record transaction only.
+- **Not covered by this comparison:** the RV-8 refusals (unit tests `RV8_*`); BI-7 is evaluated by the C evaluator on
+  every recovery step (`bi7_pass` above), not re-derived by the model.

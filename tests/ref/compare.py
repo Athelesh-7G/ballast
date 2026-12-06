@@ -48,6 +48,7 @@ def one(driver, outdir, events):
     t1 = time.monotonic()
     drv = r.stderr.strip().splitlines()
     summ = next((l for l in drv if l.startswith("refdrv: steps=")), "")
+    rsum = next((l for l in drv if l.startswith("refdrv: recover_steps=")), "")      # C-13
     ok = r.returncode == 0 and bool(summ)
     inv = int(re.search(r"inv_fail=(\d+)", summ).group(1)) if summ else -1
     pylines = []; pend = []; probe = {}
@@ -85,7 +86,7 @@ def one(driver, outdir, events):
                 v = l.split()[2]; b11[v] = b11.get(v, 0) + 1
     hard = sum(1 for r_ in rows if r_.startswith("DIVERGENCE"))
     print(f"ref: {base}: seqs={len(pyseqs)} lines={len(pylines)} {'IDENTICAL' if same else 'DIFFERENT'} "
-          f"divergences={hard} excluded_pending={len(rows) - hard} pending_seqs={len(pseq)} {summ.replace('refdrv: ', 'core: ')} "
+          f"divergences={hard} excluded_pending={len(rows) - hard} pending_seqs={len(pseq)} {summ.replace('refdrv: ', 'core: ')} {rsum.replace('refdrv: ', '')} "
           f"b11={','.join(f'{k}:{v}' for k, v in sorted(b11.items())) or '-'} t_c={t1 - t0:.1f}s t_py={t2 - t1:.1f}s")
     for r_ in rows:
         print(r_)

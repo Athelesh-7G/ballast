@@ -46,7 +46,7 @@ static frame_t CUR, STACK[STACK_MAX];
 static int SP;
 static char SEQ[256];
 static char TRBUF[TR_CAP];
-static uint64_t N_STEPS, N_INV_FAIL, N_ERR, N_B11[4];
+static uint64_t N_STEPS, N_INV_FAIL, N_ERR, N_B11[4], N_REC, N_BI7_PASS;
 
 static void die(const char *msg, const char *line)
 {
@@ -200,6 +200,89 @@ static void seq_start(const char *line)
     print_trace();
 }
 
+/* C-13: "EV n now RECOVER tx= last= aid= intents= terminal= recovery=" (EVENTS.md, SPEC §14.1): core_recover on the
+ * sequence's fresh state; BI-7 is evaluated on the recovery snapshot (and counted), every FAIL printed as for steps */
+static core_recovery_in_t RIN;
+static uint32_t rin_seen;
+static void set_rin(const char *k, const char *v, const char *line)
+{
+    if (!strcmp(k, "tx")) {
+        RIN.has_tx = strcmp(v, "-") != 0;
+        RIN.txid = RIN.has_tx ? u32(v, line) : 0u;
+        rin_seen |= 1u;
+    } else if (!strcmp(k, "last")) {
+        RIN.last_rec = u32(v, line);
+        rin_seen |= 2u;
+    } else if (!strcmp(k, "aid")) {
+        RIN.max_aid = u32(v, line);
+        rin_seen |= 4u;
+    } else if (!strcmp(k, "intents")) {
+        char b[256], *sv = NULL;
+        snprintf(b, sizeof b, "%s", v);
+        RIN.intent_mask = 0;
+        if (strcmp(b, "-"))
+            for (char *t = strtok_r(b, ",", &sv); t; t = strtok_r(NULL, ",", &sv)) {
+                int i = name_idx(t, KIND_N, 5);
+                if (i < 0)
+                    die("bad RECOVER intent", line);
+                RIN.intent_mask |= 1u << i;
+            }
+        rin_seen |= 8u;
+    } else if (!strcmp(k, "terminal")) {
+        RIN.has_terminal = u32(v, line);
+        rin_seen |= 16u;
+    } else if (!strcmp(k, "recovery")) {
+        RIN.has_recovery = u32(v, line);
+        rin_seen |= 32u;
+    } else
+        die("unknown RECOVER key", line);
+}
+static void do_recover(char *rest, int64_t now, const char *line)
+{
+    core_state_t before = CUR.st;
+    core_output_t out;
+    core_trace_t t;
+    core_snapshot_t snap;
+    core_inv_summary_t sum;
+    int rc;
+    memset(&RIN, 0, sizeof RIN);
+    rin_seen = 0;
+    kv_each(rest, line, set_rin);
+    if (rin_seen != 63u)
+        die("RECOVER incomplete", line);
+    memset(&out, 0, sizeof out);
+    rc = core_recover(&CUR.st, &RIN, now, &out);
+    CUR.step++;
+    N_STEPS++;
+    N_REC++;
+    if (rc != CORE_OK) {
+        printf("ERR %" PRIu64 " rc=%d\n", CUR.step, rc);
+        N_ERR++;
+        return;
+    }
+    core_trace_begin(&t, TRBUF, sizeof TRBUF);
+    core_trace_recover(&t, CUR.step, now, &RIN, &out);
+    if (t.overflow)
+        die("trace buffer overflow", line);
+    print_trace();
+    memset(&snap, 0, sizeof snap);
+    snap.before = &before;
+    snap.after = &CUR.st;
+    snap.now_us = now;
+    snap.output = &out;
+    snap.world = CUR.have_world ? &CUR.world : NULL;
+    snap.recovery = &RIN;
+    core_invariants_all(&snap, &sum);
+    if (sum.result[7] == CORE_INV_PASS)
+        N_BI7_PASS++;
+    for (uint32_t k = 1; k <= 13; k++)
+        if (sum.result[k] == CORE_INV_FAIL) {
+            fprintf(stderr, "INV %s %" PRIu64 " BI-%u FAIL %s\n", SEQ, CUR.step, k,
+                    sum.reason[k] < sizeof IR_N / sizeof IR_N[0] ? IR_N[sum.reason[k]] : "?");
+            N_INV_FAIL++;
+        }
+}
+
 static void do_event(char *line)
 {
     char copy[LINE_MAX_LEN], *save = NULL, *tok, *rest;
@@ -221,6 +304,10 @@ static void do_event(char *line)
     tok = strtok_r(NULL, " ", &save);
     if (!tok)
         die("short EV line", line);
+    if (!strcmp(tok, "RECOVER")) {
+        do_recover(save ? save : (char *)"", now, line);
+        return;
+    }
     ti = name_idx(tok, EV_N, 9);
     EV.type = ti >= 0 ? (uint32_t)(ti + 1) : u32(tok, line);
     rest = save ? save : (char *)"";
@@ -351,6 +438,7 @@ int main(int argc, char **argv)
     if (f != stdin)
         fclose(f);
     fflush(stdout);
+    fprintf(stderr, "refdrv: recover_steps=%" PRIu64 " bi7_pass=%" PRIu64 "\n", N_REC, N_BI7_PASS);
     fprintf(stderr, "refdrv: steps=%" PRIu64 " errors=%" PRIu64 " inv_fail=%" PRIu64 " b11 pass=%" PRIu64 " fail=%" PRIu64
                     " ne=%" PRIu64 " pwu=%" PRIu64 "\n",
             N_STEPS, N_ERR, N_INV_FAIL, N_B11[0], N_B11[1], N_B11[2], N_B11[3]);

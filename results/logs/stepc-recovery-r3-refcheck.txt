@@ -1,0 +1,105 @@
+tests/ref/run.sh build/host/ref build/host/ref/refdrv build/host/ref/simexport
+# ref: inputs
+ok   spec-ex1: 86 lines identical to the SPEC text
+ok   spec-ex2: 42 lines identical to the SPEC text
+ok   spec-ex3: 82 lines identical to the SPEC text
+ok   spec-ex4: 31 lines identical to the SPEC text
+spec_examples: 4 of 4 examples match
+simexport: 3125 journal-prefix recovery sequences
+simexport: 204 runs exported, 0 with an unexpected INIT count
+simexport: 891 journal-prefix recovery sequences
+simexport: 80 runs exported, 0 with an unexpected INIT count
+simexport: 1614 journal-prefix recovery sequences
+simexport: 80 runs exported, 0 with an unexpected INIT count
+simexport: 27 journal-prefix recovery sequences
+corpus: 1 accepted, 26 refused by the parser (never reach the core)
+drive.py: 1 corpus manifests x 2 policies written to build/host/ref/corpus.events
+explore: full-u/check-await: prefix 2 events, state CHECK/None, explored events 1925, sequences 1768
+explore: full-u/import-wait: prefix 5 events, state IMPORT/EFFECT_WAIT, explored events 2813, sequences 2607
+explore: full-u/start-wait: prefix 11 events, state START/EFFECT_WAIT, explored events 14973, sequences 14364
+explore: full-u/validate-entry: prefix 13 events, state VALIDATE/None, explored events 20402, sequences 19671
+explore: full-u/validate-near: prefix 20 events, state VALIDATE/None, explored events 24465, sequences 23626
+explore: full-u/promote-wait: prefix 372 events, state PROMOTE/EFFECT_WAIT, explored events 28930, sequences 27982
+explore: full-u/watch: prefix 374 events, state WATCH/None, explored events 24430, sequences 23592
+explore: full-u/rollback-watch: prefix 377 events, state ROLLBACK/None, explored events 25596, sequences 24719
+explore: full-u/rollback-cunav: prefix 378 events, state ROLLBACK/None, explored events 25527, sequences 24650
+explore: full-u/committed: prefix 733 events, state COMMITTED/None, explored events 576, sequences 504
+explore: full-r/check-await: prefix 2 events, state CHECK/None, explored events 2455, sequences 2271
+explore: full-r/check-hold: prefix 5 events, state CHECK/None, explored events 2266, sequences 2088
+explore: full-r/import-wait: prefix 5 events, state IMPORT/EFFECT_WAIT, explored events 3431, sequences 3196
+explore: full-r/start-prehold: prefix 12 events, state START/PRE_HOLD, explored events 11822, sequences 11287
+explore: full-r/start-wait: prefix 11 events, state START/EFFECT_WAIT, explored events 16851, sequences 16192
+explore: full-r/validate-entry: prefix 13 events, state VALIDATE/None, explored events 22650, sequences 21865
+explore: full-r/validate-near: prefix 20 events, state VALIDATE/None, explored events 27043, sequences 26146
+explore: full-r/promote-wait: prefix 372 events, state PROMOTE/EFFECT_WAIT, explored events 31838, sequences 30828
+explore: full-r/watch: prefix 374 events, state WATCH/None, explored events 27008, sequences 26112
+explore: full-r/rollback-watch: prefix 377 events, state ROLLBACK/None, explored events 28278, sequences 27341
+explore: full-r/rollback-cunav: prefix 378 events, state ROLLBACK/None, explored events 28206, sequences 27269
+explore: full-r/committed: prefix 733 events, state COMMITTED/None, explored events 576, sequences 504
+explore: readiness_only-u/check-await: prefix 2 events, state CHECK/None, explored events 1925, sequences 1768
+explore: readiness_only-u/import-wait: prefix 5 events, state IMPORT/EFFECT_WAIT, explored events 2813, sequences 2607
+explore: readiness_only-u/start-wait: prefix 11 events, state START/EFFECT_WAIT, explored events 14973, sequences 14364
+explore: readiness_only-u/validate-entry: prefix 13 events, state VALIDATE/None, explored events 19482, sequences 18763
+explore: readiness_only-u/validate-near: prefix 20 events, state VALIDATE/None, explored events 23812, sequences 22982
+explore: readiness_only-u/promote-wait: prefix 372 events, state PROMOTE/EFFECT_WAIT, explored events 28930, sequences 27982
+explore: readiness_only-u/watch: prefix 374 events, state WATCH/None, explored events 23719, sequences 22891
+explore: readiness_only-u/rollback-watch: prefix 377 events, state ROLLBACK/None, explored events 25596, sequences 24719
+explore: readiness_only-u/rollback-cunav: prefix 378 events, state ROLLBACK/None, explored events 25527, sequences 24650
+explore: readiness_only-u/committed: prefix 733 events, state COMMITTED/None, explored events 576, sequences 504
+explore: readiness_only-r/check-await: prefix 2 events, state CHECK/None, explored events 2455, sequences 2271
+explore: readiness_only-r/check-hold: prefix 5 events, state CHECK/None, explored events 2266, sequences 2088
+explore: readiness_only-r/import-wait: prefix 5 events, state IMPORT/EFFECT_WAIT, explored events 3431, sequences 3196
+explore: readiness_only-r/start-prehold: prefix 12 events, state START/PRE_HOLD, explored events 11822, sequences 11287
+explore: readiness_only-r/start-wait: prefix 11 events, state START/EFFECT_WAIT, explored events 16851, sequences 16192
+explore: readiness_only-r/validate-entry: prefix 13 events, state VALIDATE/None, explored events 21697, sequences 20924
+explore: readiness_only-r/validate-near: prefix 20 events, state VALIDATE/None, explored events 26369, sequences 25481
+explore: readiness_only-r/promote-wait: prefix 372 events, state PROMOTE/EFFECT_WAIT, explored events 31838, sequences 30828
+explore: readiness_only-r/watch: prefix 374 events, state WATCH/None, explored events 26281, sequences 25395
+explore: readiness_only-r/rollback-watch: prefix 377 events, state ROLLBACK/None, explored events 28278, sequences 27341
+explore: readiness_only-r/rollback-cunav: prefix 378 events, state ROLLBACK/None, explored events 28206, sequences 27269
+explore: readiness_only-r/committed: prefix 733 events, state COMMITTED/None, explored events 576, sequences 504
+explore: full-placement/start: prefix 1 events, state IDLE/None, explored events 1434, sequences 1303
+explore: alphabet 35 symbols, depth 3, grid +1 us/+5/+200/+1100 ms; sequences 713891, explored events 740918, excluded-pending 0 (-), not-applicable 206602; BI-11 entries A=5024 B=0 C=0 D=0 RB=0 PASS=2602; time 32.8s
+# ref: the driver reproduces the simulator's own core lines
+sc: driver output identical to the simulator trace
+cp0: driver output identical to the simulator trace
+cp1: driver output identical to the simulator trace
+# ref: recovery inputs from core traces (C-13), cross-checked against the journal reader on the simulator runs
+recprefix --check build/host/ref/rec-sc.events: C prefixes 3125, identical 3125, differing 0, C-only 0, trace-only 11 (journal records lost to a crash or a power cut)
+recprefix --check build/host/ref/rec-cp0.events: C prefixes 891, identical 891, differing 0, C-only 0, trace-only 0 (journal records lost to a crash or a power cut)
+recprefix --check build/host/ref/rec-cp1.events: C prefixes 1614, identical 1614, differing 0, C-only 0, trace-only 0 (journal records lost to a crash or a power cut)
+recprefix: build/host/ref/rec-explore.events: 469004 journal prefixes enumerated, 190 distinct recovery inputs written
+recprefix: build/host/ref/rec2-corpus.events: 31 journal prefixes enumerated, 5 distinct recovery inputs written
+recprefix: build/host/ref/rec2-sc.events: 18366 journal prefixes enumerated, 1013 distinct recovery inputs written
+recprefix: build/host/ref/rec2-cp0.events: 4650 journal prefixes enumerated, 691 distinct recovery inputs written
+recprefix: build/host/ref/rec2-cp1.events: 9229 journal prefixes enumerated, 1870 distinct recovery inputs written
+recprefix: build/host/ref/rec2-explore.events: 926 journal prefixes enumerated, 480 distinct recovery inputs written
+# ref: harness self-test
+ok   identical traces pass
+ok   an altered line is one DIVERGENCE with sequence, event index and line
+ok   inv_fail > 0 fails even with identical traces
+ok   a difference after a PENDING reading is EXCLUDED-PENDING and passes
+ok   the same difference without the tag is a DIVERGENCE (Q-51 is a SPEC rule now, never excluded)
+test_compare: 5 of 5 checks pass
+# ref: core vs model
+ref: spec: seqs=4 lines=249 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=130 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=0 bi7_pass=0 b11=- t_c=0.0s t_py=0.0s
+ref: sc: seqs=204 lines=636627 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=630547 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=0 bi7_pass=0 b11=- t_c=0.8s t_py=10.3s
+ref: cp0: seqs=80 lines=77427 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=75615 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=0 bi7_pass=0 b11=- t_c=0.1s t_py=1.0s
+ref: cp1: seqs=80 lines=92706 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=90177 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=0 bi7_pass=0 b11=- t_c=0.1s t_py=1.2s
+ref: corpus: seqs=2 lines=8660 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=8598 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=0 bi7_pass=0 b11=- t_c=0.0s t_py=0.2s
+ref: explore: seqs=45 lines=2992091 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=882173 errors=0 inv_fail=0 b11 pass=3702 fail=0 ne=0 pwu=5612 recover_steps=0 bi7_pass=0 b11=PASS:3702,PASS_WITH_UNKNOWN:5612 t_c=2.2s t_py=24.3s
+ref: rec-corpus: seqs=27 lines=168 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=81 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=27 bi7_pass=27 b11=- t_c=0.0s t_py=0.0s
+ref: rec-sc: seqs=3125 lines=43982 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=9375 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=3125 bi7_pass=3125 b11=- t_c=0.0s t_py=0.3s
+ref: rec-cp0: seqs=891 lines=11472 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=2673 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=891 bi7_pass=891 b11=- t_c=0.0s t_py=0.1s
+ref: rec-cp1: seqs=1614 lines=22120 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=4842 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=1614 bi7_pass=1614 b11=- t_c=0.0s t_py=0.1s
+ref: rec-explore: seqs=190 lines=2384 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=570 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=190 bi7_pass=190 b11=- t_c=0.0s t_py=0.0s
+ref: rec2-corpus: seqs=5 lines=36 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=15 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=5 bi7_pass=5 b11=- t_c=0.0s t_py=0.0s
+ref: rec2-sc: seqs=1013 lines=8336 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=3039 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=1013 bi7_pass=1013 b11=- t_c=0.0s t_py=0.1s
+ref: rec2-cp0: seqs=691 lines=5630 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=2073 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=691 bi7_pass=691 b11=- t_c=0.0s t_py=0.0s
+ref: rec2-cp1: seqs=1870 lines=15254 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=5610 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=1870 bi7_pass=1870 b11=- t_c=0.0s t_py=0.1s
+ref: rec2-explore: seqs=480 lines=4124 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=1440 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=480 bi7_pass=480 b11=- t_c=0.0s t_py=0.0s
+ref: total files=16 divergences=0 excluded_pending=0 pending_seqs=0 -> PASS
+
+real	1m27.235s
+user	1m25.652s
+sys	0m1.381s

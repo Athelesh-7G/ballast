@@ -4,6 +4,8 @@ and the decisions in docs/SPEC_QUESTIONS.md ONLY (PROMPT 23 C4 reading rule; doc
 
   refmodel.py EVENTS [--out FILE]     run every sequence of EVENTS (tests/ref/EVENTS.md) and print the trace
 
+C-13: the recovery entry (§12.8 RV-1 ... RV-9, the RECOVER event of EVENTS.md) is modelled in Model.recover.
+
 Python 3 standard library only. Every rule is cited by its SPEC id (T-nn, §x.y). Behaviour on the PENDING-DECISION
 list of docs/REFMODEL_SCOPE.md is not modelled. Interpretations of SPEC text that the SPEC does not settle are marked
 "READING:" and listed in docs/REFMODEL.md."""
@@ -56,10 +58,31 @@ def _int(v):
     return 0 if v == "-" else int(v)
 
 
+REC_KEYS = ("tx", "last", "aid", "intents", "terminal", "recovery")   # §14.1 RECOVER line (§12.8 RV-1)
+
+
+def parse_recover(t, ev):
+    """EV n now RECOVER tx=<txid|-> last= aid= intents=<kinds|-> terminal= recovery= (EVENTS.md)."""
+    d = dict(kv.split("=", 1) for kv in t[4:])
+    if sorted(d) != sorted(REC_KEYS):
+        raise ValueError(f"RECOVER: keys {sorted(d)}")
+    ev["type"] = "RECOVER"
+    ev["tx"] = None if d["tx"] == "-" else int(d["tx"])               # tx=- : no transaction (has_tx = 0)
+    ev["last"] = int(d["last"]); ev["aid"] = int(d["aid"])
+    ev["intents"] = () if d["intents"] == "-" else tuple(d["intents"].split(","))
+    for k in ev["intents"]:
+        if k not in FWD_KINDS:
+            raise ValueError(f"RECOVER: intent {k}")
+    ev["terminal"] = int(d["terminal"]); ev["recovery"] = int(d["recovery"])
+    return ev
+
+
 def parse_ev(line):
     t = line.split()
     ev = {"now": int(t[2])}
     typ = t[3]
+    if typ == "RECOVER":
+        return parse_recover(t, ev)
     if typ.isdigit() or (typ.startswith("-") and typ[1:].isdigit()):
         typ = int(typ)
         if 1 <= typ <= 9:
@@ -81,6 +104,12 @@ def parse_ev(line):
 
 def render_ev(n, ev):
     typ = ev["type"]
+    if typ == "RECOVER":                                               # §14.1: tx=- and zeros without a transaction
+        tx = ev["tx"] is not None
+        ks = [k for k in FWD_KINDS if k in ev["intents"]] if tx else []   # §3.1 order
+        return (f"EV {n} {ev['now']} RECOVER tx={ev['tx'] if tx else '-'} last={ev['last'] if tx else 0} "
+                f"aid={ev['aid'] if tx else 0} intents={','.join(ks) or '-'} terminal={ev['terminal'] if tx else 0} "
+                f"recovery={ev['recovery'] if tx else 0}")
     if not isinstance(typ, str):
         return f"EV {n} {ev['now']} {typ}"                               # T-67
     parts = [f"EV {n} {ev['now']} {typ}"]
@@ -207,7 +236,9 @@ class Model:
         self.step_no += 1
         n = self.step_no; now = ev["now"]
         self.o_j = []; self.o_eff = []; self.o_ign = None; self.o_rep = []; self.o_trans = []
-        if now > NOW_MAX:                                              # T-59
+        if ev["type"] == "RECOVER":                                    # §12.8: the recovery entry
+            self.recover(ev, now)
+        elif now > NOW_MAX:                                            # T-59
             self.ignore("now_out_of_range", 0)
         elif now < self.last_now:
             self.ignore("out_of_order_time", 0)
@@ -761,6 +792,27 @@ class Model:
                                    f"left={left} ignored={self.ignored_events} suppressed={self.ignored_suppressed}")
         self.terminal_time = now
         self.goto(outcome)
+
+    # ----------------------------------------------------------------------------------------------- recovery (§12.8)
+    def recover(self, r, now):
+        # RV-8: valid only on the core_init state (IDLE, no step taken), txid equal, now in range and not earlier;
+        # the inputs of the comparison are always valid, so a violation is an input error here, not modelled output
+        if self.step_no != 1 or self.state != "IDLE" or not 0 <= now <= NOW_MAX or now < self.last_now:
+            raise ValueError("RECOVER: not the first step on a fresh state, or now out of range (RV-8)")
+        if r["tx"] is not None and (r["tx"] != self.txid or r["last"] == 0):
+            raise ValueError("RECOVER: txid differs or last=0 (RV-8)")
+        self.last_now = now                                            # RV-2: the step is counted
+        if r["tx"] is None or r["terminal"] or r["recovery"]:          # RV-2 (a), (b), (c): no action
+            return
+        # RV-3: counters and history flags from the prefix; nothing assumed durable; containment not known unavailable
+        self.next_rec = r["last"] + 1; self.next_aid = r["aid"] + 1; self.durable_upto = 0
+        for k in ("import", "stage", "start", "route_switch"):
+            self.hist[k] = k in r["intents"]                           # a remove_previous INTENT sets nothing
+        self.cunav = False
+        mask = sum(1 << i for i, k in enumerate(FWD_KINDS) if k in r["intents"])
+        # RV-4: NOTE recovery ref=last, then the §8.1 entry from IDLE, reason recovery, what=- fn=- m1=mask m2=aid m3=0
+        self.note("recovery", r["last"])
+        self.rollback("recovery", "-", None, mask, r["aid"], 0)
 
     # ----------------------------------------------------------------------------------------------- TICK (§7.2)
     def tick(self, now):

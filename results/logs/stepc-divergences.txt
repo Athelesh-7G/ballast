@@ -38,3 +38,26 @@ ref: explore: seqs=45 lines=997882 IDENTICAL divergences=0 excluded_pending=0 pe
 ref: total files=6 divergences=0 excluded_pending=0 pending_seqs=0 -> PASS
 test_compare: 5 of 5 checks pass
 # rows: none. MODEL BUG 0, CORE BUG 0 (no C-fix), SPEC AMBIGUITY 0 new, EXCLUDED-PENDING 0 (the 64 former PD-6 branches are emitted and identical)
+#
+# == C-13 (PROMPT 25 R3): recovery (core_recover, SPEC 12.8) on journal prefixes; make ref-check (results/logs/stepc-recovery-r3-refcheck.txt) ==
+recprefix --check build/host/ref/rec-sc.events: C prefixes 3125, identical 3125, differing 0, C-only 0, trace-only 11 (journal records lost to a crash or a power cut)
+recprefix --check build/host/ref/rec-cp0.events: C prefixes 891, identical 891, differing 0, C-only 0, trace-only 0 (journal records lost to a crash or a power cut)
+recprefix --check build/host/ref/rec-cp1.events: C prefixes 1614, identical 1614, differing 0, C-only 0, trace-only 0 (journal records lost to a crash or a power cut)
+recprefix: build/host/ref/rec-explore.events: 469004 journal prefixes enumerated, 190 distinct recovery inputs written
+recprefix: build/host/ref/rec2-corpus.events: 31 journal prefixes enumerated, 5 distinct recovery inputs written
+recprefix: build/host/ref/rec2-sc.events: 18366 journal prefixes enumerated, 1013 distinct recovery inputs written
+recprefix: build/host/ref/rec2-cp0.events: 4650 journal prefixes enumerated, 691 distinct recovery inputs written
+recprefix: build/host/ref/rec2-cp1.events: 9229 journal prefixes enumerated, 1870 distinct recovery inputs written
+recprefix: build/host/ref/rec2-explore.events: 926 journal prefixes enumerated, 480 distinct recovery inputs written
+ref: rec-corpus: seqs=27 lines=168 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=81 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=27 bi7_pass=27 b11=-
+ref: rec-sc: seqs=3125 lines=43982 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=9375 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=3125 bi7_pass=3125 b11=-
+ref: rec-cp0: seqs=891 lines=11472 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=2673 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=891 bi7_pass=891 b11=-
+ref: rec-cp1: seqs=1614 lines=22120 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=4842 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=1614 bi7_pass=1614 b11=-
+ref: rec-explore: seqs=190 lines=2384 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=570 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=190 bi7_pass=190 b11=-
+ref: rec2-corpus: seqs=5 lines=36 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=15 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=5 bi7_pass=5 b11=-
+ref: rec2-sc: seqs=1013 lines=8336 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=3039 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=1013 bi7_pass=1013 b11=-
+ref: rec2-cp0: seqs=691 lines=5630 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=2073 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=691 bi7_pass=691 b11=-
+ref: rec2-cp1: seqs=1870 lines=15254 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=5610 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=1870 bi7_pass=1870 b11=-
+ref: rec2-explore: seqs=480 lines=4124 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=1440 errors=0 inv_fail=0 b11 pass=0 fail=0 ne=0 pwu=0 recover_steps=480 bi7_pass=480 b11=-
+ref: total files=16 divergences=0 excluded_pending=0 pending_seqs=0 -> PASS
+# rows: none. MODEL BUG 0, CORE BUG 0 (no C-fix), SPEC AMBIGUITY 0 new (Q-57 was raised in C-11 from the SPEC text, not from a divergence), EXCLUDED-PENDING 0

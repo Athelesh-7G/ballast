@@ -9,6 +9,15 @@
  *   simexport manifest <hexfile>...
  *       parse each corpus file with the real parser (sim_load_manifest) and print, per accepted manifest, its START event
  *       line (SPEC §14.1, via core_trace_step without output); a refused file prints "# <file> refused <error>"
+ *   simexport journal <hexfile>...
+ *       C-13: for each journal corpus file (hex text, '#' comments), the recovery sequences of every record-boundary
+ *       prefix of its trusted prefix (below), with the CFG and PROF lines of scenario 1 seed 1 (policy full)
+ * scenarios and campaign take an optional last argument RECOVER_OUT (C-13): for every exported run, one ref-events
+ * sequence per record-boundary prefix of the simulator's journal bytes (the empty prefix and one per entry record; the
+ * header-only prefix equals the empty one and is not repeated): CFG (txid = the prefix's transaction), "SEQ
+ * <run>/r<i>", "EV 1 1000000 RECOVER ..." built by the real reader j_recovery_input (J-28; has_recovery = the last
+ * DECISION rollback has reason recovery), two TICKs at +10 s and +20 s (the rollback's timeouts and the forced stop),
+ * END (SPEC §12.8, tests/ref/EVENTS.md).
  * The events file carries CFG and PROF lines taken from the simulator's own core configuration after the run, then
  * "SEQ <name>", the run's EV lines (step 0 excluded) and "END". The expect file carries, per sequence, the core lines
  * of the simulator trace (EV, ST, AC; header, W, F, I, M and RC lines dropped) between "SEQ <name>" and "END": the C
@@ -48,7 +57,9 @@ static int load_manifests(void)
     return 1;
 }
 
-static void put_cfg(FILE *f, const sim_t *s)
+static void put_cfg_tx(FILE *f, const sim_t *s, uint32_t txid);
+static void put_cfg(FILE *f, const sim_t *s) { put_cfg_tx(f, s, s->st.txid); }
+static void put_cfg_tx(FILE *f, const sim_t *s, uint32_t txid)
 {
     const core_config_t *c = &s->cfg;
     fprintf(f,
@@ -56,7 +67,7 @@ static void put_cfg(FILE *f, const sim_t *s)
             "stage_timeout_ms=%u start_timeout_ms=%u route_switch_timeout_ms=%u remove_timeout_ms=%u "
             "contain_timeout_ms=%u route_restore_timeout_ms=%u stop_grace_ms=%u stop_forced_timeout_ms=%u "
             "ready_max_age_ms=%u ignored_note_cap=%u act_cap=%u mode_max_age_ms=%u\nPROFS\n",
-            s->st.txid, c->policy_mode ? "readiness_only" : "full", c->journal_timeout_ms, c->check_timeout_ms,
+            txid, c->policy_mode ? "readiness_only" : "full", c->journal_timeout_ms, c->check_timeout_ms,
             c->import_timeout_ms, c->stage_timeout_ms, c->start_timeout_ms, c->route_switch_timeout_ms,
             c->remove_timeout_ms, c->contain_timeout_ms, c->route_restore_timeout_ms, c->stop_grace_ms,
             c->stop_forced_timeout_ms, c->ready_max_age_ms, c->ignored_note_cap, c->act_cap, c->mode_max_age_ms);
@@ -72,6 +83,49 @@ static void put_cfg(FILE *f, const sim_t *s)
     }
 }
 
+/* C-13: the recovery sequences of every record-boundary prefix of buf[0..len) (see the header comment) */
+static FILE *REC;
+static uint64_t REC_N;
+static void rec_one(FILE *f, const sim_t *cfgsrc, const char *name, uint32_t i, const uint8_t *buf, size_t len)
+{
+    j_recovery_t a;
+    char il[128];
+    size_t o = 0;
+    memset(&a, 0, sizeof a);
+    (void)j_recovery_input(buf, len, SIM.boot, &a);
+    il[0] = '\0';
+    for (uint32_t k = 0; k <= CORE_K_REMOVE_PREVIOUS; k++)
+        if ((a.intent_mask >> k) & 1u) {
+            static const char *const KN[] = {"import", "stage", "start", "route_switch", "remove_previous"};
+            o += (size_t)snprintf(il + o, sizeof il - o, "%s%s", o ? "," : "", KN[k]);
+        }
+    put_cfg_tx(f, cfgsrc, a.has_tx ? a.txid : cfgsrc->st.txid);
+    fprintf(f, "SEQ %s/r%u\n", name, i);
+    if (a.has_tx)
+        fprintf(f, "EV 1 1000000 RECOVER tx=%u last=%u aid=%u intents=%s terminal=%u recovery=%u\n", a.txid, a.last_rec,
+                a.max_aid, o ? il : "-", a.has_terminal,
+                (a.has_rollback && a.rollback_reason == CORE_R_RECOVERY) ? 1u : 0u);
+    else
+        fprintf(f, "EV 1 1000000 RECOVER tx=- last=0 aid=0 intents=- terminal=0 recovery=0\n");
+    fprintf(f, "EV 2 11000000 TICK\nEV 3 21000000 TICK\nEND\n");
+    REC_N++;
+}
+static void rec_prefixes(FILE *f, const sim_t *cfgsrc, const char *name, const uint8_t *src, size_t len)
+{
+    static uint8_t buf[SIM_J_MAX];
+    j_reader_t r;
+    j_record_t x;
+    uint32_t i = 0;
+    if (len > sizeof buf)
+        len = sizeof buf;
+    memcpy(buf, src, len);
+    rec_one(f, cfgsrc, name, i++, buf, 0);
+    j_reader_init(&r, buf, len);
+    while (j_reader_next(&r, &x))
+        if (x.kind != J_KIND_HEADER)
+            rec_one(f, cfgsrc, name, i++, buf, r.off);
+}
+
 /* one run -> one sequence in both files; returns the number of INIT lines seen (1 expected) */
 static int export_run(FILE *ev, FILE *ex, const char *name, const sim_setup_t *su, uint64_t seed, uint32_t policy)
 {
@@ -79,6 +133,8 @@ static int export_run(FILE *ev, FILE *ex, const char *name, const sim_setup_t *s
     char *p, *nl;
     sim_result_t r;
     sim_run(&SIM, name, su, MAN, seed, policy, TR, TRCAP, &r);
+    if (REC)
+        rec_prefixes(REC, &SIM, name, SIM.jbuf, SIM.jlen);
     put_cfg(ev, &SIM);
     fprintf(ev, "SEQ %s\n", name);
     fprintf(ex, "SEQ %s\n", name);
@@ -164,6 +220,47 @@ int main(int argc, char **argv)
         fprintf(stderr, "simexport: cannot load sim/manifests\n");
         return 2;
     }
+    if (argc >= 3 && !strcmp(argv[1], "journal")) { /* C-13: the journal corpus */
+        static uint8_t buf[SIM_J_MAX];
+        sim_setup_t su;
+        sim_result_t r0;
+        sim_scenario("1", &su);
+        sim_run(&SIM, "cfg", &su, MAN, 1, 0, TR, TRCAP, &r0); /* only for its CFG / PROF values and boot id */
+        for (int i = 2; i < argc; i++) {
+            FILE *f = fopen(argv[i], "r");
+            size_t len = 0;
+            int c, hi = -1;
+            const char *base = strrchr(argv[i], '/');
+            if (!f)
+                return 2;
+            while ((c = fgetc(f)) != EOF) {
+                if (c == '#') {
+                    while ((c = fgetc(f)) != EOF && c != '\n')
+                        ;
+                    continue;
+                }
+                int v = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1;
+                if (v < 0)
+                    continue;
+                if (hi < 0)
+                    hi = v;
+                else if (len < sizeof buf) {
+                    buf[len++] = (uint8_t)(hi * 16 + v);
+                    hi = -1;
+                }
+            }
+            fclose(f);
+            rec_prefixes(stdout, &SIM, base ? base + 1 : argv[i], buf, len);
+        }
+        fprintf(stderr, "simexport: %" PRIu64 " journal-prefix recovery sequences\n", REC_N);
+        return 0;
+    }
+    if ((argc == 7 && !strcmp(argv[1], "scenarios")) || (argc == 8 && !strcmp(argv[1], "campaign"))) {
+        REC = fopen(argv[argc - 1], "w");
+        if (!REC)
+            return 2;
+        argc--;
+    }
     if (argc == 6 && !strcmp(argv[1], "scenarios")) {
         static const char *const CP[] = {"CP-5", "CP-6", "CP-7", "CP-8"};
         a = strtoull(argv[2], NULL, 10);
@@ -207,11 +304,16 @@ int main(int argc, char **argv)
                 n++;
             }
     } else {
-        fprintf(stderr, "usage: simexport scenarios A B EVENTS EXPECT | campaign A B ADV EVENTS EXPECT | manifest HEX...\n");
+        fprintf(stderr, "usage: simexport scenarios A B EVENTS EXPECT [RECOVER_OUT] | campaign A B ADV EVENTS EXPECT [RECOVER_OUT] | "
+                        "manifest HEX... | journal HEX...\n");
         return 2;
     }
     fclose(ev);
     fclose(ex);
+    if (REC) {
+        fclose(REC);
+        fprintf(stderr, "simexport: %" PRIu64 " journal-prefix recovery sequences\n", REC_N);
+    }
     fprintf(stderr, "simexport: %" PRIu64 " runs exported, %d with an unexpected INIT count\n", n, bad);
     return bad ? 1 : 0;
 }
