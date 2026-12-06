@@ -1,7 +1,7 @@
 # Step C fixed mutant list (PROMPT 23 C6)
 
 Written **before** any mutant was run; the list is not extended after the results (PROMPT 23 C6). Twelve mutants
-from the decision points of groups 1-4 (M13-M16, group 5 recovery, appended before any of them was run, PROMPT 25 R4) (`docs/REFMODEL_SCOPE.md`; none on the PENDING list). Each is one mechanical
+from the decision points of groups 1-4 (M13-M16, group 5 recovery, appended before any of them was run, PROMPT 25 R4; M17-M19, group 5 recovery in progress, appended before any of them was run, PROMPT 26 Q5) (`docs/REFMODEL_SCOPE.md`; none on the PENDING list). Each is one mechanical
 string replacement in a **copy** of the committed tree (`git archive HEAD` into a `mktemp -d` directory); the
 committed core is never edited. `tests/ref/mutants.sh` reads the block below (single source), checks that the `-`
 text occurs exactly once in the named file, applies the `+` text (`\n` = newline) and runs:
@@ -68,6 +68,15 @@ M15 core/src/recover.c G5 removed guard: §12.8 RV-3 / RV-4 contain and stop_gra
 M16 core/src/recover.c G5 commit_lost_by_design treated as terminal: §12.8 RV-5 / RV-9 (J-28 facts cannot tell WATCH from a lost commit, so the mutant takes a route_switch INTENT as terminal, in the entry only)
 - if (!cx_recovery_no_action(in)) {
 + if (!cx_recovery_no_action(in) && !((in->intent_mask >> CORE_K_ROUTE_SWITCH) & 1u)) {
+M17 core/src/recover.c G5 re-issue branch removed: §12.8 RV-10 back to Q-57 option (a), a recovery in progress yields nothing (shared predicate, also used by the BI-7 evaluator)
+- return !in->has_tx || in->has_terminal;
++ return !in->has_tx || in->has_terminal || in->has_recovery;
+M18 core/src/recover.c G5 DONE ignored: §12.8 RV-10 route_restore and stop_graceful re-issued even when their DONE exists
+- const core_rb_done_t *rr = &in->route_restore, *sg = &in->stop_graceful, *sf = &in->stop_forced;
++ static const core_rb_done_t none = {0, 0, 0};\n    const core_rb_done_t *rr = &none, *sg = &none, *sf = &in->stop_forced;
+M19 core/src/recover.c G5 contain skipped: §12.8 RV-10 contain treated as done when a later rollback DONE exists (J-28 carries no DONE contain by design, RV-1; with completions in issue order contain's DONE precedes them)
+- s->rb_contain = s->start_attempted ? CORE_CT_PENDING : CORE_CT_NOT_NEEDED; /* always re-applied */
++ s->rb_contain = !s->start_attempted ? CORE_CT_NOT_NEEDED : (rr->present || sg->present || sf->present) ? CORE_CT_DONE : CORE_CT_PENDING; /* always re-applied */
 ```
 
 ## Results (appended after the run; the list above is unchanged: sha256 as recorded in `results/logs/stepc-progress.txt`)
@@ -92,3 +101,15 @@ at `make test-core` for each (failing `test_core_recover` tests: M13 20, M14 8, 
 DIVERGENCEs on the recovery sources (M13 5766, M14 5022, M15 2654, M16 517). M13 changes the predicate that the BI-7
 evaluator shares with the entry, so the evaluator alone could not catch it; the unit tests and the model did. No
 survivor, so no equivalence argument or new test was needed.
+
+Group 5 recovery in progress (PROMPT 26 Q5, C-18; M17-M19 appended to the list before any of them ran, sha256 in
+`results/logs/stepc-q57-progress.txt`; run on copies of HEAD a2727ef, kill table appended to
+`results/logs/stepc-c6-mutants.txt`): baseline M00 passed both suites; **3 of 3 KILLED-BY (i)+(ii)**. Suite (i) failed
+at `make test-core` for each (failing `test_core_recover` tests: M17 16, M18 8, M19 10). Suite (ii): M18 6232 and M19
+5696 DIVERGENCEs on the rec2 and ir* sources; M17 stopped `make ref-check` at the interrupted-recovery convergence
+check (`recprefix.py --conv`: a resumed recovery without a terminal record) before the comparison, and the comparison
+run afterwards in the same copy on its rec2 files gave 2706 DIVERGENCEs. M17 changes the predicate the BI-7 evaluator
+shares with the entry (as M13). M19 is a proxy: the rule "contain skipped when its DONE exists" cannot be written
+against the input, which by design carries no DONE contain (RV-1, RV-10), so the mutant treats contain as done when a
+later rollback DONE exists. M13 (C-14) is not re-run: C-17 replaced its `-` text, so its result stands for 2187ab1
+only. No survivor, so no equivalence argument or new test was needed.
