@@ -17,8 +17,8 @@ requests (`docs/SPEC_QUESTIONS.md` DR-C3).
 | `drive.py` | deterministic happy-path responder driven by the model's state (corpus sequences; explorer prefixes) |
 | `spec_examples.py` | the model against the SPEC's own worked examples §14.3 … §14.6 |
 | `compare.py` | harness: both traces, `cmp`, then per differing sequence the first differing line, the event index and the name; PENDING-tagged branches reported apart |
-| `test_compare.py` | harness self-test with a fake driver (identical, altered line, invariant failure, PENDING) |
-| `pd_probes.py` | black-box probes of the PENDING readings (evidence for DR-C3) |
+| `test_compare.py` | harness self-test with a fake driver (identical, altered line, invariant failure, PENDING with a test-only tag, the same difference untagged) |
+| `pd_probes.py` | black-box probes of the former PENDING readings PD-3 … PD-6 (evidence for DR-C3; decided 2026-12-06) |
 | `run.sh` | `make ref-check`: builds every input, checks the driver against the simulator, self-tests the harness, compares |
 
 ## Reading rule record (PROMPT 23 C4)
@@ -33,6 +33,7 @@ Docs only until the first full draft. Code lines read, and why:
 | after the draft | `sim/include/sim.h` 44-270, `sim/cli/sim_main.c` 30-200, `sim/tests/test_props.c` 330-360 | `sim_run`, manifest loading and the property-test campaign set-up, for `simexport.c` |
 | after the draft | `parse/include/ballast_manifest.h` lines 22, 61, 72-73 (grep hits) | `MF_OK`, `mf_err_name` for the corpus export |
 | C4 and C5 | `core/src/*` | not read |
+| PROMPT 23-B D3 (C-9) | none | the decided readings Q-51 … Q-54 were already the model's readings; C-9 removed their PENDING tags and cites the SPEC sentences of C-8 (no core source read) |
 | C6, after C4 and C5 were committed (C-3, C-4) | `core/src/evidence.c` 55-100, 140-200; `core/src/core.c` 191-205, 215-250, 550-565, 694-740; `core/src/invariants.c` 165-200; grep hit lines for `t_sub`, `unknown_reaction`, `mode_max_age`, `policy_mode`, `candidate_crash`, `LATE`/`DUPLICATE_COMPLETION`, `UNCONFIRMED` in `core/src/*.c` | to write the mechanical edits of the fixed mutant list (`tests/ref/MUTANTS.md`); the model was not changed after this reading |
 
 ## Interpretations (READING) the model makes where the SPEC text settles it
@@ -44,9 +45,12 @@ Docs only until the first full draft. Code lines read, and why:
 | a `CHECK` event that repeats the current mode sample exactly (same mode, seq, ts) changes nothing | §3.6 newer-iff rule; no reading differs |
 | a repeated `CUNAV` before the terminal state: `duplicate_event`; `CUNAV` in a terminal state: `unexpected_event` | T-63, T-64 (the both-conditions case is PD-6) |
 
-Readings the SPEC does **not** settle are PENDING-DECISION PD-3 … PD-6 (`docs/REFMODEL_SCOPE.md`, Q-51 … Q-54). The model
-marks the branch when one is exercised (`Model.pend`); any difference after that point is EXCLUDED-PENDING. The core
-follows the model's reading on all four (black-box probes, `results/logs/stepc-c4-pd-probes.txt`).
+Decided 2026-12-06 (project lead, DR-C3 option (a); SPEC sentences in C-8): the former PENDING readings PD-3 … PD-6 are
+SPEC rules now and the model applies them untagged: §3.6 the `CHECK` event's mode is a mode sample without a NOTE
+(Q-51); T-32 uses the would-be `hold_since` (Q-52); §9.3 `route_confirmed` UNAVAILABLE stays `unavailable` in PROMOTE
+EFFECT_WAIT (Q-53); T-63 name map, the terminal case first (Q-54). Q-50 (§8.1, DR-C2 (c)): the model's ROLLBACK emits
+no `import`/`stage`/`start`/`remove_previous`, so any such core effect would be a divergence. `Model.pend` remains for
+PD-1; no model reading is tagged.
 
 ## GAPS (rules not modelled)
 
@@ -55,7 +59,8 @@ From the inventory (`docs/REFMODEL_SCOPE.md`, status G): §13 summary counts (th
 `core_init` refusals (the driver uses valid configurations); BI-1 … BI-6, BI-8, BI-13 (the C evaluator runs on every
 reached state instead, not re-derived); BI-9, BI-10, BI-12 (EXTERNAL); §7.5 canonical same-`now` order (a property of
 the event source). Group 5 (recovery, Q-39/BI-7) is PENDING PD-1: crash-point simulator runs are compared only up to
-the crash.
+the crash. The Q-39 guard of PROMPT 23-B tripped (option (a) needs new trace names and a core recovery entry), so
+DR-C1 stays open and recovery is still not modelled. PD-2 covers only the step D adapter part of Q-50 (Q-55).
 
 ## Inputs and results (C4, `make ref-check`, `results/logs/stepc-c4-refcheck.txt`)
 
@@ -106,3 +111,16 @@ resolved action); CUNAV. Placement (manifest `cpu_affinity`, the only core place
 - **BI-11** at each entry into ROLLED_BACK / ATTENTION, by class: A (PASS_WITH_UNKNOWN, an UNCONFIRMED item) 3524,
   B (soundness FAIL) 0, C (completeness FAIL) 0, D (in-time confirmation unused) 0 by construction, ROLLED_BACK world
   mismatch 0, PASS 1408. The driver's own BI-11 lines (on every step after the entry) match the model's byte for byte.
+
+## After the decisions (PROMPT 23-B D3, C-9; `make ref-check`, `results/logs/stepc-d3-refcheck.txt`)
+
+PD-3 … PD-6 removed from the PENDING list (`docs/REFMODEL_SCOPE.md`) and from the model; the explorer's exclusion is
+generic (on model tags) and now excludes nothing. Every source identical, `inv_fail=0`:
+`ref: total files=6 divergences=0 excluded_pending=0 pending_seqs=0 -> PASS`.
+
+- Explorer: `alphabet 25 symbols, depth 3, grid +5/+200/+1100 ms; sequences 237951, explored events 251108, excluded-pending 0 (-), not-applicable 78942; BI-11 entries A=3524 B=0 C=0 D=0 RB=0 PASS=1408; time 10.7s`
+  (64 more sequences than C5: the former PD-6 branches, all identical).
+- Comparison: `ref: explore: seqs=45 lines=997882 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=285639 errors=0 inv_fail=0 b11 pass=2122 fail=0 ne=0 pwu=4028 b11=PASS:2122,PASS_WITH_UNKNOWN:4028 t_c=0.7s t_py=8.6s`
+- Divergence classes: MODEL BUG 0, CORE BUG 0 (no C-fix), SPEC AMBIGUITY 0 new, EXCLUDED-PENDING 0.
+- Harness self-test: `test_compare: 5 of 5 checks pass` (the PENDING check now uses a test-only tag, plus the same
+  difference untagged as a DIVERGENCE).

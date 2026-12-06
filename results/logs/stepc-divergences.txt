@@ -26,3 +26,15 @@ explore: alphabet 25 symbols, depth 3, grid +5/+200/+1100 ms; sequences 237887, 
 ref: explore: seqs=45 lines=997568 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core_steps=285575 b11=PASS:2108,PASS_WITH_UNKNOWN:3984
 ref: total files=6 divergences=0 excluded_pending=0 pending_seqs=0 -> PASS
 # rows: none (no difference in any explored sequence); 64 branches excluded before emission (PD-6), so EXCLUDED-PENDING rows: 0
+#
+# == C9 (PROMPT 23-B D3): PD-3 ... PD-6 decided (DR-C3 (a)), tags removed from the model; make ref-check (results/logs/stepc-d3-refcheck.txt) ==
+explore: alphabet 25 symbols, depth 3, grid +5/+200/+1100 ms; sequences 237951, explored events 251108, excluded-pending 0 (-), not-applicable 78942; BI-11 entries A=3524 B=0 C=0 D=0 RB=0 PASS=1408; time 10.7s
+ref: spec: seqs=4 lines=249 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=130 b11=-
+ref: sc: seqs=204 lines=636627 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=630547 b11=-
+ref: cp0: seqs=80 lines=77427 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=75615 b11=-
+ref: cp1: seqs=80 lines=92706 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=90177 b11=-
+ref: corpus: seqs=2 lines=8660 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=8598 b11=-
+ref: explore: seqs=45 lines=997882 IDENTICAL divergences=0 excluded_pending=0 pending_seqs=0 core: steps=285639 b11=PASS:2122,PASS_WITH_UNKNOWN:4028
+ref: total files=6 divergences=0 excluded_pending=0 pending_seqs=0 -> PASS
+test_compare: 5 of 5 checks pass
+# rows: none. MODEL BUG 0, CORE BUG 0 (no C-fix), SPEC AMBIGUITY 0 new, EXCLUDED-PENDING 0 (the 64 former PD-6 branches are emitted and identical)

@@ -259,9 +259,7 @@ class Model:
         elif t == "TICK":
             self.tick(now)
         elif t == "CUNAV":
-            if self.state in TERMINAL:
-                if self.cunav:
-                    self.pend("PD-6")                                  # repeated AND terminal: T-63 gives no order (Q-54)
+            if self.state in TERMINAL:                                 # T-63 name map, the terminal case first (Q-54)
                 self.ignore("unexpected_event", 0)                     # T-63
             elif self.cunav:
                 self.ignore("duplicate_event", 0)                      # T-63
@@ -355,12 +353,8 @@ class Model:
 
     # ----------------------------------------------------------------------------------------------- CHECK (T-03 ... T-08)
     def check_results(self, ev, now):
-        # the CHECK event's mode is applied like a mode sample, without a NOTE (§3.6). The SPEC is silent on a CHECK
-        # event whose mode is invalid, not newer or has a future ts: PENDING PD-3 (Q-51); the model does not apply it.
-        same = self.mode_known and (ev["mode"], ev["seq"], ev["ts"]) == (self.mode, self.mode_seq, self.mode_ts)
-        if ev["ts"] > now or ev["mode"] not in (PARKED, DRIVE) or (self.mode_known and ev["seq"] <= self.mode_seq
-                                                                   and not same):
-            self.pend("PD-3")                                          # (the same sample again: no reading differs)
+        # §3.6 (Q-51): the CHECK event's mode is a mode sample under §9.3's rules, without an ignored-event NOTE: an
+        # invalid, not newer or future-dated mode is not applied and the check is decided on the current mode.
         if ev["ts"] <= now:
             self.apply_mode(ev["mode"], ev["seq"], ev["ts"])
         for key, reason in (("target", "target_mismatch"), ("version", "running_version_mismatch"),
@@ -592,9 +586,7 @@ class Model:
         if sig == ROUTE:
             exp = self.expected_backend()
             if a == 3:
-                if exp is None:
-                    self.pend("PD-5")                                  # UNAVAILABLE during the switch: SPEC silent (Q-53)
-                return "UNKNOWN", "unavailable", None                 # READING: UNAVAILABLE stays 'unavailable' in transition
+                return "UNKNOWN", "unavailable", None                 # §9.3 Q-53: also in EFFECT_WAIT (value before phase)
             if exp is None:
                 return "UNKNOWN", "route_in_transition", None
             return ("PASS", None, (0, 0, 0)) if b == exp else ("FAIL", None, (b, exp, 0))
@@ -884,9 +876,7 @@ class Model:
         hs = self.hold_since if self.hold_since is not None else (now if allpass else None)
         hold_ok = allpass and hs is not None and now - hs >= self.m["hold_s"] * 1000000
         recheck = self.m["recheck"] & RECHECK_PROMOTE
-        if self.pre_hold_active and self.U(now) and allpass and self.hold_since is None and self.m["hold_s"] == 0:
-            self.pend("PD-4")                                          # T-32 vs T-30 at the T-28 tick, hold_down_s 0 (Q-52)
-        if self.pre_hold_active and self.U(now) and not hold_ok:       # T-32 (READING: "T-30 not met" at this tick)
+        if self.pre_hold_active and self.U(now) and not hold_ok:       # T-32: T-30 not met with the would-be hold_since (Q-52)
             self.note("precondition_restored", 0); self.pre_hold_active = False
         unk = [(k, self.status(k, now)[1]) for k in P if self.status(k, now)[0] == "UNKNOWN"]
         if unk:                                                        # T-26 / T-71
