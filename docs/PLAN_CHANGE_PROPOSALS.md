@@ -339,3 +339,43 @@ All proposals below are from A6 (27 Nov 2026). None is applied; each awaits appr
 - **Outcome (PROMPT 22 W3/W4, E-Q, PILOT, host turbo OFF):** one C2 trial: predicted sweep 200.0 lka cycles, ACF estimate 201
   (`results/logs/a13-w3-sweep.txt`), not falsified; rc3 ladder re-run: busy_us 2500 chosen and confirmed at warn_us 3100
   (`results/qnx/a13-rc3-tuning.md`).
+
+## P-A15-1: containment and direct kill on QNX 8.0.5: the abilities they need, and the stop after containment (plan §4A.7 rollback order and `[VERIFY]` items; §7.2 timeout contract and candidate stop)
+
+- **Evidence (OBSERVED, E-Q, PILOT, host turbo OFF, single boot 47e1f5554d61f75bd71df99e9800eed5, `results/qnx/a15-containment.md`):**
+  a root process at FIFO 70 on CPU 2 (`vehicle/diag/contain_probe.c`) acting on the rc2 worker process (uid 10, worker FIFO 60
+  on CPU 1). `SchedSet` to priority 1 of both threads: OK in all 34 planned attempts (op_us p50 46, max 73, enumerate +
+  set + readback); "Operation not permitted" in all 3 attempts with `PROCMGR_AID_SCHEDULE` denied; OK with
+  `PROCMGR_AID_PRIORITY` denied (3 attempts). `kill(SIGKILL)`: OK in all 33 planned attempts (gone_us p50 1710, max 3822,
+  1 ms poll); "Operation not permitted" in all 3 attempts with `PROCMGR_AID_SIGNAL` denied. R-eff: no late `lka_steer` cycle
+  in the 2 s after the operation in 30 of 30 final slots per operation; late cycles continued when the operation failed.
+  Successful kills: container RUNNING -> EXITED (exit 9, signaled), same id and pid, no restart. One A15-1 smoke trial: after
+  containment, `qcmctl container stop -T 5` returned "Call timed out" while an equal-priority FIFO 1 thread held the
+  contained candidate's CPU; the container exited only after that thread stopped (cause SUPPORTED INFERENCE).
+- **Impact on the plan:** the two `[VERIFY]` items "the ability to change another UID's threads" (§4A.7 step 1) and
+  "signalling ability" (§4A.7 step 3, §7.2 `kill()` row) are answered for this configuration (root supervisor, non-root
+  candidate, abilities kept by `procmgr_ability`): both work, and each fails cleanly with EPERM without its ability. The
+  §4A.7 fallbacks ("containment is not available", "direct signalling does not") therefore apply only if the supervisor's
+  ability set lacks SCHEDULE or SIGNAL. The smoke observation shows that a contained candidate may not get CPU time to
+  complete a graceful stop, so after containment the stop can depend on the direct kill.
+- **Proposed text (PROPOSED; not applied; the plan is frozen):**
+  - §4A.7, rollback order, step (1): replace "`[VERIFY]` the ability to change another UID's threads: step A containment
+    probe" with "verified in step A (A15, E-Q): a root supervisor that keeps `PROCMGR_AID_SCHEDULE` lowers a non-root
+    candidate's threads; without that ability `SchedSet` fails with EPERM. `PROCMGR_AID_PRIORITY` is not needed for
+    lowering."
+  - §4A.7, step (3): replace "`[VERIFY]` signalling ability" with "verified in step A (A15, E-Q): `kill()` by pid works with
+    `PROCMGR_AID_SIGNAL` kept and fails with EPERM without it". Add: "A contained candidate (all threads at priority 1) may
+    not get CPU time to complete a graceful `qcmctl` stop while its CPU is busy (A15 smoke, one occurrence); the stop
+    deadline `D_stop` and the `kill()` escalation are therefore the expected path after containment, not a rare one."
+  - §7.2, timeout contract, row "`kill()` / `SchedSet`": replace "`[VERIFY]`: containment probe" with "abilities verified
+    (A15); non-blocking by construction is still `[VERIFY]` for the live path (A15 timed the calls, it did not bound them)".
+  - §7.2 (supervisor start, arming): add "the supervisor locks its ability set with `procmgr_ability(... AOP_ALLOW|AOP_LOCK
+    ...)` for SCHEDULE, SIGNAL and PRIORITY before arming, and the arming check fails if any is missing".
+- **Options:** (a) apply the text above; (b) apply only the `[VERIFY]` resolutions and leave the stop wording until step D
+  measures a real rollback; (c) additionally kill right after containment and route restore, without a graceful stop
+  (changes the stop policy and loses the candidate's own shutdown).
+- **Recommendation [ASSUMPTION]:** (a); (c) is not supported by one smoke occurrence.
+- **Limits:** E-Q, one boot, one candidate (rc2), PILOT sample (30 per operation planned, 3 per matrix cell). The op_us and
+  gone_us values time the operations alone; they are not the §4A.7 "interference removed" or "candidate fully stopped"
+  quantities, which count from the first late cycle and are measured in step D/E.
+- **Status:** PROPOSED (Claude Code, 2026-12-06, PROMPT 24 E3).

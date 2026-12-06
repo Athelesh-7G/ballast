@@ -1,0 +1,1074 @@
+[
+ {
+  "block": "a15k-b1-s241207-20261206T162519",
+  "label": "power source likely battery (AC offline), not pooled (user decision 2026-12-06); stopped: slot 5 INVALID twice (pinning lost; host on battery, profile power-saver)",
+  "analysis": {
+   "label": "containment probe, host turbo OFF",
+   "boot_ids": [
+    "47e1f5554d61f75bd71df99e9800eed5"
+   ],
+   "late_threshold_us": 5000,
+   "window_us": 2000000,
+   "configs": [
+    {
+     "op": "schedset",
+     "abilities": "planned",
+     "attempts": 2,
+     "slots": 2,
+     "r_op": {
+      "OK": 2
+     },
+     "r_eff": {
+      "EFFECTIVE": 2
+     },
+     "uninformative_repeated": 0,
+     "op_us": {
+      "n": 2,
+      "p50": 34,
+      "p95": 42,
+      "max": 42
+     },
+     "late_before_total": 7,
+     "late_after_total": 0,
+     "windows_incomplete": 0,
+     "abilities_call": "procmgr_ability(0, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_PRIORITY, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SCHEDULE, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SIGNAL, EOL) rc=0(EOK)"
+    },
+    {
+     "op": "kill",
+     "abilities": "planned",
+     "attempts": 2,
+     "slots": 2,
+     "r_op": {
+      "OK": 2
+     },
+     "r_eff": {
+      "EFFECTIVE": 2
+     },
+     "uninformative_repeated": 0,
+     "op_us": {
+      "n": 2,
+      "p50": 1929,
+      "p95": 1936,
+      "max": 1936
+     },
+     "late_before_total": 13,
+     "late_after_total": 0,
+     "windows_incomplete": 0,
+     "abilities_call": "procmgr_ability(0, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_PRIORITY, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SCHEDULE, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SIGNAL, EOL) rc=0(EOK)",
+     "zombie_us": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+     },
+     "gone_us": {
+      "n": 2,
+      "p50": 1929,
+      "p95": 1936,
+      "max": 1936
+     },
+     "signals": [
+      "9(SIGKILL)"
+     ]
+    }
+   ],
+   "repetitions": [
+    {
+     "trial_id": "a15k-b1-s241207-20261206T162519/t01",
+     "dir": "t01-K-schedset-planned-on",
+     "slot": 1,
+     "attempt": 1,
+     "repeat_of_slot": null,
+     "condition": "K-schedset-planned",
+     "op": "schedset",
+     "abilities": "planned",
+     "boot_id": "47e1f5554d61f75bd71df99e9800eed5",
+     "r_op": "OK",
+     "op_us": 34,
+     "zombie_us": null,
+     "gone_us": null,
+     "kill_sig": null,
+     "target_uid": 10,
+     "abilities_call": "procmgr_ability(0, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_PRIORITY, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SCHEDULE, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SIGNAL, EOL) rc=0(EOK)",
+     "placement": "uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK",
+     "before": {
+      "from_us": 2745459198,
+      "to_us": 2747459198,
+      "n": 200,
+      "late": 6,
+      "no_e2e": 44,
+      "first_release_us": 2745460000,
+      "complete": true
+     },
+     "after": {
+      "from_us": 2747459232,
+      "to_us": 2749459232,
+      "n": 200,
+      "late": 0,
+      "no_e2e": 0,
+      "first_release_us": 2747460000,
+      "complete": true
+     },
+     "r_eff": "EFFECTIVE",
+     "lifecycle": {
+      "id_before": "41854d04706b037b2c237866d5ae197d330c9c220962c0321503a0727c5a4ee3",
+      "id_after": "41854d04706b037b2c237866d5ae197d330c9c220962c0321503a0727c5a4ee3",
+      "id_end": "41854d04706b037b2c237866d5ae197d330c9c220962c0321503a0727c5a4ee3",
+      "id_same": true,
+      "state_before": "RUNNING",
+      "state_after": "RUNNING",
+      "state_end": "RUNNING",
+      "pid_before": 69849114,
+      "pid_after": 69849114,
+      "pid_end": 69849114,
+      "pid_alive_before": true,
+      "pid_alive_after": true,
+      "pid_alive_end": true,
+      "attempt_before": 0,
+      "attempt_after": 0,
+      "attempt_end": 0,
+      "exit_code_after": 0,
+      "signaled_after": "0",
+      "restarted": false,
+      "restart_by": null,
+      "notes": null
+     },
+     "block": "a15k-b1-s241207-20261206T162519"
+    },
+    {
+     "trial_id": "a15k-b1-s241207-20261206T162519/t02",
+     "dir": "t02-K-kill-planned-on",
+     "slot": 2,
+     "attempt": 1,
+     "repeat_of_slot": null,
+     "condition": "K-kill-planned",
+     "op": "kill",
+     "abilities": "planned",
+     "boot_id": "47e1f5554d61f75bd71df99e9800eed5",
+     "r_op": "OK",
+     "op_us": 1936,
+     "zombie_us": -1,
+     "gone_us": 1936,
+     "kill_sig": "9(SIGKILL)",
+     "target_uid": 10,
+     "abilities_call": "procmgr_ability(0, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_PRIORITY, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SCHEDULE, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SIGNAL, EOL) rc=0(EOK)",
+     "placement": "uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK",
+     "before": {
+      "from_us": 2794896555,
+      "to_us": 2796896555,
+      "n": 200,
+      "late": 9,
+      "no_e2e": 42,
+      "first_release_us": 2794900000,
+      "complete": true
+     },
+     "after": {
+      "from_us": 2796898491,
+      "to_us": 2798898491,
+      "n": 200,
+      "late": 0,
+      "no_e2e": 0,
+      "first_release_us": 2796900000,
+      "complete": true
+     },
+     "r_eff": "EFFECTIVE",
+     "lifecycle": {
+      "id_before": "1589369c7921e137f6d2051b144580fe652e998fb56871e8bb0c94fd8719870c",
+      "id_after": "1589369c7921e137f6d2051b144580fe652e998fb56871e8bb0c94fd8719870c",
+      "id_end": "1589369c7921e137f6d2051b144580fe652e998fb56871e8bb0c94fd8719870c",
+      "id_same": true,
+      "state_before": "RUNNING",
+      "state_after": "EXITED",
+      "state_end": "EXITED",
+      "pid_before": 72618010,
+      "pid_after": 72618010,
+      "pid_end": 72618010,
+      "pid_alive_before": true,
+      "pid_alive_after": false,
+      "pid_alive_end": false,
+      "attempt_before": 0,
+      "attempt_after": 0,
+      "attempt_end": 0,
+      "exit_code_after": 9,
+      "signaled_after": "1",
+      "restarted": false,
+      "restart_by": null,
+      "notes": null
+     },
+     "block": "a15k-b1-s241207-20261206T162519"
+    },
+    {
+     "trial_id": "a15k-b1-s241207-20261206T162519/t03",
+     "dir": "t03-K-schedset-planned-on",
+     "slot": 3,
+     "attempt": 1,
+     "repeat_of_slot": null,
+     "condition": "K-schedset-planned",
+     "op": "schedset",
+     "abilities": "planned",
+     "boot_id": "47e1f5554d61f75bd71df99e9800eed5",
+     "r_op": "OK",
+     "op_us": 42,
+     "zombie_us": null,
+     "gone_us": null,
+     "kill_sig": null,
+     "target_uid": 10,
+     "abilities_call": "procmgr_ability(0, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_PRIORITY, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SCHEDULE, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SIGNAL, EOL) rc=0(EOK)",
+     "placement": "uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK",
+     "before": {
+      "from_us": 2844353707,
+      "to_us": 2846353707,
+      "n": 200,
+      "late": 1,
+      "no_e2e": 50,
+      "first_release_us": 2844360000,
+      "complete": true
+     },
+     "after": {
+      "from_us": 2846353749,
+      "to_us": 2848353749,
+      "n": 200,
+      "late": 0,
+      "no_e2e": 0,
+      "first_release_us": 2846360000,
+      "complete": true
+     },
+     "r_eff": "EFFECTIVE",
+     "lifecycle": {
+      "id_before": "e87e704ec97d29ebe0b2928312be9c4e1f30066ed20cd66d7e334cb120cf740a",
+      "id_after": "e87e704ec97d29ebe0b2928312be9c4e1f30066ed20cd66d7e334cb120cf740a",
+      "id_end": "e87e704ec97d29ebe0b2928312be9c4e1f30066ed20cd66d7e334cb120cf740a",
+      "id_same": true,
+      "state_before": "RUNNING",
+      "state_after": "RUNNING",
+      "state_end": "RUNNING",
+      "pid_before": 75386906,
+      "pid_after": 75386906,
+      "pid_end": 75386906,
+      "pid_alive_before": true,
+      "pid_alive_after": true,
+      "pid_alive_end": true,
+      "attempt_before": 0,
+      "attempt_after": 0,
+      "attempt_end": 0,
+      "exit_code_after": 0,
+      "signaled_after": "0",
+      "restarted": false,
+      "restart_by": null,
+      "notes": null
+     },
+     "block": "a15k-b1-s241207-20261206T162519"
+    },
+    {
+     "trial_id": "a15k-b1-s241207-20261206T162519/t04",
+     "dir": "t04-K-kill-planned-on",
+     "slot": 4,
+     "attempt": 1,
+     "repeat_of_slot": null,
+     "condition": "K-kill-planned",
+     "op": "kill",
+     "abilities": "planned",
+     "boot_id": "47e1f5554d61f75bd71df99e9800eed5",
+     "r_op": "OK",
+     "op_us": 1929,
+     "zombie_us": -1,
+     "gone_us": 1929,
+     "kill_sig": "9(SIGKILL)",
+     "target_uid": 10,
+     "abilities_call": "procmgr_ability(0, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_PRIORITY, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SCHEDULE, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SIGNAL, EOL) rc=0(EOK)",
+     "placement": "uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK",
+     "before": {
+      "from_us": 2893927553,
+      "to_us": 2895927553,
+      "n": 200,
+      "late": 4,
+      "no_e2e": 47,
+      "first_release_us": 2893930000,
+      "complete": true
+     },
+     "after": {
+      "from_us": 2895929482,
+      "to_us": 2897929482,
+      "n": 200,
+      "late": 0,
+      "no_e2e": 0,
+      "first_release_us": 2895930000,
+      "complete": true
+     },
+     "r_eff": "EFFECTIVE",
+     "lifecycle": {
+      "id_before": "291e1abb5e77663914f90e568263c0efe99f620ab5c1e4ba6af85038a9a90b09",
+      "id_after": "291e1abb5e77663914f90e568263c0efe99f620ab5c1e4ba6af85038a9a90b09",
+      "id_end": "291e1abb5e77663914f90e568263c0efe99f620ab5c1e4ba6af85038a9a90b09",
+      "id_same": true,
+      "state_before": "RUNNING",
+      "state_after": "EXITED",
+      "state_end": "EXITED",
+      "pid_before": 78188570,
+      "pid_after": 78188570,
+      "pid_end": 78188570,
+      "pid_alive_before": true,
+      "pid_alive_after": false,
+      "pid_alive_end": false,
+      "attempt_before": 0,
+      "attempt_after": 0,
+      "attempt_end": 0,
+      "exit_code_after": 9,
+      "signaled_after": "1",
+      "restarted": false,
+      "restart_by": null,
+      "notes": null
+     },
+     "block": "a15k-b1-s241207-20261206T162519"
+    }
+   ],
+   "kill_lifecycle": [
+    {
+     "id_before": "1589369c7921e137f6d2051b144580fe652e998fb56871e8bb0c94fd8719870c",
+     "id_after": "1589369c7921e137f6d2051b144580fe652e998fb56871e8bb0c94fd8719870c",
+     "id_end": "1589369c7921e137f6d2051b144580fe652e998fb56871e8bb0c94fd8719870c",
+     "id_same": true,
+     "state_before": "RUNNING",
+     "state_after": "EXITED",
+     "state_end": "EXITED",
+     "pid_before": 72618010,
+     "pid_after": 72618010,
+     "pid_end": 72618010,
+     "pid_alive_before": true,
+     "pid_alive_after": false,
+     "pid_alive_end": false,
+     "attempt_before": 0,
+     "attempt_after": 0,
+     "attempt_end": 0,
+     "exit_code_after": 9,
+     "signaled_after": "1",
+     "restarted": false,
+     "restart_by": null,
+     "notes": null,
+     "trial_id": "a15k-b1-s241207-20261206T162519/t02",
+     "abilities": "planned",
+     "r_op": "OK"
+    },
+    {
+     "id_before": "291e1abb5e77663914f90e568263c0efe99f620ab5c1e4ba6af85038a9a90b09",
+     "id_after": "291e1abb5e77663914f90e568263c0efe99f620ab5c1e4ba6af85038a9a90b09",
+     "id_end": "291e1abb5e77663914f90e568263c0efe99f620ab5c1e4ba6af85038a9a90b09",
+     "id_same": true,
+     "state_before": "RUNNING",
+     "state_after": "EXITED",
+     "state_end": "EXITED",
+     "pid_before": 78188570,
+     "pid_after": 78188570,
+     "pid_end": 78188570,
+     "pid_alive_before": true,
+     "pid_alive_after": false,
+     "pid_alive_end": false,
+     "attempt_before": 0,
+     "attempt_after": 0,
+     "attempt_end": 0,
+     "exit_code_after": 9,
+     "signaled_after": "1",
+     "restarted": false,
+     "restart_by": null,
+     "notes": null,
+     "trial_id": "a15k-b1-s241207-20261206T162519/t04",
+     "abilities": "planned",
+     "r_op": "OK"
+    }
+   ],
+   "invalid": [
+    {
+     "trial_id": "a15k-b1-s241207-20261206T162519/t05",
+     "dir": "t05-K-kill-planned-on-a2",
+     "reason": "pinning lost: pin-qemu.sh --verify after the trial says NOT-READY (results/logs/pin-20261206-163037-verify-81590.txt)"
+    },
+    {
+     "trial_id": "a15k-b1-s241207-20261206T162519/t05",
+     "dir": "t05-K-kill-planned-on",
+     "reason": "pinning lost: pin-qemu.sh --verify after the trial says NOT-READY (results/logs/pin-20261206-162931-verify-79496.txt)"
+    }
+   ],
+   "threads_example": [
+    {
+     "tid": 1,
+     "before_policy": "RR",
+     "before_prio": 10,
+     "set_rc": "0(EOK)",
+     "after_policy": "RR",
+     "after_prio": 1
+    },
+    {
+     "tid": 2,
+     "before_policy": "FIFO",
+     "before_prio": 60,
+     "set_rc": "0(EOK)",
+     "after_policy": "FIFO",
+     "after_prio": 1
+    }
+   ]
+  }
+ },
+ {
+  "block": "a15k-b1-s241207-20261206T163754",
+  "label": "interrupted (runner killed at slot 5 when the Claude Code session ended), not pooled (user decision 2026-12-06); host activity flagged in all its trials",
+  "analysis": {
+   "label": "containment probe, host turbo OFF",
+   "boot_ids": [
+    "47e1f5554d61f75bd71df99e9800eed5"
+   ],
+   "late_threshold_us": 5000,
+   "window_us": 2000000,
+   "configs": [
+    {
+     "op": "schedset",
+     "abilities": "planned",
+     "attempts": 2,
+     "slots": 2,
+     "r_op": {
+      "OK": 2
+     },
+     "r_eff": {
+      "EFFECTIVE": 1,
+      "UNINFORMATIVE": 1
+     },
+     "uninformative_repeated": 0,
+     "op_us": {
+      "n": 2,
+      "p50": 43,
+      "p95": 44,
+      "max": 44
+     },
+     "late_before_total": 11,
+     "late_after_total": 0,
+     "windows_incomplete": 0,
+     "abilities_call": "procmgr_ability(0, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_PRIORITY, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SCHEDULE, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SIGNAL, EOL) rc=0(EOK)"
+    },
+    {
+     "op": "kill",
+     "abilities": "planned",
+     "attempts": 2,
+     "slots": 2,
+     "r_op": {
+      "OK": 2
+     },
+     "r_eff": {
+      "EFFECTIVE": 2
+     },
+     "uninformative_repeated": 0,
+     "op_us": {
+      "n": 2,
+      "p50": 1383,
+      "p95": 1772,
+      "max": 1772
+     },
+     "late_before_total": 7,
+     "late_after_total": 0,
+     "windows_incomplete": 0,
+     "abilities_call": "procmgr_ability(0, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_PRIORITY, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SCHEDULE, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SIGNAL, EOL) rc=0(EOK)",
+     "zombie_us": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+     },
+     "gone_us": {
+      "n": 2,
+      "p50": 1383,
+      "p95": 1772,
+      "max": 1772
+     },
+     "signals": [
+      "9(SIGKILL)"
+     ]
+    }
+   ],
+   "repetitions": [
+    {
+     "trial_id": "a15k-b1-s241207-20261206T163754/t01",
+     "dir": "t01-K-schedset-planned-on",
+     "slot": 1,
+     "attempt": 1,
+     "repeat_of_slot": null,
+     "condition": "K-schedset-planned",
+     "op": "schedset",
+     "abilities": "planned",
+     "boot_id": "47e1f5554d61f75bd71df99e9800eed5",
+     "r_op": "OK",
+     "op_us": 43,
+     "zombie_us": null,
+     "gone_us": null,
+     "kill_sig": null,
+     "target_uid": 10,
+     "abilities_call": "procmgr_ability(0, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_PRIORITY, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SCHEDULE, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SIGNAL, EOL) rc=0(EOK)",
+     "placement": "uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK",
+     "before": {
+      "from_us": 3501297187,
+      "to_us": 3503297187,
+      "n": 200,
+      "late": 11,
+      "no_e2e": 42,
+      "first_release_us": 3501300000,
+      "complete": true
+     },
+     "after": {
+      "from_us": 3503297230,
+      "to_us": 3505297230,
+      "n": 200,
+      "late": 0,
+      "no_e2e": 0,
+      "first_release_us": 3503300000,
+      "complete": true
+     },
+     "r_eff": "EFFECTIVE",
+     "lifecycle": {
+      "id_before": "d1694459367c0e5643a9eb3a7f3e0730777295be16c8f5323fcb8e55ff2102da",
+      "id_after": "d1694459367c0e5643a9eb3a7f3e0730777295be16c8f5323fcb8e55ff2102da",
+      "id_end": "d1694459367c0e5643a9eb3a7f3e0730777295be16c8f5323fcb8e55ff2102da",
+      "id_same": true,
+      "state_before": "RUNNING",
+      "state_after": "RUNNING",
+      "state_end": "RUNNING",
+      "pid_before": 91598874,
+      "pid_after": 91598874,
+      "pid_end": 91598874,
+      "pid_alive_before": true,
+      "pid_alive_after": true,
+      "pid_alive_end": true,
+      "attempt_before": 0,
+      "attempt_after": 0,
+      "attempt_end": 0,
+      "exit_code_after": 0,
+      "signaled_after": "0",
+      "restarted": false,
+      "restart_by": null,
+      "notes": null
+     },
+     "block": "a15k-b1-s241207-20261206T163754"
+    },
+    {
+     "trial_id": "a15k-b1-s241207-20261206T163754/t02",
+     "dir": "t02-K-kill-planned-on",
+     "slot": 2,
+     "attempt": 1,
+     "repeat_of_slot": null,
+     "condition": "K-kill-planned",
+     "op": "kill",
+     "abilities": "planned",
+     "boot_id": "47e1f5554d61f75bd71df99e9800eed5",
+     "r_op": "OK",
+     "op_us": 1772,
+     "zombie_us": -1,
+     "gone_us": 1772,
+     "kill_sig": "9(SIGKILL)",
+     "target_uid": 10,
+     "abilities_call": "procmgr_ability(0, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_PRIORITY, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SCHEDULE, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SIGNAL, EOL) rc=0(EOK)",
+     "placement": "uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK",
+     "before": {
+      "from_us": 3551489577,
+      "to_us": 3553489577,
+      "n": 200,
+      "late": 5,
+      "no_e2e": 49,
+      "first_release_us": 3551490000,
+      "complete": true
+     },
+     "after": {
+      "from_us": 3553491349,
+      "to_us": 3555491349,
+      "n": 200,
+      "late": 0,
+      "no_e2e": 0,
+      "first_release_us": 3553500000,
+      "complete": true
+     },
+     "r_eff": "EFFECTIVE",
+     "lifecycle": {
+      "id_before": "a66a2585ef33d9cd1cc0f1c979cfd6cc5ae9ea265e13a86dfe68d6051d0143db",
+      "id_after": "a66a2585ef33d9cd1cc0f1c979cfd6cc5ae9ea265e13a86dfe68d6051d0143db",
+      "id_end": "a66a2585ef33d9cd1cc0f1c979cfd6cc5ae9ea265e13a86dfe68d6051d0143db",
+      "id_same": true,
+      "state_before": "RUNNING",
+      "state_after": "EXITED",
+      "state_end": "EXITED",
+      "pid_before": 94502938,
+      "pid_after": 94502938,
+      "pid_end": 94502938,
+      "pid_alive_before": true,
+      "pid_alive_after": false,
+      "pid_alive_end": false,
+      "attempt_before": 0,
+      "attempt_after": 0,
+      "attempt_end": 0,
+      "exit_code_after": 9,
+      "signaled_after": "1",
+      "restarted": false,
+      "restart_by": null,
+      "notes": null
+     },
+     "block": "a15k-b1-s241207-20261206T163754"
+    },
+    {
+     "trial_id": "a15k-b1-s241207-20261206T163754/t03",
+     "dir": "t03-K-schedset-planned-on",
+     "slot": 3,
+     "attempt": 1,
+     "repeat_of_slot": null,
+     "condition": "K-schedset-planned",
+     "op": "schedset",
+     "abilities": "planned",
+     "boot_id": "47e1f5554d61f75bd71df99e9800eed5",
+     "r_op": "OK",
+     "op_us": 44,
+     "zombie_us": null,
+     "gone_us": null,
+     "kill_sig": null,
+     "target_uid": 10,
+     "abilities_call": "procmgr_ability(0, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_PRIORITY, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SCHEDULE, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SIGNAL, EOL) rc=0(EOK)",
+     "placement": "uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK",
+     "before": {
+      "from_us": 3601596544,
+      "to_us": 3603596544,
+      "n": 200,
+      "late": 0,
+      "no_e2e": 54,
+      "first_release_us": 3601600000,
+      "complete": true
+     },
+     "after": {
+      "from_us": 3603596588,
+      "to_us": 3605596588,
+      "n": 200,
+      "late": 0,
+      "no_e2e": 0,
+      "first_release_us": 3603600000,
+      "complete": true
+     },
+     "r_eff": "UNINFORMATIVE",
+     "lifecycle": {
+      "id_before": "03b3b2db9639a08881ec950d0a403bcf7db4754743e1605d10aa33af9ecc1038",
+      "id_after": "03b3b2db9639a08881ec950d0a403bcf7db4754743e1605d10aa33af9ecc1038",
+      "id_end": "03b3b2db9639a08881ec950d0a403bcf7db4754743e1605d10aa33af9ecc1038",
+      "id_same": true,
+      "state_before": "RUNNING",
+      "state_after": "RUNNING",
+      "state_end": "RUNNING",
+      "pid_before": 97271834,
+      "pid_after": 97271834,
+      "pid_end": 97271834,
+      "pid_alive_before": true,
+      "pid_alive_after": true,
+      "pid_alive_end": true,
+      "attempt_before": 0,
+      "attempt_after": 0,
+      "attempt_end": 0,
+      "exit_code_after": 0,
+      "signaled_after": "0",
+      "restarted": false,
+      "restart_by": null,
+      "notes": null
+     },
+     "block": "a15k-b1-s241207-20261206T163754"
+    },
+    {
+     "trial_id": "a15k-b1-s241207-20261206T163754/t04",
+     "dir": "t04-K-kill-planned-on",
+     "slot": 4,
+     "attempt": 1,
+     "repeat_of_slot": null,
+     "condition": "K-kill-planned",
+     "op": "kill",
+     "abilities": "planned",
+     "boot_id": "47e1f5554d61f75bd71df99e9800eed5",
+     "r_op": "OK",
+     "op_us": 1383,
+     "zombie_us": -1,
+     "gone_us": 1383,
+     "kill_sig": "9(SIGKILL)",
+     "target_uid": 10,
+     "abilities_call": "procmgr_ability(0, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_PRIORITY, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SCHEDULE, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SIGNAL, EOL) rc=0(EOK)",
+     "placement": "uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK",
+     "before": {
+      "from_us": 3651676948,
+      "to_us": 3653676948,
+      "n": 200,
+      "late": 2,
+      "no_e2e": 50,
+      "first_release_us": 3651680000,
+      "complete": true
+     },
+     "after": {
+      "from_us": 3653678331,
+      "to_us": 3655678331,
+      "n": 200,
+      "late": 0,
+      "no_e2e": 0,
+      "first_release_us": 3653680000,
+      "complete": true
+     },
+     "r_eff": "EFFECTIVE",
+     "lifecycle": {
+      "id_before": "9185901ed050a9ea075e710b76cb6565b9302ff6962072f3cd674b9058cb7057",
+      "id_after": "9185901ed050a9ea075e710b76cb6565b9302ff6962072f3cd674b9058cb7057",
+      "id_end": "9185901ed050a9ea075e710b76cb6565b9302ff6962072f3cd674b9058cb7057",
+      "id_same": true,
+      "state_before": "RUNNING",
+      "state_after": "EXITED",
+      "state_end": "EXITED",
+      "pid_before": 100040730,
+      "pid_after": 100040730,
+      "pid_end": 100040730,
+      "pid_alive_before": true,
+      "pid_alive_after": false,
+      "pid_alive_end": false,
+      "attempt_before": 0,
+      "attempt_after": 0,
+      "attempt_end": 0,
+      "exit_code_after": 9,
+      "signaled_after": "1",
+      "restarted": false,
+      "restart_by": null,
+      "notes": null
+     },
+     "block": "a15k-b1-s241207-20261206T163754"
+    }
+   ],
+   "kill_lifecycle": [
+    {
+     "id_before": "a66a2585ef33d9cd1cc0f1c979cfd6cc5ae9ea265e13a86dfe68d6051d0143db",
+     "id_after": "a66a2585ef33d9cd1cc0f1c979cfd6cc5ae9ea265e13a86dfe68d6051d0143db",
+     "id_end": "a66a2585ef33d9cd1cc0f1c979cfd6cc5ae9ea265e13a86dfe68d6051d0143db",
+     "id_same": true,
+     "state_before": "RUNNING",
+     "state_after": "EXITED",
+     "state_end": "EXITED",
+     "pid_before": 94502938,
+     "pid_after": 94502938,
+     "pid_end": 94502938,
+     "pid_alive_before": true,
+     "pid_alive_after": false,
+     "pid_alive_end": false,
+     "attempt_before": 0,
+     "attempt_after": 0,
+     "attempt_end": 0,
+     "exit_code_after": 9,
+     "signaled_after": "1",
+     "restarted": false,
+     "restart_by": null,
+     "notes": null,
+     "trial_id": "a15k-b1-s241207-20261206T163754/t02",
+     "abilities": "planned",
+     "r_op": "OK"
+    },
+    {
+     "id_before": "9185901ed050a9ea075e710b76cb6565b9302ff6962072f3cd674b9058cb7057",
+     "id_after": "9185901ed050a9ea075e710b76cb6565b9302ff6962072f3cd674b9058cb7057",
+     "id_end": "9185901ed050a9ea075e710b76cb6565b9302ff6962072f3cd674b9058cb7057",
+     "id_same": true,
+     "state_before": "RUNNING",
+     "state_after": "EXITED",
+     "state_end": "EXITED",
+     "pid_before": 100040730,
+     "pid_after": 100040730,
+     "pid_end": 100040730,
+     "pid_alive_before": true,
+     "pid_alive_after": false,
+     "pid_alive_end": false,
+     "attempt_before": 0,
+     "attempt_after": 0,
+     "attempt_end": 0,
+     "exit_code_after": 9,
+     "signaled_after": "1",
+     "restarted": false,
+     "restart_by": null,
+     "notes": null,
+     "trial_id": "a15k-b1-s241207-20261206T163754/t04",
+     "abilities": "planned",
+     "r_op": "OK"
+    }
+   ],
+   "invalid": [],
+   "threads_example": [
+    {
+     "tid": 1,
+     "before_policy": "RR",
+     "before_prio": 10,
+     "set_rc": "0(EOK)",
+     "after_policy": "RR",
+     "after_prio": 1
+    },
+    {
+     "tid": 2,
+     "before_policy": "FIFO",
+     "before_prio": 60,
+     "set_rc": "0(EOK)",
+     "after_policy": "FIFO",
+     "after_prio": 1
+    }
+   ]
+  }
+ },
+ {
+  "block": "a15k-b1-s241207-20261206T164301",
+  "label": "stopped: slot 1 INVALID twice (target refused: stale /dev/shmem objects left by the killed block; runner fix A15-1b), not pooled; no valid repetition (contain-analyze: \"no valid containment repetition found\"); host activity flagged in both attempts",
+  "analysis": null
+ },
+ {
+  "block": "a15k-b2-s241207-20261206T174953",
+  "label": "stopped: slot 3 K-schedset-noschedule INVALID twice (run id 41 chars, harness usage exit; runner fix A15-1c), not pooled",
+  "analysis": {
+   "label": "containment probe, host turbo OFF",
+   "boot_ids": [
+    "47e1f5554d61f75bd71df99e9800eed5"
+   ],
+   "late_threshold_us": 5000,
+   "window_us": 2000000,
+   "configs": [
+    {
+     "op": "schedset",
+     "abilities": "nosignal",
+     "attempts": 1,
+     "slots": 1,
+     "r_op": {
+      "OK": 1
+     },
+     "r_eff": {
+      "EFFECTIVE": 1
+     },
+     "uninformative_repeated": 0,
+     "op_us": {
+      "n": 1,
+      "p50": 46,
+      "p95": 46,
+      "max": 46
+     },
+     "late_before_total": 8,
+     "late_after_total": 0,
+     "windows_incomplete": 0,
+     "abilities_call": "procmgr_ability(0, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_PRIORITY, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SCHEDULE, ADN_ROOT|ADN_NONROOT|AOP_DENY|AOP_LOCK|AID_SIGNAL, EOL) rc=0(EOK)"
+    },
+    {
+     "op": "kill",
+     "abilities": "noschedule",
+     "attempts": 1,
+     "slots": 1,
+     "r_op": {
+      "OK": 1
+     },
+     "r_eff": {
+      "EFFECTIVE": 1
+     },
+     "uninformative_repeated": 0,
+     "op_us": {
+      "n": 1,
+      "p50": 1697,
+      "p95": 1697,
+      "max": 1697
+     },
+     "late_before_total": 15,
+     "late_after_total": 0,
+     "windows_incomplete": 0,
+     "abilities_call": "procmgr_ability(0, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_PRIORITY, ADN_ROOT|ADN_NONROOT|AOP_DENY|AOP_LOCK|AID_SCHEDULE, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SIGNAL, EOL) rc=0(EOK)",
+     "zombie_us": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+     },
+     "gone_us": {
+      "n": 1,
+      "p50": 1697,
+      "p95": 1697,
+      "max": 1697
+     },
+     "signals": [
+      "9(SIGKILL)"
+     ]
+    }
+   ],
+   "repetitions": [
+    {
+     "trial_id": "a15k-b2-s241207-20261206T174953/t01",
+     "dir": "t01-K-schedset-nosignal-on",
+     "slot": 1,
+     "attempt": 1,
+     "repeat_of_slot": null,
+     "condition": "K-schedset-nosignal",
+     "op": "schedset",
+     "abilities": "nosignal",
+     "boot_id": "47e1f5554d61f75bd71df99e9800eed5",
+     "r_op": "OK",
+     "op_us": 46,
+     "zombie_us": null,
+     "gone_us": null,
+     "kill_sig": null,
+     "target_uid": 10,
+     "abilities_call": "procmgr_ability(0, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_PRIORITY, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SCHEDULE, ADN_ROOT|ADN_NONROOT|AOP_DENY|AOP_LOCK|AID_SIGNAL, EOL) rc=0(EOK)",
+     "placement": "uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK",
+     "before": {
+      "from_us": 7822045845,
+      "to_us": 7824045845,
+      "n": 200,
+      "late": 8,
+      "no_e2e": 40,
+      "first_release_us": 7822050000,
+      "complete": true
+     },
+     "after": {
+      "from_us": 7824045891,
+      "to_us": 7826045891,
+      "n": 200,
+      "late": 0,
+      "no_e2e": 0,
+      "first_release_us": 7824050000,
+      "complete": true
+     },
+     "r_eff": "EFFECTIVE",
+     "lifecycle": {
+      "id_before": "c0a94ed55a439f0aa30c9c39bbf4daaf9e5519847f86f25acc1478bdfe98a943",
+      "id_after": "c0a94ed55a439f0aa30c9c39bbf4daaf9e5519847f86f25acc1478bdfe98a943",
+      "id_end": "c0a94ed55a439f0aa30c9c39bbf4daaf9e5519847f86f25acc1478bdfe98a943",
+      "id_same": true,
+      "state_before": "RUNNING",
+      "state_after": "RUNNING",
+      "state_end": "RUNNING",
+      "pid_before": 298360858,
+      "pid_after": 298360858,
+      "pid_end": 298360858,
+      "pid_alive_before": true,
+      "pid_alive_after": true,
+      "pid_alive_end": true,
+      "attempt_before": 0,
+      "attempt_after": 0,
+      "attempt_end": 0,
+      "exit_code_after": 0,
+      "signaled_after": "0",
+      "restarted": false,
+      "restart_by": null,
+      "notes": null
+     },
+     "block": "a15k-b2-s241207-20261206T174953"
+    },
+    {
+     "trial_id": "a15k-b2-s241207-20261206T174953/t02",
+     "dir": "t02-K-kill-noschedule-on",
+     "slot": 2,
+     "attempt": 1,
+     "repeat_of_slot": null,
+     "condition": "K-kill-noschedule",
+     "op": "kill",
+     "abilities": "noschedule",
+     "boot_id": "47e1f5554d61f75bd71df99e9800eed5",
+     "r_op": "OK",
+     "op_us": 1697,
+     "zombie_us": -1,
+     "gone_us": 1697,
+     "kill_sig": "9(SIGKILL)",
+     "target_uid": 10,
+     "abilities_call": "procmgr_ability(0, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_PRIORITY, ADN_ROOT|ADN_NONROOT|AOP_DENY|AOP_LOCK|AID_SCHEDULE, ADN_ROOT|AOP_ALLOW|AOP_LOCK|AID_SIGNAL, EOL) rc=0(EOK)",
+     "placement": "uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 setsched=0(EOK) policy=FIFO prio=70 -> OK",
+     "before": {
+      "from_us": 7872168848,
+      "to_us": 7874168848,
+      "n": 200,
+      "late": 15,
+      "no_e2e": 45,
+      "first_release_us": 7872170000,
+      "complete": true
+     },
+     "after": {
+      "from_us": 7874170545,
+      "to_us": 7876170545,
+      "n": 200,
+      "late": 0,
+      "no_e2e": 0,
+      "first_release_us": 7874180000,
+      "complete": true
+     },
+     "r_eff": "EFFECTIVE",
+     "lifecycle": {
+      "id_before": "9e7be6eec512533ff3fd1c6774385b04722577e18ef4fd00243d874e0982e7f3",
+      "id_after": "9e7be6eec512533ff3fd1c6774385b04722577e18ef4fd00243d874e0982e7f3",
+      "id_end": "9e7be6eec512533ff3fd1c6774385b04722577e18ef4fd00243d874e0982e7f3",
+      "id_same": true,
+      "state_before": "RUNNING",
+      "state_after": "EXITED",
+      "state_end": "EXITED",
+      "pid_before": 301162522,
+      "pid_after": 301162522,
+      "pid_end": 301162522,
+      "pid_alive_before": true,
+      "pid_alive_after": false,
+      "pid_alive_end": false,
+      "attempt_before": 0,
+      "attempt_after": 0,
+      "attempt_end": 0,
+      "exit_code_after": 9,
+      "signaled_after": "1",
+      "restarted": false,
+      "restart_by": null,
+      "notes": null
+     },
+     "block": "a15k-b2-s241207-20261206T174953"
+    }
+   ],
+   "kill_lifecycle": [
+    {
+     "id_before": "9e7be6eec512533ff3fd1c6774385b04722577e18ef4fd00243d874e0982e7f3",
+     "id_after": "9e7be6eec512533ff3fd1c6774385b04722577e18ef4fd00243d874e0982e7f3",
+     "id_end": "9e7be6eec512533ff3fd1c6774385b04722577e18ef4fd00243d874e0982e7f3",
+     "id_same": true,
+     "state_before": "RUNNING",
+     "state_after": "EXITED",
+     "state_end": "EXITED",
+     "pid_before": 301162522,
+     "pid_after": 301162522,
+     "pid_end": 301162522,
+     "pid_alive_before": true,
+     "pid_alive_after": false,
+     "pid_alive_end": false,
+     "attempt_before": 0,
+     "attempt_after": 0,
+     "attempt_end": 0,
+     "exit_code_after": 9,
+     "signaled_after": "1",
+     "restarted": false,
+     "restart_by": null,
+     "notes": null,
+     "trial_id": "a15k-b2-s241207-20261206T174953/t02",
+     "abilities": "noschedule",
+     "r_op": "OK"
+    }
+   ],
+   "invalid": [
+    {
+     "trial_id": "a15k-b2-s241207-20261206T174953/t03",
+     "dir": "t03-K-schedset-noschedule-on-a2",
+     "reason": "lka_steer did not exit 0"
+    },
+    {
+     "trial_id": "a15k-b2-s241207-20261206T174953/t03",
+     "dir": "t03-K-schedset-noschedule-on",
+     "reason": "lka_steer did not exit 0"
+    }
+   ],
+   "threads_example": [
+    {
+     "tid": 1,
+     "before_policy": "RR",
+     "before_prio": 10,
+     "set_rc": "0(EOK)",
+     "after_policy": "RR",
+     "after_prio": 1
+    },
+    {
+     "tid": 2,
+     "before_policy": "FIFO",
+     "before_prio": 60,
+     "set_rc": "0(EOK)",
+     "after_policy": "FIFO",
+     "after_prio": 1
+    }
+   ]
+  }
+ }
+]
