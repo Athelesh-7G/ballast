@@ -364,9 +364,10 @@ All proposals below are from A6 (27 Nov 2026). None is applied; each awaits appr
     candidate's threads; without that ability `SchedSet` fails with EPERM. `PROCMGR_AID_PRIORITY` is not needed for
     lowering."
   - §4A.7, step (3): replace "`[VERIFY]` signalling ability" with "verified in step A (A15, E-Q): `kill()` by pid works with
-    `PROCMGR_AID_SIGNAL` kept and fails with EPERM without it". Add: "A contained candidate (all threads at priority 1) may
-    not get CPU time to complete a graceful `qcmctl` stop while its CPU is busy (A15 smoke, one occurrence); the stop
-    deadline `D_stop` and the `kill()` escalation are therefore the expected path after containment, not a rare one."
+    `PROCMGR_AID_SIGNAL` kept and fails with EPERM without it". Add: "A contained candidate may fail to finish a graceful
+    qcmctl stop within the deadline (observed once, in a smoke case where a FIFO 1 thread held its CPU). The supervisor
+    therefore must not depend on graceful stop: D_stop and the kill() escalation stay mandatory, and how often stop times
+    out after containment is measured in step D."
   - §7.2, timeout contract, row "`kill()` / `SchedSet`": replace "`[VERIFY]`: containment probe" with "abilities verified
     (A15); non-blocking by construction is still `[VERIFY]` for the live path (A15 timed the calls, it did not bound them)".
   - §7.2 (supervisor start, arming): add "the supervisor locks its ability set with `procmgr_ability(... AOP_ALLOW|AOP_LOCK
@@ -379,3 +380,9 @@ All proposals below are from A6 (27 Nov 2026). None is applied; each awaits appr
   gone_us values time the operations alone; they are not the §4A.7 "interference removed" or "candidate fully stopped"
   quantities, which count from the first late cycle and are measured in step D/E.
 - **Status:** PROPOSED (Claude Code, 2026-12-06, PROMPT 24 E3).
+- **Decision (user, 2026-12-06, PROMPT 25 addendum R-A2):** option (a), with exactly one wording change in the text for
+  §4A.7 step (3) (the sentence about the graceful stop after containment now reads as above: graceful stop is not
+  depended on, `D_stop` and the `kill()` escalation stay mandatory, and the stop-timeout frequency after containment is
+  measured in step D, `docs/SPEC_QUESTIONS.md` Q-56). Option (c) is REJECTED (one occurrence is not enough). Plan-revision
+  row 30.
+- **Status:** ACCEPTED (a) (user, 2026-12-06; supersedes PROPOSED above).
