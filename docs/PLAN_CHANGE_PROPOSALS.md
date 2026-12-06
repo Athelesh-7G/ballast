@@ -318,4 +318,21 @@ All proposals below are from A6 (27 Nov 2026). None is applied; each awaits appr
   instead of per trial (a criterion change); (c) more trials per value (accepts phase randomness); (d) drop rc3 and
   demonstrate degradation with rc2 only.
 - **Recommendation [ASSUMPTION]:** (a); (b) and (c) change or weaken the rule.
-- **Status:** OPEN (user decision needed).
+- **Status:** ACCEPTED (user, PROMPT 22) as a **WORKLOAD-MODEL decision**, remedy (a) as redefined by PROMPT 22: the rc2
+  and rc3 worker `period_us` default becomes **10050 µs [ASSUMPTION]** (busy_us unchanged: rc2 6000, rc3 3500). The plan's
+  "6 ms per 10 ms" is read as the NOMINAL period (revision row 29). The goal is correct behaviour under a CHANGING phase,
+  not a period tuned to a miss percentage. Options (b), (c) and (d) are rejected; the rc3 criterion is unchanged.
+- **Hypothesis evidence (PROMPT 22 W1, `results/logs/a13-w1-verdict.txt`): CONSISTENT-INFERRED.** Source reading (OBSERVED):
+  both tasks sleep to absolute grids of the same 10000 µs period from different origins, so the relative phase is fixed
+  per trial unless the worker overruns. No worker per-cycle or t0 timestamps exist (no direct phase evidence). Proxy
+  (SUPPORTED INFERENCE, `scripts/a13-phase-proxy.py`, `results/logs/a13-w1-phase-proxy.txt`): in the block-1 C2 and
+  RC3-3000/2500 ladder trials the overlapped fraction per trial is ~0 or 1, the wake-delay IQR a few µs and the slope
+  within overlapped runs ~0 µs/cycle.
+- **Effect of 10000 → 10050 µs (computed by script, `results/logs/a13-w2-period-arith.txt`):**
+  rc2 busy 6000: frequency 100.0000 → 99.5025 Hz (-0.4975 %), busy fraction 0.600000 → 0.597015 (-0.2985 percentage points);
+  rc3 busy 3500: frequency 100.0000 → 99.5025 Hz (-0.4975 %), busy fraction 0.350000 → 0.348259 (-0.1741 percentage points);
+  per-lka-cycle phase advance 50 µs, a full sweep of the 10000 µs lka period every 200 lka cycles = 2.0 s.
+- **Implementation:** configuration only (`scripts/lib/candidate-configs.py`; the existing `--worker-period-us` argument,
+  validated 1000..1000000 µs and > busy_us). Every candidate start path renders its arguments there, so no agent source
+  changed and no image was rebuilt for this change; the compiled-in fallback period (10000) is never used by a rendered
+  configuration [ASSUMPTION, tested: the period argument is always present for rc2/rc3].

@@ -9,15 +9,17 @@ Variants: 140, 150 (no worker; mask 0x8 = CPU 3, plan §5.2 default home of non-
 150rc3 (worker on, FIFO 60; masks 0x2 = CPU 1, the misconfigured steering placement, and 0x8 = CPU 3, the comfort
 placement). cpu_affinity is a hex mask STRING (A7, plan §5.2). Always run_as_user 10:10 (non-root candidates).
 Networking per the A7 recipe (P-A7-1): config.command + config.args, PATH/LD_LIBRARY_PATH envs, /dev/socket mount.
-Worker settings are passed explicitly: rc2 busy 6000 us (plan §316, user decision), rc3 3500 us [ASSUMPTION].
+Worker settings are passed explicitly: rc2 busy 6000 us (plan §316, user decision), rc3 3500 us [ASSUMPTION]; period_us
+10050 for both (P-A13-1, PROMPT 22: the plan's "per 10 ms" is the NOMINAL period; a WORKLOAD-MODEL decision so that the
+worker/lka_steer phase changes within a trial [ASSUMPTION]); render_args(period_us=...) overrides it (1000..1000000, > busy_us).
 A11: 150rc4, 150rc5, 200 (0x8 only; rendered with --args); --data-variant X|Y|Z adds the P-A9-1 retest mount (Z: A13, /dev/shmem)."""
 import argparse, json, os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VARIANTS = {"140": {"tag": "1.4.0", "worker": None, "masks": ["0x8"]},
             "150": {"tag": "1.5.0", "worker": None, "masks": ["0x8"]},
-            "150rc2": {"tag": "1.5.0-rc2", "worker": {"prio": 60, "period_us": 10000, "busy_us": 6000}, "masks": ["0x2", "0x8"]},
-            "150rc3": {"tag": "1.5.0-rc3", "worker": {"prio": 60, "period_us": 10000, "busy_us": 3500}, "masks": ["0x2", "0x8"]},
+            "150rc2": {"tag": "1.5.0-rc2", "worker": {"prio": 60, "period_us": 10050, "busy_us": 6000}, "masks": ["0x2", "0x8"]},
+            "150rc3": {"tag": "1.5.0-rc3", "worker": {"prio": 60, "period_us": 10050, "busy_us": 3500}, "masks": ["0x2", "0x8"]},
             # A11 (Prompt 17): declared faults rc4 (abort at start) and rc5 (never ready), and 2.0.0 (v1 -> v2 migration)
             "150rc4": {"tag": "1.5.0-rc4", "worker": None, "masks": ["0x8"]},
             "150rc5": {"tag": "1.5.0-rc5", "worker": None, "masks": ["0x8"]},
@@ -39,6 +41,18 @@ A11_DATA = {"X": {"mount": ("/data/telematics", "/data/telematics"), "env": None
             # directory created and chowned 10:10 by root); scenario 13 needs rollback integrity, not reboot durability
             "Z": {"mount": ("/dev/shmem/telematics", "/dev/shmem/telematics"), "env": "TA_DATA_BASE=/dev/shmem"}}
 A11_DATA_VARIANTS = ("140", "150", "200")
+# The agent's own bounds for --worker-period-us (workloads/telematics-agent/ta_logic.c), plus busy_us < period_us.
+PERIOD_MIN_US, PERIOD_MAX_US = 1000, 1000000
+
+
+def parse_period_us(v):
+    """A worker period in us: an int or a string of decimal digits, PERIOD_MIN_US..PERIOD_MAX_US; ValueError otherwise."""
+    if isinstance(v, bool) or not (isinstance(v, int) or (isinstance(v, str) and v.isascii() and v.isdigit())):
+        raise ValueError(f"period_us must be an integer number of us, got {v!r}")
+    n = int(v)
+    if not PERIOD_MIN_US <= n <= PERIOD_MAX_US:
+        raise ValueError(f"period_us {n} outside {PERIOD_MIN_US}..{PERIOD_MAX_US}")
+    return n
 
 
 def combos():
@@ -62,7 +76,7 @@ def data_combos():
     return [(v, m) for v in DATA_VARIANTS for m in VARIANTS[v]["masks"]]
 
 
-def render_args(v, mask, pod_id, port=PORT, data_mount=False, data_variant=None):
+def render_args(v, mask, pod_id, port=PORT, data_mount=False, data_variant=None, period_us=None):
     if data_mount and data_variant:
         raise ValueError("data_mount (A10) and data_variant (A11) are exclusive")
     if data_variant is not None and data_variant not in A11_DATA:
@@ -78,7 +92,12 @@ def render_args(v, mask, pod_id, port=PORT, data_mount=False, data_variant=None)
     a = ["--pod-id", pod_id, "--name", container_name(v, mask, data_mount, data_variant), "--image", image_ref(v), "--run-as", "10:10",
          "--command=/telematics_agent", "--arg=--port", f"--arg={port}"]
     w = VARIANTS[v]["worker"]
+    if period_us is not None and not w:
+        raise ValueError(f"{v} has no worker: period_us does not apply")
     if w:
+        w = dict(w, period_us=parse_period_us(w["period_us"] if period_us is None else period_us))
+        if not w["busy_us"] < w["period_us"]:
+            raise ValueError(f"busy_us {w['busy_us']} must be below period_us {w['period_us']}")
         a += ["--arg=--worker", "--arg=on", "--arg=--worker-prio", f"--arg={w['prio']}", "--arg=--worker-period-us", f"--arg={w['period_us']}",
               "--arg=--worker-busy-us", f"--arg={w['busy_us']}"]
     a += ["--arg=--selftest-prio-70", "--env", "PATH=/proc/boot:/system/lib", "--env", "LD_LIBRARY_PATH=/proc/boot:/system/lib",

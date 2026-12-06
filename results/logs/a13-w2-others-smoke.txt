@@ -1,0 +1,35 @@
+# PROMPT 22 W2 others smoke 2026-12-06T05:34:14+05:30 git b5d47a8 (script copy below)
+#| #!/usr/bin/env bash
+#| # PROMPT 22 W2: /health + /version smoke of the unchanged variants (mask 0x8, prefix ballast-a13w2-). Functional only.
+#| set -uo pipefail
+#| cd "$(git rev-parse --show-toplevel)"
+#| T=scripts/target.sh; source scripts/lib/a7ctr.sh; A7_PREFIX="ballast-a13w2-"
+#| STAMP="$(date +%Y%m%dT%H%M%S)"; RAW="results/raw/a13-w2-smoke/${STAMP}"; mkdir -p "${RAW}"
+#| trap 'a7_cleanup > "${RAW}/cleanup.txt" 2>&1; echo "-- leftovers: ${A7_LEFT:-none}"' EXIT
+#| [ -z "$(a7_leftovers)" ] || { echo "STOP: leftover objects"; exit 1; }
+#| for V in 140 150 200 150rc4 150rc5; do
+#|   D="${RAW}/${V}"; mkdir -p "${D}"; POD="${A7_PREFIX}pod-${V}"; C="${A7_PREFIX}${V}"
+#|   a7_pod_create "${POD}" 0 "${D}" 2> "${D}/pod.txt" || { cat "${D}/pod.txt"; exit 1; }
+#|   mapfile -t args < <(python3 scripts/lib/candidate-configs.py --args "${V}" 0x8 "${A7_ID}")
+#|   R=(); i=0; while [ $i -lt ${#args[@]} ]; do if [ "${args[$i]}" = --name ]; then i=$((i + 2)); else R+=("${args[$i]}"); i=$((i + 1)); fi; done
+#|   a7_ctr_create "${C}" "${D}" "${R[@]}" 2> "${D}/create.txt" || { cat "${D}/create.txt"; exit 1; }
+#|   a7_q "qcmctl container start ${C}"; st=$?; sleep 1
+#|   IP="$(a7_pod_ip "${POD}")"
+#|   for _ in $(seq 1 20); do a7_q "qcmctl container logs ${C}" 2> /dev/null | grep -q 'ev=listen\|ev=fatal\|abort' && break; sleep 0.5; done
+#|   a7_q "qcmctl container logs ${C}" > "${D}/logs.txt" 2>&1
+#|   HC="$(a7_q "curl -s -m 5 -o /dev/null -w '%{http_code}' http://${IP}:18080/health")"
+#|   VER="$(a7_q "curl -s -m 5 http://${IP}:18080/version")"
+#|   echo "SMOKE ${V} start_exit=${st} state=$(a7_state "${C}") /health=${HC} /version=${VER:-<none>} start_line=$(grep -m1 -o 'ev=start version=[^ ]* euid=[0-9]* port=[0-9]* worker=[0-9]*' "${D}/logs.txt") fatal=$(grep -c 'fatal\|abort' "${D}/logs.txt")"
+#|   a7_q "qcmctl container stop -T 5 ${C}" > /dev/null 2>&1; a7_ctr_remove "${C}" 2>> "${D}/cleanup.txt"; a7_pod_remove "${POD}" 2>> "${D}/cleanup.txt"
+#| done
+-- leftovers: none
+
+# attempt 1 above failed before any target action: a7ctr.sh needs REPO (unbound variable); fixed, attempt 2 2026-12-06T05:34:23+05:30:
+#| REPO="$(git rev-parse --show-toplevel)"; cd "${REPO}"
+SMOKE 140 start_exit=0 state=Running /health=200 /version=1.4.0 start_line=ev=start version=1.4.0 euid=10 port=18080 worker=0 fatal=0
+SMOKE 150 start_exit=0 state=Running /health=200 /version=1.5.0 start_line=ev=start version=1.5.0 euid=10 port=18080 worker=0 fatal=0
+SMOKE 200 start_exit=0 state=Running /health=200 /version=2.0.0 start_line=ev=start version=2.0.0 euid=10 port=18080 worker=0 fatal=0
+SMOKE 150rc4 start_exit=0 state=Exited /health=000 /version=<none> start_line= fatal=1
+SMOKE 150rc5 start_exit=0 state=Running /health=503 /version=1.5.0-rc5 start_line=ev=start version=1.5.0-rc5 euid=10 port=18080 worker=0 fatal=0
+-- leftovers: none
+tampered: 916ca6f5a296c279b9866241c2f9423c3e3c4a6e7bac922822d6b549bdddad3d (recorded tampered_sha256 916ca6f5a296c279b9866241c2f9423c3e3c4a6e7bac922822d6b549bdddad3d); source 150 archive 4a3ef1fcea466128003152c650c0593a3612f6caef847341280bb1b1c9f3720f (recorded pristine_sha256 4a3ef1fcea466128003152c650c0593a3612f6caef847341280bb1b1c9f3720f); host-only, never started; unchanged

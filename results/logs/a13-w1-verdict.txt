@@ -1,0 +1,48 @@
+# PROMPT 22 W1: constant worker/lka phase hypothesis (read-only), 2026-12-05T23:59:55Z
+
+## (a) Source reading (OBSERVED, <= 10 lines)
+agent.c:99   int64_t t0 = now_us(), cur = t0;                      # worker grid origin = worker start time (unaligned)
+agent.c:106  next = ta_next_boundary(t0, cur, CFG.period_us, now_us(), &missed);
+agent.c:110  clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, ...)  # absolute grid, no drift relative to its own t0
+ta_logic.c:66-67  nominal = cur + period_us; if (now <= nominal) return nominal;  # grid point t0 + k*period unless overrun
+lka_steer.c:116  st.t0_us = bv_lka_t0(bvq_now_us(), P.start_lead_us, P.period_us);  # lka grid t0 rounded up to a period multiple
+=> both tasks run on absolute grids of the SAME period (10000 us) from different origins: the relative phase
+   (t0_worker - t0_lka) mod 10000 is fixed for a whole trial unless the worker overruns (overruns 0 in /health).
+
+## (b) Direct phase evidence: what exists and what does not
+EXISTS: lka CSV per cycle: ts_us (wake), release_us, compute_us, visible_us; actuator_gw e2e_us per cycle.
+EXISTS: worker /health aggregates only: period_us, busy_us, periods, overruns, busy_us_total, busy fractions.
+DOES NOT EXIST: worker t0 (W_T0_US is internal, not exported), worker per-cycle wake/busy timestamps.
+=> no direct measurement of the worker phase; only a proxy from lka-side per-cycle data.
+
+## (c) Phase proxy (SUPPORTED INFERENCE): results/logs/a13-w1-phase-proxy.txt (scripts/a13-phase-proxy.py proxy)
+thresholds from 2 C0 trials: e2e max 2387 us (n 12000), wake-delay max 691 us (n 12000)
+== a13-b1-s20261206-20261206T044239/t04 (t04-C2-on): 6000 cycles
+regime by e2e > 2387: overlapped 6000 / 6000 = 1.0000; by wake delay > 691: overlapped 6000 / 6000 = 1.0000
+  wake delay, all cycles: n 6000 (censored 0) min 5400 p5 5404 p50 5412 p95 5418 max 5456 IQR 7
+  runs of wake-overlapped cycles: 1 (longest 6000); runs >= 20: 1; slope us/cycle within them: median 0.002 min 0.002 max 0.002
+== a13-b1-s20261206-20261206T044239/t09 (t09-C2-on): 6000 cycles
+regime by e2e > 2387: overlapped 6000 / 6000 = 1.0000; by wake delay > 691: overlapped 6000 / 6000 = 1.0000
+  wake delay, all cycles: n 6000 (censored 0) min 4474 p5 4478 p50 4484 p95 4490 max 4518 IQR 6
+  runs of wake-overlapped cycles: 1 (longest 6000); runs >= 20: 1; slope us/cycle within them: median 0.002 min 0.002 max 0.002
+== a13rc3-b0-s7-20261206T045834/t06 (t06-RC3-3000-on): 6000 cycles
+regime by e2e > 2387: overlapped 4 / 6000 = 0.0007; by wake delay > 691: overlapped 2 / 6000 = 0.0003
+  wake delay, all cycles: n 6000 (censored 0) min 585 p5 588 p50 594 p95 602 max 858 IQR 6
+  runs of wake-overlapped cycles: 2 (longest 1); runs >= 20: 0; no slope (no run >= 20 with >= 20 finite values)
+== a13rc3-b0-s7-20261206T045834/t07 (t07-RC3-3000-on): 6000 cycles
+regime by e2e > 2387: overlapped 6000 / 6000 = 1.0000; by wake delay > 691: overlapped 6000 / 6000 = 1.0000
+  wake delay, all cycles: n 6000 (censored 0) min 1606 p5 1611 p50 1614 p95 1621 max 2083 IQR 4
+  runs of wake-overlapped cycles: 1 (longest 6000); runs >= 20: 1; slope us/cycle within them: median 0.001 min 0.001 max 0.001
+== a13rc3-b0-s7-20261206T045834/t02 (t02-RC3-2500-on): 6000 cycles
+regime by e2e > 2387: overlapped 0 / 6000 = 0.0000; by wake delay > 691: overlapped 1 / 6000 = 0.0002
+  wake delay, all cycles: n 6000 (censored 0) min 525 p5 530 p50 534 p95 541 max 980 IQR 4
+  runs of wake-overlapped cycles: 1 (longest 1); runs >= 20: 0; no slope (no run >= 20 with >= 20 finite values)
+== a13rc3-b0-s7-20261206T045834/t08 (t08-RC3-2500-on): 6000 cycles
+regime by e2e > 2387: overlapped 8 / 6000 = 0.0013; by wake delay > 691: overlapped 0 / 6000 = 0.0000
+  wake delay, all cycles: n 6000 (censored 0) min 615 p5 619 p50 625 p95 632 max 653 IQR 5
+  runs of wake-overlapped cycles: 0 (longest 0); runs >= 20: 0; no slope (no run >= 20 with >= 20 finite values)
+
+Reading: overlapped fractions are ~0 or 1 per trial, overlapped wake delay IQR is a few us, lag-1 differences
+are small and within-run slopes ~0 us/cycle: a constant phase per trial, a different phase per trial (worker start).
+
+## (d) VERDICT: CONSISTENT-INFERRED (proxy only supports constant phase; no direct worker timestamps)

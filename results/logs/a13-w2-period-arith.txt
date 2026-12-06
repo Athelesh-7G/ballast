@@ -1,0 +1,7 @@
+rc2 busy_us 6000 period_us 10000: frequency 100.0000 Hz, busy fraction 0.600000 (60.0000 %)
+rc2 busy_us 6000 period_us 10050: frequency 99.5025 Hz, busy fraction 0.597015 (59.7015 %)
+rc2 change 10000->10050: frequency -0.4975 %, busy fraction -0.2985 percentage points
+rc3 busy_us 3500 period_us 10000: frequency 100.0000 Hz, busy fraction 0.350000 (35.0000 %)
+rc3 busy_us 3500 period_us 10050: frequency 99.5025 Hz, busy fraction 0.348259 (34.8259 %)
+rc3 change 10000->10050: frequency -0.4975 %, busy fraction -0.1741 percentage points
+per-lka-cycle phase advance 50 us; full sweep of the 10000 us lka period every 200 lka cycles = 2.0 s

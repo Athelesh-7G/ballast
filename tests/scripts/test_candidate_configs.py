@@ -28,7 +28,7 @@ check("six_combos", sorted((v, m) for v, m in combos) == sorted([("140", "0x8"),
 a = C.render_args("150rc2", "0x2", "POD", 18080)
 check("non_root_uid_10", a[a.index("--run-as") + 1] == "10:10")
 check("command_then_args", "--command=/telematics_agent" in a and "--arg=--port" in a and "--arg=18080" in a)
-check("worker_settings_explicit_rc2", all(x in a for x in ("--arg=--worker", "--arg=on", "--arg=--worker-prio", "--arg=60", "--arg=--worker-period-us", "--arg=10000", "--arg=--worker-busy-us", "--arg=6000")))
+check("worker_settings_explicit_rc2", all(x in a for x in ("--arg=--worker", "--arg=on", "--arg=--worker-prio", "--arg=60", "--arg=--worker-period-us", "--arg=10050", "--arg=--worker-busy-us", "--arg=6000")))  # P-A13-1: 10000 -> 10050
 check("rc3_busy_3500", "--arg=3500" in C.render_args("150rc3", "0x8", "POD", 18080))
 check("selftest_flag_in_all", all("--arg=--selftest-prio-70" in C.render_args(v, m, "POD", 18080) for v, m in combos))
 check("mask_is_hex_string", a[a.index("--cpu-affinity") + 1] == "0x2")
@@ -73,5 +73,41 @@ check("a11_refuses_both_mount_kinds", raises(lambda: C.render_args("140", "0x8",
 check("a11_mask_only_0x8", raises(lambda: C.render_args("200", "0x2", "POD", 18080)))
 r = subprocess.run([sys.executable, os.path.join(HERE, "../../scripts/lib/candidate-configs.py"), "--data-variant", "Y", "--args", "200", "0x8", "POD"], capture_output=True, text=True)
 check("a11_cli_data_variant", r.returncode == 0 and "TA_DATA_BASE=/data/ballast-cand" in r.stdout.split("\n"))
+# PROMPT 22 W2 (P-A13-1, WORKLOAD-MODEL decision): rc2/rc3 worker period_us default 10050 (plan "per 10 ms" = nominal
+# period); bounds 1000..1000000 (the agent's ta_logic bounds) and busy_us < period_us; non-numeric refused.
+def after(a, flag):
+    return a[a.index(flag) + 1]
+for v in ("150rc2", "150rc3"):
+    for m in ("0x2", "0x8"):
+        check(f"p_a13_1_default_10050_{v}_{m}", C.VARIANTS[v]["worker"]["period_us"] == 10050
+              and after(C.render_args(v, m, "POD", 18080), "--arg=--worker-period-us") == "--arg=10050")
+check("p_a13_1_busy_unchanged", C.VARIANTS["150rc2"]["worker"]["busy_us"] == 6000 and C.VARIANTS["150rc3"]["worker"]["busy_us"] == 3500)
+check("period_parse_int_and_digit_string", C.parse_period_us(10050) == 10050 and C.parse_period_us("12000") == 12000)
+check("period_bounds_inclusive", C.parse_period_us(1000) == 1000 and C.parse_period_us("1000000") == 1000000)
+for name, bad in [("below_min", 999), ("above_max", 1000001), ("zero", 0), ("negative", "-10050"), ("non_numeric", "abc"),
+                  ("decimal_string", "10050.5"), ("float", 10050.0), ("empty", ""), ("bool", True), ("none", None), ("spaces", " 10050")]:
+    check(f"period_rejects_{name}", raises(lambda b=bad: C.parse_period_us(b)))
+o = C.render_args("150rc3", "0x2", "POD", 18080, period_us="12000")
+check("period_override_rendered", after(o, "--arg=--worker-period-us") == "--arg=12000" and after(o, "--arg=--worker-busy-us") == "--arg=3500")
+check("period_override_must_exceed_busy", raises(lambda: C.render_args("150rc2", "0x8", "POD", 18080, period_us=6000))
+      and after(C.render_args("150rc2", "0x8", "POD", 18080, period_us=6001), "--arg=--worker-period-us") == "--arg=6001")
+check("period_override_rejects_non_numeric", raises(lambda: C.render_args("150rc2", "0x8", "POD", 18080, period_us="ten")))
+check("period_override_refused_without_worker", all(raises(lambda v=v: C.render_args(v, "0x8", "POD", 18080, period_us=10050))
+                                                    for v in ("140", "150", "150rc4", "150rc5", "200")))
+saved = dict(C.VARIANTS["150rc3"]["worker"])
+C.VARIANTS["150rc3"]["worker"]["period_us"] = 3500   # a table value not above busy_us is refused at render time
+check("table_period_validated", raises(lambda: C.render_args("150rc3", "0x8", "POD", 18080)))
+C.VARIANTS["150rc3"]["worker"].update(saved)
+# The other variants keep their exact pre-P-A13-1 rendered arguments (snapshot taken before the change).
+def frozen(name, image):
+    return ["--pod-id", "POD", "--name", name, "--image", image, "--run-as", "10:10", "--command=/telematics_agent", "--arg=--port",
+            "--arg=18080", "--arg=--selftest-prio-70", "--env", "PATH=/proc/boot:/system/lib", "--env", "LD_LIBRARY_PATH=/proc/boot:/system/lib",
+            "--mount", "/dev/socket=/dev/socket", "--cpu-affinity", "0x8"]
+for v, name, image in [("140", "ballast-a9-ta140-m8", "local/telematics-agent-140:1.4.0"), ("150", "ballast-a9-ta150-m8", "local/telematics-agent-150:1.5.0"),
+                       ("150rc4", "ballast-a11-ta150rc4-m8", "local/telematics-agent-150rc4:1.5.0-rc4"),
+                       ("150rc5", "ballast-a11-ta150rc5-m8", "local/telematics-agent-150rc5:1.5.0-rc5"), ("200", "ballast-a11-ta200-m8", "local/telematics-agent-200:2.0.0")]:
+    check(f"unchanged_exact_args_{v}", C.render_args(v, "0x8", "POD", 18080) == frozen(name, image))
+check("unchanged_tags_and_no_worker", [C.VARIANTS[v]["tag"] for v in ("140", "150", "150rc4", "150rc5", "200")] == ["1.4.0", "1.5.0", "1.5.0-rc4", "1.5.0-rc5", "2.0.0"]
+      and all(C.VARIANTS[v]["worker"] is None for v in ("140", "150", "150rc4", "150rc5", "200")))
 print(f"tests/scripts/test_candidate_configs.py: {checks} checks, {fails} failed")
 sys.exit(1 if fails else 0)

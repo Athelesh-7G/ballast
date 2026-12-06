@@ -1,0 +1,58 @@
+# W1(c) phase PROXY (SUPPORTED INFERENCE) 2026-12-06T05:27:57+05:30
+$ scripts/a13-phase-proxy.py proxy --c0 results/raw/a13-b1-s20261206-20261206T044239/t02-C0-on results/raw/a13-b1-s20261206-20261206T044239/t05-C0-on --trial results/raw/a13-b1-s20261206-20261206T044239/t04-C2-on results/raw/a13-b1-s20261206-20261206T044239/t09-C2-on results/raw/a13rc3-b0-s7-20261206T045834/t06-RC3-3000-on results/raw/a13rc3-b0-s7-20261206T045834/t07-RC3-3000-on results/raw/a13rc3-b0-s7-20261206T045834/t02-RC3-2500-on results/raw/a13rc3-b0-s7-20261206T045834/t08-RC3-2500-on
+thresholds from 2 C0 trials: e2e max 2387 us (n 12000), wake-delay max 691 us (n 12000)
+
+== a13-b1-s20261206-20261206T044239/t04 (t04-C2-on): 6000 cycles
+regime by e2e > 2387: overlapped 6000 / 6000 = 1.0000; by wake delay > 691: overlapped 6000 / 6000 = 1.0000
+  e2e of e2e-overlapped cycles: n 6000 (censored 6000) min - p5 None p50 None p95 None max -
+  wake delay of wake-overlapped cycles: n 6000 (censored 0) min 5400 p5 5404 p50 5412 p95 5418 max 5456 IQR 7
+  wake delay, all cycles: n 6000 (censored 0) min 5400 p5 5404 p50 5412 p95 5418 max 5456 IQR 7
+  lag-1 |diff| wake delay: p50 1 p95 6 max 45; e2e (finite pairs 0): none
+  runs of wake-overlapped cycles: 1 (longest 6000); runs >= 20: 1; slope us/cycle within them: median 0.002 min 0.002 max 0.002
+  runs of e2e-overlapped cycles: 1 (longest 6000); runs >= 20: 1; no slope (no run >= 20 with >= 20 finite values)
+
+== a13-b1-s20261206-20261206T044239/t09 (t09-C2-on): 6000 cycles
+regime by e2e > 2387: overlapped 6000 / 6000 = 1.0000; by wake delay > 691: overlapped 6000 / 6000 = 1.0000
+  e2e of e2e-overlapped cycles: n 6000 (censored 646) min 5091 p5 5110 p50 5268 p95 5471 max 5484 IQR 305
+  wake delay of wake-overlapped cycles: n 6000 (censored 0) min 4474 p5 4478 p50 4484 p95 4490 max 4518 IQR 6
+  wake delay, all cycles: n 6000 (censored 0) min 4474 p5 4478 p50 4484 p95 4490 max 4518 IQR 6
+  lag-1 |diff| wake delay: p50 1 p95 6 max 35; e2e (finite pairs 4859): p50 83 p95 347 max 379
+  runs of wake-overlapped cycles: 1 (longest 6000); runs >= 20: 1; slope us/cycle within them: median 0.002 min 0.002 max 0.002
+  runs of e2e-overlapped cycles: 1 (longest 6000); runs >= 20: 1; slope us/cycle within them: median 0.003 min 0.003 max 0.003
+
+== a13rc3-b0-s7-20261206T045834/t06 (t06-RC3-3000-on): 6000 cycles
+regime by e2e > 2387: overlapped 4 / 6000 = 0.0007; by wake delay > 691: overlapped 2 / 6000 = 0.0003
+  e2e of e2e-overlapped cycles: n 4 (censored 0) min 2395 p5 2395 p50 2430 p95 2620 max 2620 IQR 112
+  wake delay of wake-overlapped cycles: n 2 (censored 0) min 714 p5 714 p50 714 p95 858 max 858 IQR 144
+  wake delay, all cycles: n 6000 (censored 0) min 585 p5 588 p50 594 p95 602 max 858 IQR 6
+  lag-1 |diff| wake delay: p50 2 p95 8 max 261; e2e (finite pairs 5999): p50 111 p95 525 max 934
+  runs of wake-overlapped cycles: 2 (longest 1); runs >= 20: 0; no slope (no run >= 20 with >= 20 finite values)
+  runs of e2e-overlapped cycles: 4 (longest 1); runs >= 20: 0; no slope (no run >= 20 with >= 20 finite values)
+
+== a13rc3-b0-s7-20261206T045834/t07 (t07-RC3-3000-on): 6000 cycles
+regime by e2e > 2387: overlapped 6000 / 6000 = 1.0000; by wake delay > 691: overlapped 6000 / 6000 = 1.0000
+  e2e of e2e-overlapped cycles: n 6000 (censored 0) min 2463 p5 2474 p50 2977 p95 2993 max 3376 IQR 251
+  wake delay of wake-overlapped cycles: n 6000 (censored 0) min 1606 p5 1611 p50 1614 p95 1621 max 2083 IQR 4
+  wake delay, all cycles: n 6000 (censored 0) min 1606 p5 1611 p50 1614 p95 1621 max 2083 IQR 4
+  lag-1 |diff| wake delay: p50 1 p95 7 max 468; e2e (finite pairs 5999): p50 123 p95 510 max 663
+  runs of wake-overlapped cycles: 1 (longest 6000); runs >= 20: 1; slope us/cycle within them: median 0.001 min 0.001 max 0.001
+  runs of e2e-overlapped cycles: 1 (longest 6000); runs >= 20: 1; slope us/cycle within them: median -0.000 min -0.000 max -0.000
+
+== a13rc3-b0-s7-20261206T045834/t02 (t02-RC3-2500-on): 6000 cycles
+regime by e2e > 2387: overlapped 0 / 6000 = 0.0000; by wake delay > 691: overlapped 1 / 6000 = 0.0002
+  e2e of e2e-overlapped cycles: none
+  wake delay of wake-overlapped cycles: n 1 (censored 0) min 980 p5 980 p50 980 p95 980 max 980 IQR 0
+  wake delay, all cycles: n 6000 (censored 0) min 525 p5 530 p50 534 p95 541 max 980 IQR 4
+  lag-1 |diff| wake delay: p50 2 p95 7 max 449; e2e (finite pairs 5999): p50 78 p95 475 max 806
+  runs of wake-overlapped cycles: 1 (longest 1); runs >= 20: 0; no slope (no run >= 20 with >= 20 finite values)
+  runs of e2e-overlapped cycles: 0 (longest 0); runs >= 20: 0; no slope (no run >= 20 with >= 20 finite values)
+
+== a13rc3-b0-s7-20261206T045834/t08 (t08-RC3-2500-on): 6000 cycles
+regime by e2e > 2387: overlapped 8 / 6000 = 0.0013; by wake delay > 691: overlapped 0 / 6000 = 0.0000
+  e2e of e2e-overlapped cycles: n 8 (censored 0) min 2445 p5 2445 p50 2476 p95 2806 max 2806 IQR 249
+  wake delay of wake-overlapped cycles: none
+  wake delay, all cycles: n 6000 (censored 0) min 615 p5 619 p50 625 p95 632 max 653 IQR 5
+  lag-1 |diff| wake delay: p50 2 p95 8 max 25; e2e (finite pairs 5999): p50 82 p95 524 max 1197
+  runs of wake-overlapped cycles: 0 (longest 0); runs >= 20: 0; no slope (no run >= 20 with >= 20 finite values)
+  runs of e2e-overlapped cycles: 8 (longest 1); runs >= 20: 0; no slope (no run >= 20 with >= 20 finite values)
+exit=0
