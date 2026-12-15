@@ -50,7 +50,7 @@ flowchart LR
   sup -- "qcmctl import / create / start / stop" --> daemons
   daemons -- "QNX Containers 1.0<br/>cpu_affinity hex runmask" --> candS
   daemons --> candC
-  ham -.->|"restarts on death (R4, shown once)"| sup
+  ham -.->|"restarts on death (live in R4 and R6)"| sup
   tele -- "TCP" --> recv
   recv --> cockpit
 ```
@@ -87,7 +87,7 @@ Notes, each from the cited file:
   (EPERM) (`docs/PLATFORM_FACTS.md` A6 priority-abilities row).
 - **Native processes pin themselves.** Every harness process sets its runmask and inherit mask, then its FIFO
   priority, and reads both back; it refuses to run on a mismatch (`vehicle/common/bv_qnx.c`, `docs/VEHICLE_HARNESS.md` §2).
-- **HAM restart (R4: shown live once).** `ham_launch` attaches the supervisor with `ham_attach(…, pid -1, wrapper, 0)`,
+- **HAM restart (shown live in R4, one restart, and R6, two restarts; one run each).** `ham_launch` attaches the supervisor with `ham_attach(…, pid -1, wrapper, 0)`,
   `CONDDEATH` and a restart action, both `HREARMAFTERRESTART`; CONDABNORMALDEATH did not fire on SIGKILL (attempt 2).
   CONDDEATH also restarts after a normal exit, so `ham_launch` detaches once the supervisor logs `ev=EXIT`; a restart
   that finds a terminal journal record exits with `recovery_refused` and changes nothing. `ham` starts at boot under `on -C 0` (`image/snippets/post_start.custom`). A process HAM starts
@@ -136,7 +136,7 @@ Thread layout of the supervisor process (all on CPU 2: the runmask and inherit m
 | evidence (candidate /health, alive, priority) | SCHED_OTHER 10 | HTTP with 300 ms timeouts; shares one record with main under a mutex |
 | resource manager (`--resmgr`) | SCHED_OTHER 10; channel `_NTO_CHF_FIXED_PRIORITY`, so a client cannot raise it | `dispatch_block` with a 100 ms timeout |
 
-Sharing rule (the safety path never waits for the resource manager): the main thread appends status and lines to a
+Sharing rule (the decision path never waits for the resource manager): the main thread appends status and lines to a
 ring only it touches, and once per tick calls `pthread_mutex_trylock` on a `PTHREAD_PRIO_INHERIT` mutex; if the lock is
 busy it skips that tick's publication (counted as `rm_publish_skipped` in the status) and keeps the lines for the next
 tick. The resource-manager thread holds the mutex only for a `memcpy` of the snapshot. Blocked `events` readers are

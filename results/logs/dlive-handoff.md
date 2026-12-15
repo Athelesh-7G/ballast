@@ -41,6 +41,30 @@
 - E5 DONE: fresh-clone make verify-host at a8e4204: all 13 steps PASS, wall 896.4 s (nice 19, 4 CPUs);
   results/logs/p30-verify-host-clone.txt. Next: the user reviews and pushes.
 
+## PROMPT 31 (final pass, 15 Dec 2026): keep current
+- Split: subagent "cockpit" (cockpit/, site/, docs/img/ hero renders), "codelab" (docs/codelab/, the target until
+  "target free"), "auditor" (read-only, results/logs/audit-p31.md, untracked); main agent owns README, docs/CLAIMS.md,
+  docs/ARCHITECTURE.md, scripts/, results/, root files and every commit.
+- Pages: root index.html (relative redirect to site/index.html) and .nojekyll committed. LICENSE is standard Apache-2.0.
+- README: "For reviewers" block after the first paragraph; "Evidence at a glance" and the first-commit line are generated
+  by scripts/readme-glance.py (--write / --check) from results/qnx/dlive-summary.md and git log. Build and run opens
+  with QNX version, target and toolchain. GitHub Pages URL https://athelesh-7g.github.io/ballast/ is a placeholder until
+  the user enables Pages (Settings > Pages > main, root).
+- Claims: journal replay wording names the two non-identical runs (t1-135634 config digest; r2-c3-m1-140515 m1
+  30000754 vs 30000752 us); 16 journals = 12 replay/runs + 4 trial runs; resmgr opt-in with the reason.
+- Audit (results/logs/audit-p31.md, untracked): 12 MUST-FIX, 9 SHOULD-FIX; applied all MUST-FIX (README/CLAIMS/ARCHITECTURE
+  by the main agent, Cockpit/site by the subagent) and S1-S7; not applied: S8 (CLAIMS row already says informal, wording
+  extended), S9 (tick overruns: new numbers, not traced in this pass). Two guest boots (R1-R5; R6+E1); mirror_ctl is
+  judged in the simulator only; R5 is "rc2 placed on CPU 3", not "healthy".
+- Codelab committed (docs/codelab/, logs results/logs/codelab-*.txt; pass 2 from a fresh shell passed).
+- Target after PROMPT 31: proof-card (results/logs/proof-card-p31.txt, 24 lines, <= 100 cols); demo-live ballast run
+  twice back to back without cleanup (results/logs/demo-live-p31-run1.txt, run2) both rc 0 ROLLED_BACK; SUMMARY line
+  was > 100 cols, split into 3 lines in scripts/demo-live.sh, verified in run3 (17 lines, max 80 cols). Rollback
+  reasons: runs 1 and 2 protected_evidence_unknown, run 3 evidence_fail; not investigated (proposal only). Target left with 1.4.0
+  Running (08cb8e4dd267), no candidate, no ballastd.
+- Hygiene: secrets scan 0 real hits (7 audit logs only contain the scan patterns); personal paths only in 73 older
+  results/logs files; no SDK files, no tars/images, results/raw 89 files (9 a6, 80 a7), no file > 5 MB.
+
 ## Pending (PROMPT 29)
 - DONE: docs/CODELAB.md (T5; commands not run in PROMPT 29 are marked untested).
 - Fresh-clone make verify-host at the final commit (see results/logs/dlive-p29-verify-host-clone.txt).

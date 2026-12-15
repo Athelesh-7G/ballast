@@ -1,0 +1,17 @@
+Ballast live demo on QNX 8.0.5 (QEMU x86_64): policy ballast
+update telematics-agent 1.4.0 -> 1.5.0-rc2
+candidate on CPU 1 beside lka_steer (FIFO 60, 5 ms deadline)
+running (about 1 minute; full log under results/logs/) ...
+run dl-r1-bal-c1-demo-185626 finished in 73 s; precondition line:
+  pin TIMING-READY, power profile performance
+events (supervisor log on QNX; t = seconds since supervisor start)
+  0.090  CHECK     digest_ok=1 version_ok=1 target_ok=1
+  0.256  START     ballast-dl-cand on cpu_affinity=1
+  0.355  DECISION  rollback reason=protected_evidence_unknown
+  0.355  CONTAIN   pid 21172270, 2 threads -> priority 1 (SchedSet_prio1, 75 us)
+  0.355  STOP      graceful
+  1.397  STOP      forced
+  1.406  STATE     ROLLED_BACK
+SUMMARY ballast: final ROLLED_BACK
+  lka_steer, first 20.0 s after candidate start: 0 late, 0 warn of 2000 cycles
+  1.4.0 container 08cb8e4dd267 Running (unchanged)

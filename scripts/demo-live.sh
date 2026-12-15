@@ -19,7 +19,8 @@ B=$'\e[1m' R=$'\e[31m' G=$'\e[32m' Y=$'\e[33m' N=$'\e[0m'
 TMP="$(mktemp)"
 trap 'rm -f "${TMP}"' EXIT
 echo "${B}Ballast live demo on QNX 8.0.5 (QEMU x86_64): policy ${POL}${N}"
-echo "update telematics-agent 1.4.0 -> 1.5.0-rc2, candidate on CPU 1 beside lka_steer (FIFO 60, 5 ms deadline)"
+echo "update telematics-agent 1.4.0 -> 1.5.0-rc2"
+echo "candidate on CPU 1 beside lka_steer (FIFO 60, 5 ms deadline)"
 echo "running (about 1 minute; full log under results/logs/) ..."
 T0=$(date +%s)
 scripts/dlive-run.sh run --scenario R1 --policy "${POL}" --cpu 1 --tag demo --max-s 52 > "${TMP}" 2>&1
@@ -55,7 +56,8 @@ c = d["counts"]["from_candidate_start_20s"]
 fin = [e["type"] for e in d["events"] if e["type"] in ("COMMITTED", "ROLLED_BACK", "REJECTED")]
 st = [e["detail"].get("to") for e in d["events"] if e["type"] in ("WATCH", "PROMOTE", "VALIDATE")]
 p = r["previous"]
-print(f"SUMMARY {r['policy']}: final {fin[-1] if fin else 'still ' + (st[-1] or '?')} | lka_steer first {c['window_s']} s after "
-      f"candidate start: {c['late']} late, {c['warn']} warn of {c['cycles']} cycles | 1.4.0 container "
-      f"{p['id_after'][:12]} {p['state_after']} ({'unchanged' if p['id_before'] == p['id_after'] else 'CHANGED'})")
+print(f"SUMMARY {r['policy']}: final {fin[-1] if fin else 'still ' + (st[-1] or '?')}")
+print(f"  lka_steer, first {c['window_s']} s after candidate start: {c['late']} late, {c['warn']} warn of {c['cycles']} cycles")
+print(f"  1.4.0 container {p['id_after'][:12]} {p['state_after']} "
+      f"({'unchanged' if p['id_before'] == p['id_after'] else 'CHANGED'})")
 PY
