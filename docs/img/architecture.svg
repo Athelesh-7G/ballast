@@ -1,199 +1,230 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1000" width="1500" height="1000" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
-  <title>Ballast architecture on QNX 8.0.5</title>
+  <title>Ballast: every update judged by the real-time loops it shares a computer with</title>
   <defs>
-    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#1f2937"/>
-    </marker>
-    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/>
-    </marker>
+    <marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
     <style>
-      .t{font-size:16px;fill:#111827}
-      .s{font-size:14px;fill:#374151}
-      .h{font-size:17px;font-weight:bold;fill:#111827}
-      .lane{font-size:15px;font-weight:bold;fill:#4b5563}
-      .qnx{fill:#ecfdf5;stroke:#0f766e;stroke-width:2}
-      .bal{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2}
-      .veh{fill:#f9fafb;stroke:#6b7280;stroke-width:1.5}
-      .cand{fill:#fef2f2;stroke:#b91c1c;stroke-width:2}
-      .tag{font-size:13px;font-weight:bold;fill:#ffffff}
-      .num{font-size:15px;font-weight:bold;fill:#ffffff}
-      .ln{stroke:#1f2937;stroke-width:2;fill:none}
+      .h{font-size:17px;font-weight:bold;fill:#0f172a}
+      .t{font-size:15px;fill:#1e293b}
+      .s{font-size:14px;fill:#475569}
+      .m{font-size:14px;fill:#334155;font-family:DejaVu Sans Mono, Menlo, monospace}
+      .row{font-size:14px;font-weight:bold;fill:#64748b;letter-spacing:1px}
+      .loop{fill:#f5f3ff;stroke:#6d28d9;stroke-width:2}
+      .bal{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2.5}
+      .qnx{fill:#ecfdf5;stroke:#0f766e;stroke-width:1.8}
+      .cand{fill:#fef2f2;stroke:#b91c1c;stroke-width:2.2}
+      .prev{fill:#f0fdf4;stroke:#15803d;stroke-width:2.2}
+      .neu{fill:#f8fafc;stroke:#64748b;stroke-width:1.6}
+      .ln{stroke:#334155;stroke-width:2;fill:none}
+      .lr{stroke:#b91c1c;stroke-width:2.5;fill:none}
+      .n{font-size:14px;font-weight:bold;fill:#ffffff}
     </style>
   </defs>
+  <rect width="1500" height="1000" fill="#ffffff"/>
 
-  <rect x="0" y="0" width="1500" height="1000" fill="#ffffff"/>
-  <text x="30" y="44" font-size="26" font-weight="bold" fill="#111827">Ballast on QNX 8.0.5: one update, judged by the steering loop's timing</text>
+  <!-- title -->
+  <text x="30" y="46" font-size="28" font-weight="bold" fill="#0f172a">Ballast: every update judged by the real-time loops it shares a computer with</text>
+  <text x="30" y="76" font-size="17" fill="#475569">QNX SDP 8.0.5 · QNX Containers 1.0 · demonstrated with lane-keeping steering (lka_steer: 10 ms cycle, 5 ms deadline) on QEMU x86_64</text>
 
-  <!-- host column -->
-  <text x="30" y="96" class="lane">HOST</text>
-  <rect x="30" y="110" width="270" height="84" rx="8" class="veh"/>
-  <text x="44" y="138" class="h">Update package</text>
-  <text x="44" y="160" class="s">telematics-agent 1.5.0-rc2</text>
-  <text x="44" y="180" class="s">image tar + manifest (sha256)</text>
+  <!-- ===== left column ===== -->
+  <rect x="30" y="180" width="250" height="122" rx="10" class="neu"/>
+  <text x="46" y="208" class="h">Over-the-air update</text>
+  <text x="46" y="232" class="t">telematics-agent</text>
+  <text x="46" y="254" class="m">1.4.0 → 1.5.0-rc2</text>
+  <text x="46" y="278" class="s">image + manifest (sha256)</text>
 
-  <rect x="30" y="226" width="270" height="400" rx="8" fill="#ffffff" stroke="#d1d5db"/>
-  <text x="44" y="254" class="h">How one update is judged</text>
-  <g class="s">
-    <circle cx="56" cy="282" r="12" fill="#1d4ed8"/><text x="51" y="287" class="num">1</text>
-    <text x="76" y="280">CHECK, then stage and start</text><text x="76" y="298">the candidate with qcmctl</text>
-    <circle cx="56" cy="338" r="12" fill="#1d4ed8"/><text x="51" y="343" class="num">2</text>
-    <text x="76" y="336">steering-loop timing samples</text><text x="76" y="354">reach the supervisor</text>
-    <circle cx="56" cy="394" r="12" fill="#1d4ed8"/><text x="51" y="399" class="num">3</text>
-    <text x="76" y="392">core step() decides; the</text><text x="76" y="410">decision is journaled first</text>
-    <circle cx="56" cy="450" r="12" fill="#b91c1c"/><text x="51" y="455" class="num">4</text>
-    <text x="76" y="448">contain: SchedSet lowers every</text><text x="76" y="466">candidate thread to priority 1</text>
-    <circle cx="56" cy="506" r="12" fill="#b91c1c"/><text x="51" y="511" class="num">5</text>
-    <text x="76" y="504">stop: qcmctl stop, then</text><text x="76" y="522">SIGKILL on timeout</text>
-    <circle cx="56" cy="562" r="12" fill="#1d4ed8"/><text x="51" y="567" class="num">6</text>
-    <text x="76" y="560">ROLLED_BACK (1.4.0 keeps</text><text x="76" y="578">serving) or PROMOTE, then</text><text x="76" y="596">COMMITTED</text>
-  </g>
+  <rect x="30" y="340" width="250" height="196" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+  <text x="46" y="368" class="h">The risk</text>
+  <text x="46" y="394" class="t">An update can start and</text>
+  <text x="46" y="416" class="t">answer its health check</text>
+  <text x="46" y="438" class="t">while it starves the</text>
+  <text x="46" y="460" class="t">steering loop of CPU time.</text>
+  <text x="46" y="490" class="t">Ballast judges it by that</text>
+  <text x="46" y="512" class="t">loop's timing.</text>
 
-  <rect x="30" y="700" width="270" height="74" rx="8" class="veh"/>
-  <text x="44" y="728" class="h">Recorded runs</text>
-  <text x="44" y="752" class="s">replay/runs/*.json</text>
-  <rect x="30" y="814" width="270" height="74" rx="8" class="bal"/>
-  <text x="44" y="842" class="h">Ballast Cockpit</text>
-  <text x="44" y="866" class="s">browser replay of the runs</text>
-  <path d="M165,774 L165,810" class="ln" marker-end="url(#ar)"/>
-
-  <!-- guest -->
-  <rect x="330" y="70" width="1145" height="910" rx="12" fill="#f8fafc" stroke="#0f766e" stroke-width="2.5"/>
-  <rect x="330" y="70" width="430" height="30" rx="12" fill="#0f766e"/>
-  <text x="346" y="91" class="tag" font-size="15">QNX 8.0.5 guest · QEMU x86_64, KVM, 4 vCPUs</text>
-
-  <!-- lanes -->
-  <g fill="#ffffff" stroke="#e5e7eb">
-    <rect x="345" y="112" width="190" height="660"/>
-    <rect x="545" y="112" width="270" height="660"/>
-    <rect x="825" y="112" width="360" height="660"/>
-    <rect x="1195" y="112" width="265" height="660"/>
-  </g>
-  <text x="357" y="136" class="lane">CPU 0 · system</text>
-  <text x="557" y="136" class="lane">CPU 1 · steering</text>
-  <text x="837" y="136" class="lane">CPU 2 · control plane</text>
-  <text x="1207" y="136" class="lane">CPU 3 · comfort</text>
-
-  <!-- CPU0 HAM -->
-  <rect x="357" y="160" width="166" height="110" rx="8" class="qnx"/>
-  <text x="369" y="186" class="h">HAM</text>
-  <text x="369" y="208" class="s">High Availability</text>
-  <text x="369" y="226" class="s">Manager: restarts</text>
-  <text x="369" y="244" class="s">ballastd on death</text>
-  <rect x="471" y="166" width="44" height="20" rx="4" fill="#0f766e"/><text x="477" y="181" class="tag">QNX</text>
-
-  <!-- CPU1 lka_steer -->
-  <rect x="557" y="160" width="246" height="110" rx="8" class="veh"/>
-  <text x="571" y="186" class="h">lka_steer · FIFO 60</text>
-  <text x="571" y="208" class="s">Lane Keeping steering loop</text>
-  <text x="571" y="226" class="s">10 ms period, 5 ms deadline</text>
-  <text x="571" y="244" class="s">pulse per cycle →</text>
-
-  <!-- CPU1 candidate -->
-  <rect x="557" y="560" width="246" height="110" rx="8" class="cand"/>
-  <text x="571" y="586" class="h">candidate container</text>
-  <text x="571" y="608" class="s">1.5.0-rc2 worker, FIFO 60</text>
-  <text x="571" y="626" class="s">cpu_affinity 0x2 (R1, R4, R6)</text>
-  <text x="571" y="644" class="s">uid 10, no priority ability</text>
-
-  <!-- CPU2 supervisor -->
-  <rect x="837" y="160" width="336" height="330" rx="10" class="bal"/>
-  <text x="851" y="186" class="h">Ballast supervisor (ballastd)</text>
-  <text x="851" y="207" class="s">root · SCHED_FIFO 70 · abilities</text>
-  <text x="851" y="225" class="s">PRIORITY, SCHEDULE, SIGNAL locked</text>
-  <rect x="851" y="238" width="308" height="74" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
-  <text x="865" y="262" class="h">core: step(state, event, now)</text>
-  <text x="865" y="284" class="s">pure C11: no clock, I/O, allocation</text>
-  <text x="865" y="302" class="s">same code in tests and simulator</text>
-  <g>
-    <rect x="851" y="324" width="150" height="70" rx="6" class="qnx"/>
-    <text x="861" y="346" class="t">journal</text><text x="861" y="365" class="s">fsync on /data</text><text x="861" y="383" class="s">CRC-chained</text>
-    <rect x="1009" y="324" width="150" height="70" rx="6" class="qnx"/>
-    <text x="1019" y="346" class="t">containment</text><text x="1019" y="365" class="s">SchedSet via</text><text x="1019" y="383" class="s">/proc/&lt;pid&gt;/as</text>
-    <rect x="851" y="402" width="150" height="74" rx="6" class="qnx"/>
-    <text x="861" y="424" class="t">lifecycle</text><text x="861" y="443" class="s">qcmctl import,</text><text x="861" y="461" class="s">start, stop</text>
-    <rect x="1009" y="402" width="150" height="74" rx="6" class="qnx"/>
-    <text x="1019" y="424" class="t">/dev/ballast</text><text x="1019" y="443" class="s">resource manager</text><text x="1019" y="461" class="s">read-only, opt-in</text>
-  </g>
-
-  <rect x="837" y="560" width="336" height="58" rx="8" class="veh"/>
-  <text x="851" y="584" class="h">actuator_gw · FIFO 64</text>
-  <text x="851" y="604" class="s">per-cycle verdict: fresh, warn, late</text>
-  <rect x="837" y="630" width="160" height="56" rx="8" class="veh"/>
-  <text x="849" y="653" class="t">vehicle_plant</text><text x="849" y="673" class="s">FIFO 20</text>
-  <rect x="1007" y="630" width="166" height="56" rx="8" class="veh"/>
-  <text x="1019" y="653" class="t">telemetry</text><text x="1019" y="673" class="s">FIFO 10, TCP out</text>
-
-  <!-- CPU3 -->
-  <rect x="1207" y="160" width="241" height="90" rx="8" class="veh"/>
-  <text x="1221" y="186" class="h">mirror_ctl · FIFO 50</text>
-  <text x="1221" y="208" class="s">comfort function</text>
-  <text x="1221" y="226" class="s">(judged in the simulator)</text>
-  <rect x="1207" y="300" width="241" height="90" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
-  <text x="1221" y="326" class="h">previous 1.4.0</text>
-  <text x="1221" y="348" class="s">container, keeps running</text>
-  <text x="1221" y="366" class="s">cpu_affinity 0x8</text>
-  <rect x="1207" y="560" width="241" height="110" rx="8" class="cand"/>
-  <text x="1221" y="586" class="h">candidate container</text>
-  <text x="1221" y="608" class="s">same rc2 image</text>
-  <text x="1221" y="626" class="s">cpu_affinity 0x8 (R2, R5)</text>
-
-  <!-- QNX Containers band -->
-  <rect x="545" y="800" width="915" height="66" rx="8" class="qnx"/>
-  <rect x="1404" y="808" width="44" height="20" rx="4" fill="#0f766e"/><text x="1410" y="823" class="tag">QNX</text>
-  <text x="561" y="828" class="h">QNX Containers 1.0 · qcmgr / qrunc</text>
-  <text x="561" y="852" class="s">qcmctl image import, pod and container lifecycle, placement by cpu_affinity runmask</text>
-
-  <!-- journal store -->
-  <ellipse cx="440" cy="486" rx="80" ry="12" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
-  <path d="M360,486 L360,540 A80,12 0 0 0 520,540 L520,486" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
-  <text x="380" y="516" class="t">/data journal</text>
-  <text x="380" y="536" class="s">write-ahead</text>
-  <!-- CPU0 abilities note -->
-  <rect x="357" y="300" width="166" height="128" rx="8" class="qnx"/>
-  <text x="369" y="326" class="h">procmgr</text>
-  <text x="369" y="346" class="s">process abilities:</text>
-  <text x="369" y="364" class="s">supervisor may</text>
-  <text x="369" y="382" class="s">reschedule and</text>
-  <text x="369" y="400" class="s">signal the candidate</text>
-
-  <!-- arrows -->
-  <!-- 1: package -> supervisor -->
-  <path d="M300,148 L890,148 Q900,148 900,157" class="ln" marker-end="url(#ar)"/>
-  <circle cx="540" cy="148" r="13" fill="#1d4ed8"/><text x="535" y="153" class="num">1</text>
-  <!-- lifecycle -> QNX Containers (right gutter) -> candidates -->
-  <path d="M1173,455 L1190,455 L1190,796" class="ln" marker-end="url(#ar)"/>
-  <text x="1110" y="790" class="s">qcmctl</text>
-  <path d="M680,800 L680,673" class="ln" marker-end="url(#ar)"/>
-  <path d="M1328,800 L1328,673" class="ln" marker-end="url(#ar)"/>
-  <circle cx="680" cy="712" r="13" fill="#b91c1c"/><text x="675" y="717" class="num">5</text>
-  <!-- lka_steer -> actuator_gw (left gutter) -->
-  <path d="M803,240 L820,240 L820,589 L834,589" class="ln" marker-end="url(#ar)"/>
-  <!-- 2: gw -> supervisor -->
-  <path d="M1100,560 L1100,493" class="ln" marker-end="url(#ar)"/>
-  <circle cx="1124" cy="528" r="13" fill="#1d4ed8"/><text x="1119" y="533" class="num">2</text>
-  <text x="1142" y="533" class="s">ring</text>
-  <!-- 3: decide -->
-  <circle cx="1150" cy="220" r="13" fill="#1d4ed8"/><text x="1145" y="225" class="num">3</text>
-  <!-- journal write -->
-  <path d="M851,385 C 700,385 610,470 524,500" class="ln" marker-end="url(#ar)"/>
-  <!-- 4 contain -->
-  <path d="M837,440 L760,440 L760,555" stroke="#b91c1c" stroke-width="2.5" fill="none" marker-end="url(#arr)"/>
-  <circle cx="790" cy="440" r="13" fill="#b91c1c"/><text x="785" y="445" class="num">4</text>
-  <text x="572" y="540" class="s" fill="#b91c1c">SchedSet → priority 1</text>
-  <!-- 6 outcome -->
-  <circle cx="1185" cy="345" r="13" fill="#1d4ed8"/><text x="1180" y="350" class="num">6</text>
-  <path d="M1198,345 L1205,345" class="ln" marker-end="url(#ar)"/>
-  <!-- HAM restart -->
-  <path d="M523,252 C 560,300 790,300 835,282" stroke="#0f766e" stroke-width="2" stroke-dasharray="7 5" fill="none" marker-end="url(#ar)"/>
-  <text x="575" y="322" class="s" fill="#0f766e">HAM restart → recover</text>
-  <text x="575" y="340" class="s" fill="#0f766e">from the journal</text>
-  <!-- telemetry -> recorded runs -->
-  <path d="M1090,686 L1090,760 L304,760" class="ln" marker-end="url(#ar)"/>
-  <text x="900" y="752" class="s">telemetry, journal, logs</text>
+  <text x="155" y="748" class="s" text-anchor="middle">telemetry and journals</text>
+  <rect x="30" y="760" width="250" height="110" rx="10" class="bal"/>
+  <text x="46" y="788" class="h">Ballast Cockpit</text>
+  <text x="46" y="812" class="t">browser replay of the</text>
+  <text x="46" y="834" class="t">recorded QNX runs</text>
+  <text x="46" y="856" class="s">(host)</text>
 
   <!-- legend -->
-  <rect x="30" y="912" width="22" height="16" class="qnx"/><text x="60" y="926" class="s">QNX OS component or API</text>
-  <rect x="30" y="938" width="22" height="16" class="bal"/><text x="60" y="952" class="s">Ballast</text>
-  <rect x="30" y="964" width="22" height="16" class="cand"/><text x="60" y="978" class="s">candidate update</text>
+  <g>
+    <rect x="30" y="900" width="20" height="14" class="loop"/><text x="58" y="912" class="s">protected real-time loop</text>
+    <rect x="30" y="922" width="20" height="14" class="bal"/><text x="58" y="934" class="s">Ballast</text>
+    <rect x="30" y="944" width="20" height="14" class="qnx"/><text x="58" y="956" class="s">QNX OS / QNX Containers</text>
+    <rect x="30" y="966" width="20" height="14" class="cand"/><text x="58" y="978" class="s">candidate update</text>
+  </g>
+
+  <!-- ===== vehicle computer ===== -->
+  <rect x="320" y="110" width="860" height="850" rx="14" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+  <path d="M320,142 L320,124 Q320,110 334,110 L840,110 L840,142 Z" fill="#0f766e"/>
+  <text x="338" y="132" font-size="15" font-weight="bold" fill="#ffffff">Vehicle computer · QNX 8.0.5 domain controller, 4 CPUs</text>
+
+  <!-- shared CPU 1 band -->
+  <rect x="340" y="176" width="220" height="646" rx="8" fill="#fee2e2" opacity="0.55"/>
+  <text x="350" y="846" font-size="14" font-weight="bold" fill="#b91c1c">CPU 1 is shared: the steering loop and the candidate</text>
+
+  <!-- row 1: protected loops -->
+  <text x="350" y="166" class="row">PROTECTED REAL-TIME LOOPS</text>
+  <rect x="350" y="184" width="200" height="126" rx="8" class="loop"/>
+  <text x="364" y="210" class="h">lka_steer</text>
+  <text x="364" y="232" class="t">lane-keeping steering</text>
+  <text x="364" y="254" class="s">CPU 1 · SCHED_FIFO 60</text>
+  <text x="364" y="276" class="s">10 ms cycle</text>
+  <text x="364" y="296" class="s">5 ms deadline</text>
+
+  <rect x="590" y="184" width="210" height="126" rx="8" class="loop"/>
+  <text x="604" y="210" class="h">actuator_gw</text>
+  <text x="604" y="232" class="t">steering gateway</text>
+  <text x="604" y="254" class="s">CPU 2 · FIFO 64</text>
+  <text x="604" y="276" class="s">verdict per cycle:</text>
+  <text x="604" y="296" class="s">fresh · warn · late</text>
+
+  <rect x="830" y="184" width="160" height="126" rx="8" class="neu"/>
+  <text x="844" y="210" class="h">vehicle_plant</text>
+  <text x="844" y="232" class="t">car model</text>
+  <text x="844" y="254" class="s">CPU 2 · FIFO 20</text>
+  <text x="844" y="276" class="s">lane offset,</text>
+  <text x="844" y="296" class="s">lane crossing</text>
+
+  <rect x="1010" y="184" width="155" height="126" rx="8" class="loop"/>
+  <text x="1024" y="210" class="h">mirror_ctl</text>
+  <text x="1024" y="232" class="t">comfort loop</text>
+  <text x="1024" y="254" class="s">CPU 3 · FIFO 50</text>
+  <text x="1024" y="276" class="s">judged in the</text>
+  <text x="1024" y="296" class="s">simulator</text>
+
+  <path d="M550,262 L586,262" class="ln" marker-end="url(#ak)"/>
+  <text x="552" y="252" class="s">pulse</text>
+  <path d="M800,262 L826,262" class="ln" marker-end="url(#ak)"/>
+
+  <!-- row 2: supervisor -->
+  <text x="350" y="370" class="row">BALLAST SUPERVISOR</text>
+  <rect x="350" y="380" width="815" height="210" rx="10" class="bal"/>
+  <text x="366" y="406" class="h">ballastd · root · CPU 2 · SCHED_FIFO 70</text>
+  <text x="1150" y="406" class="s" text-anchor="end">abilities PRIORITY, SCHEDULE, SIGNAL locked</text>
+
+  <rect x="366" y="424" width="214" height="150" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="380" y="450" class="h">Evidence window</text>
+  <text x="380" y="474" class="t">last 100 steering cycles</text>
+  <text x="380" y="498" class="s">warn &gt; 3100 µs</text>
+  <text x="380" y="520" class="s">late &gt; 5000 µs</text>
+  <text x="380" y="542" class="s">missing evidence =</text>
+  <text x="380" y="562" class="s">UNKNOWN, never healthy</text>
+
+  <rect x="610" y="424" width="250" height="150" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="624" y="450" class="h">Deterministic core</text>
+  <text x="624" y="474" class="m">step(state, event, now)</text>
+  <text x="624" y="498" class="s">pure C11: no clock, I/O,</text>
+  <text x="624" y="520" class="s">allocation or OS call</text>
+  <text x="624" y="542" class="s">decision journaled first;</text>
+  <text x="624" y="562" class="s">no AI in the decision path</text>
+
+  <g>
+    <rect x="890" y="424" width="130" height="70" rx="7" class="qnx"/>
+    <text x="902" y="450" class="t" font-weight="bold">journal</text><text x="902" y="474" class="s">fsync on /data</text>
+    <rect x="1030" y="424" width="122" height="70" rx="7" class="qnx"/>
+    <text x="1042" y="450" class="t" font-weight="bold">contain</text><text x="1042" y="474" class="s">SchedSet</text>
+    <rect x="890" y="504" width="130" height="70" rx="7" class="qnx"/>
+    <text x="902" y="530" class="t" font-weight="bold">lifecycle</text><text x="902" y="554" class="s">qcmctl</text>
+    <rect x="1030" y="504" width="122" height="70" rx="7" class="qnx"/>
+    <text x="1042" y="530" class="t" font-weight="bold">/dev/ballast</text><text x="1042" y="554" class="s">resource mgr</text>
+  </g>
+  <path d="M580,499 L606,499" class="ln" marker-end="url(#ak)"/>
+  <path d="M860,499 L886,499" class="ln" marker-end="url(#ak)"/>
+
+  <!-- row 3: containers -->
+  <rect x="350" y="648" width="815" height="178" rx="10" fill="none" stroke="#0f766e" stroke-width="1.8"/>
+  <text x="680" y="672" class="row" fill="#0f766e">QNX CONTAINERS 1.0 · qcmgr / qrunc</text>
+  <rect x="362" y="684" width="186" height="128" rx="8" class="cand"/>
+  <text x="374" y="710" class="h">candidate</text>
+  <text x="374" y="732" class="m">1.5.0-rc2</text>
+  <text x="374" y="756" class="s">cpu_affinity 0x2</text>
+  <text x="374" y="778" class="s">FIFO 60 worker,</text>
+  <text x="374" y="798" class="s">beside lka_steer</text>
+
+  <rect x="680" y="684" width="220" height="128" rx="8" class="prev"/>
+  <text x="694" y="710" class="h">previous 1.4.0</text>
+  <text x="694" y="734" class="t">keeps serving</text>
+  <text x="694" y="756" class="s">cpu_affinity 0x8 · CPU 3</text>
+  <text x="694" y="778" class="s">same container id</text>
+  <text x="694" y="798" class="s">before and after</text>
+
+  <text x="930" y="710" class="s">image import,</text>
+  <text x="930" y="732" class="s">pod and container</text>
+  <text x="930" y="754" class="s">lifecycle, placement</text>
+  <text x="930" y="776" class="s">by cpu_affinity</text>
+  <text x="930" y="798" class="s">runmask</text>
+
+  <!-- row 4: QNX OS services -->
+  <text x="350" y="876" class="row">QNX OS SERVICES</text>
+  <g>
+    <rect x="350" y="886" width="152" height="60" rx="7" class="qnx"/><text x="362" y="910" class="t" font-weight="bold">HAM</text><text x="362" y="932" class="s">restarts ballastd</text>
+    <rect x="513" y="886" width="152" height="60" rx="7" class="qnx"/><text x="525" y="910" class="t" font-weight="bold">procmgr</text><text x="525" y="932" class="s">process abilities</text>
+    <rect x="676" y="886" width="152" height="60" rx="7" class="qnx"/><text x="688" y="910" class="t" font-weight="bold">SCHED_FIFO</text><text x="688" y="932" class="s">prios, runmasks</text>
+    <rect x="839" y="886" width="152" height="60" rx="7" class="qnx"/><text x="851" y="910" class="t" font-weight="bold">resmgr</text><text x="851" y="932" class="s">dispatch, iofunc</text>
+    <rect x="1002" y="886" width="163" height="60" rx="7" class="qnx"/><text x="1014" y="910" class="t" font-weight="bold">shm + pulses</text><text x="1014" y="932" class="s">native IPC</text>
+  </g>
+
+  <!-- ===== right column: outcomes ===== -->
+  <text x="1210" y="166" class="row">OUTCOME</text>
+  <rect x="1210" y="184" width="262" height="236" rx="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+  <text x="1226" y="212" class="h" fill="#b91c1c">Evidence fails</text>
+  <rect x="1226" y="226" width="230" height="44" rx="6" fill="#ffffff" stroke="#fca5a5"/>
+  <text x="1238" y="246" class="t" font-weight="bold">CONTAIN</text><text x="1238" y="264" class="s">every thread → priority 1</text>
+  <rect x="1226" y="282" width="230" height="44" rx="6" fill="#ffffff" stroke="#fca5a5"/>
+  <text x="1238" y="302" class="t" font-weight="bold">STOP</text><text x="1238" y="320" class="s">qcmctl stop, then SIGKILL</text>
+  <rect x="1226" y="338" width="230" height="36" rx="18" fill="#b91c1c"/>
+  <text x="1341" y="362" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">ROLLED BACK</text>
+  <text x="1226" y="402" class="s">1.4.0 serves throughout</text>
+
+  <rect x="1210" y="444" width="262" height="212" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+  <text x="1226" y="472" class="h" fill="#15803d">Evidence holds</text>
+  <rect x="1226" y="486" width="230" height="44" rx="6" fill="#ffffff" stroke="#86efac"/>
+  <text x="1238" y="506" class="t" font-weight="bold">PROMOTE</text><text x="1238" y="524" class="s">after the hold-down</text>
+  <rect x="1226" y="542" width="230" height="44" rx="6" fill="#ffffff" stroke="#86efac"/>
+  <text x="1238" y="562" class="t" font-weight="bold">WATCH</text><text x="1238" y="580" class="s">rollback window open</text>
+  <rect x="1226" y="598" width="230" height="36" rx="18" fill="#15803d"/>
+  <text x="1341" y="622" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">COMMITTED</text>
+
+  <rect x="1210" y="680" width="262" height="146" rx="10" class="qnx"/>
+  <text x="1226" y="708" class="h" fill="#0f766e">Supervisor killed?</text>
+  <text x="1226" y="734" class="t">HAM restarts it; it reads</text>
+  <text x="1226" y="756" class="t">the journal, recovers and</text>
+  <text x="1226" y="778" class="t">ends in one decision and</text>
+  <text x="1226" y="800" class="t">one outcome (R4, R6)</text>
+
+  <!-- ===== flows with numbered steps ===== -->
+  <!-- 1 OTA -> CHECK -->
+  <path d="M280,241 L300,241 L300,470 L346,470" class="ln" marker-end="url(#ak)"/>
+  <circle cx="300" cy="330" r="13" fill="#1d4ed8"/><text x="295" y="335" class="n">1</text>
+
+  <!-- 2 stage + start -->
+  <path d="M520,590 L520,680" class="ln" marker-end="url(#ak)"/>
+  <circle cx="520" cy="620" r="13" fill="#1d4ed8"/><text x="515" y="625" class="n">2</text>
+  <text x="566" y="616" class="s">stage, start</text><text x="566" y="634" class="s">(qcmctl)</text>
+
+  <!-- 3 verdicts -> evidence -->
+  <path d="M640,310 L640,376" class="ln" marker-end="url(#ak)"/>
+  <circle cx="640" cy="342" r="13" fill="#1d4ed8"/><text x="635" y="347" class="n">3</text>
+  <text x="662" y="338" class="s">verdict per cycle</text><text x="662" y="356" class="s">(shared-memory ring)</text>
+
+  <!-- 4 decide -->
+  <circle cx="846" cy="440" r="13" fill="#1d4ed8"/><text x="841" y="445" class="n">4</text>
+
+  <!-- 5 contain + stop (red) -->
+  <path d="M420,590 L420,680" class="lr" marker-end="url(#ar)"/>
+  <circle cx="420" cy="620" r="13" fill="#b91c1c"/><text x="415" y="625" class="n">5</text>
+  <text x="440" y="616" font-size="14" fill="#b91c1c">contain,</text><text x="440" y="634" font-size="14" fill="#b91c1c">stop</text>
+
+  <!-- 6 outcome fork -->
+  <path d="M1165,485 L1188,485 L1188,300 L1206,300" class="ln" marker-end="url(#ak)"/>
+  <path d="M1188,485 L1188,550 L1206,550" class="ln" marker-end="url(#ak)"/>
+  <circle cx="1188" cy="485" r="13" fill="#1d4ed8"/><text x="1183" y="490" class="n">6</text>
+
+  <!-- recorded runs -> Cockpit -->
+  <path d="M320,815 L284,815" class="ln" marker-end="url(#ak)"/>
 </svg>

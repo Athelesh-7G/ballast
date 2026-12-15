@@ -95,11 +95,13 @@ Every QNX feature with its measured behaviour, command and raw output: [`docs/PL
 
 ## Architecture
 
-[![Ballast architecture on QNX 8.0.5](docs/img/architecture.png)](docs/img/architecture.svg)
+[![Ballast: every update judged by the real-time loops it shares a computer with](docs/img/architecture.png)](docs/img/architecture.svg)
 
-The numbered steps follow one update: (1) CHECK, stage and start with `qcmctl`; (2) steering-loop timing verdicts reach
-the supervisor; (3) the core decides and the decision is journaled first; (4) containment with `SchedSet`; (5) stop;
-(6) rolled back, or promoted and committed. The decision logic in [`core/`](core/) is pure C11 with no clock, I/O,
+The update lands on the vehicle computer beside the lane-keeping loop it could hurt; the candidate shares CPU 1 with
+`lka_steer`. The numbered steps follow one update: (1) CHECK of the package; (2) stage and start with `qcmctl`;
+(3) the steering gateway's verdict for every cycle reaches the supervisor's evidence window; (4) the core decides and
+the decision is journaled first; (5) on failed evidence, containment with `SchedSet` and stop; (6) rolled back, or
+promoted and committed. The decision logic in [`core/`](core/) is pure C11 with no clock, I/O,
 allocation or OS call: `step(state, event, now)`. The same source runs in the supervisor, the simulator
 ([`sim/`](sim/)) and the host tests; effects live in adapters. Process, CPU and priority map with sources:
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); specification: [`docs/SPEC.md`](docs/SPEC.md).
