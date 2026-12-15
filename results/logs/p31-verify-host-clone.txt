@@ -1,0 +1,17 @@
+f0b5af9 README reviewer guide, claims audit fixes, demo-live width
+# verify-host: step 1 purity: PASS (8.2 s)
+# verify-host: step 2 spec-trace: PASS (1.8 s)
+# verify-host: step 3 lock-diff: PASS (0.1 s)
+# verify-host: step 4 personal-paths: PASS (1.0 s)
+# verify-host: step 5 unit-tests: PASS (198.8 s)
+# verify-host: step 6 parser-differential: PASS (25.2 s)
+# verify-host: step 7 journal: PASS (11.0 s)
+# verify-host: step 8 fuzz-quick: PASS (22.4 s)
+# verify-host: step 9 sim-determinism: PASS (10.1 s)
+# verify-host: step 10 scenarios: PASS (138.5 s)
+# verify-host: step 11 props: PASS (116.4 s)
+# verify-host: step 12 coverage: PASS (161.6 s)
+# verify-host: step 13 ref-model: PASS (191.2 s)
+# verify-host: wall 886.5 s
+# verify-host: PASS
+real	14m46.497s

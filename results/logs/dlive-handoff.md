@@ -62,6 +62,9 @@
   was > 100 cols, split into 3 lines in scripts/demo-live.sh, verified in run3 (17 lines, max 80 cols). Rollback
   reasons: runs 1 and 2 protected_evidence_unknown, run 3 evidence_fail; not investigated (proposal only). Target left with 1.4.0
   Running (08cb8e4dd267), no candidate, no ballastd.
+- M5: fresh-clone make verify-host at f0b5af9: all 13 steps PASS, wall 886.5 s (nice 19, CPUs 8-11);
+  results/logs/p31-verify-host-clone.txt (full output untracked: p31-verify-host-clone.full.txt). Next: user pushes.
+- Commit trailers a675fdc..f0b5af9 have a blank line between Co-Authored-By and Claude-Session (not amended).
 - Hygiene: secrets scan 0 real hits (7 audit logs only contain the scan patterns); personal paths only in 73 older
   results/logs files; no SDK files, no tars/images, results/raw 89 files (9 a6, 80 a7), no file > 5 MB.
 
