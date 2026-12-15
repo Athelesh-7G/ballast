@@ -12,6 +12,14 @@ evidence file in [`docs/CLAIMS.md`](docs/CLAIMS.md).
 
 - Replay the recorded runs in the **Ballast Cockpit**: [`cockpit/dist/index.html`](cockpit/dist/index.html) (source [`cockpit/`](cockpit/)) (data: [`replay/runs/`](replay/runs/)
   live E-Q, [`replay/fixtures/`](replay/fixtures/) pilot and SIM; format: [`docs/REPLAY_SCHEMA.md`](docs/REPLAY_SCHEMA.md))
+  Serve the repo root (`python3 -m http.server 8080`), then open `http://localhost:8080/cockpit/dist/index.html` with:
+  - `?story=r1`: same rc2 update, readiness-only vs Ballast on CPU 1 (about 27 s of autoplay, then a summary card)
+  - `?story=r2`: rc2 beside steering on CPU 1, then beside the mirror on CPU 3 (about 21 s)
+  - `?story=r3`: tampered package rejected at CHECK (about 4 s)
+  - `?story=r4`: supervisor killed, HAM restart, recovery rollback (about 15 s)
+  - `?story=r5`: healthy update COMMITTED with demo windows (about 16 s)
+  - `?story=r6`: second crash during recovery, three supervisor generations (about 10 s)
+  - `?present=1`: presentation mode for screen recording at 1920x1080
 - Project site: [`site/`](site/)
 - Engineering contract: [`PROJECT_PLAN.md`](PROJECT_PLAN.md); feasibility gate: [`docs/gate/`](docs/gate/)
 

@@ -35,7 +35,10 @@
 - E4 docs: README (R6/E1 rows, replay paragraph, Proof row, Next, Limits), docs/CLAIMS.md, docs/ARCHITECTURE.md
   (/dev/ballast + thread layout), scripts/proof-card.sh (/dev/ballast + ballastctl status; smoke
   results/logs/proof-card-smoke-p30.txt, results/logs/e1-resmgr-smoke.txt). Story URLs pending the subagent.
-- Next: subagent's cockpit/site work (review screenshots, commit), README story URLs, fresh-clone make verify-host (E5).
+- Cockpit UI pass DONE and committed (subagent; smoke SMOKE PASS, 0 FAIL of 160; screenshots untracked in
+  results/logs/ui-screens/). README lists ?story=r1..r6 and ?present=1. Known UI nits: one truncated run chip, a few
+  grey minor timeline labels touch in R6/A-B, r3 story only ~4 s, pipeline has no ROLLBACK step highlight.
+- Next: E5 fresh-clone make verify-host (log results/logs/p30-verify-host-clone.txt), then the user pushes.
 
 ## Pending (PROMPT 29)
 - DONE: docs/CODELAB.md (T5; commands not run in PROMPT 29 are marked untested).
