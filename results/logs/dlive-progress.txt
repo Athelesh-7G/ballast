@@ -2,3 +2,8 @@
 2026-12-15 13:57  first live run dl-r1-bal-c1-t1-135634: ROLLBACK reached ATTENTION (killed candidate at prio 1 starved behind the FIFO 1 keep-hot spinner on CPU 1; kill not confirmed). Fix: reap assist (lift dying threads to prio 10 after SIGKILL), grace 1.5 s.
 2026-12-15 13:58  dl-r1-bal-c1-p1-135839: ROLLED_BACK (rollback on 2 warnings; 0 late after containment).
 2026-12-15 14:00  R1 matched pair m1 (same boot, back to back): dl-r1-rdy-c1-m1-140023 (readiness_only: PROMOTE, WATCH, never aborted) and dl-r1-bal-c1-m1-140151 (ballast: ROLLED_BACK); match_key ff5b140639bf... equal.
+2026-12-15 14:05  dl-r2-bal-c3-m1-140515 INVALID: harness refused --dur 100 (lka/gw/plant exit 2: record capacity sized for <= 63 s); ballastd failed closed (evidence unavailable -> ROLLED_BACK). Kept as evidence, no replay.
+2026-12-15 14:07  R2 cpu1 dl-r2-bal-c1-m1-140714 ROLLED_BACK; 14:08 R3 dl-r3-bal-c3-m1-140827 REJECTED digest_mismatch; 14:09/14:11 R1 pair m2 (rdy WATCH / bal ROLLED_BACK).
+2026-12-15 14:13  R2 cpu3 dl-r2-bal-c3-m2-141336 (--dur 60 --max-s 52): PROMOTE, WATCH, 0 late / 0 warn; not COMMITTED inside the run (rollback_window_s 60).
+2026-12-15 14:15  R4 attempt 1 dl-r4-bal-c1-a1-141459 FAILED: ham_attach EINVAL (long command line / entity name); no kill.
+2026-12-15 14:21  R4 attempt 2 dl-r4-bal-c1-a2-142056 FAILED: HAM attached (CONDABNORMALDEATH -> restart), supervisor SIGKILLed during START, HAM did NOT restart it; journal ends at INTENT start, no terminal; candidate ran on CPU 1 until runner cleanup. R4 stopped after two attempts (prompt rule). Proposal: CONDDEATH (the A7 ham_probe condition).

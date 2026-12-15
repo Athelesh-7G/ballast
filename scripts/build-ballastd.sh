@@ -21,8 +21,10 @@ CMD=(qcc -V gcc_ntox86_64 -std=gnu11 -O2 -Wall -Wextra -Werror -Icore/include -I
      -o "${OUT}/ballastd.tmp" "${SRC[@]}" -lsocket -lm)
 "${CMD[@]}"
 mv "${OUT}/ballastd.tmp" "${OUT}/ballastd"
+HCMD=(qcc -V gcc_ntox86_64 -std=gnu11 -O2 -Wall -Wextra -Werror -o "${OUT}/ham_launch" supervisor/ham_launch.c -lham)
+"${HCMD[@]}"
 cp supervisor/ballast-eff.sh "${OUT}/ballast-eff.sh"
 { echo "qcc: $(qcc -V gcc_ntox86_64 --version 2>/dev/null | head -1)"; echo "repo HEAD: $(git rev-parse --short HEAD)"
-  echo "cmd: ${CMD[*]/#${REPO}\//}"; } > "${OUT}/BUILDINFO"
-(cd "${OUT}" && sha256sum ballastd ballast-eff.sh > SHA256SUMS)
+  echo "cmd: ${CMD[*]/#${REPO}\//}"; echo "cmd: ${HCMD[*]/#${REPO}\//}"; } > "${OUT}/BUILDINFO"
+(cd "${OUT}" && sha256sum ballastd ballast-eff.sh ham_launch > SHA256SUMS)
 cat "${OUT}/SHA256SUMS"

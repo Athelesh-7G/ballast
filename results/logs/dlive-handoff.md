@@ -5,10 +5,11 @@
   journal on /data with fsync; evidence from the actuator_gw telemetry ring), helper `supervisor/ballast-eff.sh`
   (qcmctl at SCHED_OTHER 10), build `scripts/build-ballastd.sh` -> build/dlive/.
 - Runner `scripts/dlive-run.sh setup|run`, replay builder `scripts/dlive-replay.py RAWDIR OUT.json`.
-- R1 matched pair m1 (replay/runs/dl-r1-*-m1-*.json).
+- R1 matched pairs m1, m2; R2 cpu1 (rolled back) and cpu3 (promoted, WATCH); R3 rejected; R4 two failed attempts
+  (evidence kept). Table: results/qnx/dlive-summary.md (scripts/dlive-summary.py).
 
 ## Pending
-- R2 (rc2 on CPU 3 vs CPU 1), R3 (tampered), R4 (HAM: needs supervisor/ham_launch.c), second R1 pair if time.
+- R4 stopped (two attempts). Possible next try (needs approval): CONDDEATH in supervisor/ham_launch.c.
 - Send replay/runs to subagent "cockpit" (owns cockpit/, site/, replay/fixtures/, scripts/make-replay-from-pilot.py);
   final facts to subagent "docs" (owns README.md, docs/CLAIMS.md, docs/ARCHITECTURE.md, docs/REPLAY_SCHEMA.md).
 - Final: fresh-clone `make verify-host`.
@@ -27,6 +28,7 @@
   then `qcmctl container start ballast-dl-prev140`. Never removed by the runner.
 
 ## Known issues
+- Harness duration must stay <= 63 s (record capacity); --dur 100 makes every harness process exit 2.
 - Readiness-only arm never reaches COMMITTED inside the run: the manifest template has hold_down_s 10, rollback_window_s 60.
 - MODE samples are often ignored as mode_stale (journal NOTE); harmless, not investigated.
 - route_switch and remove_previous are SIMULATED (no proxy); labelled in log, journal trace and replay JSON.

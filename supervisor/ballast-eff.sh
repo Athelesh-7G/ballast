@@ -7,6 +7,7 @@
 #   start NAME         qcmctl container start NAME; pid and the ip of pod NAME-pod read back
 #   stop NAME          qcmctl container stop -T 1 NAME (graceful; ballastd escalates with kill())
 #   pid NAME           pid and ip of NAME (recovery after a restart)
+export PATH=/proc/boot:/system/bin:/system/xbin:/bin:/usr/bin:/sbin:/usr/sbin:${PATH:-}
 op="$1"; a1="$2"; a2="$3"
 pidof() { qcmctl container status -O json "$1" 2>/dev/null | tr ',' '\n' | sed -n 's/.*"com.qnx.containers.container.status.pid": *"\{0,1\}\([0-9]*\).*/\1/p' | head -1; }
 podip() { qcmctl pod status -O json "$1-pod" 2>/dev/null | sed -n 's/.*"network":{"ip":"\([0-9.]*\)".*/\1/p' | head -1; }  # pod name: <container>-pod
@@ -27,6 +28,8 @@ case "$op" in
          echo "health_period=$(echo "$h" | sed -n 's/.*"period_us":\([0-9]*\).*/\1/p')"
          [ "$st" = Running ] ;;
   stop) qcmctl container stop -T 1 "$a1"; rc=$?; echo "stop_rc=$rc"; exit $rc ;;
-  pid) echo "pid=$(pidof "$a1")"; echo "ip=$(podip "$a1")" ;;
+  pid) i=0; while [ $i -lt 30 ]; do st="$(qcmctl container status "$a1" 2>/dev/null | awk '$1=="State"{print $2}')"
+         [ "$st" = Running ] || [ -z "$st" ] && break; sleep 0.1; i=$((i+1)); done   # a start still in flight: wait (<= 3 s)
+       echo "state=${st:-absent}"; echo "pid=$(pidof "$a1")"; echo "ip=$(podip "$a1")" ;;
   *) echo "usage"; exit 2 ;;
 esac

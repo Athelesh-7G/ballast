@@ -1,0 +1,24 @@
+# dlive-run dl-r3-bal-c3-m1-140827 2026-12-15T14:08:27+05:30: scenario R3 policy ballast cpu 3 tampered 1 kill_in_validate 0
+preconditions: turbo {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true} (exit 0); power {"ac_online": "1", "ok": true, "power_profile": "performance", "supplies": {"ADP1": {"capacity": null, "online": "1", "status": null, "type": "Mains"}, "BAT1": {"capacity": "94", "online": null, "status": "Charging", "type": "Battery"}}} (exit 0); pin TIMING-READY (results/logs/pin-20261215-140828-verify-64225.txt); profile performance
+manifest build/a10/manifests/telematics-1.5.0-tampered.json package build/tampered/telematics-agent-150-1.5.0-tampered.tar sha256 916ca6f5a296c279b9866241c2f9423c3e3c4a6e7bac922822d6b549bdddad3d
+candidate config: {"pod_sandbox_id":"876ada7c5d2362483c2de26aeea38506d2b10be025f4c48f8aabd0da5298c5ad","config":{"metadata":{"name":"ballast-dl-cand"},"image":{"image":"local/telematics-agent-150:1.5.0"},"command":["/telematics_agent"],"args":["--port","18080","--selftest-prio-70"],"envs":[{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"resources":{"cpu_affinity":"0x8"},"security_context":{"run_as_user":10,"run_as_group":10}}}}
+previous ballast-dl-prev140 id 08cb8e4dd267e7c50cc49ff989f23ae7814b570539f6c1b6d0a07a860df26f2b
+check: processes:
+  none
+check: objects:
+  none
+started plant=18047011 gw=18047012 lka=18047014 mirror=18047016 telemetry=18047010 flags=''
+ballastd --run-id dl-r3-bal-c3-m1-140827 --policy ballast --manifest /tmp/ballast_dlive/dl-r3-bal-c3-m1-140827.manifest.json --pkg /data/ballast/pkg/telematics-agent-150-1.5.0-tampered.tar --cand ballast-dl-cand --cand-json /data/var/ballast_stage/ballast-dl-cand.json --prev ballast-dl-prev140 --journal /data/ballast/journal/dl-r3-bal-c3-m1-140827.journal --observe-s 20 --max-s 70 --helper /tmp/ballast_dlive/ballast-eff.sh  (2026-12-15T14:08:38+05:30)
+ballastd exit 0
+2026-12-15T14:08:58+05:30
+harness session exit 0
+previous after: id 08cb8e4dd267e7c50cc49ff989f23ae7814b570539f6c1b6d0a07a860df26f2b state Running (unchanged: yes)
+throttle_increased False between 'before' and 'after'; per cpu {'0': {'core_throttle_count': 0, 'package_throttle_count': 0}, '1': {'core_throttle_count': 0, 'package_throttle_count': 0}, '2': {'core_throttle_count': 0, 'package_throttle_count': 0}, '3': {'core_throttle_count': 0, 'package_throttle_count': 0}, '4': {'core_throttle_count': 0, 'package_throttle_count': 0}, '5': {'core_throttle_count': 0, 'package_throttle_count': 0}, '6': {'core_throttle_count': 0, 'package_throttle_count': 0}, '7': {'core_throttle_count': 0, 'package_throttle_count': 0}}; unreadable []
+pin after: TIMING-READY; throttle-check exit 0; raw results/raw/dlive/dl-r3-bal-c3-m1-140827; log results/logs/dlive-dl-r3-bal-c3-m1-140827.txt
+t_us=19177 mono_us=1606180925 ev=STATE from=IDLE to=CHECK
+t_us=19229 mono_us=1606180977 ev=DECISION rec=1 name=update_request reason=none what_cls=0 what=0 fn=-1 m1=0 m2=0 m3=0 outcome=- late_since_start=0 warn_since_start=0
+t_us=84368 mono_us=1606246116 ev=CHECK target_ok=1 version_ok=1 digest_ok=0 pkg_sha256=916ca6f5a296c279b9866241c2f9423c3e3c4a6e7bac922822d6b549bdddad3d manifest_sha256=4a3ef1fcea466128003152c650c0593a3612f6caef847341280bb1b1c9f3720f prev_image=local/telematics
+t_us=84391 mono_us=1606246139 ev=STATE from=CHECK to=REJECTED
+t_us=84400 mono_us=1606246148 ev=DECISION rec=3 name=reject reason=digest_mismatch what_cls=0 what=0 fn=-1 m1=0 m2=0 m3=0 outcome=- late_since_start=0 warn_since_start=0
+t_us=20089196 mono_us=1626250944 ev=COUNTS gw_cycles=2008 gw_late=0 gw_warn=1 late_since_start=0 warn_since_start=0 late_before_decision=0 cycles_after_contain=0 late_after_contain=0 warn_after_contain=0 tick_overruns=4 gw_dropped=0
+t_us=20089269 mono_us=1626251017 ev=EXIT state=REJECTED steps=6222

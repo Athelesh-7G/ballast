@@ -14,6 +14,7 @@ times. Late cycles with no command by the deadline (gw fresh = 0) have e2e_us = 
 import csv, glob, hashlib, json, os, re, sys
 
 WARN, DEADLINE, MAXPTS = 3100, 5000, 2000
+SERIES_AFTER_START_US = 25_000_000  # series window end: candidate start + 25 s (counts cover the whole run)
 EV_STATES = {"CHECK", "IMPORT", "STAGE", "START", "VALIDATE", "PROMOTE", "WATCH", "COMMITTED", "ROLLED_BACK", "REJECTED"}
 
 
@@ -41,7 +42,12 @@ def downsample(rows, keep, key, n=MAXPTS):
             out.append(min(vals, key=lambda r: r[key]))
             out.append(max(vals, key=lambda r: r[key]))
     out = sorted(set(out), key=lambda r: r[0])
-    return out[:n] if len(out) > n else out
+    if len(must) > n:
+        sys.exit(f"error: {len(must)} must-keep points exceed {n}: shorten the series window, never drop late/warn cycles")
+    while len(out) > n:  # trim bucket extremes only, never a must-keep point
+        drop = next(i for i in range(len(out) - 1, -1, -1) if not keep(out[i]))
+        out.pop(drop)
+    return out
 
 
 def main():
@@ -107,6 +113,8 @@ def main():
         f = glob.glob(os.path.join(raw, pat))
         return list(csv.DictReader(open(f[0]))) if f else []
 
+    st0 = [e["t_us"] for e in events if e["type"] == "START" and e["detail"].get("phase") != "done"]
+    s_end = (st0[0] + SERIES_AFTER_START_US) if st0 else 10**15
     gw = csv_rows("*_actuator_gw.csv")
     lka = []
     for r in gw:
@@ -115,18 +123,35 @@ def main():
             continue
         e2e = int(r["e2e_us"]) if r["fresh"] == "1" and int(r["e2e_us"]) >= 0 else None
         lka.append((t, e2e, int(r["late"]), int(e2e is not None and e2e > WARN)))
-    cyc, late, warn = len(lka), sum(x[2] for x in lka), sum(x[3] for x in lka)
-    lka_ds = downsample(lka, lambda r: r[2] or r[3], 1)
+    full = {"cycles": len(lka), "late": sum(x[2] for x in lka), "warn": sum(x[3] for x in lka)}
+    lw = [x for x in lka if x[0] <= s_end]  # counts.lka_* = the series window (series and counts agree)
+    cyc, late, warn = len(lw), sum(x[2] for x in lw), sum(x[3] for x in lw)
+    lka_ds = downsample([x for x in lka if x[0] <= s_end], lambda r: r[2] or r[3], 1)
     plant = []
     for r in csv_rows("*_vehicle_plant.csv"):
         t = rel(r["ts_us"])
-        if t >= 0:
-            plant.append((t, float(r["e_y"]), float(r["tlc_ms"]), float(r["delta_applied"])))
+        if 0 <= t <= s_end:
+            plant.append((t, float(r["e_y"]), float(r["tlc_ms"]), float(r["delta_applied"]), float(r["s"]), float(r["e_psi"])))
     plant_ds = downsample(plant, lambda r: False, 1) if plant else []
+    funcs = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config", "functions.json")))
+    vp = funcs["vehicle_plant"]
+    prev = None
+    for r in gw:
+        t = rel(r["ts_us"])
+        if t >= 0 and r["fn_state"] != prev:
+            events.append({"t_us": t, "type": "HEALTH", "seq": None, "detail": {"signal": "actuator_gw fn_state (LKA function)",
+                           "from": prev, "to": r["fn_state"], "cycle": int(r["cycle"]), "source": "actuator_gw.csv"}})
+            prev = r["fn_state"]
+    dep = float(vp["departure_m"])
+    fd = next((p for p in plant if abs(p[1]) > dep), None)
+    if fd:
+        events.append({"t_us": fd[0], "type": "HEALTH", "seq": None, "detail": {"signal": "vehicle_plant lateral offset",
+                       "what": "lane departure", "e_y_m": fd[1], "departure_m": dep, "s_m": fd[4], "source": "vehicle_plant.csv"}})
+    events.sort(key=lambda e: e["t_us"])
     mirror = []
     for r in csv_rows("*_mirror_ctl.csv"):
         t = rel(r["ts_us"])
-        if t >= 0:
+        if 0 <= t <= s_end:
             mirror.append((t, int(r["response_us"]), int(r["late"])))
     mirror_ds = downsample(mirror, lambda r: r[2], 1) if mirror else []
 
@@ -180,13 +205,17 @@ def main():
                                      "thermal_throttle_delta": thermal},
                    "started_wall": runj.get("started_wall", ""), "note": "live run on QNX 8.0.5 in QEMU x86_64 (emulated); route switching simulated (no proxy)",
                    "worker_period_us": int(period) if period.isdigit() else None,
+                   "road": {"bend_start_m": vp["bend_start_m"], "bend_kappa_per_m": vp["bend_kappa_per_m"], "departure_m": vp["departure_m"],
+                            "v_mps": vp["v_mps"], "source": "config/functions.json"},
+                   "plant_aux": {"s": [r[4] for r in plant_ds], "e_psi": [r[5] for r in plant_ds]},
+                   "series_window_us": [0, s_end if s_end < 10**15 else None], "counts_note": "lka_cycles/late/warn cover series_window_us; full_run covers the whole harness record after the supervisor start",
                    "previous_container_unchanged": runj["previous"]["id_before"] == runj["previous"]["id_after"]},
            "events": events,
            "series": {"lka": {"t_us": [r[0] for r in lka_ds], "e2e_us": [r[1] for r in lka_ds], "warn_us": WARN, "deadline_us": DEADLINE},
                       "plant": {"t_us": [r[0] for r in plant_ds], "e_y": [r[1] for r in plant_ds], "tlc_ms": [r[2] for r in plant_ds],
                                 "delta": [r[3] for r in plant_ds]},
                       "mirror": {"t_us": [r[0] for r in mirror_ds], "e2e_us": [r[1] for r in mirror_ds]}},
-           "counts": {"lka_cycles": cyc, "lka_late": late, "lka_warn": warn, **extra},
+           "counts": {"lka_cycles": cyc, "lka_late": late, "lka_warn": warn, "full_run": full, **extra},
            "journal_tail": tail}
     os.makedirs(os.path.dirname(outp) or ".", exist_ok=True)
     json.dump(out, open(outp, "w"), indent=1)

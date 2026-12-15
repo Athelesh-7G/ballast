@@ -1,0 +1,31 @@
+# dlive-run dl-r4-bal-c1-a2-142056 2026-12-15T14:20:56+05:30: scenario R4 policy ballast cpu 1 tampered 0 kill_in_validate 1
+preconditions: turbo {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true} (exit 0); power {"ac_online": "1", "ok": true, "power_profile": "performance", "supplies": {"ADP1": {"capacity": null, "online": "1", "status": null, "type": "Mains"}, "BAT1": {"capacity": "97", "online": null, "status": "Charging", "type": "Battery"}}} (exit 0); pin TIMING-READY (results/logs/pin-20261215-142057-verify-95213.txt); profile performance
+results/raw/dlive/dl-r4-bal-c1-a2-142056/manifest.json telematics-agent-150rc2-1.5.0-rc2.tar 74fc3b5651feb38cdebd24478964bb90b6167b30efd36181dd6240b2128ff4fc mask 0x2
+manifest results/raw/dlive/dl-r4-bal-c1-a2-142056/manifest.json package build/images/telematics-agent-150rc2-1.5.0-rc2.tar sha256 74fc3b5651feb38cdebd24478964bb90b6167b30efd36181dd6240b2128ff4fc
+candidate config: {"pod_sandbox_id":"9e70efae5f2a005396cd86a15670a38842c06e5da0175d566956b929f60b4d31","config":{"metadata":{"name":"ballast-dl-cand"},"image":{"image":"local/telematics-agent-150rc2:1.5.0-rc2"},"command":["/telematics_agent"],"args":["--port","18080","--worker","on","--worker-prio","60","--worker-period-us","10050","--worker-busy-us","6000","--selftest-prio-70"],"envs":[{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"resources":{"cpu_affinity":"0x2"},"security_context":{"run_as_user":10,"run_as_group":10}}}}
+previous ballast-dl-prev140 id 08cb8e4dd267e7c50cc49ff989f23ae7814b570539f6c1b6d0a07a860df26f2b
+check: processes:
+  none
+check: objects:
+  none
+started plant=100376611 gw=100376612 lka=100376613 mirror=100376614 telemetry=100376610 flags=''
+ballastd --run-id dl-r4-bal-c1-a2-142056 --policy ballast --manifest /tmp/ballast_dlive/dl-r4-bal-c1-a2-142056.manifest.json --pkg /data/ballast/pkg/telematics-agent-150rc2-1.5.0-rc2.tar --cand ballast-dl-cand --cand-json /data/var/ballast_stage/ballast-dl-cand.json --prev ballast-dl-prev140 --journal /data/ballast/journal/dl-r4-bal-c1-a2-142056.journal --observe-s 20 --max-s 70 --helper /tmp/ballast_dlive/ballast-eff.sh  (2026-12-15T14:21:06+05:30)
+victim_pid=100507687
+killed_host_mono_us=2355999176
+kill_rc=0
+ham=attached entity=ballast_sup condition=CONDABNORMALDEATH action=restart mono_us=2355660518
+ham=detach rc=0 mono_us=2485675089
+0
+2026-12-15T14:25:28+05:30
+harness session exit 0
+previous after: id 08cb8e4dd267e7c50cc49ff989f23ae7814b570539f6c1b6d0a07a860df26f2b state Running (unchanged: yes)
+throttle_increased False between 'before' and 'after'; per cpu {'0': {'core_throttle_count': 0, 'package_throttle_count': 0}, '1': {'core_throttle_count': 0, 'package_throttle_count': 0}, '2': {'core_throttle_count': 0, 'package_throttle_count': 0}, '3': {'core_throttle_count': 0, 'package_throttle_count': 0}, '4': {'core_throttle_count': 0, 'package_throttle_count': 0}, '5': {'core_throttle_count': 0, 'package_throttle_count': 0}, '6': {'core_throttle_count': 0, 'package_throttle_count': 0}, '7': {'core_throttle_count': 0, 'package_throttle_count': 0}}; unreadable []
+pin after: TIMING-READY; throttle-check exit 0; raw results/raw/dlive/dl-r4-bal-c1-a2-142056; log results/logs/dlive-dl-r4-bal-c1-a2-142056.txt
+t_us=20632 mono_us=2355683859 ev=STATE from=IDLE to=CHECK
+t_us=20670 mono_us=2355683897 ev=DECISION rec=1 name=update_request reason=none what_cls=0 what=0 fn=-1 m1=0 m2=0 m3=0 outcome=- late_since_start=0 warn_since_start=0
+t_us=83658 mono_us=2355746885 ev=CHECK target_ok=1 version_ok=1 digest_ok=1 pkg_sha256=74fc3b5651feb38cdebd24478964bb90b6167b30efd36181dd6240b2128ff4fc manifest_sha256=74fc3b5651feb38cdebd24478964bb90b6167b30efd36181dd6240b2128ff4fc prev_image=local/telematics
+t_us=83681 mono_us=2355746908 ev=STATE from=CHECK to=IMPORT
+t_us=83690 mono_us=2355746917 ev=DECISION rec=2 name=check_passed reason=none what_cls=0 what=0 fn=-1 m1=0 m2=0 m3=0 outcome=- late_since_start=0 warn_since_start=0
+t_us=135799 mono_us=2355799026 ev=STATE from=IMPORT to=STAGE
+t_us=273047 mono_us=2355936274 ev=STATE from=STAGE to=START
+t_us=320657 mono_us=2355983884 ev=FIRST_WARN cycle=455 e2e_us=3351 gw_ts_us=2355983379

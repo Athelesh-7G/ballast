@@ -5,7 +5,7 @@
 #   scripts/dlive-run.sh setup                          once per boot: copy and verify binaries; start the previous
 #                                                       version 1.4.0 (container ballast-dl-prev140, CPU 3) if absent
 #   scripts/dlive-run.sh run --scenario R1|R2|R3|R4 --policy ballast|readiness_only --cpu 1|3 [--tampered]
-#                            [--kill-in-validate] [--tag T]
+#                            [--kill-in-validate] [--tag T] [--dur S] [--max-s S]
 # Per run: host preconditions (no_turbo = 1, AC online + performance profile, pin-qemu --verify TIMING-READY), host
 # thermal_throttle counters before/after (scripts/host-idle-snapshot.py), keep-hot spinners (FIFO 1, guest CPUs 1-3,
 # as in the A13/A15 trials), a fresh harness (scripts/target/cond-trial.sh: plant, gw, lka_steer, mirror_ctl,
@@ -36,11 +36,11 @@ if [ "${cmd}" = setup ]; then
   for f in lka_steer actuator_gw vehicle_plant a8.params; do timeout 60 "${T}" put root "build/a8/${f}" "${TD}/${f}" > /dev/null || exit 1; done
   for f in mirror_ctl ballast_telemetry; do timeout 60 "${T}" put root "build/a10/${f}" "${TD}/${f}" > /dev/null || exit 1; done
   timeout 60 "${T}" put root scripts/target/cond-trial.sh "${TD}/cond-trial.sh" > /dev/null || exit 1
-  for f in ballastd ballast-eff.sh; do timeout 60 "${T}" put root "build/dlive/${f}" "${SD}/${f}" > /dev/null || exit 1; done
-  tssh 30 "chmod 755 ${TD}/lka_steer ${TD}/actuator_gw ${TD}/vehicle_plant ${TD}/mirror_ctl ${TD}/ballast_telemetry ${SD}/ballastd" || exit 1
-  ts="$(tssh 60 "openssl dgst -sha256 ${TD}/* ${SD}/ballastd ${SD}/ballast-eff.sh")"
+  for f in ballastd ballast-eff.sh ham_launch; do timeout 60 "${T}" put root "build/dlive/${f}" "${SD}/${f}" > /dev/null || exit 1; done
+  tssh 30 "chmod 755 ${TD}/lka_steer ${TD}/actuator_gw ${TD}/vehicle_plant ${TD}/mirror_ctl ${TD}/ballast_telemetry ${SD}/ballastd ${SD}/ham_launch" || exit 1
+  ts="$(tssh 60 "openssl dgst -sha256 ${TD}/* ${SD}/ballastd ${SD}/ballast-eff.sh ${SD}/ham_launch")"
   for f in build/a8/lka_steer build/a8/actuator_gw build/a8/vehicle_plant build/a8/a8.params build/a10/mirror_ctl \
-           build/a10/ballast_telemetry scripts/target/cond-trial.sh build/dlive/ballastd build/dlive/ballast-eff.sh; do
+           build/a10/ballast_telemetry scripts/target/cond-trial.sh build/dlive/ballastd build/dlive/ballast-eff.sh build/dlive/ham_launch; do
     grep -q "$(sha256sum "${f}" | cut -c1-64)" <<< "${ts}" || { echo "STOP: target copy of ${f} differs"; exit 1; }
   done
   echo "target copies verified (sha256)"
@@ -51,11 +51,11 @@ if [ "${cmd}" = setup ]; then
 fi
 [ "${cmd}" = run ] || { echo "usage: $0 setup | run --scenario R1|R2|R3|R4 --policy ballast|readiness_only --cpu 1|3 [--tampered] [--kill-in-validate] [--tag T]" >&2; exit 2; }
 
-SCEN="" POL="" CPU="" TAMP=0 KILLV=0 TAG=""
+SCEN="" POL="" CPU="" TAMP=0 KILLV=0 TAG="" MAXS=70
 while [ $# -gt 0 ]; do
   case "$1" in
     --scenario) SCEN="$2"; shift 2 ;; --policy) POL="$2"; shift 2 ;; --cpu) CPU="$2"; shift 2 ;;
-    --tampered) TAMP=1; shift ;; --kill-in-validate) KILLV=1; shift ;; --tag) TAG="$2"; shift 2 ;;
+    --tampered) TAMP=1; shift ;; --kill-in-validate) KILLV=1; shift ;; --tag) TAG="$2"; shift 2 ;; --dur) DUR="$2"; shift 2 ;; --max-s) MAXS="$2"; shift 2 ;;
     *) echo "bad arg $1" >&2; exit 2 ;;
   esac
 done
@@ -128,17 +128,22 @@ grep '^started ' "${RAW}/target.txt" || { echo "STOP: harness did not start"; ca
 sleep 4   # harness warm-up (lka_steer start lead, first windows)
 
 # ---- the supervisor
-BARGS="--run-id ${RUN} --policy ${POL} --manifest ${SD}/${RUN}.manifest.json --pkg ${PKGD}/${PKGF} --cand ${CAND} --cand-json ${STAGE}/${CAND}.json --prev ${PREV} --journal ${JD}/${RUN}.journal --observe-s 20 --max-s 70 --helper ${SD}/ballast-eff.sh"
+BARGS="--run-id ${RUN} --policy ${POL} --manifest ${SD}/${RUN}.manifest.json --pkg ${PKGD}/${PKGF} --cand ${CAND} --cand-json ${STAGE}/${CAND}.json --prev ${PREV} --journal ${JD}/${RUN}.journal --observe-s 20 --max-s ${MAXS} --helper ${SD}/ballast-eff.sh"
 echo "ballastd ${BARGS}  ($(date -Iseconds))"
 if [ "${KILLV}" = 1 ]; then
-  tssh 30 "${SD}/ham_launch start ${RUN} ${SD}/ballastd ${BARGS}" | tee "${RAW}/ham-start.txt"
-  for _ in $(seq 1 200); do tssh 10 "grep -q 'to=VALIDATE' ${SD}/${RUN}.ballastd.log" && break; sleep 0.2; done
-  sleep 0.3
-  tssh 30 "P=\$(pidin -f an | awk '\$2 ~ /ballastd\$/ {print \$1}' | head -1); echo victim_pid=\$P; kill -9 \$P && echo killed_at_mono_us=\$(${SD}/ballastd --mono 2>/dev/null)" | tee "${RAW}/kill.txt"
-  for _ in $(seq 1 450); do tssh 10 "grep -q 'ev=EXIT' ${SD}/${RUN}.ballastd.log" && break; sleep 0.2; done
-  tssh 30 "${SD}/ham_launch stop ${RUN}" | tee -a "${RAW}/ham-start.txt"
+  # R4: HAM starts ballastd (ham_attach pid -1, CONDABNORMALDEATH -> restart); ham_launch holds the HAM connection
+  # attempt 1 (dl-r4-bal-c1-a1-141459): ham_attach EINVAL with the ~400-char command line and a long entity name;
+  # now a short wrapper script (exec keeps the pid HAM watches) and the entity name ballast_sup
+  printf '#!/bin/sh\nexec %s %s\n' "${SD}/ballastd" "${BARGS}" > "${RAW}/r4-wrapper.sh"
+  timeout 60 "${T}" put root "${RAW}/r4-wrapper.sh" "${SD}/r4.sh" > /dev/null && tssh 10 "chmod 755 ${SD}/r4.sh"
+  tssh 30 "rm -f ${SD}/${RUN}.hamstop; nohup ${SD}/ham_launch hold ballast_sup ${SD}/${RUN}.hamstop $((MAXS + 60)) '${SD}/r4.sh' > ${SD}/${RUN}.ham.txt 2>&1 < /dev/null &"
+  # kill point: right after the START effect line (INTENT start durable, no decision yet); the core leaves VALIDATE
+  # within ~0.1 ms when the evidence already fails, so VALIDATE itself cannot be targeted. On-target poll, 10 ms.
+  tssh 60 "i=0; while ! grep -q 'ev=START ' ${SD}/${RUN}.ballastd.log 2>/dev/null; do sleep 0.01; i=\$((i+1)); [ \$i -gt 3000 ] && break; done; P=\$(pidin -f an | awk '\$2 ~ /ballastd\$/ {print \$1}' | head -1); echo victim_pid=\$P; echo killed_host_mono_us=\$(${SD}/ham_launch mono); kill -9 \$P; echo kill_rc=\$?" | tee "${RAW}/kill.txt"
+  for _ in $(seq 1 600); do tssh 10 "grep -q 'ev=EXIT' ${SD}/${RUN}.ballastd.log" && break; sleep 0.2; done
+  tssh 30 "touch ${SD}/${RUN}.hamstop; sleep 1; cat ${SD}/${RUN}.ham.txt; pidin -f an | grep -c '[b]allastd'" | tee "${RAW}/ham.txt"
 else
-  tssh 120 "${SD}/ballastd ${BARGS}"; echo "ballastd exit $?"
+  tssh "$((MAXS + 60))" "${SD}/ballastd ${BARGS}"; echo "ballastd exit $?"
 fi
 date -Iseconds
 wait "${HP}"; echo "harness session exit $?"
