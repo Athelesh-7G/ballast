@@ -291,13 +291,13 @@ export function journalTimesByAction(doc, base) {
 }
 
 /* ------------------------------------------------------------------ presentation identity (A/B), display only */
-/** Policy identity: a colour outside the green/amber/red status set, a shape badge (filled square or hollow ring), a line style, the display name,
+/** Policy identity: a colour outside the green/amber/red status set, a shape badge (filled square or hollow ring), a solid line, the display name,
  *  the role line and the car plate. Keyed by run.policy; the data and ids are unchanged. */
 export const IDENTITY = {
   ballast: { color: "#5b8dff", badge: "square", line: "solid", name: "Ballast", plate: "BALLAST",
     role: "Ballast: judges the update by steering-loop timing" },
-  readiness_only: { color: "#e7a8ff", badge: "hollow", line: "dotted", name: "Readiness-only", plate: "READINESS-ONLY",
-    role: "readiness-only (baseline): judges the update by container readiness only" },
+  readiness_only: { color: "#e7a8ff", badge: "hollow", line: "solid", name: "Readiness-only", plate: "READINESS-ONLY",
+    role: "readiness-only (baseline): judges the update by container readiness" },
 };
 export const identity = (doc) => IDENTITY[doc.run.policy] || IDENTITY.ballast;
 /** Panel name: "A  Ballast" in the A/B view, "Ballast" alone. */
@@ -349,7 +349,7 @@ export function candTip(doc) {
 export function provenance(doc) {
   const ev = doc.run.evidence;
   if (ev === "SIM") return { text: "Host simulator (SIM)", cls: "sim",
-    tip: `Host simulator: replays the decision logic only; ${doc.run.note || ""}`.replace(/; $/, "") };
+    tip: `Host simulator: replays the decision logic; ${doc.run.note || ""}`.replace(/; $/, "") };
   return { text: "Recorded on QNX 8.0.5 (guest, QEMU)", cls: "qnx",
     tip: `Evidence ${ev}: recorded on the QNX 8.0.5 guest (QEMU x86_64, emulated), ${LAYOUT.guest_cpus} guest CPUs. ` +
       `run ${doc.run.run_id}${doc.run.started_wall ? ", started " + doc.run.started_wall : ""}${doc.run.boot_id ? ", boot " + doc.run.boot_id : ""}` };
@@ -374,7 +374,7 @@ export function legendLine(docs) {
   if (docs.length !== 2) return "";
   const [a, b] = docs, samePol = a.run.policy === b.run.policy, sameCpu = a.run.placement_cpu === b.run.placement_cpu;
   if (!samePol && sameCpu) return "A and B run the same update on the same core. Only the update policy differs.";
-  if (samePol && !sameCpu) return "A and B run the same update with the same policy. Only the core differs.";
+  if (samePol && !sameCpu) return "A and B run the same update with the same policy. The core differs.";
   if (samePol && sameCpu) return "A and B run the same update with the same policy on the same core.";
   return "A and B run the same update. The update policy and the core differ.";
 }
@@ -429,6 +429,47 @@ export function storyLine(docs, t, slots = []) {
     return `${who(i)} still deciding, ${sf.late} deadline misses so far${laneDeparted(d, t) ? ", the car has crossed the lane line" : ""}`;
   };
   return docs.map((d, i) => clause(i)).join(" · ") + ".";
+}
+
+/* ------------------------------------------------------------------ run tabs: short name and one-line description */
+/** Tab name and one-line description per scenario (display wording; the replay files carry no title field). The same text is
+ *  the tab tooltip and the run line under the tab bar. */
+export const RUN_INFO = {
+  R1: { name: "Matched pair", line: "Same update on the steering core under two policies: Ballast (judges by steering-loop timing) and readiness-only (judges by container readiness)" },
+  R2: { name: "Core placement", line: "The same update on CPU 1 (steering core) and on CPU 3" },
+  R3: { name: "Tampered package", line: "A modified package is rejected at the first check, before anything starts" },
+  R4: { name: "Crash mid-update", line: "The supervisor is killed during the update; HAM restarts it and Ballast recovers and rolls back" },
+  R5: { name: "Update on CPU 3", line: "The same update placed away from the steering core is committed" },
+  R6: { name: "Double crash", line: "A second crash during recovery still ends in one rollback decision and one outcome" },
+};
+
+/* ------------------------------------------------------------------ slow motion (display clock only) */
+/** Display constants of the slow-motion pace (screen time, not data): the drift is "visible" from DRIFT_FRAC x departure_m,
+ *  the drift-to-lane-line part takes about DRIFT_SCREEN_S of screen time, the lane-line-to-road-edge part EXIT_SCREEN_S. */
+export const SLOWMO = { DRIFT_FRAC: 0.1, DRIFT_SCREEN_S: 5.5, EXIT_SCREEN_S: 3, MIN_PACE: 0.02 };
+/** Slow-motion windows of one run from its series.plant and run.road: [{t0, t1, pace, what}] in run time (µs), or [].
+ *  drift: first visible drift -> lane crossing (the HEALTH "lane departure" event if recorded, else |e_y| >= departure_m);
+ *  exit: lane crossing -> the car is past the drawn road edge (offRoad). Pace = run seconds / screen seconds, capped at 1. */
+export function slowWindows(doc) {
+  const p = doc.series && doc.series.plant, road = doc.run.road;
+  if (!p || !p.t_us || !p.t_us.length || !road || !Number.isFinite(road.departure_m)) return [];
+  const first = (f) => { for (let i = 0; i < p.t_us.length; i++) if (f(p.e_y[i])) return p.t_us[i]; return null; };
+  const tDrift = first((y) => Math.abs(y) >= road.departure_m * SLOWMO.DRIFT_FRAC);
+  if (tDrift === null) return [];
+  const dep = doc.events.find((e) => e.type === "HEALTH" && D(e).what === "lane departure");
+  const tCross = dep ? dep.t_us : first((y) => Math.abs(y) >= road.departure_m);
+  if (tCross === null || tCross <= tDrift) return [];
+  const tOff = first((y) => offRoad(y, road));
+  const pace = (a, b, screen) => Math.max(SLOWMO.MIN_PACE, Math.min(1, (b - a) / 1e6 / screen));
+  const out = [{ t0: tDrift, t1: tCross, pace: pace(tDrift, tCross, SLOWMO.DRIFT_SCREEN_S), what: "the car drifts to the lane line" }];
+  if (tOff !== null && tOff > tCross) out.push({ t0: tCross, t1: tOff, pace: pace(tCross, tOff, SLOWMO.EXIT_SCREEN_S), what: "the car leaves the road" });
+  return out.filter((w) => w.pace < 1);
+}
+/** Slow-motion pace at t over the runs on screen: the slowest active window, or null. */
+export function slowAt(wins, t) {
+  let best = null;
+  for (const w of wins) if (t >= w.t0 && t < w.t1 && (!best || w.pace < best.pace)) best = w;
+  return best;
 }
 
 export { CHAIN, TERMINALS, canPair };

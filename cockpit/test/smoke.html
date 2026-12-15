@@ -1,17 +1,123 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Cockpit smoke</title>
-<style>body{background:#191919;color:#efefef;font:15px/1.4 ui-monospace,monospace;padding:16px} .f{color:#ff8a8a} .p{color:#7ee08a}</style></head>
+<style>body{background:#191919;color:#efefef;font:15px/1.4 ui-monospace,monospace;padding:16px} .f{color:#ff8a8a} .p{color:#7ee08a}
+#frames{position:absolute;left:-4000px;top:0}</style></head>
 <body>
-<h3>Cockpit smoke test (open from cockpit/dist/test/smoke.html after cockpit/build.py)</h3>
+<h3>Cockpit smoke test (open from cockpit/dist/test/smoke.html after cockpit/build.py, served over http)</h3>
 <pre id="out">running…</pre>
+<div id="frames"></div>
 <script src="../data/replays.js"></script>
 <script type="module">
 import { run } from "./smoke-core.js";
 const files = {};
 for (const f of ["index.html", "style.css", "src/app.js"]) files[f] = await (await fetch("../" + f)).text();
 const r = run(window.BALLAST_REPLAYS || [], files);
+const lines = r.lines.slice(0, -1); let pass = r.pass;
+const check = (cond, msg) => { lines.push((cond ? "PASS " : "FAIL ") + msg); if (!cond) pass = false; };
+
+// ---- browser checks (PROMPT 33): the real page in iframes of a given CSS size
+const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+async function open(w, h, query) {
+  const f = document.createElement("iframe");
+  f.style.cssText = `width:${w}px;height:${h}px;border:0;display:block`;
+  document.getElementById("frames").append(f);
+  f.src = "../index.html" + query;
+  await ready(f);
+  return f;
+}
+async function ready(f) {
+  for (let i = 0; i < 400; i++) { try { if (f.contentDocument && f.contentDocument.body && f.contentDocument.body.dataset.ready === "1" && f.contentWindow.cockpit) return; } catch (e) {} await sleep(50); }
+  throw new Error("page did not become ready: " + f.src);
+}
+const close = (f) => f.remove();
+try {
+  // 1. full window, no bars, no scrollbars, at three window sizes (plus the wide laptop case)
+  for (const [w, h] of [[1366, 768], [2000, 1000], [1280, 1024], [2560, 1080]]) {
+    const f = await open(w, h, "?story=r1&tour=0"), d = f.contentDocument, W = f.contentWindow;
+    const a = d.getElementById("app").getBoundingClientRect(), de = d.documentElement;
+    const [sw, sh] = W.cockpit.stage();
+    const tl = d.getElementById("tlbox").getBoundingClientRect();
+    check(Math.abs(a.left) < 1 && Math.abs(a.top) < 1 && Math.abs(a.right - w) < 1 && Math.abs(a.bottom - h) < 1 && de.scrollWidth <= w && de.scrollHeight <= h && tl.bottom <= h + 0.5,
+      `${w}x${h}: stage fills the window (app ${a.left.toFixed(1)},${a.top.toFixed(1)} to ${a.right.toFixed(1)},${a.bottom.toFixed(1)}; design ${Math.round(sw)}x${Math.round(sh)} at scale ${W.cockpit.scale().toFixed(3)}), no scrollbars`);
+    check(sw >= 1600 - 0.5 && sh >= 900 - 0.5, `${w}x${h}: design stage at least 1600x900`);
+    close(f);
+  }
+  // 2. URL follows the tab at once (also while playing), and a reload reopens the same run
+  {
+    const f = await open(1440, 900, "?story=r1&tour=0"), W = f.contentWindow, d = f.contentDocument;
+    d.getElementById("play").click(); await sleep(150);
+    const tabs = [...d.querySelectorAll("#tabs button")].map((b) => b.dataset.tab);
+    check(tabs.length >= 6, `tabs found: ${tabs.join(", ")}`);
+    for (const t of tabs) {
+      const b = [...d.querySelectorAll("#tabs button")].find((x) => x.dataset.tab === t);
+      b.click();
+      const S = W.cockpit.S, q = new URLSearchParams(W.location.search), hs = new URLSearchParams(W.location.hash.slice(1));
+      const runA = S.runs[S.a] ? S.runs[S.a].doc.run.run_id : null;
+      check(q.get("story") === t && hs.get("a") === runA, `tab ${t}: URL follows at once (?story=${q.get("story")}, #a=${hs.get("a")})`);
+      if (t === "r1") d.getElementById("play").click(); // keep playing while switching (the case that used to lag)
+    }
+    for (const t of ["r4", "r1"]) {
+      const D = f.contentDocument, Wn = f.contentWindow; // fresh after each reload
+      [...D.querySelectorAll("#tabs button")].find((x) => x.dataset.tab === t).click();
+      const runA = Wn.cockpit.S.runs[Wn.cockpit.S.a].doc.run.run_id;
+      Wn.location.reload(); await sleep(100); await ready(f);
+      const S2 = f.contentWindow.cockpit.S;
+      check(S2.tab === "R" + t.slice(1) && S2.runs[S2.a].doc.run.run_id === runA, `reload after ${t}: same run (${S2.tab}, ${S2.runs[S2.a].doc.run.run_id})`);
+    }
+    close(f);
+  }
+  // 3. tour: suppressed by ?tour=0 and ?present=1, forced by ?tour=1; step counts per run type; Next, Esc
+  {
+    let f = await open(1440, 900, "?story=r1&tour=0");
+    check(f.contentWindow.cockpit.tour() === null && f.contentDocument.getElementById("tour").hidden, "?tour=0: no tour"); close(f);
+    f = await open(1440, 900, "?story=r1&present=1");
+    check(f.contentWindow.cockpit.tour() === null, "?present=1: no tour"); close(f);
+    f = await open(1440, 900, "?story=r1&tour=1");
+    let T = f.contentWindow.cockpit.tour();
+    check(!!T && T.n === 6 && !f.contentDocument.getElementById("tour").hidden, `?tour=1 on R1 (two policies): tour shown, ${T && T.n} steps (expect 6)`);
+    const steps = f.contentWindow.cockpit.firstTourSteps();
+    check(steps.every((s) => s.text.split(/\s+/).length <= 20), `tour step texts at most 20 words (${steps.map((s) => s.text.split(/\s+/).length).join(", ")})`);
+    f.contentWindow.cockpit.tourNext(); T = f.contentWindow.cockpit.tour();
+    check(T && T.i === 1 && T.text === "A and B run the same update on the same core. Only the update policy differs. Watch the two cars.", "R1 tour step 2: A versus B");
+    f.contentDocument.querySelector("#tour .tnext").click(); T = f.contentWindow.cockpit.tour();
+    check(T && T.i === 2, "Next button advances one step");
+    f.contentWindow.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); T = f.contentWindow.cockpit.tour();
+    check(T && T.i === 3, "Enter advances one step");
+    f.contentWindow.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    check(f.contentWindow.cockpit.tour() === null && f.contentDocument.getElementById("tour").hidden, "Esc skips the whole tour");
+    f.contentDocument.getElementById("helpBtn").click(); T = f.contentWindow.cockpit.tour();
+    check(T && T.kind === "help" && T.n <= 6, `How to read this: same engine, ${T && T.n} steps (at most 6)`);
+    f.contentDocument.querySelector("#tour .tskip").click();
+    check(f.contentWindow.cockpit.tour() === null, "Skip tour ends it");
+    close(f);
+    for (const sc of ["r3", "r4", "r5", "r6"]) {
+      f = await open(1440, 900, `?story=${sc}&tour=1`); T = f.contentWindow.cockpit.tour();
+      check(!!T && T.n === 5, `?tour=1 on ${sc} (one policy): ${T && T.n} steps (expect 5)`); close(f);
+    }
+    f = await open(1440, 900, "?story=sim&tour=1"); T = f.contentWindow.cockpit.tour();
+    const two = f.contentWindow.cockpit.S.views.length === 2;
+    check(!!T && T.n === (two ? 6 : 5), `?tour=1 on the Simulator tab (${two ? "two policies" : "one run"}): ${T && T.n} steps`); close(f);
+  }
+  // 4. no ?story=: opens R1
+  {
+    const f = await open(1440, 900, "");
+    check(f.contentWindow.cockpit.S.tab === "R1" && new URLSearchParams(f.contentWindow.location.search).get("story") === "r1", `bare URL opens R1 (${f.contentWindow.location.search})`); close(f);
+  }
+  // 5. narrow-window line under 1100 px, absent at 1440 px; the stage stays below it and fills the rest
+  {
+    let f = await open(1000, 700, "?story=r1&tour=0"), d = f.contentDocument, n = d.getElementById("narrow");
+    const a = d.getElementById("app").getBoundingClientRect();
+    check(!n.hidden && n.offsetHeight > 0 && n.textContent === "Best viewed in a laptop or desktop window" && a.top >= n.offsetHeight - 0.5 && Math.abs(a.bottom - 700) < 1 && Math.abs(a.right - 1000) < 1,
+      `1000x700: narrow-window line shown, stage below it (${a.top.toFixed(1)} to ${a.bottom.toFixed(1)})`); close(f);
+    f = await open(1440, 900, "?story=r1&tour=0");
+    check(f.contentDocument.getElementById("narrow").hidden, "1440x900: no narrow-window line"); close(f);
+  }
+} catch (e) { check(false, "browser checks: " + e); }
+
+lines.push(pass ? "SMOKE PASS" : "SMOKE FAIL");
 const out = document.getElementById("out"); out.textContent = "";
-for (const l of r.lines) { const s = document.createElement("div"); s.className = l.startsWith("FAIL") || l === "SMOKE FAIL" ? "f" : "p"; s.textContent = l; out.append(s); }
-document.title = r.pass ? "SMOKE PASS" : "SMOKE FAIL";
+for (const l of lines) { const s = document.createElement("div"); s.className = l.startsWith("FAIL") || l === "SMOKE FAIL" ? "f" : "p"; s.textContent = l; out.append(s); }
+document.title = pass ? "SMOKE PASS" : "SMOKE FAIL";
+document.body.dataset.done = "1";
 </script>
 </body></html>

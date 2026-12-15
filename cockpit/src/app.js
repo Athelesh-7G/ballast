@@ -7,7 +7,7 @@ import {
 import {
   polName, residents, candStart, classify, caption, verdict, headline, interestingWindow, storySpeed, countLines,
   generations, journalTimesByAction, LAYOUT, identity, panelName, roadEdges, offRoad, offsetText, steerTip, steerDetails,
-  candTip, provenance, runTitle, legendLine, storyLine,
+  candTip, provenance, runTitle, storyLine, RUN_INFO, slowWindows, slowAt,
 } from "./derive.js";
 
 const C = {
@@ -20,17 +20,26 @@ const setText = (e, s) => { if (e && e.textContent !== s) e.textContent = s; };
 const setCls = (e, s) => { if (e && e.className !== s) e.className = s; };
 const SPEEDS = [0.05, 0.1, 0.25, 0.5, 1, 2, 4];
 const Q = new URLSearchParams(location.search);
-// ------------------------------------------------------------------ fit-to-window design stage
-/** The Cockpit is laid out on a fixed design stage of DESIGN_W x DESIGN_H CSS px and scaled as one picture:
- *  scale = min(innerWidth / DESIGN_W, innerHeight / DESIGN_H), centred, letterboxed. innerWidth/innerHeight are in CSS
- *  px, so a browser zoom change (which fires resize) gives the same picture at any zoom level. */
+// ------------------------------------------------------------------ full-window design stage
+/** The Cockpit is laid out in design px and scaled as one picture: scale = min(innerWidth / DESIGN_W, innerHeight / DESIGN_H).
+ *  The stage is not letterboxed: its design size is innerWidth / scale x innerHeight / scale (at least DESIGN_W x DESIGN_H), so it
+ *  fills the window; the extra width and height (--xw, --xh) go to the A/B panels, the scope, the event rows and the pipeline.
+ *  innerWidth/innerHeight are CSS px, so a browser zoom change (which fires resize) gives the same picture at any zoom level.
+ *  The narrow-window line (D14), when shown, sits above the stage and takes its height from the window. */
 export const DESIGN_W = 1600, DESIGN_H = 900;
-let SCALE = 1;
+let SCALE = 1, STAGE_W = DESIGN_W, STAGE_H = DESIGN_H;
+const NARROW_W = 1100;
 function fitStage() {
-  const app = document.getElementById("app");
-  const s = Math.min(innerWidth / DESIGN_W, innerHeight / DESIGN_H);
+  const app = document.getElementById("app"), nar = document.getElementById("narrow");
+  const touchOnly = !!(window.matchMedia && matchMedia("(hover: none) and (pointer: coarse)").matches);
+  nar.hidden = !(innerWidth < NARROW_W || touchOnly);
+  const top = nar.hidden ? 0 : nar.offsetHeight, H = Math.max(1, innerHeight - top);
+  const s = Math.min(innerWidth / DESIGN_W, H / DESIGN_H);
   SCALE = s > 0 && Number.isFinite(s) ? s : 1;
-  const x = Math.max(0, (innerWidth - DESIGN_W * SCALE) / 2), y = Math.max(0, (innerHeight - DESIGN_H * SCALE) / 2);
+  STAGE_W = Math.max(DESIGN_W, innerWidth / SCALE); STAGE_H = Math.max(DESIGN_H, H / SCALE);
+  app.style.width = STAGE_W + "px"; app.style.height = STAGE_H + "px";
+  app.style.setProperty("--xw", String(Math.round(STAGE_W - DESIGN_W))); app.style.setProperty("--xh", String(Math.round(STAGE_H - DESIGN_H)));
+  const x = 0, y = top;
   app.style.transform = `translate(${x}px, ${y}px) scale(${SCALE})`;
 }
 /** Pointer position in the element's own (design px) coordinates, whatever the stage scale. */
@@ -49,6 +58,7 @@ function stageRect(elm) {
 const S = {
   runs: [], invalid: [], a: -1, b: -1, t: 0, playing: false, speed: 1, last: 0, views: [], refuse: null,
   sel: null, tlMode: "fit", tab: null, story: null, present: false, coreSel: null, notice: null,
+  auto: true, userPace: false, slow: [], keysAll: [], tour: null,
 };
 
 // ------------------------------------------------------------------ loading
@@ -123,6 +133,9 @@ function layout() {
   }
   if (S.views.length < 2) S.views.forEach((v) => (v.slot = ""));
   $("#stage").className = S.views.length === 1 ? "single" : "";
+  $("#app").classList.toggle("single", S.views.length === 1);
+  S.slow = S.views.flatMap((v) => slowWindows(v.doc));
+  S.keysAll = S.views.flatMap((v) => v.keys);
   buildEcu(); buildVehicles(); buildPipeline(); buildHeadline(); buildTabs();
   $("#selA").value = String(S.a); $("#selB").value = String(S.b);
   if (!$("#details").hidden) fillQnxInfo();
@@ -143,25 +156,52 @@ function runsOf(sc) {
 }
 /** Tab key "Pilot" (replay/fixtures: host simulator and pilot files) is shown as "Simulator (SIM)" at the right end. */
 const SIM_TAB = "Pilot";
-const SIM_TIP = "Host simulator: replays the decision logic only; steering and car views come from the QNX runs R1 to R6";
+const SIM_TIP = "Host simulator: replays the decision logic; steering and car views come from the QNX runs R1 to R6";
 const tabParam = (sc) => (sc === SIM_TAB ? "sim" : String(sc).toLowerCase());
 const tabOfParam = (p) => (/^sim$|^pilot$/i.test(String(p)) ? SIM_TAB : "R" + String(p).replace(/^r/i, ""));
+/** One-line description of a tab: the tab tooltip and the run line under the tab bar (same text). */
+function runLineText(sc) {
+  if (sc === SIM_TAB) return SIM_TIP;
+  const info = RUN_INFO[sc];
+  return info ? `${sc} ${info.name}: ${info.line}` : "";
+}
+/** Run line under the tab bar: the selected tab's description; the policy names carry their identity badges. */
+function buildRunLine() {
+  const box = $("#runText"); box.innerHTML = "";
+  const sc = S.tab; if (!sc) return;
+  const info = RUN_INFO[sc];
+  box.title = runLineText(sc);
+  if (!info) { box.append(el("b", null, sc === SIM_TAB ? "Simulator (SIM)" : sc), sc === SIM_TAB ? SIM_TIP.replace(/^Host simulator: /, "Host simulator: ") : ""); return; }
+  box.append(el("b", null, `${sc} ${info.name}:`));
+  // mark the policy names with their identity badge (text unchanged)
+  const parts = info.line.split(/(Ballast|readiness-only)/);
+  for (const part of parts) {
+    if (part === "Ballast" || part === "readiness-only") {
+      const pol = part === "Ballast" ? "ballast" : "readiness_only", w = el("span", "pol-" + pol);
+      const b = el("span", "idb " + (pol === "ballast" ? "square" : "hollow")); b.setAttribute("aria-hidden", "true");
+      w.append(b, el("span", "idw", part)); box.append(w);
+    } else box.append(part);
+  }
+}
 function buildTabs() {
   const nav = $("#tabs"); nav.innerHTML = "";
   for (const sc of [...scenarios(), SIM_TAB]) {
     const n = runsOf(sc).length;
     if (!n && sc === SIM_TAB) continue;
-    const sim = sc === SIM_TAB;
-    const b = el("button", (sim ? "simtab" : "") + (n ? "" : " empty") + (S.tab === sc ? " on" : ""), sim ? "Simulator (SIM)" : sc);
-    b.title = sim ? SIM_TIP : n ? `${sc}: ${n} recorded QNX run(s)` : `no ${sc} run in replay/runs yet`;
+    const sim = sc === SIM_TAB, info = RUN_INFO[sc];
+    const b = el("button", (sim ? "simtab" : "") + (n ? "" : " empty") + (S.tab === sc ? " on" : ""), sim ? "Simulator (SIM)" : "");
+    if (!sim) { b.append(el("b", null, sc)); if (info) b.append(info.name); }
+    b.title = runLineText(sc) || (n ? `${sc}: ${n} recorded QNX run(s)` : `no ${sc} run in replay/runs yet`);
+    b.dataset.tab = tabParam(sc);
     b.onclick = () => { stopStory(); selectScenario(sc); };
     nav.append(b);
   }
+  buildRunLine();
   const chips = $("#runchips"); chips.innerHTML = "";
   if (S.tab && runsOf(S.tab).length > 1) {
     for (const it of chipItems(S.tab)) {
       const b = el("button", it.ids.every((i) => S.views.some((v) => v.idx === i)) && S.views.length === it.ids.length ? "on" : "", it.label);
-      b.title = it.title + (S.tab === SIM_TAB ? (it.pair ? " · a matched pair: same scenario and seed, the two policies" : S.runs[it.ids[0]].doc.run.evidence === "SIM" ? " · host simulator run, decision logic only" : " · pilot run recorded on QNX (no supervisor), kept as a fixture") : "");
+      b.title = it.title + (S.tab === SIM_TAB ? (it.pair ? " · a matched pair: same scenario and seed, the two policies" : S.runs[it.ids[0]].doc.run.evidence === "SIM" ? " · host simulator run, decision logic" : " · pilot run recorded on QNX (no supervisor), kept as a fixture") : "");
       b.onclick = () => { stopStory(); pickRun(it.ids[0]); };
       chips.append(b);
     }
@@ -194,10 +234,10 @@ const slots = () => S.views.map((v) => v.slot);
 const idBadge = (doc) => { const b = el("span", "idb " + identity(doc).badge); b.setAttribute("aria-hidden", "true"); return b; };
 const polCls = (doc) => "pol-" + (doc.run.policy === "readiness_only" ? "readiness_only" : "ballast");
 const SIM_ITEM_TIP = {
-  route_switch: "route_switch: no traffic proxy on the target; the route switch is a journal record only",
-  remove_previous: "remove_previous: the removal of the previous version is a journal record only",
+  route_switch: "route_switch: no traffic proxy on the target; the route switch is recorded in the journal",
+  remove_previous: "remove_previous: the removal of the previous version is recorded in the journal",
   host_simulator: "host_simulator: the run is the host simulator, not the QNX target",
-  timing_model: "timing_model: response times come from the simulator's timing model (window counts only)",
+  timing_model: "timing_model: response times come from the simulator's timing model (window counts)",
   containers: "containers: no containers run; their state is simulated",
   vehicle_mode: "vehicle_mode: the vehicle mode is simulated",
 };
@@ -206,12 +246,6 @@ function buildHeadline() {
   let hl = S.notice || runTitle(docs, slots());
   if (S.refuse) hl = `${runTitle(docs, slots())} · A/B refused: ${S.refuse.p.reason.split(":")[0]}`;
   setText($("#hlText"), hl);
-  const lg = $("#legend"); lg.innerHTML = "";
-  const L = legendLine(docs);
-  if (L) {
-    S.views.forEach((v) => { const k = el("span", "lg " + polCls(v.doc)); k.append(idBadge(v.doc), el("span", "idname", panelName(v.doc, v.slot))); lg.append(k); });
-    lg.append(L);
-  }
   const pv = $("#prov");
   if (docs.length) {
     const evs = [...new Set(docs.map((d) => d.run.evidence))];
@@ -240,7 +274,7 @@ function pickRun(i) {
     const same = partners.find((j) => tag(S.runs[j].doc) === tag(d)) ?? partners[0];
     if (d.run.policy === "ballast") S.b = same; else { S.b = i; S.a = same; }
   }
-  S.t = 0; S.sel = null; S.notice = null; layout(); writeHash();
+  S.t = 0; S.sel = null; S.notice = null; S.userPace = false; layout(); writeUrl(true);
 }
 function defaultRun(sc) {
   const ids = runsOf(sc);
@@ -251,12 +285,12 @@ function defaultRun(sc) {
 function selectScenario(sc) {
   S.tab = sc;
   const i = defaultRun(sc);
-  if (i === null) { S.a = -1; S.b = -1; S.notice = `No ${sc} run in replay/runs yet`; S.views = []; layout(); return; }
+  if (i === null) { S.a = -1; S.b = -1; S.notice = `No ${sc} run in replay/runs yet`; S.views = []; layout(); writeUrl(true); return; }
   if (sc === "R2") {
     const ids = runsOf(sc).sort((x, y) => S.runs[x].doc.run.placement_cpu - S.runs[y].doc.run.placement_cpu);
     S.a = ids[0]; S.b = -1;
     if (ids.length > 1 && canPair(S.runs[ids[0]].doc, S.runs[ids[1]].doc).ok) S.b = ids[1];
-    S.t = 0; S.sel = null; S.notice = null; layout(); writeHash(); return;
+    S.t = 0; S.sel = null; S.notice = null; S.userPace = false; layout(); writeUrl(true); return;
   }
   pickRun(i);
 }
@@ -328,7 +362,7 @@ function updateEcu() {
       const frac = val === undefined || val === null ? 0 : Math.min(1, val / (dl * 1.2));
       m.fill.style.width = (frac * 100).toFixed(1) + "%";
       setCls(m.ch, m.base + (val > dl ? " lv-late" : val > wn ? " lv-warn" : ""));
-      setText(m.val, val === null || val === undefined ? "–" : val > dl && m.series === "lka" && val === dl + 1 ? "no cmd" : fmtTime(val));
+      setText(m.val, val === null || val === undefined ? "–" : val > dl && m.series === "lka" && val === dl + 1 ? "no steering command" : fmtTime(val));
     }
     if (E.sup) {
       const crash = doc.events.filter((e) => e.type === "CRASH" && e.t_us <= t).pop();
@@ -372,7 +406,7 @@ function buildVehicles() {
     r.append(el("div", null, S.refuse.p.reason));
     const k = el("div"); k.append("A match_key ", el("code", null, S.refuse.p.keyA || "(none)")); r.append(k);
     const k2 = el("div"); k2.append("B match_key ", el("code", null, S.refuse.p.keyB || "(none)")); r.append(k2);
-    r.append(el("div", "muted", `B = ${runLabel(S.refuse.B.doc)}. Only runs with the same match_key (same starting state, candidate digest, placement, interference, environment) are shown side by side.`));
+    r.append(el("div", "muted", `B = ${runLabel(S.refuse.B.doc)}. Runs are shown side by side when they share the match_key (same starting state, candidate digest, placement, interference, environment).`));
     box.append(r);
   }
 }
@@ -416,7 +450,7 @@ function drawVehicle(v, t) {
   if (!v.hasPlant || !road || !aux.s) {
     const lines = doc.run.evidence === "SIM"
       ? ["Host simulator replay", "It shows the supervisor's decisions in order:", "check, start, first miss, decision, containment, stop, outcome.", "Car and steering views come from the QNX runs R1 to R6."]
-      : ["Vehicle view not recorded in this run", "The car is drawn only from the run's series.plant."];
+      : ["Vehicle view not recorded in this run", "The car is drawn from the run's series.plant."];
     const compact = h < 320 || w < 520;
     drawTelltale(g, doc, t, compact ? 10 : 14, compact ? 10 : 14, compact ? 0.78 : 1);
     // wrap the description to the canvas width, centred in the space below the telltale
@@ -438,7 +472,7 @@ function drawVehicle(v, t) {
   const RE = roadEdges(road), halfLane = RE.half; // lane half-width: departure offset + half car width (display geometry)
   const id = identity(doc);
   const compact = h < 320 || w < 520; // A/B panels: smaller overlays, same information
-  const bh = compact ? 54 : 66; // bottom panel height
+  const bh = compact ? 60 : 66; // bottom panel height
   const scale = Math.min(w / 11.5, h / 13); // px per metre
   const cx = w / 2, cy = compact ? (h - bh) * 0.56 : h * 0.58;
   const ahead = cy / scale + 6, behind = (h - cy) / scale + 6;
@@ -470,8 +504,9 @@ function drawVehicle(v, t) {
   }
   const W = worldPos(s, eY, road);
   const visHalf = (w / 2) / scale - 1;
-  const visible = Math.abs(eY) < visHalf;
-  if (visible) {
+  const visible = Math.abs(eY) < visHalf;          // car centre inside the panel: plate drawn
+  const drawn = Math.abs(eY) < visHalf + 4;        // car body still partly inside: it slides out of the panel (canvas clips)
+  if (drawn) {
     g.save(); g.translate(W.x, W.y); g.rotate(W.psi + ePsi);
     g.fillStyle = "rgba(0,0,0,.35)"; rrect(g, -2.2, -1.05, 4.6, 2.1, 0.5); g.fill();
     g.fillStyle = "#111"; for (const [wx, wy] of [[1.35, 0.86], [1.35, -0.86], [-1.35, 0.86], [-1.35, -0.86]]) g.fillRect(wx - 0.35, wy - 0.14, 0.7, 0.28);
@@ -479,9 +514,9 @@ function drawVehicle(v, t) {
     if (departed) { g.strokeStyle = C.critical; g.lineWidth = 0.14; g.stroke(); }
     g.fillStyle = "#2a3542"; rrect(g, 0.35, -0.75, 1.0, 1.5, 0.25); g.fill();
     g.fillStyle = "#3a4552"; rrect(g, -1.75, -0.7, 0.7, 1.4, 0.2); g.fill();
-    // identity stripe along the roof line: policy colour, solid (Ballast) or dashed (readiness-only)
-    g.strokeStyle = id.color; g.lineWidth = 0.34; g.setLineDash(id.line === "solid" ? [] : [0.42, 0.3]);
-    g.beginPath(); g.moveTo(-2.2, 0); g.lineTo(2.2, 0); g.stroke(); g.setLineDash([]);
+    // identity stripe along the roof line: policy colour, solid for both policies (the badge, name and plate tell them apart)
+    g.strokeStyle = id.color; g.lineWidth = 0.34;
+    g.beginPath(); g.moveTo(-2.2, 0); g.lineTo(2.2, 0); g.stroke();
     g.fillStyle = "#fff6c8"; g.fillRect(2.18, 0.5, 0.1, 0.3); g.fillRect(2.18, -0.8, 0.1, 0.3);
     g.restore();
   }
@@ -492,14 +527,19 @@ function drawVehicle(v, t) {
     const scr = { x: cx - eY * scale, y: cy };
     g.font = "800 14px system-ui"; const tw = g.measureText(id.plate).width + 14;
     // beside the car (right side, or left when there is no room), level with the rear axle
-    const right = scr.x + 1.1 * scale + 8 + tw < w - 8;
+    // full panel: right of the car; A/B panels: left of the car (the steering readout is on the right)
+    const right = compact ? scr.x - 1.1 * scale - 8 - tw < 8 : scr.x + 1.1 * scale + 8 + tw < w - 8;
     const px = right ? scr.x + 1.1 * scale + 8 : scr.x - 1.1 * scale - 8 - tw, py = scr.y + 0.6 * scale - 11;
-    rrect(g, px, py, tw, 22, 5); g.fillStyle = "#f4f6f8"; g.fill(); g.lineWidth = 3; g.strokeStyle = id.color; g.setLineDash(id.line === "solid" ? [] : [3, 3]); g.stroke(); g.setLineDash([]); g.lineWidth = 1;
+    rrect(g, px, py, tw, 22, 5); g.fillStyle = "#f4f6f8"; g.fill(); g.lineWidth = 3; g.strokeStyle = id.color; g.stroke(); g.lineWidth = 1;
     txt(g, id.plate, px + tw / 2, py + 16, "#0d1116", "800 14px system-ui", "center");
   }
-  if (!visible) {
-    const left = eY > 0;
-    txt(g, left ? "◀ car off the road" : "car off the road ▶", left ? 14 : w - 14, h - bh - 12, C.critical, `800 ${compact ? 18 : 24}px system-ui`, left ? "left" : "right");
+  if (!visible || offRoad(eY, road)) {
+    // held on screen while the car is off the road: a boxed marker on the side where the car left
+    const left = eY > 0, label = left ? "◀ car off the road" : "car off the road ▶", fs = compact ? 19 : 24;
+    g.font = `800 ${fs}px system-ui`; const tw = g.measureText(label).width + 24, th = fs + 16;
+    const bx0 = left ? 10 : w - 10 - tw, by0 = Math.max(70, (h - bh) * 0.5 - th / 2);
+    rrect(g, bx0, by0, tw, th, 8); g.fillStyle = "rgba(42,19,22,.92)"; g.fill(); g.strokeStyle = C.critical; g.lineWidth = 2.5; g.stroke(); g.lineWidth = 1;
+    txt(g, label, bx0 + tw / 2, by0 + th / 2 + 1, "#ffd0d0", `800 ${fs}px system-ui`, "center", "middle");
   }
   // overlays: telltale, steering gauge, offset + TLC
   drawTelltale(g, doc, t, compact ? 10 : 14, compact ? 10 : 14, compact ? 0.78 : 1);
@@ -516,12 +556,16 @@ function drawVehicle(v, t) {
   g.beginPath(); g.moveTo(-rw, 0); g.lineTo(rw, 0); g.moveTo(0, 0); g.lineTo(0, rw); g.stroke();
   g.fillStyle = "#cfd8e2"; g.beginPath(); g.arc(0, 0, 6 * k, 0, 7); g.fill(); g.restore(); g.lineWidth = 1;
   if (compact) {
-    g.fillStyle = "rgba(10,14,18,.82)"; rrect(g, w - 136, gy + 24, 128, 22, 6); g.fill();
-    txt(g, `δ ${delta.toFixed(4)} rad`, w - 14, gy + 40, C.text, "700 14px system-ui", "right");
+    // two short lines under the gauge (the plate sits left of the car in this layout)
+    const l1 = "steering angle", l2 = `δ ${delta.toFixed(4)} rad`; g.font = "700 14px system-ui";
+    const dw = Math.max(g.measureText(l1).width, g.measureText(l2).width) + 14, dx = w - 8 - dw, dy = gy + R0 * 0.35 + 4;
+    g.fillStyle = "rgba(10,14,18,.82)"; rrect(g, dx, dy, dw, 40, 6); g.fill();
+    txt(g, l1, dx + dw - 7, dy + 16, C.muted, "14px system-ui", "right");
+    txt(g, l2, dx + dw - 7, dy + 34, C.text, "700 14px system-ui", "right");
   } else {
-    g.fillStyle = "rgba(10,14,18,.82)"; rrect(g, w - 172, gy + 36, 162, 44, 8); g.fill();
+    g.fillStyle = "rgba(10,14,18,.82)"; rrect(g, w - 212, gy + 36, 202, 44, 8); g.fill();
     txt(g, `δ ${delta.toFixed(4)} rad`, w - 18, gy + 54, C.text, "700 17px system-ui", "right");
-    txt(g, `steering (±${FS} rad)`, w - 18, gy + 74, C.muted, "14px system-ui", "right");
+    txt(g, `steering angle (±${FS} rad)`, w - 18, gy + 74, C.muted, "14px system-ui", "right");
   }
   // bottom panel
   g.fillStyle = "rgba(9,13,17,.86)"; g.fillRect(0, h - bh, w, bh);
@@ -530,12 +574,21 @@ function drawVehicle(v, t) {
   const offTxt = offsetText(eY, road);
   txt(g, offTxt, compact ? 12 : 16, h - (compact ? 9 : 12), departed ? "#ff7d7f" : C.text, `800 ${compact ? 26 : offRoad(eY, road) ? 28 : 34}px system-ui`);
   const tl = interp(p.t_us, p.tlc_ms, t);
-  const bx = Math.max(w * (compact ? 0.56 : 0.48), compact ? 200 : 210), bw = w - bx - (compact ? 12 : 16);
+  const bx = Math.max(w * (compact ? 0.5 : 0.48), compact ? 200 : 210), bw = w - bx - (compact ? 12 : 16);
   const tlTxt = tl === null ? "–" : tl < 0 ? "none predicted" : tl === 0 ? "crossed" : tl > 10000 ? "> 10 s" : `${(tl / 1000).toFixed(2)} s`;
-  g.font = "700 17px system-ui"; if (w - 16 - g.measureText(tlTxt).width > bx + 44) txt(g, "TLC", bx, h - bh + 20, C.muted, "15px system-ui");
-  txt(g, tlTxt, bx + bw, h - bh + (compact ? 17 : 20), tl !== null && tl >= 0 && tl < 1000 ? "#ff7d7f" : C.text, `700 ${compact ? 15 : 17}px system-ui`, "right");
+  const tlCol = tl !== null && tl >= 0 && tl < 1000 ? "#ff7d7f" : C.text;
+  if (compact) {
+    // two rows: "time to lane crossing" over the value; the bar below
+    txt(g, "time to lane crossing", bx, h - bh + 17, C.muted, "14px system-ui");
+    txt(g, tlTxt, bx + bw, h - bh + 35, tlCol, "700 15px system-ui", "right");
+  } else {
+    g.font = "700 17px system-ui"; const vw = g.measureText(tlTxt).width;
+    txt(g, "time to lane crossing", bx, h - bh + 20, C.muted, "15px system-ui");
+    if (bx + 165 + vw > bx + bw) txt(g, tlTxt, bx + bw, h - bh + 38, tlCol, "700 17px system-ui", "right");
+    else txt(g, tlTxt, bx + bw, h - bh + 20, tlCol, "700 17px system-ui", "right");
+  }
   const frac = tl === null || tl < 0 ? 1 : Math.min(1, tl / 3000);
-  const by = compact ? h - 26 : h - 32, bhh = compact ? 12 : 16;
+  const by = compact ? h - 18 : h - 32, bhh = compact ? 10 : 16;
   rrect(g, bx, by, bw, bhh, bhh / 2); g.fillStyle = "#1c242d"; g.fill();
   if (frac > 0) { rrect(g, bx, by, Math.max(10, bw * frac), bhh, bhh / 2); g.fillStyle = tl !== null && tl >= 0 && tl < 1000 ? C.critical : tl !== null && tl >= 0 && tl < 2000 ? C.warning : C.good; g.fill(); }
   if (!compact) txt(g, "3 s", bx + bw, h - 2, "#8a96a3", "14px system-ui", "right");
@@ -577,7 +630,7 @@ function buildPipeline() {
     P.prog = el("div", "prog"); blk.append(P.prog);
     P.prev = el("div", "prevline"); blk.append(P.prev);
     const j = el("div", "journal"); j.append(el("div", "jt", "journal on /data (fsync), newest last"));
-    P.jr = el("div"); j.append(P.jr); blk.append(j);
+    P.jr = el("div", "jr"); j.append(P.jr); blk.append(j);
     box.append(blk);
   }
 }
@@ -598,7 +651,6 @@ function pipeState(doc, t) {
   return { st, reached };
 }
 function updatePipeline() {
-  const nJ = S.views.length > 1 ? 2 : 5;
   for (const v of S.views) {
     const doc = v.doc, P = v.pip, t = S.t; if (!P || !P.jr) continue;
     const st = rolloutState(doc, t);
@@ -642,10 +694,10 @@ function updatePipeline() {
     const jk = String(vis.length);
     if (P.jr.dataset.k !== jk) {
       P.jr.dataset.k = jk; P.jr.innerHTML = "";
-      vis.slice(-nJ).forEach((j, i, a) => { const d = el("div", i === a.length - 1 ? "newest" : ""); d.append(el("span", "seq", "#" + j.seq), `${j.type} ${j.text}`); P.jr.append(d); });
+      vis.forEach((j, i, a) => { const d = el("div", i === a.length - 1 ? "newest" : ""); d.append(el("span", "seq", "#" + j.seq), `${j.type} ${j.text}`); P.jr.append(d); });
       if (!vis.length) P.jr.append(el("div", "muted", "(no record yet)"));
-      // keep the newest records that fit: drop the oldest instead of cutting a line
-      while (P.jr.children.length > 1 && P.blk.scrollHeight > P.blk.clientHeight + 1) P.jr.firstChild.remove();
+      // the journal scrolls inside its box and sticks to the newest record
+      P.jr.scrollTop = P.jr.scrollHeight;
     }
   }
 }
@@ -663,11 +715,11 @@ let scopeMap = null;
 function drawScope() {
   const cv = $("#scope"); const { g, w, h } = fit(cv);
   const n = S.views.length; if (!n) { scopeMap = null; return; }
-  const pl = 224, pr = 150, T = Tmax(), trackH = h / n;
+  const pl = 224, pr = 150, T = Tmax(), axisH = 18, trackH = (h - axisH) / n;
   const X = (tt) => pl + (w - pl - pr) * tt / T;
   scopeMap = { pl, pr, w, T, trackH, X };
   S.views.forEach((v, vi) => {
-    const doc = v.doc, s = doc.series.lka, y0 = vi * trackH, pt = y0 + 8, pb = y0 + trackH - 18;
+    const doc = v.doc, s = doc.series.lka, y0 = vi * trackH, pt = y0 + 8, pb = y0 + trackH - 4;
     const yMax = 7000, Y = (val) => pb - (pb - pt) * Math.min(val, yMax) / yMax;
     if (vi) { g.strokeStyle = "#2a323d"; g.beginPath(); g.moveTo(0, y0); g.lineTo(w, y0); g.stroke(); }
     const sf = soFar(doc, S.t);
@@ -680,11 +732,13 @@ function drawScope() {
     g.fillStyle = "rgba(74,163,255,.07)"; g.fillRect(X(win[0]), pt, Math.max(2, X(win[1]) - X(win[0])), pb - pt);
     g.strokeStyle = "rgba(74,163,255,.35)"; g.strokeRect(X(win[0]) + .5, pt + .5, Math.max(2, X(win[1]) - X(win[0])), pb - pt);
     if (!s.t_us.length) {
-      txt(g, doc.run.windows ? "simulator: no per-cycle response times (window counts only)" : "no lka_steer series in this run", pl + 10, (pt + pb) / 2 + 6, C.muted, "16px system-ui");
+      txt(g, doc.run.windows ? "simulator: no per-cycle response times (window counts)" : "no lka_steer series in this run", pl + 10, (pt + pb) / 2 + 6, C.muted, "16px system-ui");
     } else {
-      for (const [val, col, wd, lab] of [[s.warn_us, C.warning, 2, `warning ${s.warn_us} µs`], [s.deadline_us, C.critical, 2.5, `deadline ${s.deadline_us} µs`]]) {
+      // reference lines (deadline solid, warning dashed: unchanged); their labels stay inside the track, 16 px apart
+      const yD = Math.max(y0 + 15, Math.min(Y(s.deadline_us) + 5, pb - 17)), yW = Math.min(pb, Math.max(yD + 17, Y(s.warn_us) + 5));
+      for (const [val, col, wd, lab, ly] of [[s.warn_us, C.warning, 2, `warning ${s.warn_us} µs`, yW], [s.deadline_us, C.critical, 2.5, `deadline ${s.deadline_us} µs`, yD]]) {
         g.strokeStyle = col; g.lineWidth = wd; g.setLineDash(val === s.warn_us ? [8, 5] : []); g.beginPath(); g.moveTo(pl, Y(val)); g.lineTo(w - pr, Y(val)); g.stroke(); g.setLineDash([]); g.lineWidth = 1;
-        txt(g, lab, w - pr + 8, val === s.warn_us ? Y(val) + 15 : Y(val) - 3, col, "700 15px system-ui");
+        txt(g, lab, w - pr + 8, ly, col, "700 15px system-ui");
       }
       const i1 = lastAtOrBefore(s.t_us, S.t);
       for (let i = 0; i <= i1; i++) {
@@ -694,9 +748,12 @@ function drawScope() {
         g.fillRect(x - 1.2, Y(e) - 1.2, 2.6, 2.6);
       }
     }
-    for (let tt = 0; tt <= T; tt += 5e6) { if (vi === n - 1 && X(tt) < w - 200) txt(g, fmtTime(tt).replace(".00", ""), X(tt), h - 3, "#8a96a3", "14px system-ui", "center"); }
   });
-  const x = X(S.t); g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h - 14); g.stroke(); g.lineWidth = 1;
+  // time axis in its own row below the tracks; the scrub hint sits at the right end of that row, clear of the reference labels
+  g.font = "14px system-ui"; const hintW = g.measureText("drag to scrub · full run").width;
+  const stepT = T > 40e6 ? 10e6 : T > 4e6 ? 5e6 : 1e6;
+  for (let tt = 0; tt <= T; tt += stepT) { if (X(tt) + 30 < w - 16 - hintW) txt(g, fmtTime(tt).replace(".00", ""), X(tt), h - 3, "#8a96a3", "14px system-ui", "center"); }
+  const x = X(S.t); g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h - axisH); g.stroke(); g.lineWidth = 1;
   txt(g, "drag to scrub · full run", w - 10, h - 3, "#8a96a3", "14px system-ui", "right");
 }
 
@@ -708,12 +765,22 @@ function tlWindow(vi) {
   return v.win;
 }
 let hits = [];
+/** Key events of "What happened when" (full contrast and weight); every other label is drawn dimmer. */
+function isKeyEvent(doc, e) {
+  const d = e.detail || {}, t = e.type;
+  if (t === "DECISION") return ["rollback", "promote", "reject"].includes(d.name);
+  if (t === "HEALTH") return d.what === "lane departure";
+  if (t === "START") return !(d.phase || d.pid);
+  if (t === "STOP") return classify(doc, e).prio === 0 || (d.deadline_ms !== undefined && d.running_after === undefined && d.running === undefined);
+  if (t === "PROMOTE") return !d.note;
+  return ["CONTAIN", "ROLLED_BACK", "COMMITTED", "REJECTED", "CRASH", "RESTART"].includes(t);
+}
 function niceStep(span) { const st = [1e2, 2e2, 5e2, 1e3, 2e3, 5e3, 1e4, 2e4, 5e4, 1e5, 2e5, 5e5, 1e6, 2e6, 5e6, 1e7]; return st.find((s) => span / s <= 8) || 1e7; }
 function drawTimeline() {
   const cv = $("#timeline"); const { g, w, h } = fit(cv);
   hits = [];
   const n = S.views.length; if (!n) return;
-  const pl = 224, pr = 14, trackH = h / n, rowH = 21, GAP = 16;
+  const pl = 224, pr = 14, trackH = h / n, rowH = 22, GAP = 16;
   const scales = [];
   S.views.forEach((v, vi) => {
     const doc = v.doc, [v0, v1] = tlWindow(vi), y0 = vi * trackH, ym = y0 + 32;
@@ -721,7 +788,7 @@ function drawTimeline() {
     scales.push(v1 - v0);
     if (vi) { g.strokeStyle = "#2a323d"; g.beginPath(); g.moveTo(0, y0); g.lineTo(w, y0); g.stroke(); }
     idLabel(g, doc, v.slot, 14, y0 + 26);
-    txt(g, `scale ${fmtTime(v0)} – ${fmtTime(v1)}`, 14, y0 + 48, C.warning, "600 15px system-ui");
+    txt(g, `scale ${fmtTime(v0)} – ${fmtTime(v1)}`, 14, y0 + 48, C.muted, "600 15px system-ui");
     const step = niceStep(v1 - v0);
     const outside = S.t < v0 || S.t > v1, mk = S.t > v1 ? [w - pr - 150, w] : [0, pl + 150];
     for (let tt = Math.ceil(v0 / step) * step; tt <= v1; tt += step) {
@@ -744,11 +811,13 @@ function drawTimeline() {
       cl.label = labels.slice(0, 3).join(" · ") + (labels.length > 3 ? ` +${labels.length - 3}` : "");
       cl.col = colOf((named[0] || cl.items[0]).c.col);
       cl.x = (cl.x0 + cl.x1) / 2; cl.t = cl.items[0].e.t_us;
-      g.font = "700 16px system-ui"; cl.lw = cl.label ? g.measureText(cl.label).width + 10 : 0;
+      cl.key = cl.items.some((x) => isKeyEvent(doc, x.e));
+      g.font = (cl.key ? "800" : "600") + " 16px system-ui"; cl.lw = cl.label ? g.measureText(cl.label).width + 10 : 0;
     }
-    const maxRows = Math.max(1, Math.floor((trackH - 42) / rowH));
+    // label rows below the axis line: the last row ends 6 px above the track's bottom edge (no overlap with the next track)
+    const maxRows = Math.max(1, Math.floor((trackH - 32 - 20 - 16) / rowH) + 1);
     const occ = []; let hidden = 0;
-    clusters.filter((c) => c.label).sort((a, b) => a.prio - b.prio || a.x - b.x).forEach((cl) => {
+    clusters.filter((c) => c.label).sort((a, b) => (b.key - a.key) || a.prio - b.prio || a.x - b.x).forEach((cl) => {
       const right = cl.x + cl.lw <= w - pr;
       if (!right && cl.x - cl.lw < pl - 6) { cl.r = -1; hidden++; return; } // fits neither side: dot only (never over the track label)
       const x0 = right ? cl.x : cl.x - cl.lw, x1 = x0 + cl.lw;
@@ -767,9 +836,9 @@ function drawTimeline() {
         g.fillStyle = cl.label ? cl.col : "#6f7b88"; g.beginPath(); g.arc(cl.x, ym, cl.label ? 5 : 3, 0, 7); g.fill();
         hits.push({ x0: cl.x - 6, x1: cl.x + 6, y0: ym - 9, y1: ym + 9, vi, idxs: cl.items.map((x) => x.i) });
       } else {
-        const ly = ym + 22 + cl.r * rowH;
-        g.strokeStyle = cl.col; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cl.x, ym); g.lineTo(cl.x, ly - 4); g.stroke(); g.lineWidth = 1;
-        g.fillStyle = cl.col; g.beginPath(); g.arc(cl.x, ym, 6.5, 0, 7); g.fill();
+        const ly = ym + 20 + cl.r * rowH;
+        g.strokeStyle = cl.key ? cl.col : "#4a5562"; g.lineWidth = cl.key ? 1.5 : 1; g.beginPath(); g.moveTo(cl.x, ym); g.lineTo(cl.x, ly - 10); g.stroke(); g.lineWidth = 1;
+        g.fillStyle = cl.col; g.beginPath(); g.arc(cl.x, ym, cl.key ? 6.5 : 4.5, 0, 7); g.fill();
         labs.push({ cl, ly, past });
         hits.push({ x0: cl.right ? cl.x - 6 : cl.x - cl.lw, x1: cl.right ? cl.x + cl.lw : cl.x + 6, y0: ym - 9, y1: ly + 10, vi, idxs: cl.items.map((x) => x.i) });
       }
@@ -781,8 +850,9 @@ function drawTimeline() {
     for (const { cl, ly, past } of labs) {
       const x0 = cl.right ? cl.x + 1 : cl.x - cl.lw + 1;
       g.fillStyle = "#171d25"; g.fillRect(x0, ly - 10, cl.lw - 2, 20);
-      g.globalAlpha = past ? 1 : 0.55;
-      txt(g, cl.label, cl.right ? cl.x + 5 : cl.x - 5, ly + 1, past ? C.text : C.muted, "700 16px system-ui", cl.right ? "left" : "right", "middle");
+      // key events: full contrast and weight; other labels dimmer
+      g.globalAlpha = past ? 1 : cl.key ? 0.6 : 0.45;
+      txt(g, cl.label, cl.right ? cl.x + 5 : cl.x - 5, ly + 1, cl.key ? (past ? "#ffffff" : C.text) : "#8f9aa6", (cl.key ? "800" : "600") + " 16px system-ui", cl.right ? "left" : "right", "middle");
       g.globalAlpha = 1;
     }
     if (hidden && trackH >= 80) txt(g, `${hidden} minor label(s) hidden`, 14, y0 + 68, "#7d8792", "14px system-ui");
@@ -796,7 +866,7 @@ function drawTimeline() {
     v.tlX = { X, v0, v1, pl, pr, w, y0, trackH };
   });
   const differ = scales.length > 1 && Math.max(...scales) / Math.min(...scales) > 1.5;
-  setText($("#tlScale"), differ ? "tracks use different time scales (each fitted to its own events)" : S.tlMode === "full" ? "full run, shared scale" : "");
+  setText($("#tlScale"), differ ? "Each row is zoomed to its own events." : S.tlMode === "full" ? "full run, shared scale" : "");
 }
 
 // ------------------------------------------------------------------ detail aside
@@ -837,12 +907,21 @@ function render() {
   for (const v of S.views) drawVehicle(v, S.t);
   updateEcu(); updatePipeline(); drawScope(); drawTimeline();
   setText($("#clock"), "t = " + fmtTime(S.t));
-  setText($("#play"), S.playing ? "Pause" : "Play");
+  setText($("#play"), S.playing ? "Pause" : atEnd() ? "Replay" : "Play");
+  const sl = slowNow(), pc = $("#pace");
+  if (sl) { pc.hidden = false; setText(pc, `Slow motion ${sl.pace.toFixed(2)}×: ${sl.what}`); }
+  else pc.hidden = true;
   const sc = $("#scrub"), T = Tmax(); if (document.activeElement !== sc || !scrubbing) sc.value = String(Math.round(1000 * S.t / T));
   setText($("#storyLine"), S.views.length ? storyLine(S.views.map((v) => v.doc), S.t, slots()) : "");
   updateCaption();
 }
 let scrubbing = false;
+const endT = () => (S.story ? S.story.endT : Tmax());
+const atEnd = () => S.views.length > 0 && S.t >= endT() - 1;
+/** Slow motion (display clock only): active inside a run's drift / exit window unless the user picked a speed or scrubbed. */
+const slowNow = () => (!S.userPace && S.views.length ? slowAt(S.slow, S.t) : null);
+/** The user takes the pace: slow motion off (picked a speed, scrubbed, stepped, clicked a time). */
+function userPace() { S.userPace = true; }
 function frame(now) {
   if (S.playing && S.story && S.story.holdUntil) {
     if (now < S.story.holdUntil) { S.last = now; requestAnimationFrame(frame); return; }
@@ -851,7 +930,9 @@ function frame(now) {
   if (S.playing) {
     const dt = S.last ? Math.min(100, now - S.last) : 0;
     S.last = now;
-    const sp = S.story ? storySpeed(S.story.keys, S.t) * S.story.mult : S.speed;
+    // pace: the story ramp, the auto pace (slow at events, faster between them) or the picked speed; slow motion caps it
+    let sp = S.story ? storySpeed(S.story.keys, S.t) * S.story.mult : S.auto ? storySpeed(S.keysAll, S.t) : S.speed;
+    const sl = slowNow(); if (sl) sp = Math.min(sp, sl.pace);
     S.t += dt * 1000 * sp;
     const hd = S.story && S.story.holds[S.story.hi];
     if (hd && S.t >= hd.t) { S.t = hd.t; S.story.hi++; S.story.holdUntil = now + hd.ms / S.story.mult; render(); requestAnimationFrame(frame); return; }
@@ -867,7 +948,7 @@ function play(on) {
   if (on) { if (!S.story && S.t >= Tmax()) S.t = 0; requestAnimationFrame(frame); }
   render();
 }
-function seek(t) { S.t = t; render(); writeHash(); }
+function seek(t) { S.t = t; userPace(); render(); writeHash(); }
 function keyTimes() {
   const ts = new Set();
   S.views.forEach((v) => { const [v0, v1] = tlWindow(S.views.indexOf(v)); v.doc.events.forEach((e) => { if (classify(v.doc, e).prio <= 3 && e.t_us >= v0 && e.t_us <= v1) ts.add(e.t_us); }); });
@@ -892,7 +973,7 @@ function storyProgram(name) {
     return { sc, segs, note: sorted.length > 1 ? `not paired: ${canPair(S.runs[sorted[0]].doc, S.runs[sorted[1]].doc).reason.split(":")[0]}; shown one after the other` : "" };
   }
   const i = defaultRun(sc);
-  S.a = i; S.b = -1; pickRun(i);
+  S.tab = sc; S.a = i; S.b = -1; pickRun(i);
   return { sc, segs: [{ a: S.a, b: S.b }] };
 }
 function startStory(name) {
@@ -911,7 +992,7 @@ function storyNext() {
   st.seg++;
   if (st.seg >= st.prog.segs.length) { S.playing = false; showSummary(); return; }
   const sg = st.prog.segs[st.seg];
-  S.tab = st.prog.sc; S.a = sg.a; S.b = sg.b; S.t = 0; S.sel = null; S.notice = null; layout();
+  S.tab = st.prog.sc; S.a = sg.a; S.b = sg.b; S.t = 0; S.sel = null; S.notice = null; S.userPace = false; layout(); writeUrl(true);
   if (st.prog.note) setText($("#hlText"), `${$("#hlText").textContent} · ${st.prog.note} (${st.seg + 1} of ${st.prog.segs.length})`);
   st.keys = S.views.flatMap((v) => v.keys);
   st.holds = S.views.length === 1 ? storyHolds(S.views[0].doc) : []; st.hi = 0; st.holdUntil = 0;
@@ -1024,42 +1105,103 @@ function showSummary() {
   box.append(card);
 }
 
-// ------------------------------------------------------------------ help overlay
-function showHelp(on) {
-  const box = $("#help");
-  if (!on) { box.hidden = true; return; }
-  box.innerHTML = ""; box.hidden = false;
-  const items = [
-    ["#vehicles", "The car", (S.views.length === 2 ? "A (left) and B (right): the same update with two update policies; each panel has its own colour, badge and outline. " : "") + "What the driver sees: lane position, steering, the LKA telltale and the driver message, replayed from the vehicle model of the run", "below"],
-    ["#ecu", "The cores", "where the update runs: four QNX guest cores, the steering loop on CPU 1, the candidate container on its core", "right"],
-    ["#tlbox", "The timeline", "What happened when: supervisor decisions, containment, stop and the outcome. The strip above it is the steering response time; drag it, or the scrubber, to move in time", "above"],
-  ];
-  for (const [sel, title, body, where] of items) {
-    const r = stageRect($(sel));
-    const ring = el("div", "ring"); Object.assign(ring.style, { left: r.left - 4 + "px", top: r.top - 4 + "px", width: r.width + 8 + "px", height: r.height + 8 + "px" }); box.append(ring);
-    const c = el("div", "callout"); c.append(el("b", null, title), body);
-    if (where === "below") Object.assign(c.style, { left: r.left + r.width / 2 - 210 + "px", top: r.top + r.height * 0.22 + "px" });
-    if (where === "right") Object.assign(c.style, { left: r.left + 16 + "px", top: r.bottom - 190 + "px", maxWidth: Math.min(420, r.width - 32) + "px" });
-    if (where === "above") Object.assign(c.style, { left: r.left + r.width * 0.66 + "px", top: r.top - 190 + "px" });
-    box.append(c);
-  }
-  const x = el("button", "helpclose", "Close (Esc)"); x.onclick = () => showHelp(false); box.append(x);
-  box.onclick = (e) => { if (e.target === box) showHelp(false); };
+// ------------------------------------------------------------------ tour engine (first-visit tour and "How to read this")
+/** One step at a time: a ring on the real control, an animated cursor, Next and Skip tour. Esc skips the whole tour; Enter or
+ *  the right arrow is Next. Positions are design px from stageRect, so they hold under any stage scale. */
+const TOUR_KEY = "ballast.cockpit.tour.v1";
+const MEM = {};
+const store = {
+  get(k) { try { const v = localStorage.getItem(k); return v === null ? (MEM[k] ?? null) : v; } catch (e) { return MEM[k] ?? null; } },
+  set(k, v) { MEM[k] = v; try { localStorage.setItem(k, v); } catch (e) { /* in-memory fallback */ } },
+};
+const AB_STEP = "A and B run the same update on the same core. Only the update policy differs. Watch the two cars.";
+const twoPolicy = () => S.views.length === 2 && S.views[0].doc.run.policy !== S.views[1].doc.run.policy;
+function firstTourSteps() {
+  const st = [{ sel: "#tabs", point: "#tabs button.on", below: "#runline", text: "Pick a run; each has a one-line description." }];
+  if (twoPolicy()) st.push({ sel: "#vehicles", text: AB_STEP });
+  st.push({ sel: "#play", point: "#play", text: "Press Play to replay the recorded run. Space also plays and pauses." },
+    { sel: "#detBtn", point: "#detBtn", text: "Details holds more controls and the exact QNX settings of this run." },
+    { sel: "#sumBtn", point: "#sumBtn", text: "Summary shows the outcome and the counts of each run." },
+    { sel: "#helpBtn", point: "#helpBtn", text: "How to read this explains every panel." });
+  return st;
 }
+function helpTourSteps() {
+  return [
+    { sel: "#vehicles", text: twoPolicy() ? "The cars: A and B side by side, replayed from each run's vehicle model. Watch the lane position."
+      : "The car: lane position, steering and the driver display, replayed from the run's vehicle model." },
+    { sel: "#ecu", text: "The cores: the QNX guest cores, the steering loop and the core where the update runs." },
+    { sel: "#pipeline", text: "The update pipeline: each step the supervisor took, the rollback steps and the journal on /data." },
+    { sel: "#scopebox", text: "Steering response time of every cycle against the warning and deadline lines. Drag here to scrub." },
+    { sel: "#tlbox", text: "What happened when: decisions, containment, stop and the outcome. Click an event for its record." },
+    { sel: "#storyLine", text: "The story line says what is happening at this moment of the replay." },
+  ];
+}
+function tourShow(steps, kind) {
+  if (!steps.length) return;
+  showDetails(false); $("#summary").hidden = true;
+  S.playing = false; S.tour = { steps, i: 0, kind }; render(); tourStep(true);
+}
+function tourEnd() { S.tour = null; const b = $("#tour"); b.hidden = true; b.innerHTML = ""; }
+function tourNext() { const T = S.tour; if (!T) return; if (T.i + 1 >= T.steps.length) tourEnd(); else { T.i++; tourStep(false); } }
+function tourStep(first) {
+  const box = $("#tour"), T = S.tour; if (!T) { box.hidden = true; return; }
+  box.hidden = false;
+  if (!box.querySelector(".tcard")) {
+    box.innerHTML = "";
+    const ring = el("div", "tring"), card = el("div", "tcard"), cur = el("div", "tcursor");
+    cur.innerHTML = '<svg viewBox="0 0 34 40" width="34" height="40" aria-hidden="true"><path d="M2 2 L2 32 L10 25 L16 38 L22 35 L16 23 L27 23 Z" fill="#fff" stroke="#071422" stroke-width="2" stroke-linejoin="round"/></svg>';
+    const stepL = el("div", "tstep"), text = el("div", "ttext"), btns = el("div", "tbtns");
+    const keys = el("span", "tkeys", "Enter = next · Esc = skip");
+    const skip = el("button", "tskip", "Skip tour"), next = el("button", "tnext", "Next");
+    skip.onclick = (e) => { e.stopPropagation(); tourEnd(); }; next.onclick = (e) => { e.stopPropagation(); tourNext(); };
+    btns.append(keys, skip, next); card.append(stepL, text, btns); box.append(ring, card, cur);
+    cur.style.left = STAGE_W / 2 + "px"; cur.style.top = STAGE_H / 2 + "px";
+  }
+  const st = T.steps[T.i], tgt = $(st.sel);
+  if (!tgt) { tourNext(); return; }
+  const r = stageRect(tgt), ring = box.querySelector(".tring"), card = box.querySelector(".tcard"), cur = box.querySelector(".tcursor");
+  Object.assign(ring.style, { left: r.left - 6 + "px", top: r.top - 6 + "px", width: r.width + 12 + "px", height: r.height + 12 + "px" });
+  setText(card.querySelector(".tstep"), `${T.kind === "help" ? "How to read this" : "Quick tour"} · step ${T.i + 1} of ${T.steps.length}`);
+  setText(card.querySelector(".ttext"), st.text);
+  setText(card.querySelector(".tnext"), T.i + 1 >= T.steps.length ? "Done" : "Next");
+  // the card goes below the target, else above, else inside its top edge; always inside the stage
+  const cw = card.offsetWidth || 440, ch = card.offsetHeight || 150, M = 16;
+  let top = (st.below && $(st.below) ? stageRect($(st.below)).bottom : r.bottom) + 18;
+  if (top + ch > STAGE_H - M) top = r.top - 18 - ch;
+  if (top < M) top = Math.min(STAGE_H - ch - M, r.top + 60);
+  const left = Math.max(M, Math.min(STAGE_W - cw - M, r.left + r.width / 2 - cw / 2));
+  Object.assign(card.style, { left: left + "px", top: top + "px" });
+  // the cursor tip points at the control (or the middle of a large target)
+  const pt = st.point && $(st.point) ? stageRect($(st.point)) : r;
+  const px = pt.left + Math.min(pt.width * 0.5, pt.width - 6), py = pt.top + pt.height * (st.point ? 0.6 : 0.45);
+  const go = () => { cur.style.left = px + "px"; cur.style.top = py + "px"; cur.classList.remove("tap"); void cur.offsetWidth; if (st.point) cur.classList.add("tap"); };
+  if (first) requestAnimationFrame(() => requestAnimationFrame(go)); else go();
+  box.querySelector(".tnext").focus({ preventScroll: true });
+}
+/** "How to read this": the same engine, its own steps. */
+function showHelp(on) { if (on) tourShow(helpTourSteps(), "help"); else if (S.tour) tourEnd(); }
 
 // ------------------------------------------------------------------ URL state
-let hashTimer = 0;
-function writeHash() {
-  clearTimeout(hashTimer);
-  hashTimer = setTimeout(() => {
-    const A = S.runs[S.a], B = S.runs[S.b];
-    const p = new URLSearchParams();
-    if (A) p.set("a", A.doc.run.run_id);
-    if (B) p.set("b", B.doc.run.run_id);
-    p.set("t", (S.t / 1e6).toFixed(3)); p.set("speed", String(S.speed));
-    history.replaceState(null, "", searchFor(S.tab) + "#" + p.toString());
-  }, 250);
+/** URL state: ?story= follows the selected tab and #a=..&b=..&t=..&speed=.. the runs on screen. A selection change writes the
+ *  URL at once (no timer); time updates during playback and scrubbing are throttled to one write per second, so the address
+ *  bar never trails the selected tab (the earlier 250 ms debounce was reset by every playback frame and never fired while
+ *  playing) and browsers that limit history.replaceState calls are not flooded. */
+let urlLast = 0, urlTimer = 0;
+function urlNow() {
+  const A = S.runs[S.a], B = S.runs[S.b];
+  const p = new URLSearchParams();
+  if (A) p.set("a", A.doc.run.run_id);
+  if (B) p.set("b", B.doc.run.run_id);
+  p.set("t", (S.t / 1e6).toFixed(3)); p.set("speed", S.auto ? "auto" : String(S.speed));
+  return searchFor(S.tab) + "#" + p.toString();
 }
+function writeUrl(now) {
+  clearTimeout(urlTimer);
+  const doIt = () => { urlLast = performance.now(); try { history.replaceState(null, "", urlNow()); } catch (e) { /* history rate limit: next write retries */ } };
+  if (now || performance.now() - urlLast > 1000) doIt();
+  else urlTimer = setTimeout(doIt, 1000);
+}
+const writeHash = () => writeUrl(false);
 /** Query string for a tab: ?story= follows the tab (r1..r6, sim); one-shot screenshot params (t, beat, summary) are dropped. */
 function searchFor(tab) {
   const q = new URLSearchParams(location.search);
@@ -1074,7 +1216,7 @@ function readHash() {
   if (p.get("a") && find(p.get("a")) >= 0) { S.a = find(p.get("a")); S.b = -1; S.tab = S.runs[S.a].source === "runs" ? S.runs[S.a].doc.run.scenario : SIM_TAB; }
   if (p.get("b") && find(p.get("b")) >= 0) S.b = find(p.get("b"));
   if (p.get("t")) S.t = parseFloat(p.get("t")) * 1e6 || 0;
-  if (p.get("speed")) { S.speed = parseFloat(p.get("speed")) || 1; $("#speed").value = String(S.speed); }
+  if (p.get("speed")) { const v = p.get("speed"); S.auto = v === "auto" || !(parseFloat(v) > 0); S.speed = S.auto ? 1 : parseFloat(v); $("#speed").value = S.auto ? "auto" : String(S.speed); }
   return p;
 }
 
@@ -1111,7 +1253,7 @@ function fillQnxInfo() {
 
 async function main() {
   fitStage();
-  window.addEventListener("resize", () => { fitStage(); render(); });
+  window.addEventListener("resize", () => { fitStage(); render(); if (S.tour) tourStep(false); });
   await loadAll();
   if (S.invalid.length) $("#loaderr").textContent = "Not loaded (failed schema check): " + S.invalid.map((x) => `${x.file}: ${x.errors.slice(0, 3).join("; ")}`).join(" | ");
   const selA = $("#selA"), selB = $("#selB");
@@ -1119,19 +1261,30 @@ async function main() {
   S.runs.forEach((r, i) => selA.append(new Option(optText(r), i)));
   selB.append(new Option("(none: single run)", -1));
   S.runs.forEach((r, i) => selB.append(new Option(optText(r), i)));
-  selA.onchange = () => { stopStory(); S.a = +selA.value; S.tab = S.runs[S.a].source === "runs" ? S.runs[S.a].doc.run.scenario : SIM_TAB; S.notice = null; layout(); writeHash(); };
-  selB.onchange = () => { stopStory(); S.b = +selB.value; layout(); writeHash(); };
-  $("#speed").onchange = (e) => { S.speed = parseFloat(e.target.value); writeHash(); };
-  $("#play").onclick = () => { if (S.story && !S.playing) { S.playing = true; S.last = 0; requestAnimationFrame(frame); render(); } else play(!S.playing); };
+  selA.onchange = () => { stopStory(); S.a = +selA.value; S.tab = S.runs[S.a].source === "runs" ? S.runs[S.a].doc.run.scenario : SIM_TAB; S.notice = null; layout(); writeUrl(true); };
+  selB.onchange = () => { stopStory(); S.b = +selB.value; layout(); writeUrl(true); };
+  // picking a speed takes the pace: the story ramp and slow motion switch off ("auto" restores both)
+  const setSpeed = (v) => {
+    if (v === "auto") { S.auto = true; S.userPace = false; }
+    else { S.auto = false; S.speed = v; userPace(); if (S.story) { S.story = null; $("#caption").hidden = true; } }
+    $("#speed").value = S.auto ? "auto" : String(S.speed); render(); writeUrl(true);
+  };
+  $("#speed").onchange = (e) => setSpeed(e.target.value === "auto" ? "auto" : parseFloat(e.target.value));
+  $("#play").onclick = () => {
+    if (S.tour) return;
+    if (!S.playing && atEnd()) { if (S.story) { startStory(S.story.name); return; } S.t = 0; play(true); return; } // Replay
+    if (S.story && !S.playing) { $("#summary").hidden = true; S.playing = true; S.last = 0; requestAnimationFrame(frame); render(); } else play(!S.playing);
+  };
   $("#prev").onclick = () => stepEvent(-1); $("#next").onclick = () => stepEvent(1);
-  $("#storyBtn").onclick = () => { showHelp(false); showDetails(false); startStory((S.tab && /^R\d+$/.test(S.tab) ? S.tab : "R1").toLowerCase()); };
+  $("#storyBtn").onclick = () => { tourEnd(); showDetails(false); startStory((S.tab && /^R\d+$/.test(S.tab) ? S.tab : "R1").toLowerCase()); };
   $("#presentBtn").onclick = () => { S.present = !S.present; document.body.classList.toggle("present", S.present); $("#presentBtn").classList.toggle("on", S.present); render(); };
-  $("#helpBtn").onclick = () => showHelp($("#help").hidden);
+  $("#helpBtn").onclick = () => showHelp(!S.tour);
   $("#sumBtn").onclick = () => { if ($("#summary").hidden && S.views.length) { S.playing = false; render(); showSummary(); } else $("#summary").hidden = true; };
   $("#detBtn").onclick = () => showDetails($("#details").hidden);
   $("#detClose").onclick = () => showDetails(false);
   const scrub = $("#scrub");
   scrub.addEventListener("input", () => { scrubbing = true; S.playing = false; seek(Tmax() * (+scrub.value) / 1000); });
+  scrub.addEventListener("keydown", (ev) => { if (ev.code === "Space") { ev.preventDefault(); } });
   scrub.addEventListener("change", () => { scrubbing = false; });
   const modeBtns = { fit: $("#zFit"), same: $("#zSame"), full: $("#zFull") };
   for (const [m, b] of Object.entries(modeBtns)) b.onclick = () => { S.tlMode = m; for (const [k, x] of Object.entries(modeBtns)) x.classList.toggle("on", k === m); render(); };
@@ -1139,6 +1292,7 @@ async function main() {
   tl.addEventListener("click", (ev) => {
     const { x, y } = localXY(tl, ev);
     const hit = hits.slice().reverse().find((hh) => x >= hh.x0 && x <= hh.x1 && y >= hh.y0 && y <= hh.y1);
+    userPace();
     if (hit) { S.sel = { vi: hit.vi, idxs: hit.idxs }; S.coreSel = null; S.t = S.views[hit.vi].doc.events[hit.idxs[0]].t_us; }
     else {
       const v = S.views.find((vv) => vv.tlX && y >= vv.tlX.y0 && y < vv.tlX.y0 + vv.tlX.trackH);
@@ -1164,14 +1318,20 @@ async function main() {
     drag = null;
   });
   window.addEventListener("keydown", (ev) => {
+    if (S.tour) { // the tour owns the keyboard: Esc skips it, Enter or the right arrow is Next
+      if (ev.key === "Escape") { ev.preventDefault(); tourEnd(); }
+      else if (ev.key === "Enter" || ev.code === "ArrowRight") { ev.preventDefault(); tourNext(); }
+      else if (ev.code === "Space") ev.preventDefault();
+      return;
+    }
     if (ev.target.tagName === "SELECT" || (ev.target.tagName === "INPUT" && ev.code !== "Space")) return;
     if (ev.code === "Space") { ev.preventDefault(); $("#play").click(); }
     else if (ev.code === "ArrowRight") { ev.preventDefault(); stepEvent(1); }
     else if (ev.code === "ArrowLeft") { ev.preventDefault(); stepEvent(-1); }
-    else if (ev.key === "+" || ev.key === "=") { const i = SPEEDS.indexOf(S.speed); S.speed = SPEEDS[Math.min(SPEEDS.length - 1, (i < 0 ? 4 : i) + 1)]; $("#speed").value = String(S.speed); if (S.story) S.story.mult = Math.min(4, S.story.mult * 2); writeHash(); }
-    else if (ev.key === "-") { const i = SPEEDS.indexOf(S.speed); S.speed = SPEEDS[Math.max(0, (i < 0 ? 4 : i) - 1)]; $("#speed").value = String(S.speed); if (S.story) S.story.mult = Math.max(0.25, S.story.mult / 2); writeHash(); }
-    else if (ev.key === "?") showHelp($("#help").hidden);
-    else if (ev.key === "Escape") { showHelp(false); $("#summary").hidden = true; showDetails(false); }
+    else if (ev.key === "+" || ev.key === "=") { const i = S.auto ? 4 : SPEEDS.indexOf(S.speed); setSpeed(SPEEDS[Math.min(SPEEDS.length - 1, (i < 0 ? 4 : i) + 1)]); }
+    else if (ev.key === "-") { const i = S.auto ? 4 : SPEEDS.indexOf(S.speed); setSpeed(SPEEDS[Math.max(0, (i < 0 ? 4 : i) - 1)]); }
+    else if (ev.key === "?") showHelp(!S.tour);
+    else if (ev.key === "Escape") { $("#summary").hidden = true; showDetails(false); }
   });
 
   // on load nothing opens by itself: ?present=1 (and a bare URL, as before) only switch to the presentation layout
@@ -1187,8 +1347,10 @@ async function main() {
   else layout();
   if (p.get("view") === "events" || p.get("view") === "fit") $("#zFit").click();
   if (p.get("view") === "full") $("#zFull").click();
+  const handsFree = Q.get("present") === "1" || p.get("play") === "1" || Q.get("play") === "1";
   if (storyTab && storyTab !== SIM_TAB && !reopen) {
     startStory(storyQ);
+    if (!handsFree) { S.playing = false; render(); } // opens paused at the start: Play starts the story
     // deterministic seek for screenshots: ?t=SECONDS (run time) or ?beat=N (story beat), paused; ?summary=1 shows the end card
     const st = S.story;
     if (st && Q.get("beat") !== null && st.holds[+Q.get("beat")]) { const k = +Q.get("beat"); st.hi = k + 1; S.playing = false; S.t = st.holds[k].t; render(); }
@@ -1196,10 +1358,17 @@ async function main() {
     if (st && Q.get("summary") === "1") { S.playing = false; S.t = st.endT; render(); showSummary(); }
   } else if (reopen) { S.t = p.get("t") ? parseFloat(p.get("t")) * 1e6 || 0 : 0; render(); }
   selA.value = String(S.a); selB.value = String(S.b);
-  if (p.get("play") === "1") play(true);
+  if (p.get("play") === "1" && !S.playing) play(true);
+  writeUrl(true);
+  // first-visit tour: once per browser (localStorage, in-memory fallback); ?tour=1 forces it; ?tour=0 and ?present=1 suppress it
+  const tq = Q.get("tour");
+  const wantTour = tq === "1" ? true : tq === "0" || Q.get("present") === "1" ? false : !store.get(TOUR_KEY);
+  if (wantTour) { store.set(TOUR_KEY, "1"); tourShow(firstTourSteps(), "first"); }
   // test hooks (headless screenshots): seek, story length, summary, stage scale
   window.cockpit = { S, seek: (t) => { S.playing = false; seek(t); }, storyLength, showSummary, startStory, render, keyTimes, showHelp, showDetails,
-    scale: () => SCALE, design: [DESIGN_W, DESIGN_H] };
+    scale: () => SCALE, design: [DESIGN_W, DESIGN_H], stage: () => [STAGE_W, STAGE_H],
+    tour: () => (S.tour ? { kind: S.tour.kind, i: S.tour.i, n: S.tour.steps.length, text: S.tour.steps[S.tour.i].text } : null), tourNext, tourEnd,
+    firstTourSteps, helpTourSteps, slowNow, setSpeed };
   document.body.dataset.ready = "1";
 }
 main();

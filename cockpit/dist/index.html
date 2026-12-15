@@ -7,27 +7,32 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<!-- #app is a fixed design stage (DESIGN_W x DESIGN_H CSS px) scaled to fit the window by src/app.js (fitStage) -->
+<!-- narrow-window guard (outside the scaled stage): shown under 1100 CSS px or on touch-only devices -->
+<div id="narrow" hidden>Best viewed in a laptop or desktop window</div>
+<!-- #app is the design stage, scaled to fit the window by src/app.js (fitStage): at least DESIGN_W x DESIGN_H design px,
+     widened or heightened to fill the window at scale = min(innerWidth / DESIGN_W, innerHeight / DESIGN_H) -->
 <div id="app">
 <header id="top">
   <div class="brand">Ballast <span>Cockpit</span></div>
   <nav id="tabs" aria-label="Runs"></nav>
-  <span id="prov" class="prov"></span>
 </header>
+<div id="runline"><span id="runText"></span><span id="prov" class="prov"></span></div>
 <div id="titlebar">
   <div class="trow"><div id="hlText"></div><div id="hlBadges"></div></div>
-  <div id="legend"></div>
   <div id="storyLine"></div>
   <div id="caption" hidden></div>
 </div>
 <div id="transport">
   <button id="play" title="Play / pause (space)">Play</button>
-  <select id="speed" title="Speed (+ / -)">
+  <span class="hint">Space = play</span>
+  <select id="speed" title="Speed (+ / -); auto slows down at each event">
+    <option value="auto" selected>auto</option>
     <option value="0.05">0.05×</option><option value="0.1">0.1×</option><option value="0.25">0.25×</option>
-    <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+    <option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option>
   </select>
   <input id="scrub" type="range" min="0" max="1000" step="1" value="0" title="Time scrubber: drag to move through the run" aria-label="Time">
   <div id="clock">t = 0</div>
+  <span id="pace" hidden></span>
   <button id="helpBtn" title="How to read this (?)">How to read this</button>
   <button id="sumBtn" title="Outcome and counts of the runs on screen">Summary</button>
   <button id="detBtn" title="More controls and the exact QNX details of this run" aria-expanded="false">Details</button>
@@ -59,7 +64,7 @@
     <div class="drow zoom"><button id="zFit" class="on">Fit events</button><button id="zSame">Same scale</button><button id="zFull">Full run</button></div></div>
   <div class="dsec"><h3>QNX details of the runs on screen</h3><div id="qnxinfo"></div></div>
 </aside>
-<div id="help" class="overlay" hidden></div>
+<div id="tour" class="overlay" hidden></div>
 <div id="summary" class="overlay" hidden></div>
 </div>
 <script src="./data/replays.js"></script>
