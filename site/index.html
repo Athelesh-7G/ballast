@@ -11,7 +11,7 @@
   <div class="wrap">
     <p class="kicker">QNX Global Hackathon 2026 · Automotive &amp; Mobility</p>
     <h1>Ballast</h1>
-    <p class="line">Ballast is a QNX-native supervisor that lets a container update run beside the steering loop and rolls it back, by containment, stop and a journaled decision, when the steering loop's timing evidence fails (warnings or deadline misses; detection, not prevention).</p>
+    <p class="line">Ballast is a QNX-native supervisor that lets a container update run beside the steering loop and rolls it back, by containment, stop and a journaled decision, when the steering loop's timing evidence fails. It checks every steering cycle against a warning threshold set below the deadline and against the deadline itself, and on a warning or a miss it lowers the update's threads to priority 1, stops the update and keeps the previous version serving.</p>
     <p class="cta"><a class="btn" href="../cockpit/dist/index.html">Open the Ballast Cockpit (replay)</a>
       <a class="btn ghost" href="#evidence-sec">Evidence table</a> <a class="btn ghost" href="#reproduce">Reproduce it</a></p>
     <p class="stories">Hands-free stories of the recorded runs:
@@ -67,7 +67,7 @@
     <g id="chain"></g>
   </svg>
   </figure>
-  <p class="fine">CHECK → IMPORT → STAGE → START → VALIDATE (hold-down) → PROMOTE → WATCH (rollback window) → COMMITTED; any failed check, missing evidence or deadline violation leads to ROLLED_BACK (or REJECTED at CHECK). Missing evidence is never treated as health. A warning threshold below the deadline can abort before a miss; an observed miss triggers recovery after the violation (detection, not prevention).</p>
+  <p class="fine">CHECK → IMPORT → STAGE → START → VALIDATE (hold-down) → PROMOTE → WATCH (rollback window) → COMMITTED; any failed check, missing evidence or deadline violation leads to ROLLED_BACK (or REJECTED at CHECK). Missing evidence is never treated as health. The warning threshold sits below the deadline so Ballast can act before a miss; late cycles that happen before the decision are counted in the results.</p>
 </section>
 
 <section>

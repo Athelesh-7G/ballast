@@ -19,7 +19,7 @@ step in a journal on `/data`.
   ([`supervisor/ballast_rm.c`](supervisor/ballast_rm.c), [`tools/ballastctl.c`](tools/ballastctl.c)).
 
 **See it in two minutes:** the Ballast Cockpit replays the recorded runs in a browser:
-<https://athelesh-7g.github.io/ballast/cockpit/dist/index.html> (GitHub Pages; locally: serve the repo root with
+<https://ballast-qnx.vercel.app/cockpit/dist/index.html> (locally: serve the repo root with
 `python3 -m http.server 8080` and open `http://localhost:8080/cockpit/dist/index.html`). Each run below links its
 story (`?story=r1` … `?story=r6`); `?present=1` is the layout for screen recording.
 
@@ -39,12 +39,12 @@ only warn, `cpu_affinity` is a placement mask, not a quota).
 <!-- glance:begin -->
 | Run | What happened on the QNX target (E-Q, from [`results/qnx/dlive-summary.md`](results/qnx/dlive-summary.md)) | Replay |
 |---|---|---|
-| R1 | Same bad update rc2 beside `lka_steer` on CPU 1, two matched pairs. Readiness-only: promoted, 560 late of 2000 cycles and 430 late of 2000 cycles in the 20 s after start. Ballast: ROLLED_BACK 100.8 ms and 120.0 ms after start, 2 late of 2000 cycles and 0 late of 2000 cycles in the same window | [`?story=r1`](https://athelesh-7g.github.io/ballast/cockpit/dist/index.html?story=r1) |
-| R2 | Same rc2, Ballast policy: on CPU 1 ROLLED_BACK 101.9 ms after start; on CPU 3 (beside `mirror_ctl`) promoted after 27651.9 ms with 0 late of 2000 cycles, run ended in WATCH | [`?story=r2`](https://athelesh-7g.github.io/ballast/cockpit/dist/index.html?story=r2) |
-| R3 | Tampered package: REJECTED at CHECK (`digest_mismatch`); nothing imported or staged | [`?story=r3`](https://athelesh-7g.github.io/ballast/cockpit/dist/index.html?story=r3) |
-| R4 | Supervisor SIGKILLed after starting rc2; QNX HAM restarted it 11.9 ms after the kill; recovery rollback, ROLLED_BACK at 1117.7 ms (attempt 3; attempts 1 and 2 failed and are kept) | [`?story=r4`](https://athelesh-7g.github.io/ballast/cockpit/dist/index.html?story=r4) |
-| R5 | Same rc2 placed on CPU 3, away from steering: PROMOTE 5.77 s and COMMITTED 15.89 s after start, **demo timers** hold_down_s 5, rollback_window_s 10 (plan: 10, 60); simulated: route_switch, remove_previous; `mirror_ctl` not judged live | [`?story=r5`](https://athelesh-7g.github.io/ballast/cockpit/dist/index.html?story=r5) |
-| R6 | Second SIGKILL during recovery (253.4 ms after kill 1); third process finished: ROLLED_BACK at 325.5 ms, 1 rollback DECISION and 1 terminal record in the journal | [`?story=r6`](https://athelesh-7g.github.io/ballast/cockpit/dist/index.html?story=r6) |
+| R1 | Same bad update rc2 beside `lka_steer` on CPU 1, two matched pairs. Readiness-only: promoted, 560 late of 2000 cycles and 430 late of 2000 cycles in the 20 s after start. Ballast: ROLLED_BACK 100.8 ms and 120.0 ms after start, 2 late of 2000 cycles and 0 late of 2000 cycles in the same window | [`?story=r1`](https://ballast-qnx.vercel.app/cockpit/dist/index.html?story=r1) |
+| R2 | Same rc2, Ballast policy: on CPU 1 ROLLED_BACK 101.9 ms after start; on CPU 3 (beside `mirror_ctl`) promoted after 27651.9 ms with 0 late of 2000 cycles, run ended in WATCH | [`?story=r2`](https://ballast-qnx.vercel.app/cockpit/dist/index.html?story=r2) |
+| R3 | Tampered package: REJECTED at CHECK (`digest_mismatch`); nothing imported or staged | [`?story=r3`](https://ballast-qnx.vercel.app/cockpit/dist/index.html?story=r3) |
+| R4 | Supervisor SIGKILLed after starting rc2; QNX HAM restarted it 11.9 ms after the kill; recovery rollback, ROLLED_BACK at 1117.7 ms (attempt 3; attempts 1 and 2 failed and are kept) | [`?story=r4`](https://ballast-qnx.vercel.app/cockpit/dist/index.html?story=r4) |
+| R5 | Same rc2 placed on CPU 3, away from steering: PROMOTE 5.77 s and COMMITTED 15.89 s after start, **demo timers** hold_down_s 5, rollback_window_s 10 (plan: 10, 60); simulated: route_switch, remove_previous; `mirror_ctl` not judged live | [`?story=r5`](https://ballast-qnx.vercel.app/cockpit/dist/index.html?story=r5) |
+| R6 | Second SIGKILL during recovery (253.4 ms after kill 1); third process finished: ROLLED_BACK at 325.5 ms, 1 rollback DECISION and 1 terminal record in the journal | [`?story=r6`](https://ballast-qnx.vercel.app/cockpit/dist/index.html?story=r6) |
 
 Project history (from `git log`): first commit on 27 Nov 2026.
 <!-- glance:end -->
@@ -282,6 +282,10 @@ scripts/proof-card.sh                           # one screen of QNX evidence fro
 scripts/demo-live.sh ballast                    # one R1 arm live, events only (or: readiness-only)
 ```
 
+A `demo-live.sh ballast` run rolls back with `evidence_fail` when a steering-loop warning is already in the evidence
+window at the decision and with `protected_evidence_unknown` when the steering loop's unknown-evidence timer (`unknown_reaction_ms`)
+expires first (the window is still filling right after start; [`docs/SPEC.md`](docs/SPEC.md) §7.4, T-21 before T-22).
+
 Every image rebuild wipes `/data`; run `scripts/import-images.sh --all` again afterwards.
 
 ## Next
@@ -294,9 +298,13 @@ Every image rebuild wipes `/data`; run `scripts/import-images.sh --all` again af
 
 ## Limits
 
-This is an emulated QEMU x86_64 target, not real automotive hardware, and QEMU timing is not hard-real-time proof.
-Ballast covers timing and resource interference and failed health; it does not catch every kind of bad update. It is
-not a safety certification; it is aligned with UN R156 / ISO 24089 concepts, not compliant with them. In the live runs
+The target is QEMU x86_64 emulation on a laptop, so its timing shows behaviour without hard-real-time proof.
+Ballast covers timing and resource interference and failed health; other kinds of bad update are out of its scope. It
+follows UN R156 / ISO 24089 concepts and has no safety certification or compliance claim.
+<!-- limit:begin -->
+Ballast acts on evidence, so late cycles before the decision are included in the numbers: in R1 pair 1 the Ballast run had 2 late of 2000 cycles in the 20 s after start.
+<!-- limit:end -->
+In the live runs
 route switching and removal of the previous version are simulated (there is no traffic proxy), the one COMMITTED run
 (R5) used shortened demo values for hold-down and rollback window, and every live scenario is one or two runs on two
 guest boots (HAM crash recovery was shown in one run, R4, and a second crash during recovery in one run, R6). Only

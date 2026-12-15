@@ -8,7 +8,8 @@ replay/runs/*.json) and from `git log`; nothing is typed by hand.
   python3 -I scripts/readme-glance.py --write    # replace the block between the markers in README.md
   python3 -I scripts/readme-glance.py --check    # exit 1 if README.md differs from the generated block
 
-Markers in README.md: <!-- glance:begin --> ... <!-- glance:end -->. Exit 2 on a missing row or marker.
+Markers in README.md: <!-- glance:begin --> ... <!-- glance:end --> and, in the Limits section,
+<!-- limit:begin --> ... <!-- limit:end --> (the timing-limit sentence). Exit 2 on a missing row or marker.
 """
 import os
 import re
@@ -19,7 +20,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SUMMARY = os.path.join(ROOT, "results", "qnx", "dlive-summary.md")
 README = os.path.join(ROOT, "README.md")
 BEGIN, END = "<!-- glance:begin -->", "<!-- glance:end -->"
-PAGES = "https://athelesh-7g.github.io/ballast/cockpit/dist/index.html"
+PAGES = "https://ballast-qnx.vercel.app/cockpit/dist/index.html"
+LBEGIN, LEND = "<!-- limit:begin -->", "<!-- limit:end -->"
 
 
 def die(msg):
@@ -103,23 +105,30 @@ def block():
     ]
     first = git("log", "--reverse", "--format=%ad", "--date=format:%d %b %Y").splitlines()[0]
     lines += ["", "Project history (from `git log`): first commit on %s." % first]
-    return BEGIN + "\n" + "\n".join(lines) + "\n" + END
+    limit = ("Ballast acts on evidence, so late cycles before the decision are included in the numbers: in R1 pair 1 "
+             "the Ballast run had %s in the 20 s after start." % late_of(r1b[0][k20]))
+    return BEGIN + "\n" + "\n".join(lines) + "\n" + END, LBEGIN + "\n" + limit + "\n" + LEND
+
+
+def splice(text, begin, end, b):
+    i, j = text.find(begin), text.find(end)
+    if i < 0 or j < i:
+        die("markers %s not found in README.md" % begin)
+    return text[:i] + b + text[j + len(end):]
 
 
 def main():
-    b = block()
+    b, lim = block()
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
     if mode not in ("", "--write", "--check"):
         die("usage: readme-glance.py [--write|--check]")
     if not mode:
         print(b)
+        print(lim)
         return 0
     with open(README, encoding="utf-8") as f:
         text = f.read()
-    i, j = text.find(BEGIN), text.find(END)
-    if i < 0 or j < i:
-        die("markers not found in README.md")
-    new = text[:i] + b + text[j + len(END):]
+    new = splice(splice(text, BEGIN, END, b), LBEGIN, LEND, lim)
     if mode == "--check":
         return 0 if new == text else 1
     with open(README, "w", encoding="utf-8") as f:
