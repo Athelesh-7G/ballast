@@ -28,11 +28,11 @@ echo "== supervisor startup (last run log: ${L##*/})"
 T=${L%.ballastd.log}.trace
 echo "== journal records of the last run (tail; route_switch/remove_previous are SIMULATED)"
 [ -f "$T" ] && grep -E "^AC [0-9]+ [0-9]+ J rec=" "$T" | grep -v -E "type=NOTE name=(mode_stale|stale_sample)" | tail -5 | sed "s/^AC [0-9]* [0-9]* J //"
-echo "== /dev/ballast (resource manager in the supervisor, read-only; only while ballastd --resmgr runs)"
+echo "== /dev/ballast (resource manager in the supervisor, read-only; present while ballastd --resmgr runs)"
 if ls /dev/ballast > /dev/null 2>&1; then ls /dev/ballast | paste -sd" " -
   /tmp/ballast_dlive/ballastctl status 2>&1 | tr "," "\n" | grep -E "\"(run_id|state|last_decision|name|reason|container_id|runmask)\"" | paste -d" " - - -
 else echo "(absent now: no supervisor with --resmgr running)"; fi
 ' 2>&1)"
 rc=$?
 printf '%s\n' "${OUT}" | cut -c1-100 | head -38
-echo "Ballast proof card | QNX 8.0.5 SDP image in QEMU x86_64 (emulated, not vehicle HW) | ssh rc=${rc}"
+echo "Ballast proof card | QNX 8.0.5 SDP image in QEMU x86_64 (emulated target) | ssh rc=${rc}"

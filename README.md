@@ -1,40 +1,115 @@
-Ballast stages QNX container updates beside a critical native real-time application, promotes a candidate only while declared health criteria hold, and automatically aborts or rolls back when monitored timing or readiness limits are breached.
+# Ballast
 
-## For reviewers
+**Real-time-aware container updates for software-defined vehicles on QNX: Ballast watches the steering loop while an
+update starts, and on evidence contains the candidate in microseconds and rolls it back.**
 
-**What it is:** a supervisor on QNX 8.0 that installs a container update beside a running real-time steering loop,
-watches that loop's timing while the update starts, and then promotes the update or rolls it back, recording every
-step in a journal on `/data`.
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![QNX SDP 8.0.5](https://img.shields.io/badge/QNX%20SDP-8.0.5-0f766e.svg)](#run-it)
+[![QNX Containers 1.0](https://img.shields.io/badge/QNX%20Containers-1.0-0f766e.svg)](#built-on-qnx)
 
-**Where QNX is used** (each row of [Proof of QNX use](#proof-of-qnx-use) names the files):
-- `procmgr_ability()`: the supervisor keeps `PROCMGR_AID_PRIORITY`, `PROCMGR_AID_SCHEDULE` and `PROCMGR_AID_SIGNAL`
-  and locks them at startup ([`supervisor/ballastd.c`](supervisor/ballastd.c)).
-- `SchedSet`: containment lowers every candidate thread to priority 1, found through `/proc/<pid>/as` and
-  `DCMD_PROC_TIDSTATUS` ([`supervisor/ballastd.c`](supervisor/ballastd.c), [`vehicle/diag/contain_probe.c`](vehicle/diag/contain_probe.c)).
-- QNX High Availability Manager restarts a killed supervisor, which then recovers from the journal
-  ([`supervisor/ham_launch.c`](supervisor/ham_launch.c); runs R4 and R6).
-- QNX Containers 1.0: `qcmctl` image import, pod and container lifecycle, placement by the `cpu_affinity` runmask
-  ([`supervisor/ballast-eff.sh`](supervisor/ballast-eff.sh), [`workloads/templates/`](workloads/templates/), [`scripts/lib/render-config.py`](scripts/lib/render-config.py)).
-- Resource manager `/dev/ballast` (`dispatch`/`iofunc`, opt-in) and its client `ballastctl`
-  ([`supervisor/ballast_rm.c`](supervisor/ballast_rm.c), [`tools/ballastctl.c`](tools/ballastctl.c)).
+[![Ballast Cockpit, run R1: the same update under Ballast and under readiness-only](docs/img/r1-hero.png)](https://ballast-qnx.vercel.app/cockpit/dist/index.html?story=r1)
 
-**See it in two minutes:** the Ballast Cockpit replays the recorded runs in a browser:
-<https://ballast-qnx.vercel.app/cockpit/dist/index.html> (locally: serve the repo root with
-`python3 -m http.server 8080` and open `http://localhost:8080/cockpit/dist/index.html`). Each run below links its
-story (`?story=r1` … `?story=r6`); `?present=1` is the layout for screen recording.
+**Live Cockpit:** <https://ballast-qnx.vercel.app/cockpit/dist/index.html?story=r1>, a browser replay of runs recorded
+on QNX 8.0.5. A short guided tour starts on the first visit.
 
-<!-- hero:begin -->
-| R1: Ballast rolled back, readiness-only crossed the lane line | R4: supervisor killed, HAM restart, recovery | R5: COMMITTED (demo timers) |
+## Start here
+
+1. Open the [Cockpit, run R1](https://ballast-qnx.vercel.app/cockpit/dist/index.html?story=r1) and press Play: two
+   identical updates, two policies, two outcomes.
+2. Read [The problem](#the-problem) and [What Ballast does](#what-ballast-does).
+3. Check the numbers: [Evidence at a glance](#evidence-at-a-glance) and the claims register
+   [`docs/CLAIMS.md`](docs/CLAIMS.md).
+4. Reproduce it: `make verify-host` on any Linux host, then the [QNX build and run](#run-it).
+
+## The problem
+
+Vehicles now receive software over the air, and the computer that installs an update often runs safety-relevant
+control loops too.
+
+- Software fixes made up 82 of 356 US vehicle recalls in 2023, in an analysis of a decade of NHTSA recall data
+  ([source](https://tech.slashdot.org/story/24/09/25/0018219/car-software-patches-are-over-20-of-recalls-study-finds)).
+- Driver-assistance and steering software is recalled and repaired over the air: NHTSA campaign 23V838 covered
+  2,031,220 vehicles (driver-assistance software) and campaign 23V085 covered 362,758 vehicles (automated steering),
+  both with an over-the-air remedy
+  ([23V838](https://api.nhtsa.gov/recalls/campaignNumber?campaignNumber=23V838),
+  [23V085](https://api.nhtsa.gov/recalls/campaignNumber?campaignNumber=23V085)).
+- A defect can be tied to one installed software version: NHTSA campaign 21V846 covered 11,728 vehicles on one
+  software release, with false forward-collision warnings or unexpected automatic braking
+  ([21V846](https://api.nhtsa.gov/recalls/campaignNumber?campaignNumber=21V846)).
+- UN Regulation No. 156 requires a software update management system for new EU vehicle type approvals from
+  7 July 2024 and for new complete vehicles from 7 July 2026
+  ([UK Vehicle Certification Agency](https://www.vehicle-certification-agency.gov.uk/connected-and-automated-vehicles/cyber-security-and-software-updating/)).
+
+An update can look healthy to the platform, started and answering its health check, while it starves the
+steering-assist loop of CPU time. Sources and retrieval dates: [`docs/PROBLEM_SOURCES.md`](docs/PROBLEM_SOURCES.md).
+
+## What Ballast does
+
+Ballast is a supervisor on QNX 8.0.5 that installs a container update beside a running steering loop (`lka_steer`,
+10 ms period, 5 ms deadline) and judges the update by that loop's real-time behaviour. It checks the package first
+(digest, target, running version, vehicle mode, placement), stages and starts the candidate with QNX Containers, and
+reads every steering cycle's verdict from the actuator gateway. When the evidence fails, a deterministic C11 core
+decides, the decision is journaled with `fsync`, and the supervisor contains the candidate (`SchedSet` of every
+candidate thread to priority 1), stops it and rolls back; the previous version keeps serving throughout. When the
+evidence holds through hold-down and the rollback window, the candidate is promoted and committed. If the supervisor
+is killed mid-update, QNX HAM restarts it and it recovers from the journal.
+
+In run R1 the same bad update ran beside the steering loop under two policies: **readiness-only promoted it and Lane
+Keeping degraded; Ballast rolled it back and Lane Keeping stayed active.** The
+generated numbers are in [Evidence at a glance](#evidence-at-a-glance).
+
+## The six recorded runs
+
+| Run | What it shows | Cockpit |
 |---|---|---|
-| [![R1 A/B replay](docs/img/r1-hero.png)](docs/img/r1-hero.png) | [![R4 replay](docs/img/r4-recovered.png)](docs/img/r4-recovered.png) | [![R5 summary](docs/img/r5-committed.png)](docs/img/r5-committed.png) |
+| **R1 Matched pair** | Same update on the steering core under two policies: Ballast (judges by steering-loop timing) and readiness-only (judges by container readiness) | [open R1](https://ballast-qnx.vercel.app/cockpit/dist/index.html?story=r1) |
+| **R2 Core placement** | The same update on CPU 1 (steering core) and on CPU 3 | [open R2](https://ballast-qnx.vercel.app/cockpit/dist/index.html?story=r2) |
+| **R3 Tampered package** | A modified package is rejected at the first check, before anything starts | [open R3](https://ballast-qnx.vercel.app/cockpit/dist/index.html?story=r3) |
+| **R4 Crash mid-update** | The supervisor is killed during the update; HAM restarts it and Ballast recovers and rolls back | [open R4](https://ballast-qnx.vercel.app/cockpit/dist/index.html?story=r4) |
+| **R5 Update on CPU 3** | The same update placed away from the steering core is committed | [open R5](https://ballast-qnx.vercel.app/cockpit/dist/index.html?story=r5) |
+| **R6 Double crash** | A second crash during recovery still ends in one rollback decision and one outcome | [open R6](https://ballast-qnx.vercel.app/cockpit/dist/index.html?story=r6) |
 
-Renders of the Cockpit from the replay files (`replay/runs/`), not photographs of a vehicle.
-<!-- hero:end -->
+Every run was recorded on the QNX 8.0.5 target and replays in the Cockpit from [`replay/runs/`](replay/runs/)
+(format: [`docs/REPLAY_SCHEMA.md`](docs/REPLAY_SCHEMA.md)). `?present=1` gives the layout for screen recording.
 
-**Evidence at a glance** (generated by [`scripts/readme-glance.py`](scripts/readme-glance.py); the full table and the
-measurement windows are in [Demonstrations and results](#demonstrations-and-results)). The *readiness-only* arm models
-what QNX Containers provides today: the update is gated on its own health check only (plan §4: `postStart` failures
-only warn, `cpu_affinity` is a placement mask, not a quota).
+## Built on QNX
+
+| QNX technology | How Ballast uses it | File or function |
+|---|---|---|
+| QNX SDP 8.0.5, `qcc` | every target binary is built static with `qcc -V gcc_ntox86_64` | [`scripts/build-ballastd.sh`](scripts/build-ballastd.sh), [`scripts/build-qnx.sh`](scripts/build-qnx.sh) |
+| QNX Containers 1.0 (`qcmgr`, `qrunc`, `qcmctl`) | image import, pod and container lifecycle for the candidate and the previous version | [`supervisor/ballast-eff.sh`](supervisor/ballast-eff.sh), [`scripts/import-images.sh`](scripts/import-images.sh) |
+| `cpu_affinity` runmask placement | the deployment manifest places the candidate on CPU 1 (`0x2`) or CPU 3 (`0x8`); CHECK verifies the placement | [`workloads/templates/`](workloads/templates/), [`scripts/lib/render-config.py`](scripts/lib/render-config.py) |
+| `SCHED_FIFO` priorities and runmasks | `lka_steer` FIFO 60 on CPU 1, supervisor FIFO 70 on CPU 2; runmask and inherit mask read back | [`vehicle/common/bv_qnx.c`](vehicle/common/bv_qnx.c) |
+| Process abilities, `procmgr_ability()` | the supervisor keeps `PROCMGR_AID_PRIORITY`, `PROCMGR_AID_SCHEDULE`, `PROCMGR_AID_SIGNAL` and locks them at startup | [`supervisor/ballastd.c`](supervisor/ballastd.c) |
+| Thread inspection and `SchedSet` | containment: every candidate thread found through `/proc/<pid>/as` and `DCMD_PROC_TIDSTATUS`, lowered to priority 1 | [`supervisor/ballastd.c`](supervisor/ballastd.c), [`vehicle/diag/contain_probe.c`](vehicle/diag/contain_probe.c) |
+| High Availability Manager | `ham_attach` with `CONDDEATH` and a restart action; the restarted supervisor recovers from the journal (runs R4, R6) | [`supervisor/ham_launch.c`](supervisor/ham_launch.c) |
+| Resource manager (`dispatch`, `iofunc`) | `/dev/ballast/{status,journal,events}`, read-only and opt-in, with the client `ballastctl` | [`supervisor/ballast_rm.c`](supervisor/ballast_rm.c), [`tools/ballastctl.c`](tools/ballastctl.c) |
+| Native IPC: shared memory, pulses | `lka_steer` pulses the actuator gateway; per-cycle verdicts reach the supervisor through a shared-memory ring | [`vehicle/common/bv_shm.c`](vehicle/common/bv_shm.c), [`vehicle/actuator_gw/actuator_gw.c`](vehicle/actuator_gw/actuator_gw.c) |
+| `fsync` on `/data`, `mlockall` | write-ahead journal with CRC-32C chaining | [`supervisor/ballastd.c`](supervisor/ballastd.c), [`parse/src/journal.c`](parse/src/journal.c) |
+| `mkqnximage` | the QEMU x86_64 target image with the container runtime and HAM | [`scripts/build-image.sh`](scripts/build-image.sh), [`image/snippets/`](image/snippets/) |
+
+Every QNX feature with its measured behaviour, command and raw output: [`docs/PLATFORM_FACTS.md`](docs/PLATFORM_FACTS.md).
+`scripts/proof-card.sh` prints one screen of it from the running target.
+
+<!-- term-proof-card: add docs/img/term-proof-card.png here (terminal screenshot of scripts/proof-card.sh) -->
+
+## Architecture
+
+[![Ballast architecture on QNX 8.0.5](docs/img/architecture.png)](docs/img/architecture.svg)
+
+The numbered steps follow one update: (1) CHECK, stage and start with `qcmctl`; (2) steering-loop timing verdicts reach
+the supervisor; (3) the core decides and the decision is journaled first; (4) containment with `SchedSet`; (5) stop;
+(6) rolled back, or promoted and committed. The decision logic in [`core/`](core/) is pure C11 with no clock, I/O,
+allocation or OS call: `step(state, event, now)`. The same source runs in the supervisor, the simulator
+([`sim/`](sim/)) and the host tests; effects live in adapters. Process, CPU and priority map with sources:
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); specification: [`docs/SPEC.md`](docs/SPEC.md).
+
+## Evidence at a glance
+
+Generated by [`scripts/readme-glance.py`](scripts/readme-glance.py) from
+[`results/qnx/dlive-summary.md`](results/qnx/dlive-summary.md). The *readiness-only* arm models the health gating QNX
+Containers provides today: the update is gated on its own health check (`postStart` failures warn, and
+`cpu_affinity` is a placement mask).
 
 <!-- glance:begin -->
 | Run | What happened on the QNX target (E-Q, from [`results/qnx/dlive-summary.md`](results/qnx/dlive-summary.md)) | Replay |
@@ -49,101 +124,25 @@ only warn, `cpu_affinity` is a placement mask, not a quota).
 Project history (from `git log`): first commit on 27 Nov 2026.
 <!-- glance:end -->
 
-**Verify it yourself (host, no QNX needed):** `make verify-host` runs the 13 host checks (unit, sanitizer, fuzz,
-simulator, properties, reference model); see [`docs/VERIFY.md`](docs/VERIFY.md).
-**Run it on QNX:** [Build and run](#build-and-run). **Tutorial:** a stand-alone QNX 8.0 codelab in
-[`docs/codelab/`](docs/codelab/README.md).
-
-**Design choice:** no LLM or other non-deterministic component is in the promote or rollback path; every decision
-comes from the deterministic C11 core in [`core/`](core/).
-**How it was built:** with Claude Code, under the verification contract in [`CLAUDE.md`](CLAUDE.md) (tests with every
-change, numbers only from scripts and result files).
-
-**Limits:** see [Limits](#limits): an emulated QEMU x86_64 target, timing and resource interference and failed health
-only, not a safety certification, route switching simulated, R5 used demo timers.
-
-**The vehicle story.** Lane Keeping (`lka_steer`) runs on the same domain controller as a telematics service. A
-`telematics-agent` 1.5.0 update arrives as a QNX container. It answers its health check, so a readiness-only rollout
-promotes it. Ballast also watches the steering loop's timing, and rolls the update back when that timing breaks.
-Everything below runs on QNX 8.0.5 with QNX Containers 1.0, emulated on QEMU x86_64. It is one target: a local staged
-blue-green rollout, not a fleet canary.
-
-Evidence classes used on this page: **E-Q** measured in the QNX 8.0.5 guest on QEMU (emulated timing, not hard
-real-time proof); **E-H** host build and tests; **SIM** the deterministic simulator. Every claim is registered with its
-evidence file in [`docs/CLAIMS.md`](docs/CLAIMS.md).
-
-- Replay the recorded runs in the **Ballast Cockpit**: [`cockpit/dist/index.html`](cockpit/dist/index.html) (source [`cockpit/`](cockpit/)) (data: [`replay/runs/`](replay/runs/)
-  live E-Q, [`replay/fixtures/`](replay/fixtures/) pilot and SIM; format: [`docs/REPLAY_SCHEMA.md`](docs/REPLAY_SCHEMA.md))
-  Serve the repo root (`python3 -m http.server 8080`), then open `http://localhost:8080/cockpit/dist/index.html` with:
-  - `?story=r1`: same rc2 update, readiness-only vs Ballast on CPU 1
-  - `?story=r2`: rc2 beside steering on CPU 1, then beside the mirror on CPU 3
-  - `?story=r3`: tampered package rejected at CHECK; nothing imported or staged
-  - `?story=r4`: supervisor killed, HAM restart, recovery rollback
-  - `?story=r5`: rc2 placed on CPU 3, away from steering, COMMITTED with demo windows
-  - `?story=r6`: second crash during recovery, three supervisor generations
-  - `?present=1`: presentation mode for screen recording at 1920x1080
-- Project site: [`site/`](site/)
-- Engineering contract: [`PROJECT_PLAN.md`](PROJECT_PLAN.md); feasibility gate: [`docs/gate/`](docs/gate/)
-
-## Architecture
-
-```mermaid
-flowchart LR
-  subgraph guest["QNX 8.0.5 guest (QEMU x86_64, KVM, 4 vCPUs)"]
-    subgraph c0["CPU 0 system"]
-      ham["ham + Guardian (0x1)"]
-    end
-    subgraph c1["CPU 1 steering"]
-      lka["lka_steer FIFO 60<br/>10 ms period, 5 ms deadline"]
-    end
-    subgraph c2["CPU 2 control plane"]
-      sup["Ballast supervisor<br/>root, FIFO 70<br/>core/ (pure C11) + adapters"]
-      gw["actuator_gw FIFO 64"]
-      plant["vehicle_plant FIFO 20"]
-      tele["ballast-telemetry FIFO 10"]
-    end
-    subgraph c3["CPU 3 comfort"]
-      mir["mirror_ctl FIFO 50"]
-    end
-    qcm["qcmgr / qrunc<br/>QNX Containers 1.0"]
-    cand["candidate container<br/>uid 10, cpu_affinity 0x2 or 0x8"]
-    j[("journal on /data<br/>CRC-chained, fsync")]
-  end
-  lka -- pulse --> gw
-  gw -- "lka_steer verdicts (telemetry ring, shared memory)" --> sup
-  mir -.->|"judged in the simulator only, not live"| sup
-  sup -- "qcmctl" --> qcm --> cand
-  sup -- "SchedSet containment" --> cand
-  sup --> j
-  ham -.->|"restart on death (live in R4 and R6)"| sup
-  tele -- TCP --> cockpit["host: Cockpit replay"]
-```
-
-The detailed process, CPU and priority map with sources is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
-The decision logic is `core/`: pure C11 with no clock, I/O, allocation or OS call. The same source runs in the
-supervisor, the simulator (`sim/`) and the host tests; effects (qcmctl, journal, containment) live only in adapters.
-
-## What QNX Containers already does, and what Ballast adds
-
-| QNX Containers 1.0 provides (plan §4, measured in step A) | Ballast adds |
+<!-- hero:begin -->
+| R4: supervisor killed, HAM restart, recovery | R5: committed on CPU 3 |
 |---|---|
-| image import (`qcmctl image import`) | CHECK before anything is staged: package digest, target, running version, vehicle mode, placement and run-as user; a mismatch is REJECTED, nothing staged |
-| pod and container create / start / stop / status / logs | a rollout state machine: CHECK → IMPORT → STAGE → START → VALIDATE (hold-down) → PROMOTE → WATCH → COMMITTED, or ROLLED_BACK |
-| chroot and network-jail isolation | promotion gated on declared health: readiness probe **and** the timing of the protected functions (live: `lka_steer`; `mirror_ctl` in the simulator only) |
-| `cpu_affinity`: a starting runmask, not a quota and not a boundary | placement read from the deployment manifest and checked (allowed candidate CPUs 1 and 3); thread priority and placement inspected |
-| per-process rlimits, no aggregate container cap | a warning threshold below the deadline (can abort before a miss) and an observed deadline miss (triggers rollback after it) |
-| `postStart` failures only warn | missing or stale evidence is UNKNOWN and blocks promotion; it is never treated as healthy |
-| — | containment of a misbehaving candidate with `SchedSet` from a FIFO 70 root process, independent of `qcmgr` |
-| — | a write-ahead journal on `/data` with CRC-32C chaining and `fsync`, and recovery after a supervisor crash, restarted by QNX HAM |
+| [![R4 replay](docs/img/r4-recovered.png)](https://ballast-qnx.vercel.app/cockpit/dist/index.html?story=r4) | [![R5 replay](docs/img/r5-committed.png)](https://ballast-qnx.vercel.app/cockpit/dist/index.html?story=r5) |
 
-## Demonstrations and results
+Renders of the Cockpit from the replay files in [`replay/runs/`](replay/runs/).
+<!-- hero:end -->
 
-### Live scenarios on the QNX target (E-Q)
+<!-- term-demo-live: add docs/img/term-demo-live.png here (terminal screenshot of scripts/demo-live.sh ballast) -->
 
-All rows below are from `results/qnx/dlive-summary.md` (generated by `scripts/dlive-summary.py` from `replay/runs/*.json`); per-run logs
-are `results/logs/dlive-<run_id>.txt`. R1 to R5 ran on one guest boot, R6 and E1 on a second (`run.boot_id` in the replay files); every run was TIMING-READY before and after, host turbo off,
-on AC with the performance profile, and thermal-throttle delta 0. The previous version 1.4.0 kept running unchanged
-in every run. "late" means the gateway saw no fresh steering command by the 5000 µs deadline; "warn" means e2e > 3100 µs.
+### Full results on the QNX target (E-Q)
+
+Every row is from [`results/qnx/dlive-summary.md`](results/qnx/dlive-summary.md) (generated by
+`scripts/dlive-summary.py` from `replay/runs/*.json`); per-run logs are `results/logs/dlive-<run_id>.txt`. Every run
+was TIMING-READY before and after (QEMU pinned to host CPUs 0,2,4,6, turbo off, performance profile, thermal-throttle
+delta 0), and the previous version 1.4.0 kept running in every run. "late" means the gateway saw no fresh steering
+command by the 5000 µs deadline; "warn" means e2e > 3100 µs. Every "x of 2000 cycles" count is the real number of
+`lka_steer` cycles (one per 10 ms) in the 20 s after candidate start, recounted from the raw files by
+`scripts/dlive-denominators.py` ([`results/logs/dlive-denominators.txt`](results/logs/dlive-denominators.txt)).
 
 | # | Scenario | Result | Evidence | Class |
 |---|---|---|---|---|
@@ -155,28 +154,14 @@ in every run. "late" means the gateway saw no fresh steering command by the 5000
 | R6 | Second crash during recovery: as R4, then the HAM-restarted supervisor is SIGKILLed again after its CONTAIN, while the stop is in progress | **Shown live once (attempt 1).** Times after kill 1: restart 14.1 ms; DECISION `rollback` reason `recovery` 73.6 ms; CONTAIN 73.7 ms; kill 2 at 253.4 ms; restart 260.6 ms; the third process re-issued CONTAIN at 298.5 ms and the stop (its DONE was missing), and wrote ROLLED_BACK at 325.5 ms. The journal holds exactly one NOTE `recovery`, one DECISION `rollback` and one terminal record (RV-10); 1.4.0 kept its container id | `results/qnx/dlive-summary.md` (R6 table); `results/logs/r6-a1-journal-records.txt`; `replay/runs/dl-r6-bal-c1-a1-162858.json` | E-Q |
 | E1 | `/dev/ballast` check: R1 Ballast arm (same manifest, CPU 1, worker period) while `ballastctl poll 10 …` read `/dev/ballast/status` on the target | ROLLED_BACK 126.9 ms after candidate start (earlier R1 Ballast runs: 100.8 and 120.0 ms); 10 late, 0 warn of 12 cycles before the decision; 0 late, 0 warn of 4566 cycles in the 45.65 s after containment; 215 status reads while the supervisor ran (read p50 121 µs, p99 505 µs). Tick overruns and decision-to-contain stayed in the range of the earlier runs, but VALIDATE-to-decision took 41.6 ms because no new gateway sample arrived for about 41 ms; the reader's share in that is not known, so the resource manager is opt-in (`--resmgr`). Lane Keeping went briefly DEGRADED and UNAVAILABLE at the gateway in this run (10 late of 2000 cycles in the 20 s after start); the read counts and times are in the replay file's `resmgr_reader` block | `results/qnx/dlive-summary.md`; `results/logs/e1-decision-path.txt`; `replay/runs/dl-r1-bal-c1-e1rm-162547.json` | E-Q |
 
-Host replay of the live journals (E-H on E-Q data): `tools/journal-replay-check.py results/raw/dlive` feeds each live
-run's recorded core inputs (the canonical trace, one sequence per supervisor process) to the real core on the host and
-compares every state transition, action and journal record: 14 of 16 runs are identical; the other two have identical
-decision sequences: `dl-r1-bal-c1-t1-135634` (an early trial with an older configuration; its config digest differs)
-and `dl-r2-bal-c3-m1-140515` (one timer value, 30000754 µs live vs 30000752 µs on the host). The 16 journals are the 12
-runs in `replay/runs/` plus 4 runs without a replay file: the trials `t1` and `p1`, the `demo` run, and the invalid
-R2 attempt `dl-r2-bal-c3-m1-140515`.
-See `results/qnx/journal-replay-check.md`.
+In the live runs the supervisor [`supervisor/ballastd.c`](supervisor/ballastd.c) (root, FIFO 70 on CPU 2) drives the
+unchanged `core/` with real events. When the evidence already fails at VALIDATE entry, the core decides almost at
+once ([`results/logs/e1-decision-path.txt`](results/logs/e1-decision-path.txt): VALIDATE to decision 0.1 ms and 8.1 ms
+in the R1 Ballast runs, 41.6 ms in E1). A `demo-live.sh ballast` run rolls back with `evidence_fail` when a
+steering-loop warning is already in the evidence window at the decision, and with `protected_evidence_unknown` when
+the steering loop's unknown-evidence timer (`unknown_reaction_ms`) expires first ([`docs/SPEC.md`](docs/SPEC.md) §7.4).
 
-In the live runs the supervisor `supervisor/ballastd.c` (root, FIFO 70 on CPU 2) drives the unchanged `core/` with
-real events. Its CHECK verifies the package SHA-256, the target and the running 1.4.0 version. It stages and starts
-the candidate with `qcmctl`, and judges `lka_steer` from the gateway's telemetry ring over the last 100 cycles. Its
-rollback contains the candidate first (`SchedSet` of every candidate thread to priority 1), then stops it
-(`qcmctl stop`, then `SIGKILL`). Route switching is simulated (no proxy in this build) and is labelled so in every log
-and replay file. With the plan's hold-down (10 s) and rollback window (60 s) promoted runs end in WATCH, because a
-harness run lasts at most about 63 s; only R5, with shorter demo values in its manifest, reached COMMITTED.
-Every "x of 2000 cycles" count is the real number of `lka_steer` cycles (one per 10 ms, rows of `actuator_gw.csv`)
-in the 20 s after candidate start, recounted from the raw files by `scripts/dlive-denominators.py`
-(`results/logs/dlive-denominators.txt`); it is not a cap of the replay series. When the evidence already fails at VALIDATE entry, the core decides almost at once
-(`results/logs/e1-decision-path.txt`: VALIDATE to decision 0.1 ms and 8.1 ms in the R1 Ballast runs, 41.6 ms in E1).
-
-### Measured platform results behind the scenarios (E-Q, PILOT where marked)
+### Platform measurements behind the runs (E-Q, PILOT where marked)
 
 | What was measured | Result | Evidence | Class |
 |---|---|---|---|
@@ -188,45 +173,46 @@ in the 20 s after candidate start, recounted from the raw files by `scripts/dliv
 | A package one payload byte different from the pinned one | refused: recomputed sha256 differs from the manifest digest | `results/logs/a11-tamper.txt` | E-H |
 | Feasibility gate M5: declared interference beside the critical app | deadline misses 0 → 272 of 1000 cycles in the interference phase (about 10 s; the gate also ran 3000 cycles in 30 s) → 0 after the interferer stopped | `docs/gate/Ballast_Feasibility_Gate_Report_2026-11-27.md` §4 | E-Q, single run |
 
+
 The other plan §15 scenarios (startup crash, readiness failure, UNKNOWN blocking, crash at each journal point,
-post-promotion failure, vehicle mode change) are covered by the simulator and the host verification below (E-H/SIM).
+post-promotion failure, vehicle mode change) are covered by the simulator and the host verification (E-H/SIM).
 
-## Verification summary (E-H, host)
+## Engineering rigor
 
-| Check | Result | Evidence | Reproduce |
-|---|---|---|---|
-| Reference model: an independent re-derivation of the core from the SPEC text (Python), compared trace for trace with the real core | 41 input files, **0 divergences**, 0 excluded | `results/logs/stepc-q57-refcheck.txt`; `docs/REFMODEL.md` | `make ref-check` |
-| Bounded explorer: every sequence of up to 3 events from 35 abstract symbols below 12 reached prefixes, 5 roots | 713891 sequences, 740918 explored events, core vs model identical, invariant failures 0 | `results/logs/stepc-q57-refcheck.txt`; `docs/REFMODEL.md` | `make ref-check` |
-| Mutant bench: 19 mutants of `core/`, fixed in a list before they were run (`tests/ref/MUTANTS.md`) | **19 of 19 killed**, no survivor: every one by the existing tests, and every one by the model comparison (for 9 of them that second kill was measured before the explorer gained its boundary symbols and not re-run) | `results/logs/stepc-c6-mutants.txt`; `tests/ref/MUTANTS.md` | `python3 tests/ref/mutants.py OUT` |
-| Fresh-clone `make verify-host` at a8e4204 (13 steps: purity, spec trace, unit tests strict and ASan+UBSan, parser differential, journal, fuzz, simulator, scenarios, properties, coverage, reference model) | `# verify-host: PASS`, wall 896.4 s at `nice 19` on 4 host CPUs (earlier at 473c450: wall 244.1 s) | `results/logs/p30-verify-host-clone.txt`, `results/logs/stepc-q57-verify-host-clone.txt`; `docs/VERIFY.md` | `make verify-host` |
-| Properties over the simulator campaigns (seeds 1..100) | invariant FAIL 0 (`P-1=0`); 31 runs with an unconfirmed rollback item, counted apart (`P-1_pass_with_unknown=31`) | `results/logs/stepc-q57-verify-host-clone.txt` | `make props` |
+| Check | Result | Evidence |
+|---|---|---|
+| Reference model: the core re-derived from [`docs/SPEC.md`](docs/SPEC.md) in Python, compared trace for trace with the real core | 41 input files, **0 divergences** | [`results/logs/stepc-q57-refcheck.txt`](results/logs/stepc-q57-refcheck.txt), [`docs/REFMODEL.md`](docs/REFMODEL.md) |
+| Bounded explorer: every sequence of up to 3 events from 35 abstract symbols | **713891 sequences**, 740918 explored events, core and model identical, 0 invariant failures | [`results/logs/stepc-q57-refcheck.txt`](results/logs/stepc-q57-refcheck.txt) |
+| Mutant bench: 19 mutants of `core/`, listed before they were run | **19 of 19 killed** by the existing tests | [`tests/ref/MUTANTS.md`](tests/ref/MUTANTS.md), [`results/logs/stepc-c6-mutants.txt`](results/logs/stepc-c6-mutants.txt) |
+| Journal replay: each live QNX journal's recorded core inputs fed to the real core on the host | **14 of 16 runs identical** record for record; the other two have identical decision sequences (an older configuration digest; one timer value 30000754 µs live vs 30000752 µs on the host) | [`results/qnx/journal-replay-check.md`](results/qnx/journal-replay-check.md) |
+| Journal durability cost: `write()` then `fsync()` of a 256 B record on `/data`, 10 Hz, idle | pooled n=1797: p50 6744 µs, p99 8468 µs, max 16125 µs | [`docs/PLATFORM_FACTS.md`](docs/PLATFORM_FACTS.md) (A6 row), raw [`results/raw/a6/`](results/raw/a6/) |
+| Line coverage (gcov) | core 1893 of 1912 lines (99.01%), parsers 1109 of 1116 (99.37%); every line never executed is classified | [`docs/COVERAGE.md`](docs/COVERAGE.md), [`docs/COVERAGE_CLASSIFICATION.md`](docs/COVERAGE_CLASSIFICATION.md) |
+| Invariants and safety concept | 13 executable invariants BI-1 to BI-13, each mapped to its check; hazards and mitigations mapped to invariants and tests | [`docs/INVARIANTS.md`](docs/INVARIANTS.md), [`docs/TRACE.md`](docs/TRACE.md), [`docs/SAFETY_CONCEPT.md`](docs/SAFETY_CONCEPT.md) |
+| Simulator properties, seeds 1 to 100 | invariant FAIL 0 | [`results/logs/stepc-q57-verify-host-clone.txt`](results/logs/stepc-q57-verify-host-clone.txt) |
+| Fresh-clone `make verify-host` at f0b5af9 (13 steps: purity, spec trace, unit tests strict and ASan+UBSan, parser differential, journal, fuzz, simulator, scenarios, properties, coverage, reference model) | `# verify-host: PASS`, wall 886.5 s | [`results/logs/p31-verify-host-clone.txt`](results/logs/p31-verify-host-clone.txt), [`docs/VERIFY.md`](docs/VERIFY.md) |
 
-The reference model shares a model family with the core's author, so a mistake in the SPEC itself is not caught
-(`docs/REFMODEL.md`). Each verify-host step and what it does not prove: [`docs/VERIFY.md`](docs/VERIFY.md).
+The 16 replayed journals are the 12 runs in `replay/runs/` plus 4 runs without a replay file: the trials `t1` and `p1`,
+the `demo` run, and the invalid R2 attempt `dl-r2-bal-c3-m1-140515` (its harness refused a 100 s duration).
 
-## Proof of QNX use
+Every public claim is registered with its evidence file in [`docs/CLAIMS.md`](docs/CLAIMS.md); numbers come from
+scripts and result files under `results/`. Evidence classes: **E-Q** measured in the QNX 8.0.5 guest, **E-H** host
+build and tests, **SIM** the deterministic simulator. The engineering contract is
+[`PROJECT_PLAN.md`](PROJECT_PLAN.md); the feasibility gate is in [`docs/gate/`](docs/gate/).
 
-| QNX feature | Where it is used |
-|---|---|
-| QNX Containers 1.0: `qcmgr`, `qrunc`, `qcmctl` (image import, pod/container create, start, stop, status) | `supervisor/ballast-eff.sh` (the supervisor's `qcmctl` helper); `image/snippets/system_files.custom`, `image/snippets/post_start.custom`; `scripts/import-images.sh`; `scripts/lib/a7ctr.sh`; `scripts/run-conditions.sh` |
-| Container placement by `config.qnx.resources.cpu_affinity` hex runmask (0x2, 0x8) | `workloads/templates/`, `scripts/lib/render-config.py`; `config/manifests/telematics-1.5.0-rc2.steering.json`, `…comfort.json`; `scripts/a7-placement.sh` |
-| Container image pipeline (static `qcc` binary, no base image) | `scripts/build-container-image.sh`, `workloads/images.def`, `workloads/images.lock.json` |
-| `SCHED_FIFO` priorities and runmask + inherit mask with readback (`ThreadCtl(_NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT)`) | `vehicle/common/bv_qnx.c`; `workloads/probes/wlat_probe.c`, `workloads/probes/fsync_probe.c` |
-| `procmgr_ability()` (`PROCMGR_AID_PRIORITY`, `PROCMGR_AID_SCHEDULE`, `PROCMGR_AID_SIGNAL`, `AOP_LOCK`) | `supervisor/ballastd.c` (allowed and locked at startup); `vehicle/diag/contain_probe.c`; `workloads/probes/prio_probe.c` |
-| Thread inspection and containment: `/proc/<pid>/as` + `devctl(DCMD_PROC_TIDSTATUS)`, `SchedGet` / `SchedSet` | `supervisor/ballastd.c`; `vehicle/diag/contain_probe.c`; `workloads/probes/inspect_probe.c` |
-| QNX High Availability Manager (`ham_attach`, `ham_condition`, `ham_action_restart`, `HREARMAFTERRESTART`) | `workloads/probes/ham_probe.c`; `supervisor/ham_launch.c` (supervisor registration with `CONDDEATH`; live restarts in R4 (one) and R6 (two), one run each); `image/snippets/post_start.custom` (`on -C 0 ham`) |
-| Native IPC: shared memory (`shm_open` in `/dev/shmem`), pulses (`MsgSendPulse`) | `vehicle/common/bv_qnx.c`, `vehicle/common/bv_shm.c`, `vehicle/lka_steer/lka_steer.c`, `vehicle/actuator_gw/actuator_gw.c` |
-| Clock and timers: `clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME)`, `ClockPeriod`, `ClockCycles` | `vehicle/common/bv_qnx.c`; `vehicle/diag/wakeprobe.c`, `vehicle/diag/hiccup.c`, `vehicle/diag/tickset.c` |
-| `mlockall`, `fsync` on `/data` | `supervisor/ballastd.c` (journal); `vehicle/common/bv_qnx.c`; `workloads/probes/fsync_probe.c` |
-| Resource manager `/dev/ballast` (`ChannelCreate(_NTO_CHF_FIXED_PRIORITY)`, `dispatch_create_channel`, `resmgr_attach`, `iofunc_func_init`, `iofunc_attr_init`, extended OCB, deferred reply with `MsgReply` for blocking `events` reads, unblock handling) and its client `ballastctl` | `supervisor/ballast_rm.c` (opt-in with `ballastd --resmgr`; thread layout in `docs/ARCHITECTURE.md`); `tools/ballastctl.c` |
-| `mkqnximage` target build and the `on -C` launcher | `scripts/build-image.sh`; `image/snippets/` |
+## Codelab
 
-Measured platform behaviour (with commands and raw outputs) is recorded in
-[`docs/PLATFORM_FACTS.md`](docs/PLATFORM_FACTS.md). `scripts/proof-card.sh` prints one screen of it from the running
-target (`uname -a`, `qcmctl container list`, the supervisor and vehicle processes with priority and CPU, the abilities
-the supervisor locked, the last run's journal records); smoke output: `results/logs/proof-card-smoke.txt`.
+A stand-alone QNX 8.0 codelab walks through the same techniques step by step: [`docs/codelab/`](docs/codelab/README.md).
 
-## Build and run
+## Run it
+
+**Host quick start** (no QNX needed):
+
+```bash
+make verify-host                      # the 13 host checks
+python3 -m http.server 8080           # then open http://localhost:8080/cockpit/dist/index.html?story=r1
+```
+
+**On QNX:**
 
 - **QNX version:** QNX SDP 8.0.5 with QNX Containers 1.0 (and the HAM package
   `com.qnx.qnx800.target.os_services.ham`, which `scripts/build-image.sh` checks for), installed at `~/qnx805`.
@@ -282,40 +268,50 @@ scripts/proof-card.sh                           # one screen of QNX evidence fro
 scripts/demo-live.sh ballast                    # one R1 arm live, events only (or: readiness-only)
 ```
 
-A `demo-live.sh ballast` run rolls back with `evidence_fail` when a steering-loop warning is already in the evidence
-window at the decision and with `protected_evidence_unknown` when the steering loop's unknown-evidence timer (`unknown_reaction_ms`)
-expires first (the window is still filling right after start; [`docs/SPEC.md`](docs/SPEC.md) §7.4, T-21 before T-22).
 
 Every image rebuild wipes `/data`; run `scripts/import-images.sh --all` again afterwards.
 
-## Next
+## Repository map
 
-- Real route proxy: switch traffic between 1.4.0 and the candidate instead of simulating `route_switch`.
-- Wider crash matrix: supervisor kills at every journal boundary, not only the shown points (R4, R6).
-- 30-trial campaign per scenario with the same preconditions, instead of one or two runs per scenario.
-- Ballast Lab: a page to build a manifest, run it in the simulator and compare with the live replays.
-- `acc_long`: a second protected function (longitudinal control) with its own profile and evidence.
+| Path | Contents |
+|---|---|
+| [`core/`](core/) | deterministic rollout core, pure C11 |
+| [`parse/`](parse/) | manifest and journal parsers |
+| [`sim/`](sim/) | seeded simulator around the same core |
+| [`supervisor/`](supervisor/) | `ballastd` (QNX supervisor), HAM launcher, `/dev/ballast` resource manager |
+| [`vehicle/`](vehicle/) | `lka_steer`, `actuator_gw`, `vehicle_plant`, `mirror_ctl`, diagnostics |
+| [`workloads/`](workloads/) | candidate images (`telematics-agent`), container templates, platform probes |
+| [`tools/`](tools/) | `ballastctl`, journal dump and journal replay check |
+| [`config/`](config/) | function profiles and deployment manifests |
+| [`image/`](image/) | `mkqnximage` snippets for the target |
+| [`scripts/`](scripts/) | build, target, run, replay and report scripts |
+| [`tests/`](tests/) | unit, property, fuzz, reference-model and mutant tests |
+| [`replay/`](replay/), [`cockpit/`](cockpit/), [`site/`](site/) | recorded runs, the Cockpit replay UI, the project site |
+| [`results/`](results/) | measured results, logs and summaries |
+| [`docs/`](docs/) | specification, architecture, claims, traceability, coverage, platform facts, codelab |
 
 ## Limits
 
-The target is QEMU x86_64 emulation on a laptop, so its timing shows behaviour without hard-real-time proof.
-Ballast covers timing and resource interference and failed health; other kinds of bad update are out of its scope. It
-follows UN R156 / ISO 24089 concepts and has no safety certification or compliance claim.
+The results are recorded on QNX 8.0.5 in QEMU x86_64 under KVM on a laptop, so the timing shows behaviour on an
+emulated target and is no hard-real-time proof. Ballast covers timing and resource interference and failed health;
+other kinds of bad update are out of its scope. It follows UN R156 and ISO 24089 concepts and carries no safety
+certification or compliance claim. It is one target: a local staged blue-green rollout on one ECU.
 <!-- limit:begin -->
 Ballast acts on evidence, so late cycles before the decision are included in the numbers: in R1 pair 1 the Ballast run had 2 late of 2000 cycles in the 20 s after start.
 <!-- limit:end -->
-In the live runs
-route switching and removal of the previous version are simulated (there is no traffic proxy), the one COMMITTED run
-(R5) used shortened demo values for hold-down and rollback window, and every live scenario is one or two runs on two
-guest boots (HAM crash recovery was shown in one run, R4, and a second crash during recovery in one run, R6). Only
-`lka_steer` is judged live; `mirror_ctl` is judged in the simulator only. `/dev/ballast` is
-opt-in and read-only, and was checked in one live run.
+Each live scenario is one or two runs on two guest boots: R1 has 2 matched pairs, HAM crash recovery was shown in one
+run (R4) and a second crash during recovery in one run (R6). Route switching and removal of the previous version are
+simulated (there is no traffic proxy in this build). The one committed run (R5) used shortened demo values for
+hold-down and rollback window (5 s and 10 s; plan 10 s and 60 s), because a harness run lasts at most about 63 s;
+with the plan values, promoted runs end in WATCH. The plan's QNX campaigns (30 trials per scenario, the crash-point matrix CP-1 to CP-18 and
+the fault matrix F-01 to F-21 on the target) are future work; the simulator covers the sim-injectable faults on the host. `lka_steer` is judged live; `mirror_ctl` is judged in the
+simulator. `/dev/ballast` is opt-in and read-only and was checked in one live run. The reference model shares a model
+family with the core's author, so a mistake in the SPEC itself is outside what it can catch. The decision path is
+AI-free by design: no LLM or other non-deterministic component is in the promote or rollback path.
 
-## Claims discipline
+## Built with
 
-Numbers on this page are copied from script output under `results/` and cited by path. A claim not in
-[`docs/CLAIMS.md`](docs/CLAIMS.md) is not made. No LLM or other non-deterministic component is in the promote or
-rollback path.
+Built with Claude Code and Claude, directed by the author; commits carry a `Co-Authored-By` trailer.
 
 ## License
 

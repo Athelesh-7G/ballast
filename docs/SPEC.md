@@ -52,7 +52,7 @@ Every duration is converted to µs with 64-bit arithmetic (`s × 1000000`, `ms �
 | `cpu` | the function's CPU |
 | `period_us`, `deadline_us`, `warn_us` | timing contract (carried for the record; the window counts arrive already judged, §4) |
 | `safety_relevant` | 1 = safety-relevant, 0 = comfort (plan §4A.1 class) |
-| `window_ms` | judging window (plan: 1000 for every function) |
+| `window_ms` | evaluation window (plan: 1000 for every function) |
 | `budget_samples` | expected samples per window (LKA 100, mirror 20) |
 | `max_misses` | late cycles allowed per window (LKA 0, mirror 2) |
 | `has_warn_budget`, `max_warnings` | LKA: 1, 0; mirror: 0 (no warning budget, "response increase recorded") |

@@ -227,7 +227,7 @@ The error is first order in the remainder and is flagged whenever it occurs. **I
 
 - The plant applies v = 0, so the state freezes.
 - lka keeps cycling and commands δ = 0 with the "inactive" flag.
-- The gw keeps judging freshness, because the commands still come.
+- The gw keeps checking freshness, because the commands still come.
 
 R-C: 7003 plant rows in PARKED, all with v = 0.000 and e_y fixed at 0.0, with s held at 100.02 m; lka inactive for 700 cycles; 0 LATE (`summary.md`). From vmode's request to the plant publishing the new mode took +991 µs (PARKED) and +1830 µs (DRIVE), as printed by vmode in `results/logs/a8-run-a8-RC-20261203T024623.txt`. These are single samples.
 
