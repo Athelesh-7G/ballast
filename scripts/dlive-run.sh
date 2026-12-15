@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
-# scripts/dlive-run.sh: one live Ballast rollout on the QNX guest (PROMPT 28: R1, R2, R3, R4). One supervisor binary
+# scripts/dlive-run.sh: one live Ballast rollout on the QNX guest (PROMPT 28: R1-R4; PROMPT 29: R4 CONDDEATH, R5). One supervisor binary
 # (build/dlive/ballastd, scripts/build-ballastd.sh) and this one runner serve every scenario; only the manifest, the
 # policy and the fault injection differ.
 #   scripts/dlive-run.sh setup                          once per boot: copy and verify binaries; start the previous
 #                                                       version 1.4.0 (container ballast-dl-prev140, CPU 3) if absent
-#   scripts/dlive-run.sh run --scenario R1|R2|R3|R4 --policy ballast|readiness_only --cpu 1|3 [--tampered]
-#                            [--kill-in-validate] [--tag T] [--dur S] [--max-s S]
+#   scripts/dlive-run.sh run --scenario R1|R2|R3|R4|R5 --policy ballast|readiness_only --cpu 1|3 [--tampered]
+#                            [--kill-in-validate] [--tag T] [--dur S] [--max-s S] [--observe-s S]
+#                            [--hold-down-s N --rollback-window-s N]
+# R5 (healthy update reaches COMMITTED): the comfort manifest (rc2 beside the mirror, CPU 3) with hold_down_s and
+# rollback_window_s overridden IN THE MANIFEST ONLY (demo values, recorded in run.json; plan defaults 10 s and 60 s),
+# so that the whole rollout fits inside one harness run (<= 63 s). Core and harness are unchanged.
 # Per run: host preconditions (no_turbo = 1, AC online + performance profile, pin-qemu --verify TIMING-READY), host
 # thermal_throttle counters before/after (scripts/host-idle-snapshot.py), keep-hot spinners (FIFO 1, guest CPUs 1-3,
 # as in the A13/A15 trials), a fresh harness (scripts/target/cond-trial.sh: plant, gw, lka_steer, mirror_ctl,
@@ -51,15 +55,16 @@ if [ "${cmd}" = setup ]; then
 fi
 [ "${cmd}" = run ] || { echo "usage: $0 setup | run --scenario R1|R2|R3|R4 --policy ballast|readiness_only --cpu 1|3 [--tampered] [--kill-in-validate] [--tag T]" >&2; exit 2; }
 
-SCEN="" POL="" CPU="" TAMP=0 KILLV=0 TAG="" MAXS=70
+SCEN="" POL="" CPU="" TAMP=0 KILLV=0 TAG="" MAXS=70 OBS=20 HOLD="" RBW=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --scenario) SCEN="$2"; shift 2 ;; --policy) POL="$2"; shift 2 ;; --cpu) CPU="$2"; shift 2 ;;
-    --tampered) TAMP=1; shift ;; --kill-in-validate) KILLV=1; shift ;; --tag) TAG="$2"; shift 2 ;; --dur) DUR="$2"; shift 2 ;; --max-s) MAXS="$2"; shift 2 ;;
+    --tampered) TAMP=1; shift ;; --kill-in-validate) KILLV=1; shift ;; --tag) TAG="$2"; shift 2 ;; --dur) DUR="$2"; shift 2 ;; --max-s) MAXS="$2"; shift 2 ;; --observe-s) OBS="$2"; shift 2 ;;
+    --hold-down-s) HOLD="$2"; shift 2 ;; --rollback-window-s) RBW="$2"; shift 2 ;;
     *) echo "bad arg $1" >&2; exit 2 ;;
   esac
 done
-[[ "${SCEN}" =~ ^R[1-4]$ ]] && [[ "${POL}" =~ ^(ballast|readiness_only)$ ]] && [[ "${CPU}" =~ ^[13]$ ]] || { echo "bad scenario/policy/cpu" >&2; exit 2; }
+[[ "${SCEN}" =~ ^R[1-5]$ ]] && [[ "${POL}" =~ ^(ballast|readiness_only)$ ]] && [[ "${CPU}" =~ ^[13]$ ]] || { echo "bad scenario/policy/cpu" >&2; exit 2; }
 PTOK=$([ "${POL}" = ballast ] && echo bal || echo rdy)
 RUN="dl-${SCEN,,}-${PTOK}-c${CPU}${TAG:+-${TAG}}-$(date +%H%M%S)"
 RAW="results/raw/dlive/${RUN}"; mkdir -p "${RAW}"
@@ -89,6 +94,18 @@ else
   PKGLOC=build/images/telematics-agent-150rc2-1.5.0-rc2.tar
   MLOC="${RAW}/manifest.json"
   python3 scripts/lib/manifest_check.py fill "${tmpl}" "${PKGLOC}" "${MLOC}" || { echo "STOP: manifest fill"; exit 1; }
+  if [ -n "${HOLD}${RBW}" ]; then
+    [[ "${HOLD}" =~ ^[0-9]+$ ]] && [[ "${RBW}" =~ ^[0-9]+$ ]] || { echo "STOP: --hold-down-s and --rollback-window-s go together"; exit 2; }
+    python3 -I - "${MLOC}" "${HOLD}" "${RBW}" <<'PYM' || { echo "STOP: manifest override"; exit 1; }
+import json, sys
+p, h, r = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+m = json.load(open(p))
+print("manifest override (demo values): hold_down_s %d -> %d, rollback_window_s %d -> %d"
+      % (m["policy"]["hold_down_s"], h, m["policy"]["rollback_window_s"], r))
+m["policy"]["hold_down_s"], m["policy"]["rollback_window_s"] = h, r
+json.dump(m, open(p, "w"), indent=2)
+PYM
+  fi
   VARIANT=150rc2 MASK=$([ "${CPU}" = 1 ] && echo 0x2 || echo 0x8)
 fi
 cp "${MLOC}" "${RAW}/manifest.json" 2> /dev/null || true
@@ -128,15 +145,17 @@ grep '^started ' "${RAW}/target.txt" || { echo "STOP: harness did not start"; ca
 sleep 4   # harness warm-up (lka_steer start lead, first windows)
 
 # ---- the supervisor
-BARGS="--run-id ${RUN} --policy ${POL} --manifest ${SD}/${RUN}.manifest.json --pkg ${PKGD}/${PKGF} --cand ${CAND} --cand-json ${STAGE}/${CAND}.json --prev ${PREV} --journal ${JD}/${RUN}.journal --observe-s 20 --max-s ${MAXS} --helper ${SD}/ballast-eff.sh"
+BARGS="--run-id ${RUN} --policy ${POL} --manifest ${SD}/${RUN}.manifest.json --pkg ${PKGD}/${PKGF} --cand ${CAND} --cand-json ${STAGE}/${CAND}.json --prev ${PREV} --journal ${JD}/${RUN}.journal --observe-s ${OBS} --max-s ${MAXS} --helper ${SD}/ballast-eff.sh"
 echo "ballastd ${BARGS}  ($(date -Iseconds))"
 if [ "${KILLV}" = 1 ]; then
-  # R4: HAM starts ballastd (ham_attach pid -1, CONDABNORMALDEATH -> restart); ham_launch holds the HAM connection
+  # R4: HAM starts ballastd (ham_attach pid -1, CONDDEATH -> restart, as ham_probe); ham_launch holds the HAM
+  # connection and detaches when the ballastd log shows ev=EXIT (CONDDEATH would also restart after a normal exit)
+  # attempt 2 (dl-r4-bal-c1-a2-142056): CONDABNORMALDEATH, attached, SIGKILL, no restart
   # attempt 1 (dl-r4-bal-c1-a1-141459): ham_attach EINVAL with the ~400-char command line and a long entity name;
   # now a short wrapper script (exec keeps the pid HAM watches) and the entity name ballast_sup
   printf '#!/bin/sh\nexec %s %s\n' "${SD}/ballastd" "${BARGS}" > "${RAW}/r4-wrapper.sh"
   timeout 60 "${T}" put root "${RAW}/r4-wrapper.sh" "${SD}/r4.sh" > /dev/null && tssh 10 "chmod 755 ${SD}/r4.sh"
-  tssh 30 "rm -f ${SD}/${RUN}.hamstop; nohup ${SD}/ham_launch hold ballast_sup ${SD}/${RUN}.hamstop $((MAXS + 60)) '${SD}/r4.sh' > ${SD}/${RUN}.ham.txt 2>&1 < /dev/null &"
+  tssh 30 "rm -f ${SD}/${RUN}.hamstop; nohup ${SD}/ham_launch hold ballast_sup ${SD}/${RUN}.hamstop $((MAXS + 60)) '${SD}/r4.sh' ${SD}/${RUN}.ballastd.log > ${SD}/${RUN}.ham.txt 2>&1 < /dev/null &"
   # kill point: right after the START effect line (INTENT start durable, no decision yet); the core leaves VALIDATE
   # within ~0.1 ms when the evidence already fails, so VALIDATE itself cannot be targeted. On-target poll, 10 ms.
   tssh 60 "i=0; while ! grep -q 'ev=START ' ${SD}/${RUN}.ballastd.log 2>/dev/null; do sleep 0.01; i=\$((i+1)); [ \$i -gt 3000 ] && break; done; P=\$(pidin -f an | awk '\$2 ~ /ballastd\$/ {print \$1}' | head -1); echo victim_pid=\$P; echo killed_host_mono_us=\$(${SD}/ham_launch mono); kill -9 \$P; echo kill_rc=\$?" | tee "${RAW}/kill.txt"
@@ -174,7 +193,8 @@ VOUT2="$(scripts/pin-qemu.sh --verify 2>&1 || true)"; VB2="$(sed -n 's/^VERDICT:
 python3 - "${RAW}/run.json" <<PY
 import json, sys
 json.dump({"run_id": "${RUN}", "scenario": "${SCEN}", "policy": "${POL}", "placement_cpu": ${CPU}, "tampered": ${TAMP},
- "kill_in_validate": ${KILLV}, "boot_id": "${BOOT}", "previous": {"name": "${PREV}", "id_before": "${PREVID}", "id_after": "${PREVID2}", "state_after": "${PREVST}"},
+ "kill_in_validate": ${KILLV}, "observe_s": ${OBS}, "max_s": ${MAXS},
+ "manifest_override": $([ -n "${HOLD}" ] && echo "{\"hold_down_s\": ${HOLD}, \"rollback_window_s\": ${RBW}, \"note\": \"demo values; plan defaults 10 and 60\"}" || echo None), "boot_id": "${BOOT}", "previous": {"name": "${PREV}", "id_before": "${PREVID}", "id_after": "${PREVID2}", "state_after": "${PREVST}"},
  "package": "${PKGF}", "package_sha256": "$(sha256sum "${PKGLOC}" | cut -c1-64)", "variant": "${VARIANT}", "mask": "${MASK}",
  "a8_params_sha256": "$(sha256sum build/a8/a8.params | cut -c1-64)", "preconditions": {"turbo": json.loads('''${TURBO}''' or '{}'),
  "power": json.loads('''${POWER}''' or '{}'), "timing_ready_before": "${VB}", "timing_ready_after": "${VB2}", "pin_log": "${VLOG}",

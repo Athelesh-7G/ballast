@@ -1,25 +1,36 @@
-# PROMPT 28 handoff (keep current at every checkpoint)
+# D-live handoff (PROMPT 28, continued in PROMPT 29; keep current at every commit)
 
 ## Done
 - Supervisor `supervisor/ballastd.c` (QNX, FIFO 70 on CPU 2, abilities PRIORITY/SCHEDULE/SIGNAL locked; real core step;
   journal on /data with fsync; evidence from the actuator_gw telemetry ring), helper `supervisor/ballast-eff.sh`
-  (qcmctl at SCHED_OTHER 10), build `scripts/build-ballastd.sh` -> build/dlive/.
-- Runner `scripts/dlive-run.sh setup|run`, replay builder `scripts/dlive-replay.py RAWDIR OUT.json`.
-- R1 matched pairs m1, m2; R2 cpu1 (rolled back) and cpu3 (promoted, WATCH); R3 rejected; R4 two failed attempts
-  (evidence kept). Table: results/qnx/dlive-summary.md (scripts/dlive-summary.py).
+  (qcmctl at SCHED_OTHER 10), HAM launcher `supervisor/ham_launch.c`, build `scripts/build-ballastd.sh` -> build/dlive/.
+- Runner `scripts/dlive-run.sh setup|run`, replay builder `scripts/dlive-replay.py RAWDIR OUT.json`,
+  table `scripts/dlive-summary.py` -> results/qnx/dlive-summary.md, denominators check `scripts/dlive-denominators.py`.
+- R1 matched pairs m1, m2; R2 cpu1 (rolled back) and cpu3 (promoted, WATCH); R3 rejected.
+- PROMPT 29: R4 attempt a3 (dl-r4-bal-c1-a3-145352) LIVE: HAM CONDDEATH restarted the SIGKILLed supervisor once; it
+  ran core_recover, NOTE recovery + DECISION rollback reason=recovery, contained, stopped, ROLLED_BACK; 1.4.0 unchanged.
+  Attempts a1 (ham_attach EINVAL) and a2 (CONDABNORMALDEATH, no restart) kept as evidence.
+- PROMPT 29: R5 (dl-r5-bal-c3-m1-145523) LIVE: rc2 on CPU 3 reached COMMITTED with manifest-only demo values
+  hold_down_s 5, rollback_window_s 10 (plan defaults 10 and 60); route_switch and remove_previous SIMULATED.
+- PROMPT 29: denominators: every "x/2000" is the real count of lka_steer cycles (actuator_gw.csv rows, 10 ms period) in
+  the 20 s window [candidate START, +20 s); verified from raw files (results/logs/dlive-denominators.txt).
+- PROMPT 29: demo tooling `scripts/proof-card.sh`, `scripts/demo-live.sh ballast|readiness-only` (smoke logs
+  results/logs/proof-card-smoke.txt, results/logs/demo-live-smoke-ballast.txt).
 
-## Pending
-- R4 stopped (two attempts). Possible next try (needs approval): CONDDEATH in supervisor/ham_launch.c.
-- DONE: cockpit/site committed (64bcd2d; rebuild: nice -n 19 taskset -c 8-11 python3 -I cockpit/build.py), docs committed (deb4d1d).
-- DONE: fresh-clone `make verify-host` PASS at 64bcd2d (results/logs/dlive-verify-host-clone.txt).
+## Pending (PROMPT 29)
+- T4 docs (README, docs/CLAIMS.md, docs/ARCHITECTURE.md) for R4/R5 and denominators; cockpit rebuild; T5 codelab;
+  fresh-clone make verify-host.
 
 ## Exact next commands
     scripts/pin-qemu.sh --verify                    # must say TIMING-READY
     scripts/build-ballastd.sh && scripts/dlive-run.sh setup
-    scripts/dlive-run.sh run --scenario R2 --policy ballast --cpu 3 --tag m1
-    scripts/dlive-run.sh run --scenario R2 --policy ballast --cpu 1 --tag m1
-    scripts/dlive-run.sh run --scenario R3 --policy ballast --cpu 3 --tampered --tag m1
+    scripts/dlive-run.sh run --scenario R4 --policy ballast --cpu 1 --kill-in-validate --tag aN --max-s 52
+    scripts/dlive-run.sh run --scenario R5 --policy ballast --cpu 3 --tag mN --dur 58 --max-s 50 --observe-s 5 \
+        --hold-down-s 5 --rollback-window-s 10
     python3 -I scripts/dlive-replay.py results/raw/dlive/<run_id> replay/runs/<run_id>.json
+    python3 -I scripts/dlive-summary.py
+    scripts/proof-card.sh ; scripts/demo-live.sh ballast
+    nice -n 19 taskset -c 8-11 python3 -I cockpit/build.py     # only when no live run is active
 
 ## Setup state on the target (per boot)
 - Previous version: pod ballast-dl-pod-prev + container ballast-dl-prev140 (1.4.0, mask 0x8), created with
@@ -28,6 +39,8 @@
 
 ## Known issues
 - Harness duration must stay <= 63 s (record capacity); --dur 100 makes every harness process exit 2.
-- Readiness-only arm never reaches COMMITTED inside the run: the manifest template has hold_down_s 10, rollback_window_s 60.
+- Readiness-only arm never reaches COMMITTED inside the run with the plan defaults (hold_down_s 10, rollback_window_s 60).
 - MODE samples are often ignored as mode_stale (journal NOTE); harmless, not investigated.
 - route_switch and remove_previous are SIMULATED (no proxy); labelled in log, journal trace and replay JSON.
+- CONDDEATH also fires on a normal exit: ham_launch detaches on ev=EXIT; a restart racing the detach exits with
+  recovery_refused (no effects).

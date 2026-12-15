@@ -160,9 +160,12 @@ def main():
     cs = st[0] if st else None
     con = [e["t_us"] for e in events if e["type"] == "CONTAIN"]
     dec = [e["t_us"] for e in events if e["type"] == "DECISION" and e["detail"].get("name") in ("rollback", "promote", "reject")]
+    last_t = lka[-1][0] if lka else 0
     def cnt(a, b):
         w = [x for x in lka if a <= x[0] < b]
-        return {"cycles": len(w), "late": sum(x[2] for x in w), "warn": sum(x[3] for x in w)}
+        # window_s: the window's real length, cut at the end of the harness record
+        return {"cycles": len(w), "late": sum(x[2] for x in w), "warn": sum(x[3] for x in w),
+                "window_s": round((min(b, last_t) - a) / 1e6, 2)}
     extra = {}
     if cs is not None:
         extra["from_candidate_start_20s"] = cnt(cs, cs + 20_000_000)
@@ -209,7 +212,15 @@ def main():
                             "v_mps": vp["v_mps"], "source": "config/functions.json"},
                    "plant_aux": {"s": [r[4] for r in plant_ds], "e_psi": [r[5] for r in plant_ds]},
                    "series_window_us": [0, s_end if s_end < 10**15 else None], "counts_note": "lka_cycles/late/warn cover series_window_us; full_run covers the whole harness record after the supervisor start",
-                   "previous_container_unchanged": runj["previous"]["id_before"] == runj["previous"]["id_after"]},
+                   "previous_container_unchanged": runj["previous"]["id_before"] == runj["previous"]["id_after"],
+                   "policy_values": {"hold_down_s": man["policy"]["hold_down_s"], "rollback_window_s": man["policy"]["rollback_window_s"],
+                                     "source": "the run's manifest"},
+                   "manifest_override": runj.get("manifest_override"),
+                   "ham": ham_info(raw) if runj.get("kill_in_validate") else None,
+                   "count_windows": {"from_candidate_start_20s": "actuator_gw.csv rows (one per lka_steer cycle) with t in [candidate START, START + 20 s)",
+                                     "candidate_start_to_decision": "rows in [candidate START, first promote/rollback/reject DECISION)",
+                                     "after_contain": "rows from CONTAIN to the end of the harness record",
+                                     "after_contain_2s": "rows in [CONTAIN, CONTAIN + 2 s)"}},
            "events": events,
            "series": {"lka": {"t_us": [r[0] for r in lka_ds], "e2e_us": [r[1] for r in lka_ds], "warn_us": WARN, "deadline_us": DEADLINE},
                       "plant": {"t_us": [r[0] for r in plant_ds], "e_y": [r[1] for r in plant_ds], "tlc_ms": [r[2] for r in plant_ds],
@@ -222,6 +233,21 @@ def main():
     fin = [e["type"] for e in events if e["type"] in ("COMMITTED", "ROLLED_BACK", "REJECTED")]
     print(f"{rid}: policy={runj['policy']} final={fin[-1] if fin else 'none(' + [e['detail'].get('to') for e in events if e['type'] in EV_STATES or e['type']=='DECISION'][-1:].__str__() + ')'} "
           f"cycles={cyc} late={late} warn={warn} {json.dumps(extra)} match_key={out['run']['match_key'][:12]}")
+
+
+def ham_info(raw):
+    """R4: what ham_launch printed (condition, detach reason) and how often the supervisor process started."""
+    f = os.path.join(raw, "ham.txt")
+    out = {"source": "ham.txt (ham_launch output), *.ballastd.log PROCESS lines"}
+    if os.path.exists(f):
+        for l in open(f):
+            if l.startswith("ham=attached"):
+                out["condition"] = kv(l).get("condition")
+            if l.startswith("ham=detach"):
+                out["detach_why"] = kv(l).get("why")
+    lg = glob.glob(os.path.join(raw, "*.ballastd.log"))
+    out["supervisor_process_starts"] = sum(1 for l in open(lg[0]) if " ev=PROCESS " in l) if lg else None
+    return out
 
 
 if __name__ == "__main__":

@@ -2684,7 +2684,20 @@
    25270878
   ],
   "counts_note": "lka_cycles/late/warn cover series_window_us; full_run covers the whole harness record after the supervisor start",
-  "previous_container_unchanged": true
+  "previous_container_unchanged": true,
+  "policy_values": {
+   "hold_down_s": 10,
+   "rollback_window_s": 60,
+   "source": "the run's manifest"
+  },
+  "manifest_override": null,
+  "ham": null,
+  "count_windows": {
+   "from_candidate_start_20s": "actuator_gw.csv rows (one per lka_steer cycle) with t in [candidate START, START + 20 s)",
+   "candidate_start_to_decision": "rows in [candidate START, first promote/rollback/reject DECISION)",
+   "after_contain": "rows from CONTAIN to the end of the harness record",
+   "after_contain_2s": "rows in [CONTAIN, CONTAIN + 2 s)"
+  }
  },
  "events": [
   {
@@ -13283,22 +13296,26 @@
   "from_candidate_start_20s": {
    "cycles": 2000,
    "late": 0,
-   "warn": 7
+   "warn": 7,
+   "window_s": 20.0
   },
   "candidate_start_to_decision": {
    "cycles": 10,
    "late": 0,
-   "warn": 7
+   "warn": 7,
+   "window_s": 0.1
   },
   "after_contain": {
    "cycles": 4588,
    "late": 0,
-   "warn": 0
+   "warn": 0,
+   "window_s": 45.87
   },
   "after_contain_2s": {
    "cycles": 200,
    "late": 0,
-   "warn": 0
+   "warn": 0,
+   "window_s": 2.0
   }
  },
  "journal_tail": [
