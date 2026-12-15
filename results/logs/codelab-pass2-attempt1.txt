@@ -1,0 +1,145 @@
+codelab pass 2: fresh shell (env -i), commands = the README's sh blocks in order, run from docs/codelab; started Tue 15 Dec 2026 06:50:52 PM IST
+### README sh block 1 (18:50:52)
+TARGET=192.168.1.50   # your target's IP (mkqnximage --getip)
+qssh() { ssh "$1@$TARGET" "$2"; }          # qssh <user> '<command>'
+qput() { scp -q "$2" "$1@$TARGET:$3"; }    # qput <user> <local-file> <remote-path>
+set +v
+### README sh block 2 (18:50:52)
+BALLAST=../..
+qssh() { "$BALLAST/scripts/target.sh" ssh "$1" "$2"; }
+qput() { "$BALLAST/scripts/target.sh" put "$1" "$2" "$3"; }
+set +v
+### README sh block 3 (18:50:52)
+./build.sh
+-rwxrwxr-x 1 athelesh-b athelesh-b 1143288 Dec 15 18:50 build/contain
+-rwxrwxr-x 1 athelesh-b athelesh-b 1158792 Dec 15 18:50 build/spinner
+-rwxrwxr-x 1 athelesh-b athelesh-b 2403192 Dec 15 18:50 build/victim
+set +v
+### README sh block 4 (18:50:53)
+qssh root 'mkdir -p /tmp/codelab && chmod 1777 /tmp/codelab'
+for b in victim spinner contain; do qput root build/$b /tmp/codelab/$b; done
+qssh root 'chmod 755 /tmp/codelab/victim /tmp/codelab/spinner /tmp/codelab/contain; ls -l /tmp/codelab'
+total 9192
+-rwxr-xr-x  1 root    root    1143288 2026-12-15 13:20 contain
+-rwxr-xr-x  1 root    root    1158792 2026-12-15 13:20 spinner
+-rw-r--r--  1 qnxuser qnxuser     140 2026-12-15 13:19 spinner.log
+-rw-r--r--  1 qnxuser qnxuser       9 2026-12-15 13:19 spinner.pid
+-rwxr-xr-x  1 root    root    2403192 2026-12-15 13:20 victim
+-rw-r--r--  1 root    root       1409 2026-12-15 13:19 victim.log
+set +v
+### README sh block 5 (18:50:54)
+qssh root '/tmp/codelab/victim -d 5'
+victim: pid=12988441 runmask=0x4 inherit=0x4 policy=FIFO prio=20
+t=  1s cycles=500 late>5000us: 0 this second, 0 total; worst this second 640 us
+t=  2s cycles=1000 late>5000us: 0 this second, 0 total; worst this second 586 us
+t=  3s cycles=1500 late>5000us: 0 this second, 0 total; worst this second 790 us
+t=  4s cycles=2000 late>5000us: 0 this second, 0 total; worst this second 619 us
+t=  5s cycles=2500 late>5000us: 0 this second, 0 total; worst this second 849 us
+victim: done, cycles=2500 late=0 worst=849 us
+qssh qnxuser 'nohup /tmp/codelab/spinner > /tmp/codelab/spinner.log 2>&1 & echo $! > /tmp/codelab/spinner.pid'
+sleep 1
+qssh root 'cat /tmp/codelab/spinner.log; pidin -p $(cat /tmp/codelab/spinner.pid) -F "%a %b %N %p %J %U"'
+spinner: pid=13021209 runmask=0x4 inherit=0x4 policy=FIFO prio=30
+spinner: busy 20 ms every 50 ms
+spinner: worker tid=2 policy=FIFO prio=30
+     pid tid name               prio STATE                 uid
+13021209   1 spinner             30f JOIN                 1000
+13021209   2 spinner             30f NANOSLEEP            1000
+qssh root '/tmp/codelab/victim -d 5'
+victim: pid=13103131 runmask=0x4 inherit=0x4 policy=FIFO prio=20
+t=  1s cycles=500 late>5000us: 159 this second, 159 total; worst this second 20363 us
+t=  2s cycles=1000 late>5000us: 153 this second, 312 total; worst this second 20367 us
+t=  3s cycles=1500 late>5000us: 160 this second, 472 total; worst this second 20434 us
+t=  4s cycles=2000 late>5000us: 154 this second, 626 total; worst this second 20382 us
+t=  5s cycles=2500 late>5000us: 158 this second, 784 total; worst this second 20354 us
+victim: done, cycles=2500 late=784 worst=20434 us
+set +v
+### README sh block 6 (18:51:06)
+qssh root 'nohup /tmp/codelab/victim -d 12 > /tmp/codelab/victim.log 2>&1 &'
+sleep 3
+qssh qnxuser '/tmp/codelab/contain $(cat /tmp/codelab/spinner.pid)'
+contain: euid=1000 procmgr_ability(SCHEDULE ALLOW|LOCK) -> Operation not permitted
+qssh root '/tmp/codelab/contain $(cat /tmp/codelab/spinner.pid) --drop'
+contain: euid=0 procmgr_ability(SCHEDULE DENY|LOCK) -> EOK
+contain: pid=13021209 tid=1 before=FIFO 30  SchedSet(prio 1) -> Operation not permitted  after=SchedGet failed: Operation not permitted
+contain: pid=13021209 tid=2 before=FIFO 30  SchedSet(prio 1) -> Operation not permitted  after=SchedGet failed: Operation not permitted
+contain: 2 thread(s), result FAILED
+sleep 2
+qssh root '/tmp/codelab/contain $(cat /tmp/codelab/spinner.pid)'
+contain: euid=0 procmgr_ability(SCHEDULE ALLOW|LOCK) -> EOK
+contain: pid=13021209 tid=1 before=FIFO 30  SchedSet(prio 1) -> EOK  after=FIFO 1
+contain: pid=13021209 tid=2 before=FIFO 30  SchedSet(prio 1) -> EOK  after=FIFO 1
+contain: 2 thread(s), result CONTAINED
+qssh root 'pidin -p $(cat /tmp/codelab/spinner.pid) -F "%a %b %N %p %J %U"'
+     pid tid name               prio STATE                 uid
+13021209   1 spinner              1f JOIN                 1000
+13021209   2 spinner              1f NANOSLEEP            1000
+sleep 8
+qssh root 'cat /tmp/codelab/victim.log'
+victim: pid=13135899 runmask=0x4 inherit=0x4 policy=FIFO prio=20
+t=  1s cycles=500 late>5000us: 160 this second, 160 total; worst this second 20453 us
+t=  2s cycles=1000 late>5000us: 152 this second, 312 total; worst this second 20441 us
+t=  3s cycles=1500 late>5000us: 160 this second, 472 total; worst this second 20416 us
+t=  4s cycles=2000 late>5000us: 157 this second, 629 total; worst this second 20380 us
+t=  5s cycles=2500 late>5000us: 155 this second, 784 total; worst this second 20411 us
+t=  6s cycles=3000 late>5000us: 96 this second, 880 total; worst this second 20407 us
+t=  7s cycles=3500 late>5000us: 0 this second, 880 total; worst this second 497 us
+t=  8s cycles=4000 late>5000us: 0 this second, 880 total; worst this second 459 us
+t=  9s cycles=4500 late>5000us: 0 this second, 880 total; worst this second 474 us
+t= 10s cycles=5000 late>5000us: 0 this second, 880 total; worst this second 468 us
+t= 11s cycles=5500 late>5000us: 0 this second, 880 total; worst this second 689 us
+t= 12s cycles=6000 late>5000us: 0 this second, 880 total; worst this second 1449 us
+victim: done, cycles=6000 late=880 worst=20453 us
+qssh qnxuser 'kill $(cat /tmp/codelab/spinner.pid)'
+set +v
+### README sh block 7 (18:51:20)
+qssh root 'nohup /tmp/codelab/victim -r -d 15 > /tmp/codelab/victim.log 2>&1 &'
+sleep 3
+qssh qnxuser 'ls -l /dev/codelab; cat /dev/codelab/status'
+total 0
+-r--r--r--  1 root root 0 2026-12-15 13:21 status
+pid=13406233 cpu=2 prio=20 period_us=2000 cycles=1500 late_over_5000us=0 worst_late_us=3978 last_second_worst_us=1245
+qssh qnxuser 'nohup /tmp/codelab/spinner > /tmp/codelab/spinner.log 2>&1 & echo $! > /tmp/codelab/spinner.pid'
+sleep 3
+qssh qnxuser 'cat /dev/codelab/status'
+pid=13406233 cpu=2 prio=20 period_us=2000 cycles=3000 late_over_5000us=408 worst_late_us=20952 last_second_worst_us=20952
+qssh root '/tmp/codelab/contain $(cat /tmp/codelab/spinner.pid)'
+contain: euid=0 procmgr_ability(SCHEDULE ALLOW|LOCK) -> EOK
+contain: pid=13479963 tid=1 before=FIFO 30  SchedSet(prio 1) -> EOK  after=FIFO 1
+contain: pid=13479963 tid=2 before=FIFO 30  SchedSet(prio 1) -> EOK  after=FIFO 1
+contain: 2 thread(s), result CONTAINED
+sleep 3
+qssh qnxuser 'cat /dev/codelab/status'
+pid=13406233 cpu=2 prio=20 period_us=2000 cycles=5000 late_over_5000us=536 worst_late_us=20952 last_second_worst_us=963
+sleep 8
+qssh root 'cat /tmp/codelab/victim.log; ls /dev/codelab'
+victim: serving /dev/codelab/status
+victim: pid=13406233 runmask=0x4 inherit=0x4 policy=FIFO prio=20
+t=  1s cycles=500 late>5000us: 0 this second, 0 total; worst this second 1170 us
+t=  2s cycles=1000 late>5000us: 0 this second, 0 total; worst this second 3978 us
+t=  3s cycles=1500 late>5000us: 0 this second, 0 total; worst this second 1245 us
+t=  4s cycles=2000 late>5000us: 96 this second, 96 total; worst this second 20927 us
+t=  5s cycles=2500 late>5000us: 155 this second, 251 total; worst this second 20883 us
+t=  6s cycles=3000 late>5000us: 157 this second, 408 total; worst this second 20952 us
+t=  7s cycles=3500 late>5000us: 128 this second, 536 total; worst this second 20937 us
+t=  8s cycles=4000 late>5000us: 0 this second, 536 total; worst this second 1193 us
+t=  9s cycles=4500 late>5000us: 0 this second, 536 total; worst this second 1282 us
+t= 10s cycles=5000 late>5000us: 0 this second, 536 total; worst this second 963 us
+t= 11s cycles=5500 late>5000us: 0 this second, 536 total; worst this second 968 us
+t= 12s cycles=6000 late>5000us: 0 this second, 536 total; worst this second 922 us
+t= 13s cycles=6500 late>5000us: 0 this second, 536 total; worst this second 1004 us
+t= 14s cycles=7000 late>5000us: 0 this second, 536 total; worst this second 2971 us
+t= 15s cycles=7500 late>5000us: 0 this second, 536 total; worst this second 1059 us
+victim: done, cycles=7500 late=536 worst=20952 us
+ls: /dev/codelab: No such file or directory
+set +v
+### README sh block 8 (18:51:39)
+qssh qnxuser 'kill $(cat /tmp/codelab/spinner.pid)'
+sleep 1
+qssh root 'pidin -p victim -p spinner -p contain; ls /dev/codelab'
+     pid tid name                         prio STATE          Blocked                     
+ls: /dev/codelab: No such file or directory
+qssh root 'rm -f /tmp/codelab/victim /tmp/codelab/spinner /tmp/codelab/contain /tmp/codelab/*.log /tmp/codelab/*.pid; rmdir /tmp/codelab; ls -d /tmp/codelab'
+ls: /tmp/codelab: No such file or directory
+set +v
+pass 2 exit 0 at Tue 15 Dec 2026 06:51:40 PM IST

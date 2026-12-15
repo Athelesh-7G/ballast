@@ -1,0 +1,215 @@
+Tue 15 Dec 2026 06:47:09 PM IST
+$ scripts/target.sh ssh root mkdir -p /tmp/codelab && chmod 755 /tmp/codelab
+[exit 0]
+$ scripts/target.sh put root docs/codelab/build/victim /tmp/codelab/victim
+[exit 0]
+$ scripts/target.sh put root docs/codelab/build/spinner /tmp/codelab/spinner
+[exit 0]
+$ scripts/target.sh put root docs/codelab/build/contain /tmp/codelab/contain
+[exit 0]
+$ scripts/target.sh ssh root chmod 755 /tmp/codelab/*; ls -l /tmp/codelab
+total 9190
+-rwxr-xr-x  1 root root 1143288 2026-12-15 13:17 contain
+-rwxr-xr-x  1 root root 1158792 2026-12-15 13:17 spinner
+-rwxr-xr-x  1 root root 2403192 2026-12-15 13:17 victim
+[exit 0]
+$ scripts/target.sh ssh root /tmp/codelab/victim -d 5
+victim: pid=11501593 runmask=0x4 inherit=0x4 policy=FIFO prio=20
+t=  1s cycles=500 late>1000us: 1 this second, 1 total; worst this second 1004 us
+t=  2s cycles=1000 late>1000us: 1 this second, 2 total; worst this second 1039 us
+t=  3s cycles=1500 late>1000us: 0 this second, 2 total; worst this second 770 us
+t=  4s cycles=2000 late>1000us: 0 this second, 2 total; worst this second 561 us
+t=  5s cycles=2500 late>1000us: 2 this second, 4 total; worst this second 3242 us
+victim: done, cycles=2500 late=4 worst=3242 us
+[exit 0]
+--- rebuilt with LATE_US 5000 Tue 15 Dec 2026 06:47:27 PM IST
+$ scripts/target.sh put root docs/codelab/build/victim /tmp/codelab/victim
+[exit 0]
+$ scripts/target.sh put root docs/codelab/build/spinner /tmp/codelab/spinner
+[exit 0]
+$ scripts/target.sh put root docs/codelab/build/contain /tmp/codelab/contain
+[exit 0]
+$ scripts/target.sh ssh root chmod 755 /tmp/codelab/*; /tmp/codelab/victim -d 5
+victim: pid=11640857 runmask=0x4 inherit=0x4 policy=FIFO prio=20
+t=  1s cycles=500 late>5000us: 0 this second, 0 total; worst this second 616 us
+t=  2s cycles=1000 late>5000us: 0 this second, 0 total; worst this second 705 us
+t=  3s cycles=1500 late>5000us: 0 this second, 0 total; worst this second 604 us
+t=  4s cycles=2000 late>5000us: 0 this second, 0 total; worst this second 744 us
+t=  5s cycles=2500 late>5000us: 0 this second, 0 total; worst this second 2915 us
+victim: done, cycles=2500 late=0 worst=2915 us
+[exit 0]
+$ scripts/target.sh ssh qnxuser nohup /tmp/codelab/spinner > /tmp/codelab/spinner.log 2>&1 & sleep 1; cat /tmp/codelab/spinner.log; pidin -p spinner -F "%a %b %N %p %J %U"
+sh: cannot create /tmp/codelab/spinner.log: Permission denied
+cat: /tmp/codelab/spinner.log: No such file or directory
+     pid tid name               prio STATE                 uid
+[exit 0]
+$ scripts/target.sh ssh root /tmp/codelab/victim -d 5
+victim: pid=11726873 runmask=0x4 inherit=0x4 policy=FIFO prio=20
+t=  1s cycles=500 late>5000us: 0 this second, 0 total; worst this second 451 us
+t=  2s cycles=1000 late>5000us: 0 this second, 0 total; worst this second 577 us
+t=  3s cycles=1500 late>5000us: 0 this second, 0 total; worst this second 656 us
+t=  4s cycles=2000 late>5000us: 0 this second, 0 total; worst this second 633 us
+t=  5s cycles=2500 late>5000us: 0 this second, 0 total; worst this second 665 us
+victim: done, cycles=2500 late=0 worst=665 us
+[exit 0]
+$ scripts/target.sh ssh root chmod 1777 /tmp/codelab; ls -ld /tmp/codelab
+drwxrwxrwt  2 root root 4096 2026-12-15 13:17 /tmp/codelab
+[exit 0]
+$ scripts/target.sh ssh qnxuser nohup /tmp/codelab/spinner > /tmp/codelab/spinner.log 2>&1 & sleep 1; cat /tmp/codelab/spinner.log; pidin -p spinner -F "%a %b %N %p %J %U"
+spinner: pid=11800601 runmask=0x4 inherit=0x4 policy=FIFO prio=30
+spinner: busy 20 ms every 50 ms
+spinner: worker tid=2 policy=FIFO prio=30
+     pid tid name               prio STATE                 uid
+11800601   1 spinner             30f JOIN                 1000
+11800601   2 spinner             30f NANOSLEEP            1000
+[exit 0]
+$ scripts/target.sh ssh root /tmp/codelab/victim -d 5
+victim: pid=11857947 runmask=0x4 inherit=0x4 policy=FIFO prio=20
+t=  1s cycles=500 late>5000us: 162 this second, 162 total; worst this second 21151 us
+t=  2s cycles=1000 late>5000us: 168 this second, 330 total; worst this second 21190 us
+t=  3s cycles=1500 late>5000us: 167 this second, 497 total; worst this second 21172 us
+t=  4s cycles=2000 late>5000us: 162 this second, 659 total; worst this second 21194 us
+t=  5s cycles=2500 late>5000us: 169 this second, 828 total; worst this second 21191 us
+victim: done, cycles=2500 late=828 worst=21194 us
+[exit 0]
+$ scripts/target.sh ssh root nohup /tmp/codelab/victim -d 12 > /tmp/codelab/victim.log 2>&1 &
+[exit 0]
+$ scripts/target.sh ssh qnxuser /tmp/codelab/contain $(pidin -p spinner -F "%a" | sed -n 2p)
+contain: euid=1000 procmgr_ability(SCHEDULE ALLOW|LOCK) -> Operation not permitted
+[exit 1]
+$ scripts/target.sh ssh root /tmp/codelab/contain $(pidin -p spinner -F "%a" | sed -n 2p) --drop
+contain: euid=0 procmgr_ability(SCHEDULE DENY|LOCK) -> EOK
+contain: pid=11800601 tid=1 before=FIFO 30  SchedSet(prio 1) -> Operation not permitted  after=SchedGet failed: Operation not permitted
+contain: pid=11800601 tid=2 before=FIFO 30  SchedSet(prio 1) -> Operation not permitted  after=SchedGet failed: Operation not permitted
+contain: 2 thread(s), result FAILED
+[exit 1]
+$ scripts/target.sh ssh root /tmp/codelab/contain $(pidin -p spinner -F "%a" | sed -n 2p)
+contain: euid=0 procmgr_ability(SCHEDULE ALLOW|LOCK) -> EOK
+contain: pid=11800601 tid=1 before=FIFO 30  SchedSet(prio 1) -> EOK  after=FIFO 1
+contain: pid=11800601 tid=2 before=FIFO 30  SchedSet(prio 1) -> EOK  after=FIFO 1
+contain: 2 thread(s), result CONTAINED
+[exit 0]
+$ scripts/target.sh ssh root pidin -p spinner -F "%a %b %N %p %J %U"
+     pid tid name               prio STATE                 uid
+11800601   1 spinner              1f JOIN                 1000
+11800601   2 spinner              1f RUNNING              1000
+[exit 0]
+$ scripts/target.sh ssh root cat /tmp/codelab/victim.log
+victim: pid=11890715 runmask=0x4 inherit=0x4 policy=FIFO prio=20
+t=  1s cycles=500 late>5000us: 161 this second, 161 total; worst this second 21079 us
+t=  2s cycles=1000 late>5000us: 167 this second, 328 total; worst this second 21157 us
+t=  3s cycles=1500 late>5000us: 168 this second, 496 total; worst this second 21105 us
+t=  4s cycles=2000 late>5000us: 159 this second, 655 total; worst this second 21082 us
+t=  5s cycles=2500 late>5000us: 167 this second, 822 total; worst this second 21107 us
+t=  6s cycles=3000 late>5000us: 109 this second, 931 total; worst this second 21084 us
+t=  7s cycles=3500 late>5000us: 0 this second, 931 total; worst this second 1157 us
+t=  8s cycles=4000 late>5000us: 0 this second, 931 total; worst this second 2331 us
+t=  9s cycles=4500 late>5000us: 0 this second, 931 total; worst this second 1131 us
+t= 10s cycles=5000 late>5000us: 0 this second, 931 total; worst this second 3365 us
+t= 11s cycles=5500 late>5000us: 0 this second, 931 total; worst this second 1231 us
+t= 12s cycles=6000 late>5000us: 0 this second, 931 total; worst this second 1262 us
+victim: done, cycles=6000 late=931 worst=21157 us
+[exit 0]
+$ scripts/target.sh ssh qnxuser slay spinner; nohup /tmp/codelab/spinner > /tmp/codelab/spinner.log 2>&1 & sleep 1; pidin -p spinner -F "%a %b %N %p %J %U"
+slay: Unable to find process 'spinner'
+     pid tid name               prio STATE                 uid
+11800601   1 spinner              1f JOIN                 1000
+11800601   2 spinner              1f RUNNING              1000
+12148763   1 spinner             30f JOIN                 1000
+12148763   2 spinner             30f NANOSLEEP            1000
+[exit 0]
+$ scripts/target.sh ssh root nohup /tmp/codelab/victim -r -d 20 > /tmp/codelab/victim.log 2>&1 &
+[exit 0]
+$ scripts/target.sh ssh qnxuser ls -l /dev/codelab; cat /dev/codelab/status
+total 0
+-r--r--r--  1 root root 0 2026-12-15 13:18 status
+pid=12197916 cpu=2 prio=20 period_us=2000 cycles=2000 late_over_5000us=653 worst_late_us=21184 last_second_worst_us=21104
+[exit 0]
+$ scripts/target.sh ssh root /tmp/codelab/contain $(pidin -p spinner -F "%a" | sed -n 2p)
+contain: euid=0 procmgr_ability(SCHEDULE ALLOW|LOCK) -> EOK
+contain: pid=11800601 tid=1 before=FIFO 1  SchedSet(prio 1) -> EOK  after=FIFO 1
+contain: pid=11800601 tid=2 before=FIFO 1  SchedSet(prio 1) -> EOK  after=FIFO 1
+contain: 2 thread(s), result CONTAINED
+[exit 0]
+$ scripts/target.sh ssh qnxuser cat /dev/codelab/status
+pid=12197916 cpu=2 prio=20 period_us=2000 cycles=4000 late_over_5000us=1308 worst_late_us=21842 last_second_worst_us=21842
+[exit 0]
+$ scripts/target.sh ssh root cat /tmp/codelab/victim.log; ls /dev/codelab
+victim: serving /dev/codelab/status
+victim: pid=12197916 runmask=0x4 inherit=0x4 policy=FIFO prio=20
+t=  1s cycles=500 late>5000us: 162 this second, 162 total; worst this second 21059 us
+t=  2s cycles=1000 late>5000us: 163 this second, 325 total; worst this second 21107 us
+t=  3s cycles=1500 late>5000us: 166 this second, 491 total; worst this second 21184 us
+t=  4s cycles=2000 late>5000us: 162 this second, 653 total; worst this second 21104 us
+t=  5s cycles=2500 late>5000us: 165 this second, 818 total; worst this second 21139 us
+t=  6s cycles=3000 late>5000us: 160 this second, 978 total; worst this second 21117 us
+t=  7s cycles=3500 late>5000us: 167 this second, 1145 total; worst this second 21109 us
+t=  8s cycles=4000 late>5000us: 163 this second, 1308 total; worst this second 21842 us
+t=  9s cycles=4500 late>5000us: 158 this second, 1466 total; worst this second 21063 us
+t= 10s cycles=5000 late>5000us: 167 this second, 1633 total; worst this second 21072 us
+t= 11s cycles=5500 late>5000us: 160 this second, 1793 total; worst this second 21060 us
+t= 12s cycles=6000 late>5000us: 164 this second, 1957 total; worst this second 21122 us
+t= 13s cycles=6500 late>5000us: 168 this second, 2125 total; worst this second 21125 us
+t= 14s cycles=7000 late>5000us: 160 this second, 2285 total; worst this second 21119 us
+t= 15s cycles=7500 late>5000us: 168 this second, 2453 total; worst this second 21094 us
+t= 16s cycles=8000 late>5000us: 166 this second, 2619 total; worst this second 21136 us
+t= 17s cycles=8500 late>5000us: 164 this second, 2783 total; worst this second 21097 us
+t= 18s cycles=9000 late>5000us: 168 this second, 2951 total; worst this second 21114 us
+t= 19s cycles=9500 late>5000us: 157 this second, 3108 total; worst this second 21087 us
+t= 20s cycles=10000 late>5000us: 168 this second, 3276 total; worst this second 21105 us
+victim: done, cycles=10000 late=3276 worst=21842 us
+ls: /dev/codelab: No such file or directory
+[exit 1]
+$ scripts/target.sh ssh qnxuser kill 12148763; sleep 1; pidin -p spinner -F "%a %b %N %p %J %U"
+     pid tid name               prio STATE                 uid
+11800601   1 spinner              1f JOIN                 1000
+11800601   2 spinner              1f RUNNING              1000
+[exit 0]
+$ scripts/target.sh ssh root slay -f spinner; sleep 1; pidin -p spinner -F "%a %b %N %p %J %U"
+     pid tid name               prio STATE                 uid
+[exit 0]
+--- step 3 redo Tue 15 Dec 2026 06:49:01 PM IST
+$ scripts/target.sh ssh root nohup /tmp/codelab/victim -r -d 15 > /tmp/codelab/victim.log 2>&1 &
+[exit 0]
+$ scripts/target.sh ssh qnxuser cat /dev/codelab/status
+pid=12496921 cpu=2 prio=20 period_us=2000 cycles=1500 late_over_5000us=0 worst_late_us=2614 last_second_worst_us=2461
+[exit 0]
+$ scripts/target.sh ssh qnxuser nohup /tmp/codelab/spinner > /tmp/codelab/spinner.log 2>&1 & echo $! > /tmp/codelab/spinner.pid; cat /tmp/codelab/spinner.pid
+12562459
+[exit 0]
+$ scripts/target.sh ssh qnxuser cat /dev/codelab/status
+pid=12496921 cpu=2 prio=20 period_us=2000 cycles=3000 late_over_5000us=401 worst_late_us=20245 last_second_worst_us=20213
+[exit 0]
+$ scripts/target.sh ssh root /tmp/codelab/contain $(cat /tmp/codelab/spinner.pid)
+contain: euid=0 procmgr_ability(SCHEDULE ALLOW|LOCK) -> EOK
+contain: pid=12562459 tid=1 before=FIFO 30  SchedSet(prio 1) -> EOK  after=FIFO 1
+contain: pid=12562459 tid=2 before=FIFO 30  SchedSet(prio 1) -> EOK  after=FIFO 1
+contain: 2 thread(s), result CONTAINED
+[exit 0]
+$ scripts/target.sh ssh qnxuser cat /dev/codelab/status
+pid=12496921 cpu=2 prio=20 period_us=2000 cycles=5000 late_over_5000us=543 worst_late_us=20245 last_second_worst_us=279
+[exit 0]
+$ scripts/target.sh ssh root cat /tmp/codelab/victim.log; ls /dev/codelab
+victim: serving /dev/codelab/status
+victim: pid=12496921 runmask=0x4 inherit=0x4 policy=FIFO prio=20
+t=  1s cycles=500 late>5000us: 0 this second, 0 total; worst this second 2614 us
+t=  2s cycles=1000 late>5000us: 0 this second, 0 total; worst this second 292 us
+t=  3s cycles=1500 late>5000us: 0 this second, 0 total; worst this second 2461 us
+t=  4s cycles=2000 late>5000us: 87 this second, 87 total; worst this second 20232 us
+t=  5s cycles=2500 late>5000us: 160 this second, 247 total; worst this second 20245 us
+t=  6s cycles=3000 late>5000us: 154 this second, 401 total; worst this second 20213 us
+t=  7s cycles=3500 late>5000us: 142 this second, 543 total; worst this second 20139 us
+t=  8s cycles=4000 late>5000us: 0 this second, 543 total; worst this second 248 us
+t=  9s cycles=4500 late>5000us: 0 this second, 543 total; worst this second 2492 us
+t= 10s cycles=5000 late>5000us: 0 this second, 543 total; worst this second 279 us
+t= 11s cycles=5500 late>5000us: 0 this second, 543 total; worst this second 1321 us
+t= 12s cycles=6000 late>5000us: 0 this second, 543 total; worst this second 259 us
+t= 13s cycles=6500 late>5000us: 0 this second, 543 total; worst this second 327 us
+t= 14s cycles=7000 late>5000us: 0 this second, 543 total; worst this second 1359 us
+t= 15s cycles=7500 late>5000us: 0 this second, 543 total; worst this second 1589 us
+victim: done, cycles=7500 late=543 worst=20245 us
+ls: /dev/codelab: No such file or directory
+[exit 1]
+$ scripts/target.sh ssh qnxuser kill $(cat /tmp/codelab/spinner.pid); sleep 1; pidin -p spinner -p victim -p contain
+     pid tid name                         prio STATE          Blocked                     
+[exit 0]
