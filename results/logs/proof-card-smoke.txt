@@ -1,0 +1,24 @@
+== QNX target (2026-12-15T09:28:54Z UTC)
+QNX noname 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+release 8.0.0  machine x86pc  boot_id 186999f1aa167f512b43f2b22428e248
+== qcmctl container list
+NAME                 CONTAINER ID   STATE     CREATED               
+ballast-dl-prev140   08cb8e4dd267   Running   2026-12-15 08:24:53   
+== processes (pidin: pid tid name prio+policy last-cpu)
+     pid tid name               prio cpu
+  290835   1 ham                 10r   0
+  307224   1 ham                 10r   0
+ 1007642   1 telematics_agent    10r   3
+(ballastd not running now: start scripts/demo-live.sh to see it)
+== supervisor startup (last run log: dl-r5-bal-c3-m1-145523.ballastd.log)
+ev=PLACEMENT cpu=2 prio=70 rc=0 readback=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 
+ev=ABILITIES call=procmgr_ability(PRIORITY,SCHEDULE,SIGNAL: ADN_ROOT|AOP_ALLOW|AOP_LOCK) rc=0(EOK)
+== journal records of the last run (tail; route_switch/remove_previous are SIMULATED)
+rec=20 tx=7 type=NOTE name=hold_cleared ref=0
+rec=28 tx=7 type=DECISION name=promote hold_us=5004998 f0=0/0/100
+rec=29 tx=7 type=INTENT name=route_switch aid=4
+rec=30 tx=7 type=DONE name=route_switch aid=4 result=ok cause=-
+rec=31 tx=7 type=DECISION name=commit pass_us=10004994 offcpu=0 ignored=157 suppressed=141
+rec=32 tx=7 type=INTENT name=remove_previous aid=5
+rec=33 tx=7 type=DONE name=remove_previous aid=5 result=ok cause=-
+Ballast proof card | QNX 8.0.5 SDP image in QEMU x86_64 (emulated, not vehicle HW) | ssh rc=0
