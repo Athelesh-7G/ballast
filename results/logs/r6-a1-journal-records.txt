@@ -1,0 +1,14 @@
+rec=1 tx=7 type=DECISION name=update_request update=43 from=140 to=1502
+rec=2 tx=7 type=DECISION name=check_passed mode=2 seq=1
+rec=3 tx=7 type=INTENT name=import aid=1
+rec=4 tx=7 type=DONE name=import aid=1 result=ok cause=-
+rec=5 tx=7 type=INTENT name=stage aid=2
+rec=7 tx=7 type=DONE name=stage aid=2 result=ok cause=-
+rec=8 tx=7 type=INTENT name=start aid=3
+rec=10 tx=7 type=NOTE name=recovery ref=9
+rec=11 tx=7 type=DECISION name=rollback reason=recovery what=- fn=- m1=7 m2=3 m3=0 contain=pending route=not_needed stop=pending
+rec=12 tx=7 type=DONE name=contain aid=4 result=ok cause=-
+rec=13 tx=7 type=DONE name=contain aid=5 result=ok cause=-
+rec=14 tx=7 type=DONE name=stop_graceful aid=6 result=failed cause=error
+rec=15 tx=7 type=DONE name=stop_forced aid=7 result=ok cause=-
+rec=16 tx=7 type=DECISION name=terminal outcome=ROLLED_BACK contain=done route=not_needed stop=done shortfall=- left=image,container ignored=2 suppressed=0
