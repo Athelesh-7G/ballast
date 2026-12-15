@@ -10,9 +10,8 @@
 
 ## Pending
 - R4 stopped (two attempts). Possible next try (needs approval): CONDDEATH in supervisor/ham_launch.c.
-- Send replay/runs to subagent "cockpit" (owns cockpit/, site/, replay/fixtures/, scripts/make-replay-from-pilot.py);
-  final facts to subagent "docs" (owns README.md, docs/CLAIMS.md, docs/ARCHITECTURE.md, docs/REPLAY_SCHEMA.md).
-- Final: fresh-clone `make verify-host`.
+- DONE: cockpit/site committed (64bcd2d; rebuild: nice -n 19 taskset -c 8-11 python3 -I cockpit/build.py), docs committed (deb4d1d).
+- DONE: fresh-clone `make verify-host` PASS at 64bcd2d (results/logs/dlive-verify-host-clone.txt).
 
 ## Exact next commands
     scripts/pin-qemu.sh --verify                    # must say TIMING-READY

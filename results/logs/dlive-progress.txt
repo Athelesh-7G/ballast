@@ -7,3 +7,4 @@
 2026-12-15 14:13  R2 cpu3 dl-r2-bal-c3-m2-141336 (--dur 60 --max-s 52): PROMOTE, WATCH, 0 late / 0 warn; not COMMITTED inside the run (rollback_window_s 60).
 2026-12-15 14:15  R4 attempt 1 dl-r4-bal-c1-a1-141459 FAILED: ham_attach EINVAL (long command line / entity name); no kill.
 2026-12-15 14:21  R4 attempt 2 dl-r4-bal-c1-a2-142056 FAILED: HAM attached (CONDABNORMALDEATH -> restart), supervisor SIGKILLed during START, HAM did NOT restart it; journal ends at INTENT start, no terminal; candidate ran on CPU 1 until runner cleanup. R4 stopped after two attempts (prompt rule). Proposal: CONDDEATH (the A7 ham_probe condition).
+2026-12-15 14:4x  fresh-clone make verify-host PASS at 64bcd2d (wall 509.3 s)
