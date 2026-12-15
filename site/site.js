@@ -10,7 +10,7 @@
     if (i >= 1 && i <= 6) mk("line", { x1: x + w / 2, y1: 56, x2: x + w / 2, y2: 92, "class": "a", opacity: 0.5 });
     x += w + 20;
   });
-  mk("rect", { x: 120, y: 96, width: 680, height: 34, rx: 6, "class": "o" }); mk("text", { x: 460, y: 118, "class": "nt" }, "ROLLBACK → ROLLED_BACK (contain, restore route, stop candidate)");
+  mk("rect", { x: 120, y: 96, width: 680, height: 34, rx: 6, "class": "o" }); mk("text", { x: 460, y: 118, "class": "nt" }, "ROLLBACK → ROLLED_BACK (contain, stop candidate; route restore simulated)");
   mk("rect", { x: 815, y: 96, width: 180, height: 34, rx: 6, "class": "o" }); mk("text", { x: 905, y: 118, "class": "nt" }, "REJECTED (at CHECK)");
 
   var tb = document.querySelector("#evidence tbody");
@@ -31,6 +31,7 @@
       sup ? (st ? "ended in " + st : "no rollout state") : "no supervisor";
     // the denominator is the real cycle count of the replay window; its length in seconds when the file states it
     var sw = r.series_window_us, win = (sw && sw[1] !== null && sw[1] !== undefined) ? " in " + ((sw[1] - sw[0]) / 1e6).toFixed(1) + " s" : "";
+    var w20 = c.from_candidate_start_20s;
     var tr = document.createElement("tr");
     var cells = [
       '<a href="../cockpit/dist/index.html#a=' + encodeURIComponent(r.run_id) + '">' + (r.label || (r.scenario + " " + (r.policy === "ballast" ? "Ballast" : "readiness-only") + " · " + r.run_id)) + "</a>",
@@ -38,9 +39,9 @@
       r.policy === "ballast" ? "Ballast" : "readiness-only",
       r.candidate ? r.candidate + (r.placement_cpu !== null && r.placement_cpu !== undefined ? " on CPU " + r.placement_cpu : "") : "none",
       out,
-      c.lka_late + " of " + c.lka_cycles + win,
-      c.lka_warn + " of " + c.lka_cycles + win,
-      (r.simulated || []).join(", ")
+      w20 ? w20.late + " of " + w20.cycles + " in " + w20.window_s + " s" : c.lka_late + " of " + c.lka_cycles + win + " (whole replay)",
+      w20 ? w20.warn + " of " + w20.cycles + " in " + w20.window_s + " s" : c.lka_warn + " of " + c.lka_cycles + win + " (whole replay)",
+      (r.simulated || []).join(", ") + (r.manifest_override ? ((r.simulated || []).length ? "; " : "") + "demo windows: hold-down " + r.manifest_override.hold_down_s + " s, rollback window " + r.manifest_override.rollback_window_s + " s" : "")
     ];
     tr.innerHTML = cells.map(function (x) { return "<td>" + x + "</td>"; }).join("");
     tb.appendChild(tr);

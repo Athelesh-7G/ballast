@@ -124,12 +124,35 @@ function buildTabs() {
   }
   const chips = $("#runchips"); chips.innerHTML = "";
   if (S.tab && runsOf(S.tab).length > 1) {
-    for (const i of runsOf(S.tab)) {
-      const b = el("button", S.views.some((v) => v.idx === i) ? "on" : "", shortLabel(S.runs[i].doc));
-      b.onclick = () => { stopStory(); pickRun(i); };
+    for (const it of chipItems(S.tab)) {
+      const b = el("button", it.ids.every((i) => S.views.some((v) => v.idx === i)) && S.views.length === it.ids.length ? "on" : "", it.label);
+      b.title = it.title;
+      b.onclick = () => { stopStory(); pickRun(it.ids[0]); };
       chips.append(b);
     }
   }
+}
+const isExtra = (d) => (d.run.tags || []).includes("resmgr_reader");
+/** Chips of a scenario: matched A/B pairs ("pair N", Ballast vs readiness-only, from canPair) first, then single runs;
+ *  opt-in variants (resmgr reader) are labelled "extra run". Labels come from the run records, never typed numbers. */
+function chipItems(sc) {
+  const ids = runsOf(sc).slice().sort((x, y) => tag(S.runs[x].doc).localeCompare(tag(S.runs[y].doc)) || x - y);
+  const used = new Set(), items = [];
+  for (const i of ids) {
+    const d = S.runs[i].doc;
+    if (used.has(i) || d.run.policy !== "ballast" || isExtra(d)) continue;
+    const j = ids.find((k) => !used.has(k) && k !== i && S.runs[k].doc.run.policy !== d.run.policy && !isExtra(S.runs[k].doc) && canPair(d, S.runs[k].doc).ok);
+    if (j === undefined) continue;
+    used.add(i); used.add(j);
+    items.push({ ids: [i, j], pair: true, title: `${runLabel(d)}  vs  ${runLabel(S.runs[j].doc)}` });
+  }
+  items.forEach((it, n) => { it.label = `pair ${n + 1}`; it.title = `pair ${n + 1}: ${polName(S.runs[it.ids[0]].doc)} vs ${polName(S.runs[it.ids[1]].doc)} · ${it.title}`; });
+  for (const i of ids) {
+    if (used.has(i)) continue;
+    const d = S.runs[i].doc;
+    items.push({ ids: [i], label: isExtra(d) ? "extra run: resmgr reader" : shortLabel(d), title: (isExtra(d) ? "extra run (not a matched pair, never the default): " : "") + runLabel(d) });
+  }
+  return items;
 }
 function buildHeadline() {
   const docs = S.views.map((v) => v.doc);
@@ -139,7 +162,7 @@ function buildHeadline() {
   const b = $("#hlBadges"); b.innerHTML = "";
   const evs = new Set(docs.map((d) => d.run.evidence));
   for (const e of evs) b.append(el("span", "badge " + (e === "SIM" ? "sim" : "eq"), e === "SIM" ? "SIM · host simulator" : `${e} · QNX 8.0.5 on QEMU x86_64 (emulated)`));
-  if (docs.some((d) => (d.run.tags || []).includes("resmgr_reader"))) b.append(el("span", "badge plat", "resmgr reader on target"));
+  if (docs.some((d) => (d.run.tags || []).includes("resmgr_reader"))) b.append(el("span", "badge plat", "resmgr reader on target · opt-in, one run"));
   const sims = new Set(docs.flatMap((d) => d.run.simulated || []));
   if (sims.size) b.append(el("span", "badge simitem", "simulated: " + [...sims].join(", ")));
   for (const d of docs) {
@@ -152,8 +175,8 @@ function pickRun(i) {
   const d = S.runs[i].doc;
   S.a = i; S.b = -1;
   // a matched partner with the other policy, same tag preferred (R1-style A/B)
-  const partners = S.runs.map((r, j) => j).filter((j) => j !== i && S.runs[j].source === S.runs[i].source && S.runs[j].doc.run.scenario === d.run.scenario
-    && S.runs[j].doc.run.policy !== d.run.policy && canPair(d, S.runs[j].doc).ok);
+  const partners = isExtra(d) ? [] : S.runs.map((r, j) => j).filter((j) => j !== i && S.runs[j].source === S.runs[i].source && S.runs[j].doc.run.scenario === d.run.scenario
+    && S.runs[j].doc.run.policy !== d.run.policy && !isExtra(S.runs[j].doc) && canPair(d, S.runs[j].doc).ok);
   if (partners.length) {
     const same = partners.find((j) => tag(S.runs[j].doc) === tag(d)) ?? partners[0];
     if (d.run.policy === "ballast") S.b = same; else { S.b = i; S.a = same; }
@@ -163,7 +186,7 @@ function pickRun(i) {
 function defaultRun(sc) {
   const ids = runsOf(sc);
   if (!ids.length) return null;
-  const score = (i) => { const d = S.runs[i].doc; return (crashUnrecovered(d) ? 0 : 4) + (d.events.some((e) => TERMINALS.includes(e.type)) ? 2 : 0) + (d.run.policy === "ballast" ? 1 : 0) + (/-m1-/.test(d.run.run_id) ? 0.5 : 0); };
+  const score = (i) => { const d = S.runs[i].doc; return (crashUnrecovered(d) ? 0 : 4) + (d.events.some((e) => TERMINALS.includes(e.type)) ? 2 : 0) + (d.run.policy === "ballast" ? 1 : 0) + (/-m1-/.test(d.run.run_id) ? 0.5 : 0) - (isExtra(d) ? 3 : 0); };
   return ids.slice().sort((x, y) => score(y) - score(x) || String(S.runs[y].doc.run.started_wall).localeCompare(String(S.runs[x].doc.run.started_wall)))[0];
 }
 function selectScenario(sc) {
@@ -181,7 +204,7 @@ function selectScenario(sc) {
 
 // ------------------------------------------------------------------ ECU pane
 function buildEcu() {
-  const box = $("#ecu"); box.innerHTML = "";
+  const box = $("#ecu"); box.innerHTML = ""; box.className = "pane n" + S.views.length;
   if (!S.views.length) return;
   box.append(el("h3", null, "ECU · 4 guest cores"));
   S.views.forEach((v, vi) => {
@@ -380,8 +403,9 @@ function drawVehicle(v, t) {
   g.strokeStyle = "#cfd8e2"; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 28, 0, 7); g.stroke();
   g.lineWidth = 4; g.beginPath(); g.moveTo(-28, 0); g.lineTo(28, 0); g.moveTo(0, 0); g.lineTo(0, 28); g.stroke();
   g.fillStyle = "#cfd8e2"; g.beginPath(); g.arc(0, 0, 6, 0, 7); g.fill(); g.restore(); g.lineWidth = 1;
-  txt(g, `δ ${delta.toFixed(4)} rad`, gx, gy + 52, C.text, "700 17px system-ui", "center");
-  txt(g, `steering applied (±${FS} rad)`, gx, gy + 70, C.muted, "14px system-ui", "center");
+  g.fillStyle = "rgba(10,14,18,.82)"; rrect(g, w - 172, gy + 36, 162, 44, 8); g.fill();
+  txt(g, `δ ${delta.toFixed(4)} rad`, w - 18, gy + 54, C.text, "700 17px system-ui", "right");
+  txt(g, `steering (±${FS} rad)`, w - 18, gy + 74, C.muted, "14px system-ui", "right");
   // bottom panel
   const bh = 66; g.fillStyle = "rgba(9,13,17,.86)"; g.fillRect(0, h - bh, w, bh);
   txt(g, "lateral offset", 16, h - bh + 20, C.muted, "15px system-ui");
@@ -389,19 +413,19 @@ function drawVehicle(v, t) {
   txt(g, offTxt, 16, h - 12, departed ? "#ff7d7f" : C.text, "800 34px system-ui");
   const tl = interp(p.t_us, p.tlc_ms, t);
   const bx = Math.max(w * 0.48, 210), bw = w - bx - 16;
-  txt(g, "TLC", bx, h - bh + 20, C.muted, "15px system-ui");
   const tlTxt = tl === null ? "–" : tl < 0 ? "none predicted" : tl === 0 ? "crossed" : tl > 10000 ? "> 10 s" : `${(tl / 1000).toFixed(2)} s`;
+  g.font = "700 17px system-ui"; if (w - 16 - g.measureText(tlTxt).width > bx + 44) txt(g, "TLC", bx, h - bh + 20, C.muted, "15px system-ui");
   txt(g, tlTxt, w - 16, h - bh + 20, tl !== null && tl >= 0 && tl < 1000 ? "#ff7d7f" : C.text, "700 17px system-ui", "right");
   const frac = tl === null || tl < 0 ? 1 : Math.min(1, tl / 3000);
   rrect(g, bx, h - 32, bw, 16, 8); g.fillStyle = "#1c242d"; g.fill();
   if (frac > 0) { rrect(g, bx, h - 32, Math.max(10, bw * frac), 16, 8); g.fillStyle = tl !== null && tl >= 0 && tl < 1000 ? C.critical : tl !== null && tl >= 0 && tl < 2000 ? C.warning : C.good; g.fill(); }
-  txt(g, "3 s", bx + bw, h - 4, "#6f7b88", "12px system-ui", "right");
+  txt(g, "3 s", bx + bw, h - 2, "#8a96a3", "14px system-ui", "right");
   txt(g, s < road.bend_start_m ? `bend in ${(road.bend_start_m - s).toFixed(0)} m` : "in the bend", 16, 96, C.muted, "600 16px system-ui");
 }
 
 // ------------------------------------------------------------------ pipeline
 function buildPipeline() {
-  const box = $("#pipeline"); box.innerHTML = "";
+  const box = $("#pipeline"); box.innerHTML = ""; box.className = "pane n" + S.views.length;
   if (!S.views.length) return;
   box.append(el("h3", null, "Update pipeline"));
   for (const v of S.views) {
@@ -409,8 +433,8 @@ function buildPipeline() {
     const P = v.pip = { nodes: {} };
     const blk = el("div", "piprun");
     const info = el("div", "pipinfo");
-    const add = (k, val) => { const s = el("span", null, k + " "); s.append(el("b", null, val)); info.append(s); };
-    add(v.slot ? v.slot : "run", polName(doc));
+    const add = (k, val) => { const s = el("span", null, k ? k + " " : ""); s.append(el("b", null, val)); info.append(s); };
+    add(v.slot || "", polName(doc));
     if (r.candidate) add("version", `${r.previous || "?"} → ${r.candidate}`);
     if (r.placement_cpu !== null && r.placement_cpu !== undefined) add("placement", `CPU ${r.placement_cpu}`);
     blk.append(info);
@@ -420,10 +444,15 @@ function buildPipeline() {
       box.append(blk); continue;
     }
     const chain = el("div", "chain");
-    CHAIN.forEach((s, i) => { if (i) chain.append(el("span", "arrow", "›")); P.nodes[s] = chain.appendChild(el("span", "node", s)); });
-    chain.append(el("span", "arrow", "»"));
-    for (const s of TERMINALS) P.nodes[s] = chain.appendChild(el("span", "node term" + (s === "ROLLED_BACK" ? " rb" : ""), s));
+    [...CHAIN, "COMMITTED"].forEach((s, i) => { if (i) chain.append(el("span", "arrow", "›")); P.nodes[s] = chain.appendChild(el("span", nodeBase(s), s)); });
     blk.append(chain);
+    const rb = el("div", "chain");
+    rb.append(el("span", "clab", "rollback"));
+    const steps = [...(doc.events.some((e) => e.type === "CRASH" || e.type === "RECOVER") ? ["RECOVER"] : []), ...RBSTEPS, "ROLLED_BACK"];
+    steps.forEach((s, i) => { if (i) rb.append(el("span", "arrow", "›")); P.nodes[s] = rb.appendChild(el("span", nodeBase(s), s)); });
+    rb.append(el("span", "clab", "·"));
+    P.nodes.REJECTED = rb.appendChild(el("span", nodeBase("REJECTED"), "REJECTED"));
+    blk.append(rb);
     if (doc.events.some((e) => e.type === "CRASH" || e.type === "RESTART")) { P.gens = el("div", "gens"); blk.append(P.gens); }
     P.prog = el("div", "prog"); blk.append(P.prog);
     P.prev = el("div", "prevline"); blk.append(P.prev);
@@ -432,13 +461,29 @@ function buildPipeline() {
     box.append(blk);
   }
 }
+const RBSTEPS = ["CONTAIN", "STOP"];
+const nodeBase = (k) => "node" + (TERMINALS.includes(k) ? " term" + (k === "ROLLED_BACK" ? " rb" : k === "REJECTED" ? " rj" : "") : RBSTEPS.includes(k) || k === "RECOVER" ? " rbstep" : "");
+/** Pipeline state at t from the events: the chain states, the rollback steps (CONTAIN, STOP), RECOVER after a restart and the
+ *  terminal. The terminal freezes the pipeline: records after it (e.g. a post-commit "previous kept" note) do not move it. */
+function pipeState(doc, t) {
+  let st = null, term = false; const reached = new Set();
+  for (const e of doc.events) {
+    const k = e.type;
+    if (term || e.t_us > t) continue;
+    if (!(CHAIN.includes(k) || RBSTEPS.includes(k) || k === "RECOVER" || TERMINALS.includes(k))) continue;
+    reached.add(k);
+    if (k === "RECOVER" && RBSTEPS.includes(st)) continue;
+    st = k; if (TERMINALS.includes(k)) term = true;
+  }
+  return { st, reached };
+}
 function updatePipeline() {
-  const nJ = S.views.length > 1 ? 3 : 7;
+  const nJ = S.views.length > 1 ? 2 : 5;
   for (const v of S.views) {
     const doc = v.doc, P = v.pip, t = S.t; if (!P || !P.jr) continue;
     const st = rolloutState(doc, t);
-    const reached = new Set(doc.events.filter((e) => e.t_us <= t).map((e) => e.type));
-    for (const [k, n] of Object.entries(P.nodes)) setCls(n, "node" + (TERMINALS.includes(k) ? " term" + (k === "ROLLED_BACK" ? " rb" : "") : "") + (k === st ? " current" : reached.has(k) ? " done" : ""));
+    const ps = pipeState(doc, t);
+    for (const [k, n] of Object.entries(P.nodes)) setCls(n, nodeBase(k) + (k === ps.st ? " current" : k === "CHECK" && ps.st === "REJECTED" ? " fail" : ps.reached.has(k) ? " done" : ""));
     if (P.gens) {
       const gens = generations(doc);
       const key = gens.map((gn) => `${gn.gen}${gn.from <= t}${gn.endT !== null && gn.endT <= t}`).join("|") + st;
@@ -458,8 +503,8 @@ function updatePipeline() {
     const pv = doc.run.policy_values || {};
     const val = doc.events.find((e) => e.type === "VALIDATE"), wat = doc.events.find((e) => e.type === "WATCH");
     let prog = "";
-    if (st === "VALIDATE" && val && pv.hold_down_s) prog = ["hold-down", (t - val.t_us) / 1e6, pv.hold_down_s];
-    else if (st === "WATCH" && wat && pv.rollback_window_s) prog = ["rollback window", (t - wat.t_us) / 1e6, pv.rollback_window_s];
+    if (ps.st === "VALIDATE" && val && pv.hold_down_s) prog = ["hold-down", (t - val.t_us) / 1e6, pv.hold_down_s];
+    else if (ps.st === "WATCH" && wat && pv.rollback_window_s) prog = ["rollback window", (t - wat.t_us) / 1e6, pv.rollback_window_s];
     const pk = prog ? prog[0] + prog[1].toFixed(1) : "";
     if (P.prog.dataset.k !== pk) {
       P.prog.dataset.k = pk; P.prog.innerHTML = "";
@@ -497,8 +542,9 @@ function drawScope() {
     if (vi) { g.strokeStyle = "#2a323d"; g.beginPath(); g.moveTo(0, y0); g.lineTo(w, y0); g.stroke(); }
     const sf = soFar(doc, S.t);
     txt(g, (v.slot ? v.slot + " · " : "") + polName(doc), 14, y0 + 24, C.text, "700 18px system-ui");
-    txt(g, "lka_steer response", 14, y0 + 44, C.muted, "15px system-ui");
-    txt(g, `misses so far ${sf.late}`, 14, y0 + 64, sf.late ? "#ff7d7f" : C.muted, "700 16px system-ui");
+    const tight = trackH < 74;
+    if (!tight) txt(g, "lka_steer response", 14, y0 + 44, C.muted, "15px system-ui");
+    txt(g, `misses so far ${sf.late}`, 14, y0 + (tight ? 46 : 64), sf.late ? "#ff7d7f" : C.muted, "700 16px system-ui");
     // the timeline's detail window, shaded
     const win = tlWindow(vi);
     g.fillStyle = "rgba(74,163,255,.07)"; g.fillRect(X(win[0]), pt, Math.max(2, X(win[1]) - X(win[0])), pb - pt);
@@ -508,7 +554,7 @@ function drawScope() {
     } else {
       for (const [val, col, wd, lab] of [[s.warn_us, C.warning, 2, `warning ${s.warn_us} µs`], [s.deadline_us, C.critical, 2.5, `deadline ${s.deadline_us} µs`]]) {
         g.strokeStyle = col; g.lineWidth = wd; g.setLineDash(val === s.warn_us ? [8, 5] : []); g.beginPath(); g.moveTo(pl, Y(val)); g.lineTo(w - pr, Y(val)); g.stroke(); g.setLineDash([]); g.lineWidth = 1;
-        txt(g, lab, w - pr + 8, Y(val) + 5, col, "700 15px system-ui");
+        txt(g, lab, w - pr + 8, val === s.warn_us ? Y(val) + 15 : Y(val) - 3, col, "700 15px system-ui");
       }
       const i1 = lastAtOrBefore(s.t_us, S.t);
       for (let i = 0; i <= i1; i++) {
@@ -518,10 +564,10 @@ function drawScope() {
         g.fillRect(x - 1.2, Y(e) - 1.2, 2.6, 2.6);
       }
     }
-    for (let tt = 0; tt <= T; tt += 5e6) { if (vi === n - 1) txt(g, fmtTime(tt).replace(".00", ""), X(tt), h - 3, "#6f7b88", "13px system-ui", "center"); }
+    for (let tt = 0; tt <= T; tt += 5e6) { if (vi === n - 1 && X(tt) < w - 200) txt(g, fmtTime(tt).replace(".00", ""), X(tt), h - 3, "#8a96a3", "14px system-ui", "center"); }
   });
   const x = X(S.t); g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h - 14); g.stroke(); g.lineWidth = 1;
-  txt(g, "drag to scrub · full run", w - 10, h - 3, "#6f7b88", "13px system-ui", "right");
+  txt(g, "drag to scrub · full run", w - 10, h - 3, "#8a96a3", "14px system-ui", "right");
 }
 
 // ------------------------------------------------------------------ timeline
@@ -537,7 +583,7 @@ function drawTimeline() {
   const cv = $("#timeline"); const { g, w, h } = fit(cv);
   hits = [];
   const n = S.views.length; if (!n) return;
-  const pl = 200, pr = 14, trackH = h / n, rowH = 19;
+  const pl = 200, pr = 14, trackH = h / n, rowH = 21, GAP = 16;
   const scales = [];
   S.views.forEach((v, vi) => {
     const doc = v.doc, [v0, v1] = tlWindow(vi), y0 = vi * trackH, ym = y0 + 32;
@@ -547,9 +593,10 @@ function drawTimeline() {
     txt(g, (v.slot ? v.slot + " · " : "") + polName(doc), 14, y0 + 26, C.text, "700 18px system-ui");
     txt(g, `scale ${fmtTime(v0)} – ${fmtTime(v1)}`, 14, y0 + 48, C.warning, "600 15px system-ui");
     const step = niceStep(v1 - v0);
+    const outside = S.t < v0 || S.t > v1, mk = S.t > v1 ? [w - pr - 150, w] : [0, pl + 150];
     for (let tt = Math.ceil(v0 / step) * step; tt <= v1; tt += step) {
       const x = X(tt); g.strokeStyle = C.grid; g.beginPath(); g.moveTo(x, y0 + 18); g.lineTo(x, y0 + trackH); g.stroke();
-      txt(g, fmtTime(tt), x, y0 + 15, "#7d8792", "13px system-ui", "center");
+      if (!(outside && x + 30 > mk[0] && x - 30 < mk[1])) txt(g, fmtTime(tt), x, y0 + 15, "#8a96a3", "14px system-ui", "center");
     }
     g.strokeStyle = "#4a5562"; g.lineWidth = 2; g.beginPath(); g.moveTo(pl, ym); g.lineTo(w - pr, ym); g.stroke(); g.lineWidth = 1;
     // clusters of events closer than 5 px
@@ -573,13 +620,15 @@ function drawTimeline() {
     const occ = []; let hidden = 0;
     clusters.filter((c) => c.label).sort((a, b) => a.prio - b.prio || a.x - b.x).forEach((cl) => {
       const right = cl.x + cl.lw <= w - pr;
+      if (!right && cl.x - cl.lw < pl - 6) { cl.r = -1; hidden++; return; } // fits neither side: dot only (never over the track label)
       const x0 = right ? cl.x : cl.x - cl.lw, x1 = x0 + cl.lw;
       for (let r = 0; r < maxRows; r++) {
         const row = occ[r] || (occ[r] = []);
-        if (row.every(([a0, a1]) => x1 < a0 - 4 || x0 > a1 + 4)) { row.push([x0, x1]); cl.r = r; cl.right = right; return; }
+        if (row.every(([a0, a1]) => x1 < a0 - GAP || x0 > a1 + GAP)) { row.push([x0, x1]); cl.r = r; cl.right = right; return; }
       }
       cl.r = -1; hidden++;
     });
+    const labs = [];
     for (const cl of clusters) {
       const past = cl.t <= S.t;
       const selected = S.sel && S.sel.vi === vi && cl.items.some((x) => S.sel.idxs.includes(x.i));
@@ -591,16 +640,29 @@ function drawTimeline() {
         const ly = ym + 22 + cl.r * rowH;
         g.strokeStyle = cl.col; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cl.x, ym); g.lineTo(cl.x, ly - 4); g.stroke(); g.lineWidth = 1;
         g.fillStyle = cl.col; g.beginPath(); g.arc(cl.x, ym, 6.5, 0, 7); g.fill();
-        txt(g, cl.label, cl.right ? cl.x + 5 : cl.x - 5, ly + 1, past ? C.text : C.muted, "700 16px system-ui", cl.right ? "left" : "right", "middle");
+        labs.push({ cl, ly, past });
         hits.push({ x0: cl.right ? cl.x - 6 : cl.x - cl.lw, x1: cl.right ? cl.x + cl.lw : cl.x + 6, y0: ym - 9, y1: ly + 10, vi, idxs: cl.items.map((x) => x.i) });
       }
       if (selected) { g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.arc(cl.x, ym, 10, 0, 7); g.stroke(); g.lineWidth = 1; }
       g.globalAlpha = 1;
     }
+    if (S.t >= v0 && S.t <= v1) { g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.moveTo(X(S.t), y0 + 18); g.lineTo(X(S.t), y0 + trackH); g.stroke(); g.lineWidth = 1; }
+    // labels last, on a backing box, so no leader line or dot runs through a label
+    for (const { cl, ly, past } of labs) {
+      const x0 = cl.right ? cl.x + 1 : cl.x - cl.lw + 1;
+      g.fillStyle = "#171d25"; g.fillRect(x0, ly - 10, cl.lw - 2, 20);
+      g.globalAlpha = past ? 1 : 0.55;
+      txt(g, cl.label, cl.right ? cl.x + 5 : cl.x - 5, ly + 1, past ? C.text : C.muted, "700 16px system-ui", cl.right ? "left" : "right", "middle");
+      g.globalAlpha = 1;
+    }
     if (hidden) txt(g, `${hidden} minor label(s) hidden`, 14, y0 + 68, "#7d8792", "14px system-ui");
     // playhead (or an edge marker when outside this track's window)
-    if (S.t >= v0 && S.t <= v1) { g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.moveTo(X(S.t), y0 + 18); g.lineTo(X(S.t), y0 + trackH); g.stroke(); g.lineWidth = 1; }
-    else txt(g, S.t > v1 ? `t = ${fmtTime(S.t)} ▶` : `◀ t = ${fmtTime(S.t)}`, S.t > v1 ? w - pr - 4 : pl + 4, ym - 8, "#cfd8e2", "700 14px system-ui", S.t > v1 ? "right" : "left");
+    if (S.t >= v0 && S.t <= v1) { /* playhead drawn before the labels */ }
+    else {
+      const s = S.t > v1 ? `t = ${fmtTime(S.t)} ▶` : `◀ t = ${fmtTime(S.t)}`; g.font = "700 14px system-ui"; const tw = g.measureText(s).width + 10;
+      const ex = S.t > v1 ? w - pr - tw : pl; g.fillStyle = "#171d25"; g.fillRect(ex, y0 + 2, tw, ym - y0 - 4);
+      txt(g, s, S.t > v1 ? w - pr - 5 : pl + 5, ym - 9, "#cfd8e2", "700 14px system-ui", S.t > v1 ? "right" : "left");
+    }
     v.tlX = { X, v0, v1, pl, pr, w, y0, trackH };
   });
   const differ = scales.length > 1 && Math.max(...scales) / Math.min(...scales) > 1.5;
@@ -649,11 +711,17 @@ function render() {
   updateCaption();
 }
 function frame(now) {
+  if (S.playing && S.story && S.story.holdUntil) {
+    if (now < S.story.holdUntil) { S.last = now; requestAnimationFrame(frame); return; }
+    S.story.holdUntil = 0;
+  }
   if (S.playing) {
     const dt = S.last ? Math.min(100, now - S.last) : 0;
     S.last = now;
     const sp = S.story ? storySpeed(S.story.keys, S.t) * S.story.mult : S.speed;
     S.t += dt * 1000 * sp;
+    const hd = S.story && S.story.holds[S.story.hi];
+    if (hd && S.t >= hd.t) { S.t = hd.t; S.story.hi++; S.story.holdUntil = now + hd.ms / S.story.mult; render(); requestAnimationFrame(frame); return; }
     const end = S.story ? S.story.endT : Tmax();
     if (S.t >= end) { S.t = end; if (S.story) storyNext(); else S.playing = false; }
     render();
@@ -702,7 +770,7 @@ function startStory(name) {
     S.tab = prog.sc; S.a = -1; S.b = -1; S.notice = `No ${prog.sc} run in replay/runs yet: the ${prog.sc} story appears when its replay file is added`;
     layout(); return;
   }
-  S.story = { name, prog, seg: -1, mult: 1, keys: [], endT: 0 };
+  S.story = { name, prog, seg: -1, mult: 1, keys: [], endT: 0, holds: [], hi: 0, holdUntil: 0 };
   storyNext();
 }
 function storyNext() {
@@ -713,6 +781,7 @@ function storyNext() {
   S.tab = st.prog.sc; S.a = sg.a; S.b = sg.b; S.t = 0; S.sel = null; S.notice = null; layout();
   if (st.prog.note) setText($("#hlText"), `${$("#hlText").textContent} · ${st.prog.note} (${st.seg + 1} of ${st.prog.segs.length})`);
   st.keys = S.views.flatMap((v) => v.keys);
+  st.holds = S.views.length === 1 ? storyHolds(S.views[0].doc) : []; st.hi = 0; st.holdUntil = 0;
   const lastKey = Math.max(0, ...st.keys);
   st.endT = Math.min(Tmax(), lastKey + 1.5e6);
   st.segStart = performance.now();
@@ -724,6 +793,22 @@ function stopStory(quiet) {
   S.story = null; S.playing = false; $("#caption").hidden = true; $("#summary").hidden = true;
   if (!quiet) render();
 }
+/** Story beats that pause playback with a caption, all derived from the run's events. A rejected update (R3) gets
+ *  CHECK result, reject reason, "nothing imported or staged" (only if no IMPORT/STAGE/START event exists) and the outcome. */
+function storyHolds(doc) {
+  const ev = doc.events, rejT = ev.find((e) => e.type === "REJECTED");
+  if (!rejT) return [];
+  const D = (e) => e.detail || {}, holds = [];
+  const chk = ev.filter((e) => e.type === "CHECK" && e.t_us <= rejT.t_us && D(e).digest_ok !== undefined).pop();
+  const ok = (x) => (x === undefined ? "not recorded" : String(x) === "1" ? "ok" : "FAILED");
+  if (chk) holds.push({ t: chk.t_us, ms: 2400, text: `CHECK of package ${doc.run.candidate}: target ${ok(D(chk).target_ok)} · version ${ok(D(chk).version_ok)} · digest ${ok(D(chk).digest_ok)}` });
+  const rej = ev.find((e) => e.type === "DECISION" && D(e).name === "reject");
+  const t1 = Math.max(rejT.t_us, rej ? rej.t_us : 0);
+  holds.push({ t: t1, ms: 2400, text: `DECISION reject · reason ${rej ? D(rej).reason : "not recorded"} · outcome REJECTED` });
+  if (!ev.some((e) => ["IMPORT", "STAGE", "START"].includes(e.type))) holds.push({ t: t1 + 1, ms: 2600, text: `Nothing imported or staged: no IMPORT, STAGE or START event in this run · ${doc.run.previous || "previous"} keeps running` });
+  holds.push({ t: t1 + 2, ms: 1800, text: `REJECTED · candidate ${doc.run.candidate} never started` });
+  return holds.sort((a, b) => a.t - b.t);
+}
 /** Story length in seconds of wall time for the current program (integrates the speed ramp). */
 function storyLength(name) {
   const prog = storyProgramNoLayout(name);
@@ -733,6 +818,7 @@ function storyLength(name) {
     const keys = docs.flatMap((r) => r.doc.events.filter((e) => classify(r.doc, e).key).map((e) => e.t_us));
     const end = Math.min(Math.max(...docs.map((r) => r.dur)), Math.max(0, ...keys) + 1.5e6);
     for (let t = 0; t < end;) { const sp = storySpeed(keys, t); const dt = 1000 / 60 * 1000 * sp; t += dt; total += 1 / 60; }
+    if (sg.b < 0) total += storyHolds(S.runs[sg.a].doc).reduce((x, h) => x + h.ms / 1000, 0);
   }
   return total;
 }
@@ -747,7 +833,7 @@ function storyProgramNoLayout(name) {
     const seen = new Set(); return { segs: sorted.filter((i) => { const c = S.runs[i].doc.run.placement_cpu; if (seen.has(c)) return false; seen.add(c); return true; }).map((i) => ({ a: i, b: -1 })) };
   }
   const i = defaultRun(sc), d = S.runs[i].doc;
-  const partner = S.runs.map((r, j) => j).find((j) => j !== i && S.runs[j].source === "runs" && S.runs[j].doc.run.scenario === sc && S.runs[j].doc.run.policy !== d.run.policy && canPair(d, S.runs[j].doc).ok && tag(S.runs[j].doc) === tag(d));
+  const partner = S.runs.map((r, j) => j).find((j) => j !== i && S.runs[j].source === "runs" && S.runs[j].doc.run.scenario === sc && S.runs[j].doc.run.policy !== d.run.policy && !isExtra(S.runs[j].doc) && canPair(d, S.runs[j].doc).ok && tag(S.runs[j].doc) === tag(d));
   Object.assign(S, sv);
   return { segs: [{ a: i, b: partner === undefined ? -1 : partner }] };
 }
@@ -758,7 +844,9 @@ function updateCaption() {
   let best = null;
   for (const v of S.views) for (const e of v.doc.events) if (e.t_us <= S.t && classify(v.doc, e).key && (!best || e.t_us >= best.e.t_us)) best = { v, e };
   let line, sub;
-  if (best) { line = caption(best.v.doc, best.e); sub = `t = ${fmtTime(best.e.t_us)} · ${best.v.doc.run.evidence}`; }
+  const lh = S.story.hi > 0 ? S.story.holds[S.story.hi - 1] : null;
+  if (lh && S.t - lh.t < 300000 && S.t >= lh.t) { line = lh.text; sub = `t = ${fmtTime(lh.t)} · ${S.views[0].doc.run.evidence}`; }
+  else if (best) { line = caption(best.v.doc, best.e); sub = `t = ${fmtTime(best.e.t_us)} · ${best.v.doc.run.evidence}`; }
   else { const d = S.views[0].doc, s = d.series.lka; line = `${d.run.previous || "Previous version"} running · update ${d.run.candidate} arriving`; sub = `watching lka_steer: warning ${s.warn_us} µs, deadline ${s.deadline_us} µs`; }
   const sp = storySpeed(S.story.keys, S.t);
   const k = line + sub + sp;
@@ -861,7 +949,7 @@ async function main() {
   $("#speed").onchange = (e) => { S.speed = parseFloat(e.target.value); writeHash(); };
   $("#play").onclick = () => { if (S.story && !S.playing) { S.playing = true; S.last = 0; requestAnimationFrame(frame); render(); } else play(!S.playing); };
   $("#prev").onclick = () => stepEvent(-1); $("#next").onclick = () => stepEvent(1);
-  $("#storyBtn").onclick = () => startStory((S.tab && /^R\d+$/.test(S.tab) ? S.tab : "R1").toLowerCase());
+  $("#storyBtn").onclick = () => { showHelp(false); startStory((S.tab && /^R\d+$/.test(S.tab) ? S.tab : "R1").toLowerCase()); };
   $("#presentBtn").onclick = () => { S.present = !S.present; document.body.classList.toggle("present", S.present); render(); };
   $("#helpBtn").onclick = () => showHelp($("#help").hidden);
   const modeBtns = { fit: $("#zFit"), same: $("#zSame"), full: $("#zFull") };
@@ -906,13 +994,21 @@ async function main() {
   });
   window.addEventListener("resize", render);
 
-  if (Q.get("present") === "1") { S.present = true; document.body.classList.add("present"); }
+  const bare = !location.search && !location.hash;
+  if (Q.get("present") === "1" || bare) { S.present = true; document.body.classList.add("present"); }
   const p = readHash();
   if (S.a < 0) selectScenario(Q.get("scenario") || "R1"); else layout();
   selA.value = String(S.a); selB.value = String(S.b);
   if (p.get("view") === "events" || p.get("view") === "fit") $("#zFit").click();
   if (p.get("view") === "full") $("#zFull").click();
-  if (Q.get("story")) startStory(Q.get("story"));
+  if (Q.get("story")) {
+    startStory(Q.get("story"));
+    // deterministic seek for screenshots: ?t=SECONDS (run time) or ?beat=N (story beat), paused; ?summary=1 shows the end card
+    const st = S.story;
+    if (st && Q.get("beat") !== null && st.holds[+Q.get("beat")]) { const k = +Q.get("beat"); st.hi = k + 1; S.playing = false; S.t = st.holds[k].t; render(); }
+    else if (st && Q.get("t") !== null) { S.playing = false; S.t = parseFloat(Q.get("t")) * 1e6 || 0; while (st.hi < st.holds.length && st.holds[st.hi].t <= S.t) st.hi++; render(); }
+    if (st && Q.get("summary") === "1") { S.playing = false; S.t = st.endT; render(); showSummary(); }
+  } else if (bare) showHelp(true);
   else if (!Q.get("nohelp") && !localStorage.getItem("ballast-help-seen")) {
     localStorage.setItem("ballast-help-seen", "1");
     showHelp(true); setTimeout(() => showHelp(false), 9000);

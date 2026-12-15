@@ -24,3 +24,5 @@ th { color: var(--muted); font-weight: 600; }
 .badge.sim { color: #e4e0ff; border-color: var(--cand); background: repeating-linear-gradient(135deg, #24203a 0 6px, #1b1830 6px 12px); }
 .steps li, .limits li { margin-bottom: 10px; }
 footer { padding: 40px 24px 60px; }
+.btn.sm { padding: 6px 12px; font-size: 15px; margin: 4px 6px 4px 0; background: #1f3a5c; }
+.stories { margin: 8px 0 14px; }

@@ -150,9 +150,14 @@ export function verdict(doc, t) {
       if (dec && st) parts.push(`decided ${fmtTime(dec.t_us - st.t_us)}`);
       const ct = doc.events.find((e) => e.type === "CONTAIN"); if (ct) parts.push(`contained in ${D(ct).op_us} µs`);
       if (dt !== null) parts.push(`done ${fmtTime(dt)} after candidate start`);
-      return { word: recovered ? "RECOVERED · ROLLED BACK" : "ROLLED BACK", sub: parts.join(" · "), tone: "good" };
+      // the driver lost LKA during the run (HEALTH event to UNAVAILABLE): rolled back, but not a clean outcome
+      const lkaLost = doc.events.some((e) => e.type === "HEALTH" && e.t_us <= t && /UNAVAILABLE/.test(String(D(e).to || "")));
+      return { word: recovered ? "RECOVERED · ROLLED BACK" : "ROLLED BACK", sub: parts.join(" · ") + (lkaLost ? " · LKA was unavailable" : ""), tone: lkaLost ? "warn" : "good" };
     }
-    if (term.type === "COMMITTED") return { word: "COMMITTED", sub: `${r.candidate} installed${r.manifest_override ? " · demo windows" : ""}`, tone: "good" };
+    if (term.type === "COMMITTED") {
+      const sim = (r.simulated || []).map((x) => x === "route_switch" ? "route switch" : x === "remove_previous" ? "previous-version removal" : x.replace(/_/g, " "));
+      return { word: "COMMITTED", sub: `${r.candidate} installed${r.manifest_override ? " · demo windows" : ""}${sim.length ? " · simulated: " + sim.join(", ") : ""}`, tone: "good" };
+    }
     const rej = doc.events.find((e) => e.type === "DECISION" && D(e).name === "reject");
     return { word: "REJECTED", sub: `at CHECK${rej ? ": " + D(rej).reason : ""} · nothing imported`, tone: "good" };
   }
@@ -189,9 +194,12 @@ export function headline(docs) {
   if (evs.some((e) => e.type === "REJECTED")) return `Update ${r.candidate} · package CHECK fails · nothing is installed`;
   if (evs.some((e) => e.type === "CRASH")) {
     const n = evs.filter((e) => e.type === "CRASH").length;
-    return `Update ${r.candidate} on CPU ${r.placement_cpu} · supervisor killed ${n > 1 ? n + " times" : ""} mid-update · HAM restart and recovery`.replace("  ", " ");
+    return `Update ${r.candidate} on CPU ${r.placement_cpu} · supervisor killed ${n > 1 ? n + " times" : ""} mid-update · ${crashUnrecovered(a) ? "not restarted (failed attempt)" : "HAM restart and recovery"}`.replace("  ", " ");
   }
-  if (evs.some((e) => e.type === "COMMITTED")) return `Update ${r.candidate} on CPU ${r.placement_cpu} · hold-down, promote, watch, commit`;
+  if (evs.some((e) => e.type === "COMMITTED")) {
+    const lka = coreOf(a, "lka_steer"), w = (a.counts || {}).from_candidate_start_20s;
+    return `Update ${r.candidate} placed on CPU ${r.placement_cpu}${lka !== null && lka !== undefined && lka !== r.placement_cpu ? ", away from steering" : ""} · COMMITTED${w ? ` (lka_steer ${w.late} late; mirror_ctl not judged live)` : " (mirror_ctl not judged live)"}`;
+  }
   if (!r.candidate) return "Baseline · steering alone · no update";
   return `Update ${r.candidate} on CPU ${r.placement_cpu} · policy ${polName(a)}`;
 }

@@ -11,10 +11,17 @@
   <div class="wrap">
     <p class="kicker">QNX Global Hackathon 2026 · Automotive &amp; Mobility</p>
     <h1>Ballast</h1>
-    <p class="line">Ballast stages QNX container updates beside a critical native real-time application, promotes a candidate only while declared health criteria hold, and automatically aborts or rolls back when monitored timing or readiness limits are breached.</p>
+    <p class="line">Ballast is a QNX-native supervisor that lets a container update run beside the steering loop and rolls it back, by containment, stop and a journaled decision, when the steering loop's timing evidence fails (warnings or deadline misses; detection, not prevention).</p>
     <p class="cta"><a class="btn" href="../cockpit/dist/index.html">Open the Ballast Cockpit (replay)</a>
-      <a class="btn ghost" href="#reproduce">Reproduce it</a></p>
-    <p class="fine">Every number on this page and in the Cockpit carries its evidence class. E-Q: QNX 8.0.5 on emulated QEMU x86_64. SIM: the host simulator (host-executed, class E-H in the plan). No physical hardware was used.</p>
+      <a class="btn ghost" href="#evidence-sec">Evidence table</a> <a class="btn ghost" href="#reproduce">Reproduce it</a></p>
+    <p class="stories">Hands-free stories of the recorded runs:
+      <a class="btn sm" href="../cockpit/dist/index.html?story=r1">R1 matched pair: readiness-only vs Ballast</a>
+      <a class="btn sm" href="../cockpit/dist/index.html?story=r2">R2 CPU 1 vs CPU 3</a>
+      <a class="btn sm" href="../cockpit/dist/index.html?story=r3">R3 tampered package rejected</a>
+      <a class="btn sm" href="../cockpit/dist/index.html?story=r4">R4 supervisor killed, recovered by HAM</a>
+      <a class="btn sm" href="../cockpit/dist/index.html?story=r5">R5 rc2 on CPU 3, away from steering: COMMITTED</a>
+      <a class="btn sm" href="../cockpit/dist/index.html?story=r6">R6 second crash during recovery</a></p>
+    <p class="fine">Evidence: the generated run table <a href="../results/qnx/dlive-summary.md"><code>results/qnx/dlive-summary.md</code></a> and the claims register <a href="../docs/CLAIMS.md"><code>docs/CLAIMS.md</code></a>. Every number carries its evidence class. E-Q: QNX 8.0.5 on emulated QEMU x86_64. SIM: the host simulator. Limits are stated once, <a href="#limits">below</a>.</p>
   </div>
 </header>
 
@@ -22,7 +29,7 @@
 <section>
   <h2>The problem</h2>
   <p>A software-defined vehicle's domain controller runs a <strong>protected native vehicle-control loop</strong> (Lane Keeping: 10 ms period, 5 ms deadline) beside a <strong>non-critical containerized telematics service</strong>. A new service version arrives. It passes its own readiness check, yet its new worker thread runs at the same <code>SCHED_FIFO</code> priority on the same core as the steering loop. A rollout that only asks "is the new service healthy?" ships it, and the steering loop starts missing deadlines.</p>
-  <p>Ballast checks the update is for this ECU and software baseline, verifies the package digest, confirms the vehicle-mode precondition, stages the new version beside the running one, starts it, watches the control loop's deadlines and the service's readiness, then promotes it through a stable endpoint, or keeps the previous version serving. Every step is journaled with the numbers that justified it.</p>
+  <p>Ballast checks the update is for this ECU and software baseline, verifies the package digest, confirms the vehicle-mode precondition, stages the new version beside the running one, starts it, watches the control loop's deadlines and the service's readiness, then promotes it through a stable endpoint (simulated in this build: no proxy, the route switch is recorded but not performed), or keeps the previous version serving. Every step is journaled with the numbers that justified it.</p>
   <p class="scope">Ballast is the local, target-side part of an update: compatibility and integrity check, staging, activation, real-time-aware validation, promotion, rollback and traceability on one ECU. It is not a cloud OTA backend, a campaign manager or a fleet system. It is aligned with concepts from UN R156 / ISO 24089 (version identification, integrity check, preconditions, rollback target and window, traceable results); it is not compliant, certified or homologated.</p>
 </section>
 
@@ -70,11 +77,11 @@
   <p class="fine">Hands-free stories: add <code>?story=r1</code> … <code>?story=r6</code> to the Cockpit URL (one per scenario, captions generated from the run's own events); <code>?present=1</code> is the presentation layout for 1920×1080 screen recording.</p>
 </section>
 
-<section>
+<section id="evidence-sec">
   <h2>Evidence</h2>
   <p>The table below is generated in your browser from the replay files bundled with the Cockpit (<code>cockpit/dist/data/replays.js</code>); no number on this page is typed by hand. The full pilot statistics are in <a href="../results/qnx/a13-pilot.md"><code>results/qnx/a13-pilot.md</code></a> (generated by <code>scripts/summarize.py</code>) and the claims register is <a href="../docs/CLAIMS.md"><code>docs/CLAIMS.md</code></a>.</p>
   <table id="evidence">
-    <thead><tr><th>Run</th><th>Class</th><th>Policy</th><th>Candidate / placement</th><th>Outcome</th><th>lka_steer late (of cycles in the replay window)</th><th>Warnings (of cycles in the replay window)</th><th>Simulated parts</th></tr></thead>
+    <thead><tr><th>Run</th><th>Class</th><th>Policy</th><th>Candidate / placement</th><th>Outcome</th><th>lka_steer late (20 s from candidate start)</th><th>Warnings (20 s from candidate start)</th><th>Simulated parts and demo values</th></tr></thead>
     <tbody><tr><td colspan="8" class="fine">Loading replay files… (needs <code>cockpit/dist</code>, built by <code>python3 -I cockpit/build.py</code>)</td></tr></tbody>
   </table>
   <p class="fine">Pilot runs (A13) have no supervisor: they show what happens when nothing decides. Simulator runs show the decision logic only (no QNX timing, no vehicle twin); their counts are per-window samples of the timing model.</p>
@@ -92,7 +99,7 @@
   </ol>
 </section>
 
-<section>
+<section id="limits">
   <h2>Limits</h2>
   <ul class="limits">
     <li><strong>Emulated, not automotive hardware.</strong> All target results come from QNX 8.0.5 on QEMU x86_64 (KVM) on a laptop. Timing numbers are emulated-system results, not hard-real-time proof, and say nothing about a production ECU.</li>
@@ -100,6 +107,10 @@
     <li><strong>Scope of failures.</strong> Ballast covers timing and resource interference (declared: same-priority contention on one CPU), failed readiness and failed health. It does not detect every OTA bug: functional errors that keep deadlines and readiness green pass.</li>
     <li><strong>Simulated parts are labelled.</strong> The vehicle is a deterministic consequence twin (<code>vehicle_plant</code>), the vehicle mode is a simulated signal, and simulator runs model the decision logic only. The Cockpit shows a badge for each.</li>
     <li><strong>One target.</strong> One QEMU target means a local staged blue-green rollout, not a fleet canary.</li>
+    <li><strong>Small samples.</strong> One or two live runs per scenario (R1 to R6), recorded across two guest boots; they show behaviour, not statistics.</li>
+    <li><strong>Live judging covers lka_steer only.</strong> mirror_ctl is shown but not judged by the live supervisor. The route switch and previous-version removal are simulated (no proxy in this build).</li>
+    <li><strong>R5 used demo timers.</strong> Hold-down and rollback window were shortened in the run's manifest (shown in the table and in the Cockpit), not the plan defaults.</li>
+    <li><strong>/dev/ballast is opt-in.</strong> The resource-manager reader was exercised in one extra run only.</li>
   </ul>
 </section>
 </main>
