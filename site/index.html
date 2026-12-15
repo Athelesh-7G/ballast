@@ -9,9 +9,9 @@
 <body>
 <header class="hero">
   <div class="wrap">
-    <p class="kicker">QNX Global Hackathon 2026 · Automotive &amp; Mobility</p>
+    <p class="kicker">Software-defined vehicles · QNX SDP 8.0.5 · QNX Containers 1.0</p>
     <h1>Ballast</h1>
-    <p class="line">Real-time-aware container updates for software-defined vehicles on QNX. Ballast watches the steering loop while an update starts, and on evidence contains the candidate in microseconds and rolls it back; the previous version keeps serving.</p>
+    <p class="line">A QNX-native rollout supervisor for software-defined vehicles. Ballast judges each over-the-air update by the real-time loops it shares a computer with (lane-keeping steering in the demonstration), and on evidence contains the candidate in microseconds and rolls it back; the previous version keeps serving.</p>
     <p class="cta"><a class="btn" href="../cockpit/dist/index.html">Open the Ballast Cockpit (replay)</a>
       <a class="btn ghost" href="#evidence-sec">Evidence table</a> <a class="btn ghost" href="#reproduce">Reproduce it</a></p>
     <p class="stories">The six recorded runs:
@@ -28,9 +28,9 @@
 <main class="wrap">
 <section>
   <h2>The problem</h2>
-  <p>A software-defined vehicle's domain controller runs a <strong>protected native vehicle-control loop</strong> (Lane Keeping: 10 ms period, 5 ms deadline) beside a <strong>non-critical containerized telematics service</strong>. A new service version arrives. It passes its own readiness check, yet its new worker thread runs at the same <code>SCHED_FIFO</code> priority on the same core as the steering loop. A rollout that asks no more than "is the new service healthy?" ships it, and the steering loop starts missing deadlines.</p>
-  <p>Ballast checks the update is for this ECU and software baseline, verifies the package digest, confirms the vehicle-mode precondition, stages the new version beside the running one, starts it, watches the control loop's deadlines and the service's readiness, then promotes it through a stable endpoint (simulated in this build: no proxy, the route switch is recorded but not performed), or keeps the previous version serving. Every step is journaled with the numbers that justified it.</p>
-  <p class="scope">Ballast is the local, target-side part of an update: compatibility and integrity check, staging, activation, real-time-aware validation, promotion, rollback and traceability on one ECU. It is not a cloud OTA backend, a campaign manager or a fleet system. It is aligned with concepts from UN R156 / ISO 24089 (version identification, integrity check, preconditions, rollback target and window, traceable results); it is not compliant, certified or homologated.</p>
+  <p>Over-the-air updates land on the computer that also runs safety-relevant real-time loops, and software fixes are a growing share of recalls: they made up 82 of 356 US vehicle recalls in 2023 (<a href="https://tech.slashdot.org/story/24/09/25/0018219/car-software-patches-are-over-20-of-recalls-study-finds">source</a>; all sources in <a href="../docs/PROBLEM_SOURCES.md"><code>docs/PROBLEM_SOURCES.md</code></a>). An update can look healthy to the platform, started and answering its readiness check, while its worker runs at the same <code>SCHED_FIFO</code> priority on the same core as the lane-keeping loop (<code>lka_steer</code>, 10 ms cycle, 5 ms deadline) and starves it.</p>
+  <p>Ballast judges the update by that loop's timing. It checks the package (digest, target, running version, vehicle mode, placement), stages and starts the candidate with QNX Containers 1.0 beside the running version, and reads every steering cycle's verdict. When the evidence fails, a deterministic C11 core decides, the decision is journaled with <code>fsync</code>, and the supervisor contains the candidate with <code>SchedSet</code> in microseconds, stops it and rolls back; when the evidence holds, it promotes and commits. If the supervisor is killed mid-update, QNX HAM restarts it and it recovers from the journal.</p>
+  <p class="scope">The evidence: six runs recorded on QNX SDP 8.0.5 (table below and in the Cockpit), each number generated from the run files and registered in <a href="../docs/CLAIMS.md"><code>docs/CLAIMS.md</code></a>. Ballast is the target-side part of an update on one ECU: compatibility and integrity check, staging, activation, real-time-aware validation, promotion, rollback and traceability, following UN R156 / ISO 24089 concepts (version identification, integrity check, preconditions, rollback target and window, traceable results).</p>
 </section>
 
 <section>
@@ -79,7 +79,7 @@
 
 <section id="evidence-sec">
   <h2>Evidence</h2>
-  <p>The table below is generated in your browser from the replay files bundled with the Cockpit (<code>cockpit/dist/data/replays.js</code>); no number on this page is typed by hand. The full pilot statistics are in <a href="../results/qnx/a13-pilot.md"><code>results/qnx/a13-pilot.md</code></a> (generated by <code>scripts/summarize.py</code>) and the claims register is <a href="../docs/CLAIMS.md"><code>docs/CLAIMS.md</code></a>.</p>
+  <p>The table below is generated in your browser from the replay files bundled with the Cockpit (<code>cockpit/dist/data/replays.js</code>); no run number on this page is typed by hand. The full pilot statistics are in <a href="../results/qnx/a13-pilot.md"><code>results/qnx/a13-pilot.md</code></a> (generated by <code>scripts/summarize.py</code>) and the claims register is <a href="../docs/CLAIMS.md"><code>docs/CLAIMS.md</code></a>.</p>
   <table id="evidence">
     <thead><tr><th>Run</th><th>Class</th><th>Policy</th><th>Candidate / placement</th><th>Outcome</th><th>lka_steer late (20 s from candidate start)</th><th>Warnings (20 s from candidate start)</th><th>Simulated parts and demo values</th></tr></thead>
     <tbody><tr><td colspan="8" class="fine">Loading replay files… (needs <code>cockpit/dist</code>, built by <code>python3 -I cockpit/build.py</code>)</td></tr></tbody>

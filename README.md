@@ -1,7 +1,7 @@
 # Ballast
 
-**Real-time-aware container updates for software-defined vehicles on QNX: Ballast watches the steering loop while an
-update starts, and on evidence contains the candidate in microseconds and rolls it back.**
+**Real-time-aware container updates for software-defined vehicles on QNX: Ballast judges each update by
+the real-time loops it shares a computer with (lane-keeping steering in the demonstration), and on evidence contains the candidate in microseconds and rolls it back.**
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![QNX SDP 8.0.5](https://img.shields.io/badge/QNX%20SDP-8.0.5-0f766e.svg)](#run-it)
@@ -40,13 +40,13 @@ control loops too.
   7 July 2024 and for new complete vehicles from 7 July 2026
   ([UK Vehicle Certification Agency](https://www.vehicle-certification-agency.gov.uk/connected-and-automated-vehicles/cyber-security-and-software-updating/)).
 
-An update can look healthy to the platform, started and answering its health check, while it starves the
-steering-assist loop of CPU time. Sources and retrieval dates: [`docs/PROBLEM_SOURCES.md`](docs/PROBLEM_SOURCES.md).
+An update can look healthy to the platform, started and answering its health check, while it starves
+the real-time loops it shares a computer with (lane-keeping steering in the demonstration) of CPU time. Sources and retrieval dates: [`docs/PROBLEM_SOURCES.md`](docs/PROBLEM_SOURCES.md).
 
 ## What Ballast does
 
-Ballast is a supervisor on QNX 8.0.5 that installs a container update beside a running steering loop (`lka_steer`,
-10 ms period, 5 ms deadline) and judges the update by that loop's real-time behaviour. It checks the package first
+Ballast is a QNX-native rollout supervisor on QNX SDP 8.0.5 and QNX Containers 1.0. It installs a container update and
+judges it by the real-time loops it shares a computer with (lane-keeping steering in the demonstration: `lka_steer`, 10 ms period, 5 ms deadline). It checks the package first
 (digest, target, running version, vehicle mode, placement), stages and starts the candidate with QNX Containers, and
 reads every steering cycle's verdict from the actuator gateway. When the evidence fails, a deterministic C11 core
 decides, the decision is journaled with `fsync`, and the supervisor contains the candidate (`SchedSet` of every
@@ -150,7 +150,7 @@ command by the 5000 µs deadline; "warn" means e2e > 3100 µs. Every "x of 2000 
 | R2 | Same rc2 image under the Ballast policy, two placement manifests: beside `lka_steer` on CPU 1 vs beside `mirror_ctl` on CPU 3 | CPU 1: rolled back 101.9 ms after start (0 late, 7 warn of 10 cycles in the 0.1 s decision window; 0 late of 4588 cycles in the 45.87 s after containment). CPU 3: promoted after 27651.9 ms with 0 late and 0 warn of 2000 `lka_steer` cycles in the 20 s after candidate start; the 10 s hold-down restarted after short UNKNOWN (incomplete-window) episodes. The run ended in WATCH, not COMMITTED. An earlier CPU 3 attempt (`dl-r2-bal-c3-m1-140515`) is invalid: the harness refused its 100 s duration and the supervisor failed closed (ROLLED_BACK, `offcpu_protected_unknown`; `results/logs/dlive-progress.txt`) | `results/qnx/dlive-summary.md`; `replay/runs/dl-r2-bal-c1-m1-140714.json`, `dl-r2-bal-c3-m2-141336.json` | E-Q |
 | R3 | Tampered 1.5.0 package | REJECTED at CHECK, reason `digest_mismatch`; nothing imported or staged | `results/qnx/dlive-summary.md`; `replay/runs/dl-r3-bal-c3-m1-140827.json` | E-Q |
 | R4 | Supervisor killed (SIGKILL) right after it started rc2 on CPU 1, restarted by QNX HAM, recovers | **Shown live in attempt 3, one run.** HAM (`CONDDEATH` → restart) started the supervisor again 11.9 ms after the kill. The new process read the journal, ran `core_recover`, wrote NOTE `recovery` and DECISION `rollback` reason `recovery` 83.9 ms after the kill, contained rc2 at 84.0 ms and reached ROLLED_BACK at 1117.7 ms (graceful stop timed out, then SIGKILL). 1.4.0 kept its container id. `lka_steer`: 0 late, 3 warn of 2000 cycles in the 20 s after candidate start. Earlier attempts failed: attempt 1 `ham_attach` EINVAL (command line too long); attempt 2 used the abnormal-death condition and HAM did not restart after SIGKILL (432 late of 2000 cycles in 20 s while rc2 ran unsupervised) | `results/qnx/dlive-summary.md` (R4 table); `replay/runs/dl-r4-bal-c1-a3-145352.json`, `dl-r4-bal-c1-a2-142056.json`; `results/logs/dlive-dl-r4-bal-c1-a1-141459.txt`, `…-a2-142056.txt`, `…-a3-145352.txt` | E-Q |
-| R5 | An update reaches COMMITTED: the same rc2 placed beside `mirror_ctl` on CPU 3, away from steering, Ballast policy (`mirror_ctl` timing is not judged live) | **COMMITTED**: PROMOTE 5.77 s and COMMITTED 15.89 s after candidate start, 0 late and 0 warn of 2000 `lka_steer` cycles in the 20 s after start. **Demo values set in the manifest only:** `hold_down_s` 5 and `rollback_window_s` 10 (plan defaults 10 s and 60 s), so the rollout fits inside one harness run (≤ 63 s). `route_switch` and `remove_previous` are simulated; 1.4.0 kept running with the same container id | `results/qnx/dlive-summary.md` (R5 table); `replay/runs/dl-r5-bal-c3-m1-145523.json` (`run.policy_values`, `run.manifest_override`); `results/logs/dlive-dl-r5-bal-c3-m1-145523.txt` | E-Q |
+| R5 | An update reaches COMMITTED: the same rc2 placed beside `mirror_ctl` on CPU 3, away from steering, Ballast policy | **COMMITTED**: PROMOTE 5.77 s and COMMITTED 15.89 s after candidate start, 0 late and 0 warn of 2000 `lka_steer` cycles in the 20 s after start. **Demo values set in the manifest only:** `hold_down_s` 5 and `rollback_window_s` 10 (plan defaults 10 s and 60 s), so the rollout fits inside one harness run (≤ 63 s). `route_switch` and `remove_previous` are simulated; 1.4.0 kept running with the same container id | `results/qnx/dlive-summary.md` (R5 table); `replay/runs/dl-r5-bal-c3-m1-145523.json` (`run.policy_values`, `run.manifest_override`); `results/logs/dlive-dl-r5-bal-c3-m1-145523.txt` | E-Q |
 | R6 | Second crash during recovery: as R4, then the HAM-restarted supervisor is SIGKILLed again after its CONTAIN, while the stop is in progress | **Shown live once (attempt 1).** Times after kill 1: restart 14.1 ms; DECISION `rollback` reason `recovery` 73.6 ms; CONTAIN 73.7 ms; kill 2 at 253.4 ms; restart 260.6 ms; the third process re-issued CONTAIN at 298.5 ms and the stop (its DONE was missing), and wrote ROLLED_BACK at 325.5 ms. The journal holds exactly one NOTE `recovery`, one DECISION `rollback` and one terminal record (RV-10); 1.4.0 kept its container id | `results/qnx/dlive-summary.md` (R6 table); `results/logs/r6-a1-journal-records.txt`; `replay/runs/dl-r6-bal-c1-a1-162858.json` | E-Q |
 | E1 | `/dev/ballast` check: R1 Ballast arm (same manifest, CPU 1, worker period) while `ballastctl poll 10 …` read `/dev/ballast/status` on the target | ROLLED_BACK 126.9 ms after candidate start (earlier R1 Ballast runs: 100.8 and 120.0 ms); 10 late, 0 warn of 12 cycles before the decision; 0 late, 0 warn of 4566 cycles in the 45.65 s after containment; 215 status reads while the supervisor ran (read p50 121 µs, p99 505 µs). Tick overruns and decision-to-contain stayed in the range of the earlier runs, but VALIDATE-to-decision took 41.6 ms because no new gateway sample arrived for about 41 ms; the reader's share in that is not known, so the resource manager is opt-in (`--resmgr`). Lane Keeping went briefly DEGRADED and UNAVAILABLE at the gateway in this run (10 late of 2000 cycles in the 20 s after start); the read counts and times are in the replay file's `resmgr_reader` block | `results/qnx/dlive-summary.md`; `results/logs/e1-decision-path.txt`; `replay/runs/dl-r1-bal-c1-e1rm-162547.json` | E-Q |
 
@@ -299,13 +299,14 @@ certification or compliance claim. It is one target: a local staged blue-green r
 <!-- limit:begin -->
 Ballast acts on evidence, so late cycles before the decision are included in the numbers: in R1 pair 1 the Ballast run had 2 late of 2000 cycles in the 20 s after start.
 <!-- limit:end -->
-Each live scenario is one or two runs on two guest boots: R1 has 2 matched pairs, HAM crash recovery was shown in one
+Each live scenario is one or two runs on two guest boots: R1 has two matched pairs, HAM crash recovery was shown in one
 run (R4) and a second crash during recovery in one run (R6). Route switching and removal of the previous version are
 simulated (there is no traffic proxy in this build). The one committed run (R5) used shortened demo values for
 hold-down and rollback window (5 s and 10 s; plan 10 s and 60 s), because a harness run lasts at most about 63 s;
-with the plan values, promoted runs end in WATCH. The plan's QNX campaigns (30 trials per scenario, the crash-point matrix CP-1 to CP-18 and
-the fault matrix F-01 to F-21 on the target) are future work; the simulator covers the sim-injectable faults on the host. `lka_steer` is judged live; `mirror_ctl` is judged in the
-simulator. `/dev/ballast` is opt-in and read-only and was checked in one live run. The reference model shares a model
+with the plan values, promoted runs end in WATCH. The plan's full crash-point and fault-matrix campaigns (CP-1 to CP-18, F-01 to F-21, 30 trials per scenario) are
+the next step; R4 and R6 exercise supervisor-kill recovery live on QNX, and the simulator covers the sim-injectable
+faults on the host. `lka_steer` is judged live; `mirror_ctl` is not monitored live
+(the simulator judges it). `/dev/ballast` is opt-in and read-only and was checked in one live run. The reference model shares a model
 family with the core's author, so a mistake in the SPEC itself is outside what it can catch. The decision path is
 AI-free by design: no LLM or other non-deterministic component is in the promote or rollback path.
 
