@@ -26,6 +26,9 @@ on the QNX target are in `replay/runs/` (evidence class E-Q); pilot and simulato
 - Live files (PROMPT 29) add `run.policy_values` (`hold_down_s`, `rollback_window_s` of the run's manifest),
   `run.manifest_override` (null, or the demo values a run set in its manifest, e.g. R5), `run.ham` (R4 only:
   HAM condition, detach reason, number of supervisor process starts) and `run.count_windows` (window definitions).
+- PROMPT 30 adds `run.tags` (e.g. `["resmgr_reader"]` for the E1 check run), `run.resmgr_reader` (that run only:
+  reads of `/dev/ballast/status` by `ballastctl poll` on the target, failures, read latency percentiles, states seen) and,
+  for R6, a second `CRASH` event (`detail.kill` = 2) from `kill2.txt`; `run.ham` also covers R6.
 - `run.match_key` is a sha256 over exactly the matched inputs: start state, candidate digest, placement, worker period
   and plant seed. It does not include the policy or any timestamp, so two runs with the same `match_key` and different
   `policy` are a matched pair (scenario R1).

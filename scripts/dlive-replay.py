@@ -102,11 +102,14 @@ def main():
     for e in events:
         if e["type"] == "JOURNAL":
             e["seq"] = int(e["detail"]["durable_rec"])
-    kill = os.path.join(raw, "kill.txt")
-    if os.path.exists(kill):
-        k = kv(open(kill).read().replace("\n", " "))
-        if "killed_host_mono_us" in k:
-            events.append({"t_us": rel(k["killed_host_mono_us"]), "type": "CRASH", "detail": {"signal": "SIGKILL"}, "seq": None})
+    for kn, key, pidk in (("kill.txt", "killed_host_mono_us", "victim_pid"), ("kill2.txt", "killed2_host_mono_us", "victim2_pid")):
+        kill = os.path.join(raw, kn)
+        if os.path.exists(kill):  # R4: kill 1 (after START); R6: kill 2 (the restarted supervisor, during recovery)
+            k = kv(open(kill).read().replace("\n", " "))
+            if key in k:
+                events.append({"t_us": rel(k[key]), "type": "CRASH",
+                               "detail": {"signal": "SIGKILL", "victim_pid": k.get(pidk, ""), "kill": 1 if kn == "kill.txt" else 2},
+                               "seq": None})
     events.sort(key=lambda e: e["t_us"])
 
     def csv_rows(pat):
@@ -217,6 +220,8 @@ def main():
                                      "source": "the run's manifest"},
                    "manifest_override": runj.get("manifest_override"),
                    "ham": ham_info(raw) if runj.get("kill_in_validate") else None,
+                   "tags": ["resmgr_reader"] if runj.get("resmgr_reader") else [],
+                   "resmgr_reader": reader_info(raw) if runj.get("resmgr_reader") else None,
                    "count_windows": {"from_candidate_start_20s": "actuator_gw.csv rows (one per lka_steer cycle) with t in [candidate START, START + 20 s)",
                                      "candidate_start_to_decision": "rows in [candidate START, first promote/rollback/reject DECISION)",
                                      "after_contain": "rows from CONTAIN to the end of the harness record",
@@ -233,6 +238,23 @@ def main():
     fin = [e["type"] for e in events if e["type"] in ("COMMITTED", "ROLLED_BACK", "REJECTED")]
     print(f"{rid}: policy={runj['policy']} final={fin[-1] if fin else 'none(' + [e['detail'].get('to') for e in events if e['type'] in EV_STATES or e['type']=='DECISION'][-1:].__str__() + ')'} "
           f"cycles={cyc} late={late} warn={warn} {json.dumps(extra)} match_key={out['run']['match_key'][:12]}")
+
+
+def reader_info(raw):
+    """E1: the on-target /dev/ballast/status reader (ballastctl poll 10 Hz): reads, failures, read latency."""
+    f = os.path.join(raw, "reader.txt")
+    if not os.path.exists(f):
+        return {"source": "reader.txt", "missing": True}
+    rows = [l.split() for l in open(f) if l[:1].isdigit()]
+    ok = sorted(int(r[1]) for r in rows if r[2] != "-1")
+    states = []
+    for r in rows:
+        if r[2] != "-1" and (not states or states[-1] != r[3]):
+            states.append(r[3])
+    pct = lambda q: ok[min(len(ok) - 1, max(0, -(-len(ok) * q // 100) - 1))] if ok else None  # nearest rank
+    return {"source": "reader.txt (ballastctl poll 10 1/s on the target, SCHED_OTHER default priority)", "reads": len(rows),
+            "reads_ok": len(ok), "reads_absent": len(rows) - len(ok), "read_us_p50": pct(50), "read_us_p99": pct(99),
+            "read_us_max": ok[-1] if ok else None, "states_seen": states}
 
 
 def ham_info(raw):

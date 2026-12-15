@@ -40,11 +40,11 @@ if [ "${cmd}" = setup ]; then
   for f in lka_steer actuator_gw vehicle_plant a8.params; do timeout 60 "${T}" put root "build/a8/${f}" "${TD}/${f}" > /dev/null || exit 1; done
   for f in mirror_ctl ballast_telemetry; do timeout 60 "${T}" put root "build/a10/${f}" "${TD}/${f}" > /dev/null || exit 1; done
   timeout 60 "${T}" put root scripts/target/cond-trial.sh "${TD}/cond-trial.sh" > /dev/null || exit 1
-  for f in ballastd ballast-eff.sh ham_launch; do timeout 60 "${T}" put root "build/dlive/${f}" "${SD}/${f}" > /dev/null || exit 1; done
-  tssh 30 "chmod 755 ${TD}/lka_steer ${TD}/actuator_gw ${TD}/vehicle_plant ${TD}/mirror_ctl ${TD}/ballast_telemetry ${SD}/ballastd ${SD}/ham_launch" || exit 1
-  ts="$(tssh 60 "openssl dgst -sha256 ${TD}/* ${SD}/ballastd ${SD}/ballast-eff.sh ${SD}/ham_launch")"
+  for f in ballastd ballast-eff.sh ham_launch ballastctl; do timeout 60 "${T}" put root "build/dlive/${f}" "${SD}/${f}" > /dev/null || exit 1; done
+  tssh 30 "chmod 755 ${TD}/lka_steer ${TD}/actuator_gw ${TD}/vehicle_plant ${TD}/mirror_ctl ${TD}/ballast_telemetry ${SD}/ballastd ${SD}/ham_launch ${SD}/ballastctl" || exit 1
+  ts="$(tssh 60 "openssl dgst -sha256 ${TD}/* ${SD}/ballastd ${SD}/ballast-eff.sh ${SD}/ham_launch ${SD}/ballastctl")"
   for f in build/a8/lka_steer build/a8/actuator_gw build/a8/vehicle_plant build/a8/a8.params build/a10/mirror_ctl \
-           build/a10/ballast_telemetry scripts/target/cond-trial.sh build/dlive/ballastd build/dlive/ballast-eff.sh build/dlive/ham_launch; do
+           build/a10/ballast_telemetry scripts/target/cond-trial.sh build/dlive/ballastd build/dlive/ballast-eff.sh build/dlive/ham_launch build/dlive/ballastctl; do
     grep -q "$(sha256sum "${f}" | cut -c1-64)" <<< "${ts}" || { echo "STOP: target copy of ${f} differs"; exit 1; }
   done
   echo "target copies verified (sha256)"
@@ -55,16 +55,16 @@ if [ "${cmd}" = setup ]; then
 fi
 [ "${cmd}" = run ] || { echo "usage: $0 setup | run --scenario R1|R2|R3|R4 --policy ballast|readiness_only --cpu 1|3 [--tampered] [--kill-in-validate] [--tag T]" >&2; exit 2; }
 
-SCEN="" POL="" CPU="" TAMP=0 KILLV=0 TAG="" MAXS=70 OBS=20 HOLD="" RBW=""
+SCEN="" POL="" CPU="" TAMP=0 KILLV=0 KILL2=0 READER=0 TAG="" MAXS=70 OBS=20 HOLD="" RBW=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --scenario) SCEN="$2"; shift 2 ;; --policy) POL="$2"; shift 2 ;; --cpu) CPU="$2"; shift 2 ;;
-    --tampered) TAMP=1; shift ;; --kill-in-validate) KILLV=1; shift ;; --tag) TAG="$2"; shift 2 ;; --dur) DUR="$2"; shift 2 ;; --max-s) MAXS="$2"; shift 2 ;; --observe-s) OBS="$2"; shift 2 ;;
+    --tampered) TAMP=1; shift ;; --reader) READER=1; shift ;; --kill-in-recovery) KILL2=1; shift ;; --kill-in-validate) KILLV=1; shift ;; --tag) TAG="$2"; shift 2 ;; --dur) DUR="$2"; shift 2 ;; --max-s) MAXS="$2"; shift 2 ;; --observe-s) OBS="$2"; shift 2 ;;
     --hold-down-s) HOLD="$2"; shift 2 ;; --rollback-window-s) RBW="$2"; shift 2 ;;
     *) echo "bad arg $1" >&2; exit 2 ;;
   esac
 done
-[[ "${SCEN}" =~ ^R[1-5]$ ]] && [[ "${POL}" =~ ^(ballast|readiness_only)$ ]] && [[ "${CPU}" =~ ^[13]$ ]] || { echo "bad scenario/policy/cpu" >&2; exit 2; }
+[[ "${SCEN}" =~ ^R[1-6]$ ]] && [[ "${POL}" =~ ^(ballast|readiness_only)$ ]] && [[ "${CPU}" =~ ^[13]$ ]] || { echo "bad scenario/policy/cpu" >&2; exit 2; }
 PTOK=$([ "${POL}" = ballast ] && echo bal || echo rdy)
 RUN="dl-${SCEN,,}-${PTOK}-c${CPU}${TAG:+-${TAG}}-$(date +%H%M%S)"
 RAW="results/raw/dlive/${RUN}"; mkdir -p "${RAW}"
@@ -145,7 +145,12 @@ grep '^started ' "${RAW}/target.txt" || { echo "STOP: harness did not start"; ca
 sleep 4   # harness warm-up (lka_steer start lead, first windows)
 
 # ---- the supervisor
-BARGS="--run-id ${RUN} --policy ${POL} --manifest ${SD}/${RUN}.manifest.json --pkg ${PKGD}/${PKGF} --cand ${CAND} --cand-json ${STAGE}/${CAND}.json --prev ${PREV} --journal ${JD}/${RUN}.journal --observe-s ${OBS} --max-s ${MAXS} --helper ${SD}/ballast-eff.sh"
+BARGS="--run-id ${RUN} --policy ${POL} --manifest ${SD}/${RUN}.manifest.json --pkg ${PKGD}/${PKGF} --cand ${CAND} --cand-json ${STAGE}/${CAND}.json --prev ${PREV} --journal ${JD}/${RUN}.journal --observe-s ${OBS} --max-s ${MAXS} --helper ${SD}/ballast-eff.sh --prev-id ${PREVID}"
+if [ "${READER}" = 1 ]; then
+  BARGS="${BARGS} --resmgr"
+  # E1 reader check: ballastctl polls /dev/ballast/status at 10 Hz (SCHED_OTHER default priority) for the whole run
+  tssh 10 "nohup ${SD}/ballastctl poll 10 $((MAXS + 5)) > ${SD}/${RUN}.reader.txt 2>&1 < /dev/null &"
+fi
 echo "ballastd ${BARGS}  ($(date -Iseconds))"
 if [ "${KILLV}" = 1 ]; then
   # R4: HAM starts ballastd (ham_attach pid -1, CONDDEATH -> restart, as ham_probe); ham_launch holds the HAM
@@ -159,6 +164,11 @@ if [ "${KILLV}" = 1 ]; then
   # kill point: right after the START effect line (INTENT start durable, no decision yet); the core leaves VALIDATE
   # within ~0.1 ms when the evidence already fails, so VALIDATE itself cannot be targeted. On-target poll, 10 ms.
   tssh 60 "i=0; while ! grep -q 'ev=START ' ${SD}/${RUN}.ballastd.log 2>/dev/null; do sleep 0.01; i=\$((i+1)); [ \$i -gt 3000 ] && break; done; P=\$(pidin -f an | awk '\$2 ~ /ballastd\$/ {print \$1}' | head -1); echo victim_pid=\$P; echo killed_host_mono_us=\$(${SD}/ham_launch mono); kill -9 \$P; echo kill_rc=\$?" | tee "${RAW}/kill.txt"
+  if [ "${KILL2}" = 1 ]; then
+    # R6 (CP-11, RV-10): kill the HAM-restarted supervisor again while its recovery is in progress: after its CONTAIN
+    # line (containment done), before the terminal record (stop not finished). On-target poll, 5 ms.
+    tssh 60 "i=0; while ! grep -q 'ev=CONTAIN ' ${SD}/${RUN}.ballastd.log 2>/dev/null; do sleep 0.005; i=\$((i+1)); [ \$i -gt 6000 ] && break; done; term=\$(grep -c 'ev=TERMINAL ' ${SD}/${RUN}.ballastd.log); P=\$(pidin -f an | awk '\$2 ~ /ballastd\$/ {print \$1}' | head -1); echo victim2_pid=\$P terminal_before_kill2=\$term; echo killed2_host_mono_us=\$(${SD}/ham_launch mono); kill -9 \$P; echo kill2_rc=\$?" | tee "${RAW}/kill2.txt"
+  fi
   for _ in $(seq 1 600); do tssh 10 "grep -q 'ev=EXIT' ${SD}/${RUN}.ballastd.log" && break; sleep 0.2; done
   tssh 30 "touch ${SD}/${RUN}.hamstop; sleep 1; cat ${SD}/${RUN}.ham.txt; pidin -f an | grep -c '[b]allastd'" | tee "${RAW}/ham.txt"
 else
@@ -174,6 +184,7 @@ for src in $(sed -n "s/^SHA2\{0,1\}-\{0,1\}256(\(\/dev\/shmem\/ballast_run_${RUN
   timeout 120 "${T}" get root "${src}" "${RAW}/$(basename "${src}")" > /dev/null 2>&1 || echo "WARN: fetch ${src}"
   tssh 30 "rm -f ${src}"
 done
+[ "${READER}" = 1 ] && { tssh 10 "slay -f ballastctl > /dev/null 2>&1; true"; timeout 60 "${T}" get root "${SD}/${RUN}.reader.txt" "${RAW}/reader.txt" > /dev/null 2>&1 || echo "WARN: fetch reader"; }
 for f in "${SD}/${RUN}.ballastd.log" "${SD}/${RUN}.trace" "${JD}/${RUN}.journal"; do
   timeout 60 "${T}" get root "${f}" "${RAW}/$(basename "${f}")" > /dev/null 2>&1 || echo "WARN: fetch ${f}"
 done
@@ -193,7 +204,7 @@ VOUT2="$(scripts/pin-qemu.sh --verify 2>&1 || true)"; VB2="$(sed -n 's/^VERDICT:
 python3 - "${RAW}/run.json" <<PY
 import json, sys
 json.dump({"run_id": "${RUN}", "scenario": "${SCEN}", "policy": "${POL}", "placement_cpu": ${CPU}, "tampered": ${TAMP},
- "kill_in_validate": ${KILLV}, "observe_s": ${OBS}, "max_s": ${MAXS},
+ "kill_in_validate": ${KILLV}, "kill_in_recovery": ${KILL2}, "resmgr_reader": ${READER}, "observe_s": ${OBS}, "max_s": ${MAXS},
  "manifest_override": $([ -n "${HOLD}" ] && echo "{\"hold_down_s\": ${HOLD}, \"rollback_window_s\": ${RBW}, \"note\": \"demo values; plan defaults 10 and 60\"}" || echo None), "boot_id": "${BOOT}", "previous": {"name": "${PREV}", "id_before": "${PREVID}", "id_after": "${PREVID2}", "state_after": "${PREVST}"},
  "package": "${PKGF}", "package_sha256": "$(sha256sum "${PKGLOC}" | cut -c1-64)", "variant": "${VARIANT}", "mask": "${MASK}",
  "a8_params_sha256": "$(sha256sum build/a8/a8.params | cut -c1-64)", "preconditions": {"turbo": json.loads('''${TURBO}''' or '{}'),

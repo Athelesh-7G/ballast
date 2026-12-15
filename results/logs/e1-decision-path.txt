@@ -1,0 +1,3 @@
+dl-r1-bal-c1-m1-140151.b start_effect->VALIDATE_ms=95.0 VALIDATE->decision_ms=0.1 decision->contain_us=75 first_miss_rel_start_ms=45.6
+dl-r1-bal-c1-m2-141108.b start_effect->VALIDATE_ms=104.6 VALIDATE->decision_ms=8.1 decision->contain_us=87 first_miss_rel_start_ms=-
+dl-r1-bal-c1-e1rm-162547 start_effect->VALIDATE_ms=78.4 VALIDATE->decision_ms=41.6 decision->contain_us=80 first_miss_rel_start_ms=28.3

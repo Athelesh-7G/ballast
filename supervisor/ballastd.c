@@ -18,7 +18,10 @@
  * Recovery: when the journal already holds a transaction without a terminal record, the process is a restart (HAM):
  * it reads the journal, builds the recovery input (J-28) and runs core_recover, then continues the same loop.
  * Output: an event log (key=value lines, mono_us on CLOCK_MONOTONIC, the clock of the harness CSVs) and the core's
- * canonical trace. */
+ * canonical trace.
+ * /dev/ballast (PROMPT 30, E1; supervisor/ballast_rm.c): a read-only resource manager thread (status, journal tail,
+ * events) at low priority; the main thread publishes to it with a try-lock once per tick and never blocks on it.
+ * Opt-in with --resmgr (off by default). */
 #define _QNX_SOURCE
 #include <arpa/inet.h>
 #include <devctl.h>
@@ -48,6 +51,7 @@
 #include "ballast_core.h"
 #include "ballast_journal.h"
 #include "ballast_manifest.h"
+#include "ballast_rm.h"
 #include "sim.h"
 #include "../vehicle/common/bv_tring.h"
 #include "../vehicle/common/bv_qnx.h"
@@ -72,16 +76,22 @@ static long O_OBSERVE_S = 20, O_CPU = 2, O_PRIO = 70, O_MAX_S = 120;
 /* ---------------------------------------------------------------- log */
 static FILE *LOG;
 static int64_t T0; /* CLOCK_MONOTONIC us at process start */
+static pthread_t MAIN_T;
+static int RM_ON;
+static const char *O_PREV_ID = "";
 static void lg(const char *type, const char *fmt, ...)
 {
     int64_t m = bvq_now_us();
+    char b[2048];
     va_list ap;
-    fprintf(LOG, "t_us=%" PRId64 " mono_us=%" PRId64 " ev=%s ", m - T0, m, type);
+    int k = snprintf(b, sizeof b, "t_us=%" PRId64 " mono_us=%" PRId64 " ev=%s ", m - T0, m, type);
     va_start(ap, fmt);
-    vfprintf(LOG, fmt, ap);
+    if (k > 0 && (size_t)k < sizeof b) vsnprintf(b + k, sizeof b - (size_t)k, fmt, ap);
     va_end(ap);
+    fputs(b, LOG);
     fputc('\n', LOG);
     fflush(LOG);
+    if (RM_ON && pthread_equal(pthread_self(), MAIN_T)) brm_event(b); /* main thread only: a private ring, no lock */
 }
 
 /* ---------------------------------------------------------------- core state */
@@ -303,6 +313,8 @@ static int64_t LAST_GW_TS = -1, CAND_START_MONO = -1, CONTAIN_MONO = -1;
 static int FIRST_WARN_LOGGED, FIRST_MISS_LOGGED;
 static uint64_t LATE_BEFORE_DECISION, LATE_AFTER_CONTAIN, WARN_AFTER_CONTAIN, CYC_AFTER_CONTAIN;
 static int DECIDED;
+static const char *LAST_DEC = "-", *LAST_REASON = "-";
+static int RECOVERED;
 static int64_t PL_TS = -1;
 static uint32_t PL_MODE = 0, PL_MODE_SEQ = 0;
 
@@ -628,6 +640,24 @@ static const char *rname(uint32_t r) { return r < sizeof RNAME / sizeof RNAME[0]
 
 static void trace_flush(void)
 {
+    if (RM_ON && TR.len > TR_FLUSHED) { /* journal records as the core emitted them: the trace's "AC ... J" lines */
+        const char *p = TRBUF + TR_FLUSHED, *e = TRBUF + TR.len;
+        while (p < e) {
+            const char *nl = memchr(p, '\n', (size_t)(e - p));
+            size_t n = nl ? (size_t)(nl - p) : (size_t)(e - p);
+            if (n > 3 && !strncmp(p, "AC ", 3)) {
+                const char *j = strstr(p, " J rec=");
+                if (j && j < p + n) {
+                    char l[BRM_LINE];
+                    size_t m = n < sizeof l - 1 ? n : sizeof l - 1;
+                    memcpy(l, p, m);
+                    l[m] = 0;
+                    brm_journal(l);
+                }
+            }
+            p += n + 1;
+        }
+    }
     if (TRF && TR.len > TR_FLUSHED) {
         fwrite(TRBUF + TR_FLUSHED, 1, TR.len - TR_FLUSHED, TRF);
         fflush(TRF);
@@ -649,6 +679,8 @@ static void handle_output(const core_output_t *o)
             static const char *const DN[] = {"update_request", "check_passed", "reject", "promote", "rollback", "commit",
                                              "terminal"};
             if (a->j.name == CORE_D_ROLLBACK || a->j.name == CORE_D_PROMOTE || a->j.name == CORE_D_REJECT) DECIDED = 1;
+            LAST_DEC = a->j.name < 7 ? DN[a->j.name] : "?";
+            LAST_REASON = rname(a->j.reason);
             lg("DECISION", "rec=%u name=%s reason=%s what_cls=%u what=%u fn=%d m1=%" PRId64 " m2=%" PRId64 " m3=%" PRId64
                " outcome=%s late_since_start=%" PRIu64 " warn_since_start=%" PRIu64,
                a->j.rec, a->j.name < 7 ? DN[a->j.name] : "?", rname(a->j.reason), a->j.what_cls, a->j.what,
@@ -676,6 +708,46 @@ static void step(const core_event_t *e)
     STEPS++;
     core_trace_step(&TR, STEPS, now, e, &OUT);
     handle_output(&OUT);
+}
+
+static int terminal(uint32_t s);
+static void rm_publish(int64_t tick_late)
+{
+    static brm_status_t s;
+    if (!RM_ON) return;
+    snprintf(s.run_id, sizeof s.run_id, "%.*s", (int)sizeof s.run_id - 1, O_RUN);
+    snprintf(s.policy, sizeof s.policy, "%.*s", (int)sizeof s.policy - 1, O_POLICY);
+    snprintf(s.state, sizeof s.state, "%.*s", (int)sizeof s.state - 1, core_state_name(ST.state));
+    snprintf(s.cand_version, sizeof s.cand_version, "%.*s", (int)sizeof s.cand_version - 1, MF.version_to);
+    snprintf(s.prev_version, sizeof s.prev_version, "%.*s", (int)sizeof s.prev_version - 1, MF.version_from);
+    snprintf(s.cand_name, sizeof s.cand_name, "%.*s", (int)sizeof s.cand_name - 1, O_CAND);
+    snprintf(s.prev_name, sizeof s.prev_name, "%.*s", (int)sizeof s.prev_name - 1, O_PREV);
+    snprintf(s.prev_id, sizeof s.prev_id, "%.*s", (int)sizeof s.prev_id - 1, O_PREV_ID);
+    snprintf(s.last_decision, sizeof s.last_decision, "%.*s", (int)sizeof s.last_decision - 1, LAST_DEC);
+    snprintf(s.last_reason, sizeof s.last_reason, "%.*s", (int)sizeof s.last_reason - 1, LAST_REASON);
+    snprintf(s.backend, sizeof s.backend, "%.*s", (int)sizeof s.backend - 1, BACKEND == CORE_BACKEND_CAND ? "CAND" : "PREV");
+    s.placement_cpu = MF.cpu_affinity;
+    s.placement_mask = MF.cpu_affinity < 32 ? 1u << MF.cpu_affinity : 0;
+    s.recovered = (uint32_t)RECOVERED;
+    s.terminal = (uint32_t)terminal(ST.state);
+    s.durable_rec = JS.durable_rec;
+    s.journal_broken = JS.broken;
+    s.cand_pid = (int32_t)CAND_PID;
+    s.sup_pid = (int32_t)getpid();
+    s.steps = STEPS;
+    s.gw_cycles = GW_ALL;
+    s.gw_late = GW_LATE;
+    s.gw_warn = GW_WARN;
+    s.late_since_start = GW_LATE_AFTER_START;
+    s.warn_since_start = GW_WARN_AFTER_START;
+    s.late_before_decision = LATE_BEFORE_DECISION;
+    s.cycles_after_contain = CYC_AFTER_CONTAIN;
+    s.late_after_contain = LATE_AFTER_CONTAIN;
+    s.warn_after_contain = WARN_AFTER_CONTAIN;
+    s.tick_overruns = (uint64_t)tick_late;
+    s.mono_us = bvq_now_us();
+    s.t_us = s.mono_us - T0;
+    brm_publish(&s);
 }
 
 static int terminal(uint32_t s) { return s == CORE_COMMITTED || s == CORE_REJECTED || s == CORE_ROLLED_BACK || s == CORE_ATTENTION; }
@@ -836,10 +908,13 @@ int main(int argc, char **argv)
     if ((s = arg(argc, argv, "--helper"))) O_HELPER = s;
     if ((s = arg(argc, argv, "--observe-s"))) O_OBSERVE_S = atol(s);
     if ((s = arg(argc, argv, "--max-s"))) O_MAX_S = atol(s);
+    if ((s = arg(argc, argv, "--prev-id"))) O_PREV_ID = s;
+    RM_ON = -1; /* opt-in (PROMPT 30 E1 check: results/logs/e1-decision-path.txt) */
+    for (int i = 1; i < argc; i++) if (!strcmp(argv[i], "--resmgr")) RM_ON = 0;
     if (!O_RUN || !O_MANIFEST || !O_CAND || !O_CAND_JSON || !O_PREV || !O_JOURNAL ||
         (strcmp(O_POLICY, "ballast") && strcmp(O_POLICY, "readiness_only"))) {
         fprintf(stderr, "usage: ballastd --run-id ID --policy ballast|readiness_only --manifest F --cand NAME --cand-json F "
-                        "--prev NAME --journal F [--observe-s N] [--max-s N] [--helper F]\n");
+                        "--prev NAME --journal F [--observe-s N] [--max-s N] [--helper F] [--prev-id ID] [--resmgr]\n");
         return 2;
     }
     POLICY = strcmp(O_POLICY, "ballast") ? CORE_POLICY_READINESS_ONLY : CORE_POLICY_FULL;
@@ -863,6 +938,16 @@ int main(int argc, char **argv)
     config_init();
     if (load_manifest() != 0) lg("WARN", "manifest_invalid: the core receives a zeroed manifest and rejects it");
     rings_attach();
+    MAIN_T = pthread_self();
+    if (RM_ON == 0) {
+        int rrc = brm_start(10);
+        RM_ON = rrc == 0;
+        lg("RESMGR", "paths=/dev/ballast/status,/dev/ballast/journal,/dev/ballast/events rc=%d(%s) thread=SCHED_OTHER/10 "
+           "channel=FIXED_PRIORITY write=none(no operator-abort event in the core)", rrc, rrc ? strerror(rrc) : "EOK");
+    } else {
+        RM_ON = 0;
+        lg("RESMGR", "disabled=default(opt-in with --resmgr)");
+    }
     pthread_attr_t pa;
     struct sched_param sp = {0};
     pthread_attr_init(&pa);
@@ -878,6 +963,7 @@ int main(int argc, char **argv)
         return 5;
     }
     if (recovered == 1) {
+        RECOVERED = 1;
         lg("RECOVER", "continuing the loop after core_recover");
     } else {
         JFD = open(O_JOURNAL, O_RDWR | O_CREAT | O_EXCL, 0640);
@@ -991,6 +1077,7 @@ int main(int argc, char **argv)
             step(&e);
         }
         trace_flush();
+        rm_publish(tick_late);
         if (ST.state != last_state) last_state = ST.state;
         if (terminal(ST.state) && term_at < 0) {
             term_at = now;
