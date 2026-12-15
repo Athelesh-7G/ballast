@@ -29,6 +29,8 @@
     if (!out) out = crash && !restarted ? "supervisor killed, not restarted (failed attempt)" :
       (st === "WATCH" || st === "PROMOTE") ? (r.policy === "readiness_only" ? "promoted, never aborted" : "promoted, watching (window open at run end)") :
       sup ? (st ? "ended in " + st : "no rollout state") : "no supervisor";
+    // the denominator is the real cycle count of the replay window; its length in seconds when the file states it
+    var sw = r.series_window_us, win = (sw && sw[1] !== null && sw[1] !== undefined) ? " in " + ((sw[1] - sw[0]) / 1e6).toFixed(1) + " s" : "";
     var tr = document.createElement("tr");
     var cells = [
       '<a href="../cockpit/dist/index.html#a=' + encodeURIComponent(r.run_id) + '">' + (r.label || (r.scenario + " " + (r.policy === "ballast" ? "Ballast" : "readiness-only") + " · " + r.run_id)) + "</a>",
@@ -36,8 +38,8 @@
       r.policy === "ballast" ? "Ballast" : "readiness-only",
       r.candidate ? r.candidate + (r.placement_cpu !== null && r.placement_cpu !== undefined ? " on CPU " + r.placement_cpu : "") : "none",
       out,
-      c.lka_late + " / " + c.lka_cycles,
-      c.lka_warn + " / " + c.lka_cycles,
+      c.lka_late + " of " + c.lka_cycles + win,
+      c.lka_warn + " of " + c.lka_cycles + win,
       (r.simulated || []).join(", ")
     ];
     tr.innerHTML = cells.map(function (x) { return "<td>" + x + "</td>"; }).join("");

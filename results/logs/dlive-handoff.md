@@ -17,9 +17,13 @@
 - PROMPT 29: demo tooling `scripts/proof-card.sh`, `scripts/demo-live.sh ballast|readiness-only` (smoke logs
   results/logs/proof-card-smoke.txt, results/logs/demo-live-smoke-ballast.txt).
 
+- PROMPT 29: docs (README, docs/CLAIMS.md, docs/ARCHITECTURE.md, docs/REPLAY_SCHEMA.md, site/) state R4/R5 and every
+  count with its cycle denominator and window in seconds; cockpit/dist rebuilt (14 replays, 0 rejected); the browser
+  smoke page (cockpit/dist/test/smoke.html, headless Firefox over a localhost server; node is not installed) showed
+  PASS lines for every replay incl. R4 a3 and R5.
+
 ## Pending (PROMPT 29)
-- T4 docs (README, docs/CLAIMS.md, docs/ARCHITECTURE.md) for R4/R5 and denominators; cockpit rebuild; T5 codelab;
-  fresh-clone make verify-host.
+- T5 docs/CODELAB.md; fresh-clone make verify-host.
 
 ## Exact next commands
     scripts/pin-qemu.sh --verify                    # must say TIMING-READY

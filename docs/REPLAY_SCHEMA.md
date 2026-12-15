@@ -6,7 +6,7 @@ on the QNX target are in `replay/runs/` (evidence class E-Q); pilot and simulato
 
 ```
 { "schema":"ballast-replay/1",
-  "run":{"run_id":"","scenario":"R1|R2|R3|R4","policy":"ballast|readiness_only","candidate":"1.5.0-rc2","previous":"1.4.0","placement_cpu":1,"candidate_digest":"sha256:...","match_key":"hex","boot_id":"","evidence":"E-Q","simulated":["route_switch"],"preconditions":{"ac_online":1,"power_profile":"performance","no_turbo":1,"timing_ready":true,"thermal_throttle_delta":0},"started_wall":"ISO-8601"},
+  "run":{"run_id":"","scenario":"R1|R2|R3|R4|R5","policy":"ballast|readiness_only","candidate":"1.5.0-rc2","previous":"1.4.0","placement_cpu":1,"candidate_digest":"sha256:...","match_key":"hex","boot_id":"","evidence":"E-Q","simulated":["route_switch"],"preconditions":{"ac_online":1,"power_profile":"performance","no_turbo":1,"timing_ready":true,"thermal_throttle_delta":0},"started_wall":"ISO-8601"},
   "events":[{"t_us":0,"type":"CHECK|IMPORT|STAGE|START|VALIDATE|PROMOTE|WATCH|COMMITTED|ROLLED_BACK|REJECTED|HEALTH|FIRST_WARN|FIRST_MISS|DECISION|CONTAIN|STOP|ROUTE|JOURNAL|CRASH|RESTART|RECOVER","detail":{},"seq":null}],
   "series":{"lka":{"t_us":[],"e2e_us":[],"warn_us":3100,"deadline_us":5000},"plant":{"t_us":[],"e_y":[],"tlc_ms":[],"delta":[]},"mirror":{"t_us":[],"e2e_us":[]}},
   "counts":{"lka_cycles":0,"lka_late":0,"lka_warn":0},
@@ -18,6 +18,14 @@ on the QNX target are in `replay/runs/` (evidence class E-Q); pilot and simulato
 - Every `t_us` is in microseconds on **one** clock, relative to the run start.
 - `series.plant` and `series.mirror` are optional.
 - Each series has at most 2000 points. Series are downsampled so that the peaks and every late cycle are kept.
+- `counts` are computed from **every** row of the raw `actuator_gw.csv`, not from the downsampled series. Live files
+  also carry windowed counts (`from_candidate_start_20s`, `candidate_start_to_decision`, `after_contain`,
+  `after_contain_2s`), each `{cycles, late, warn, window_s}`; `cycles` is the real number of `lka_steer` cycles in the
+  window (one per 10 ms, so a full 20 s window holds 2000) and `window_s` its length, cut at the end of the record.
+  The equal 2000 of the series cap and of the 20 s window is a coincidence (`results/logs/dlive-denominators.txt`).
+- Live files (PROMPT 29) add `run.policy_values` (`hold_down_s`, `rollback_window_s` of the run's manifest),
+  `run.manifest_override` (null, or the demo values a run set in its manifest, e.g. R5), `run.ham` (R4 only:
+  HAM condition, detach reason, number of supervisor process starts) and `run.count_windows` (window definitions).
 - `run.match_key` is a sha256 over exactly the matched inputs: start state, candidate digest, placement, worker period
   and plant seed. It does not include the policy or any timestamp, so two runs with the same `match_key` and different
   `policy` are a matched pair (scenario R1).

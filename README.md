@@ -45,7 +45,7 @@ flowchart LR
   sup -- "qcmctl" --> qcm --> cand
   sup -- "SchedSet containment" --> cand
   sup --> j
-  ham -.->|"restart on death (not shown live, R4)"| sup
+  ham -.->|"restart on death (R4, shown once)"| sup
   tele -- TCP --> cockpit["host: Cockpit replay"]
 ```
 
@@ -77,18 +77,22 @@ in every run. "late" means the gateway saw no fresh steering command by the 5000
 
 | # | Scenario | Result | Evidence | Class |
 |---|---|---|---|---|
-| R1 | Same bad update `telematics-agent` 1.5.0-rc2 on CPU 1, two matched pairs (same `match_key`): readiness-only policy vs Ballast policy | **Readiness-only** promoted rc2 and never aborted: 560/2000 and 430/2000 late cycles in the first 20 s, Lane Keeping went ACTIVE → DEGRADED → UNAVAILABLE at the gateway. **Ballast** rolled back 100.8 ms and 120.0 ms after candidate start (`rollback:evidence_fail`): 2/2000 and 0/2000 late in the first 20 s, 0/4587 and 0/4582 late after containment, Lane Keeping stayed ACTIVE; containment 61 and 71 µs, forced kill 1904 and 1889 µs | `results/qnx/dlive-summary.md`; `replay/runs/dl-r1-rdy-c1-m1-140023.json`, `dl-r1-rdy-c1-m2-140941.json`, `dl-r1-bal-c1-m1-140151.json`, `dl-r1-bal-c1-m2-141108.json` | E-Q |
-| R2 | Same rc2 image under the Ballast policy, two placement manifests: beside `lka_steer` on CPU 1 vs beside `mirror_ctl` on CPU 3 | CPU 1: rolled back 101.9 ms after start (0/10 late, 7 warn in the decision window; 0/4588 late after containment). CPU 3: promoted after 27651.9 ms with 0/2000 late and 0 warn on `lka_steer` in the first 20 s; the 10 s hold-down restarted after short UNKNOWN (incomplete-window) episodes. The run ended in WATCH, not COMMITTED | `results/qnx/dlive-summary.md`; `replay/runs/dl-r2-bal-c1-m1-140714.json`, `dl-r2-bal-c3-m2-141336.json` | E-Q |
+| R1 | Same bad update `telematics-agent` 1.5.0-rc2 on CPU 1, two matched pairs (same `match_key`): readiness-only policy vs Ballast policy | **Readiness-only** promoted rc2 and never aborted: 560 and 430 late of 2000 `lka_steer` cycles each in the 20 s after candidate start, Lane Keeping went ACTIVE → DEGRADED → UNAVAILABLE at the gateway. **Ballast** rolled back 100.8 ms and 120.0 ms after candidate start (`rollback:evidence_fail`): 2 and 0 late of 2000 cycles each in the 20 s after candidate start; 0 late of 4587 and 4582 cycles in the 45.87 and 45.81 s after containment, Lane Keeping stayed ACTIVE; containment 61 and 71 µs, forced kill 1904 and 1889 µs | `results/qnx/dlive-summary.md`; `replay/runs/dl-r1-rdy-c1-m1-140023.json`, `dl-r1-rdy-c1-m2-140941.json`, `dl-r1-bal-c1-m1-140151.json`, `dl-r1-bal-c1-m2-141108.json` | E-Q |
+| R2 | Same rc2 image under the Ballast policy, two placement manifests: beside `lka_steer` on CPU 1 vs beside `mirror_ctl` on CPU 3 | CPU 1: rolled back 101.9 ms after start (0 late, 7 warn of 10 cycles in the 0.1 s decision window; 0 late of 4588 cycles in the 45.87 s after containment). CPU 3: promoted after 27651.9 ms with 0 late and 0 warn of 2000 `lka_steer` cycles in the 20 s after candidate start; the 10 s hold-down restarted after short UNKNOWN (incomplete-window) episodes. The run ended in WATCH, not COMMITTED | `results/qnx/dlive-summary.md`; `replay/runs/dl-r2-bal-c1-m1-140714.json`, `dl-r2-bal-c3-m2-141336.json` | E-Q |
 | R3 | Tampered 1.5.0 package | REJECTED at CHECK, reason `digest_mismatch`; nothing imported or staged | `results/qnx/dlive-summary.md`; `replay/runs/dl-r3-bal-c3-m1-140827.json` | E-Q |
-| R4 | Supervisor killed mid-rollout, restarted by QNX HAM, recovers | **Not demonstrated live.** Attempt 1: `ham_attach` returned EINVAL. Attempt 2: HAM attached with an abnormal-death restart action, but did not restart the supervisor after it was killed during START; the candidate kept running until cleanup, with 432/2000 late cycles in 20 s, which is what an unsupervised crash leaves behind. Recovery (`core_recover`) is verified on the host only (reference model and simulator, below) | `results/qnx/dlive-summary.md`; `replay/runs/dl-r4-bal-c1-a2-142056.json`; `results/logs/dlive-dl-r4-bal-c1-a1-141459.txt`, `results/logs/dlive-dl-r4-bal-c1-a2-142056.txt` | E-Q |
+| R4 | Supervisor killed (SIGKILL) right after it started rc2 on CPU 1, restarted by QNX HAM, recovers | **Shown live in attempt 3, one run.** HAM (`CONDDEATH` → restart) started the supervisor again 11.9 ms after the kill. The new process read the journal, ran `core_recover`, wrote NOTE `recovery` and DECISION `rollback` reason `recovery` 83.9 ms after the kill, contained rc2 at 84.0 ms and reached ROLLED_BACK at 1117.7 ms (graceful stop timed out, then SIGKILL). 1.4.0 kept its container id. `lka_steer`: 0 late, 3 warn of 2000 cycles in the 20 s after candidate start. Earlier attempts failed: attempt 1 `ham_attach` EINVAL (command line too long); attempt 2 used the abnormal-death condition and HAM did not restart after SIGKILL (432 late of 2000 cycles in 20 s while rc2 ran unsupervised) | `results/qnx/dlive-summary.md` (R4 table); `replay/runs/dl-r4-bal-c1-a3-145352.json`, `dl-r4-bal-c1-a2-142056.json`; `results/logs/dlive-dl-r4-bal-c1-a1-141459.txt`, `…-a2-142056.txt`, `…-a3-145352.txt` | E-Q |
+| R5 | Healthy update reaches COMMITTED: rc2 beside `mirror_ctl` on CPU 3, Ballast policy | **COMMITTED**: PROMOTE 5.77 s and COMMITTED 15.89 s after candidate start, 0 late and 0 warn of 2000 `lka_steer` cycles in the 20 s after start. **Demo values set in the manifest only:** `hold_down_s` 5 and `rollback_window_s` 10 (plan defaults 10 s and 60 s), so the rollout fits inside one harness run (≤ 63 s). `route_switch` and `remove_previous` are simulated; 1.4.0 kept running with the same container id | `results/qnx/dlive-summary.md` (R5 table); `replay/runs/dl-r5-bal-c3-m1-145523.json` (`run.policy_values`, `run.manifest_override`); `results/logs/dlive-dl-r5-bal-c3-m1-145523.txt` | E-Q |
 
 In the live runs the supervisor `supervisor/ballastd.c` (root, FIFO 70 on CPU 2) drives the unchanged `core/` with
 real events. Its CHECK verifies the package SHA-256, the target and the running 1.4.0 version. It stages and starts
 the candidate with `qcmctl`, and judges `lka_steer` from the gateway's telemetry ring over the last 100 cycles. Its
 rollback contains the candidate first (`SchedSet` of every candidate thread to priority 1), then stops it
 (`qcmctl stop`, then `SIGKILL`). Route switching is simulated (no proxy in this build) and is labelled so in every log
-and replay file. No live run reached COMMITTED: the manifest's hold-down (10 s) and rollback window (60 s) are longer
-than the runs, so promoted runs end in WATCH. When the evidence already fails, the core leaves VALIDATE within about
+and replay file. With the plan's hold-down (10 s) and rollback window (60 s) promoted runs end in WATCH, because a
+harness run lasts at most about 63 s; only R5, with shorter demo values in its manifest, reached COMMITTED.
+Every "x of 2000 cycles" count is the real number of `lka_steer` cycles (one per 10 ms, rows of `actuator_gw.csv`)
+in the 20 s after candidate start, recounted from the raw files by `scripts/dlive-denominators.py`
+(`results/logs/dlive-denominators.txt`); it is not a cap of the replay series. When the evidence already fails, the core leaves VALIDATE within about
 0.1 ms, so the rollback decisions happen at VALIDATE entry.
 
 ### Measured platform results behind the scenarios (E-Q, PILOT where marked)
@@ -101,7 +105,7 @@ than the runs, so promoted runs end in WATCH. When the evidence already fails, t
 | Consequence when the steering command stops (`kill -9 lka_steer`) | `actuator_gw` DEGRADED after 20 ms, UNAVAILABLE after 90 ms; the modelled car left the lane at +1214.2 ms | `results/qnx/a8/summary.md` (R-B) | E-Q, one run, illustrative plant |
 | HAM restarts a killed process | 10 of 10 restarts | `results/logs/a4-bootid-ham-tests-2026-11-27.txt` | E-Q, informal |
 | A package one payload byte different from the pinned one | refused: recomputed sha256 differs from the manifest digest | `results/logs/a11-tamper.txt` | E-H |
-| Feasibility gate M5: declared interference beside the critical app | deadline misses 0 → 272/1000 → 0 after the interferer stopped | `docs/gate/Ballast_Feasibility_Gate_Report_2026-11-27.md` §4 | E-Q, single run |
+| Feasibility gate M5: declared interference beside the critical app | deadline misses 0 → 272 of 1000 cycles in the interference phase (about 10 s; the gate also ran 3000 cycles in 30 s) → 0 after the interferer stopped | `docs/gate/Ballast_Feasibility_Gate_Report_2026-11-27.md` §4 | E-Q, single run |
 
 The other plan §15 scenarios (startup crash, readiness failure, UNKNOWN blocking, crash at each journal point,
 post-promotion failure, vehicle mode change) are covered by the simulator and the host verification below (E-H/SIM).
@@ -129,14 +133,16 @@ The reference model shares a model family with the core's author, so a mistake i
 | `SCHED_FIFO` priorities and runmask + inherit mask with readback (`ThreadCtl(_NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT)`) | `vehicle/common/bv_qnx.c`; `workloads/probes/wlat_probe.c`, `workloads/probes/fsync_probe.c` |
 | `procmgr_ability()` (`PROCMGR_AID_PRIORITY`, `PROCMGR_AID_SCHEDULE`, `PROCMGR_AID_SIGNAL`, `AOP_LOCK`) | `supervisor/ballastd.c` (allowed and locked at startup); `vehicle/diag/contain_probe.c`; `workloads/probes/prio_probe.c` |
 | Thread inspection and containment: `/proc/<pid>/as` + `devctl(DCMD_PROC_TIDSTATUS)`, `SchedGet` / `SchedSet` | `supervisor/ballastd.c`; `vehicle/diag/contain_probe.c`; `workloads/probes/inspect_probe.c` |
-| QNX High Availability Manager (`ham_attach`, `ham_condition`, `ham_action_restart`, `HREARMAFTERRESTART`) | `workloads/probes/ham_probe.c`; `supervisor/ham_launch.c` (supervisor registration; the live restart was not demonstrated, R4); `image/snippets/post_start.custom` (`on -C 0 ham`) |
+| QNX High Availability Manager (`ham_attach`, `ham_condition`, `ham_action_restart`, `HREARMAFTERRESTART`) | `workloads/probes/ham_probe.c`; `supervisor/ham_launch.c` (supervisor registration with `CONDDEATH`; live restart shown once, R4); `image/snippets/post_start.custom` (`on -C 0 ham`) |
 | Native IPC: shared memory (`shm_open` in `/dev/shmem`), pulses (`MsgSendPulse`) | `vehicle/common/bv_qnx.c`, `vehicle/common/bv_shm.c`, `vehicle/lka_steer/lka_steer.c`, `vehicle/actuator_gw/actuator_gw.c` |
 | Clock and timers: `clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME)`, `ClockPeriod`, `ClockCycles` | `vehicle/common/bv_qnx.c`; `vehicle/diag/wakeprobe.c`, `vehicle/diag/hiccup.c`, `vehicle/diag/tickset.c` |
 | `mlockall`, `fsync` on `/data` | `supervisor/ballastd.c` (journal); `vehicle/common/bv_qnx.c`; `workloads/probes/fsync_probe.c` |
 | `mkqnximage` target build and the `on -C` launcher | `scripts/build-image.sh`; `image/snippets/` |
 
 Measured platform behaviour (with commands and raw outputs) is recorded in
-[`docs/PLATFORM_FACTS.md`](docs/PLATFORM_FACTS.md).
+[`docs/PLATFORM_FACTS.md`](docs/PLATFORM_FACTS.md). `scripts/proof-card.sh` prints one screen of it from the running
+target (`uname -a`, `qcmctl container list`, the supervisor and vehicle processes with priority and CPU, the abilities
+the supervisor locked, the last run's journal records); smoke output: `results/logs/proof-card-smoke.txt`.
 
 ## Build and run
 
@@ -180,8 +186,16 @@ scripts/dlive-run.sh run --scenario R1 --policy readiness_only --cpu 1
 scripts/dlive-run.sh run --scenario R1 --policy ballast --cpu 1
 scripts/dlive-run.sh run --scenario R2 --policy ballast --cpu 3
 scripts/dlive-run.sh run --scenario R3 --policy ballast --cpu 3 --tampered
+scripts/dlive-run.sh run --scenario R4 --policy ballast --cpu 1 --kill-in-validate --max-s 52   # HAM restart
+scripts/dlive-run.sh run --scenario R5 --policy ballast --cpu 3 --dur 58 --max-s 50 --observe-s 5 \
+    --hold-down-s 5 --rollback-window-s 10      # demo values in the manifest only (plan: 10 s, 60 s)
 scripts/dlive-replay.py results/raw/dlive/<run_id> replay/runs/<run_id>.json   # one run's raw files -> replay JSON
 scripts/dlive-summary.py                        # replay/runs/*.json -> results/qnx/dlive-summary.md
+scripts/dlive-denominators.py                   # recount the 20 s cycle windows from the raw CSVs
+
+# demo video helpers
+scripts/proof-card.sh                           # one screen of QNX evidence from the target
+scripts/demo-live.sh ballast                    # one R1 arm live, events only (or: readiness-only)
 ```
 
 Every image rebuild wipes `/data`; run `scripts/import-images.sh --all` again afterwards.
@@ -191,9 +205,9 @@ Every image rebuild wipes `/data`; run `scripts/import-images.sh --all` again af
 This is an emulated QEMU x86_64 target, not real automotive hardware, and QEMU timing is not hard-real-time proof.
 Ballast covers timing and resource interference and failed health; it does not catch every kind of bad update. It is
 not a safety certification; it is aligned with UN R156 / ISO 24089 concepts, not compliant with them. In the live runs
-route switching is simulated (there is no traffic proxy), no rollout reached COMMITTED (the runs are shorter than the
-hold-down and rollback window), and supervisor crash recovery under HAM was not shown (R4); recovery is verified on
-the host only.
+route switching and removal of the previous version are simulated (there is no traffic proxy), the one COMMITTED run
+(R5) used shortened demo values for hold-down and rollback window, and every live scenario is one or two runs on one
+guest boot (HAM crash recovery, R4, was shown once).
 
 ## Claims discipline
 

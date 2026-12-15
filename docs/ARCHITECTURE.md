@@ -9,8 +9,8 @@ and run by `scripts/dlive-run.sh`. It runs as root and places itself on CPU 2 at
 as the harness (`bvq_place`). At startup it allows and locks `PROCMGR_AID_PRIORITY`, `PROCMGR_AID_SCHEDULE` and
 `PROCMGR_AID_SIGNAL` with one `procmgr_ability()` call. It reads `lka_steer`'s evidence read-only from the gateway's
 telemetry ring (`/dev/shmem/ballast_tele_gw`) on a 5 ms tick. Its `qcmctl` calls go through `supervisor/ballast-eff.sh`,
-spawned at SCHED_OTHER priority 10. HAM registration is `supervisor/ham_launch.c`; a HAM restart of the supervisor was
-not demonstrated live (R4, `results/qnx/dlive-summary.md`).
+spawned at SCHED_OTHER priority 10. HAM registration is `supervisor/ham_launch.c` (`CONDDEATH` → restart); one live HAM restart
+with journal recovery is recorded (R4 attempt 3, `results/qnx/dlive-summary.md`).
 
 ```mermaid
 flowchart LR
@@ -50,7 +50,7 @@ flowchart LR
   sup -- "qcmctl import / create / start / stop" --> daemons
   daemons -- "QNX Containers 1.0<br/>cpu_affinity hex runmask" --> candS
   daemons --> candC
-  ham -.->|"restarts on death (not shown live, R4)"| sup
+  ham -.->|"restarts on death (R4, shown once)"| sup
   tele -- "TCP" --> recv
   recv --> cockpit
 ```
@@ -87,7 +87,10 @@ Notes, each from the cited file:
   (EPERM) (`docs/PLATFORM_FACTS.md` A6 priority-abilities row).
 - **Native processes pin themselves.** Every harness process sets its runmask and inherit mask, then its FIFO
   priority, and reads both back; it refuses to run on a mismatch (`vehicle/common/bv_qnx.c`, `docs/VEHICLE_HARNESS.md` §2).
-- **HAM restart (design; not demonstrated live, R4).** `ham` starts at boot under `on -C 0` (`image/snippets/post_start.custom`). A process HAM starts
+- **HAM restart (R4: shown live once).** `ham_launch` attaches the supervisor with `ham_attach(…, pid -1, wrapper, 0)`,
+  `CONDDEATH` and a restart action, both `HREARMAFTERRESTART`; CONDABNORMALDEATH did not fire on SIGKILL (attempt 2).
+  CONDDEATH also restarts after a normal exit, so `ham_launch` detaches once the supervisor logs `ev=EXIT`; a restart
+  that finds a terminal journal record exits with `recovery_refused` and changes nothing. `ham` starts at boot under `on -C 0` (`image/snippets/post_start.custom`). A process HAM starts
   inherits runmask 0x1, also after a restart (`results/logs/a7-ham-inherit-20261202-202228.txt`), so the supervisor
   re-pins itself to CPU 2 and reads the mask back before it raises its priority (plan §5.2).
 - **Rollback order in the live supervisor.** First containment (`SchedSet` of every candidate thread to priority

@@ -32,57 +32,71 @@
   {
    "file": "runs/dl-r1-bal-c1-m1-140151.json",
    "source": "runs",
-   "bytes": 196588,
+   "bytes": 197209,
    "run_id": "dl-r1-bal-c1-m1-140151",
    "evidence": "E-Q"
   },
   {
    "file": "runs/dl-r1-bal-c1-m2-141108.json",
    "source": "runs",
-   "bytes": 197221,
+   "bytes": 197843,
    "run_id": "dl-r1-bal-c1-m2-141108",
    "evidence": "E-Q"
   },
   {
    "file": "runs/dl-r1-rdy-c1-m1-140023.json",
    "source": "runs",
-   "bytes": 212120,
+   "bytes": 212701,
    "run_id": "dl-r1-rdy-c1-m1-140023",
    "evidence": "E-Q"
   },
   {
    "file": "runs/dl-r1-rdy-c1-m2-140941.json",
    "source": "runs",
-   "bytes": 211406,
+   "bytes": 211987,
    "run_id": "dl-r1-rdy-c1-m2-140941",
    "evidence": "E-Q"
   },
   {
    "file": "runs/dl-r2-bal-c1-m1-140714.json",
    "source": "runs",
-   "bytes": 197756,
+   "bytes": 198377,
    "run_id": "dl-r2-bal-c1-m1-140714",
    "evidence": "E-Q"
   },
   {
    "file": "runs/dl-r2-bal-c3-m2-141336.json",
    "source": "runs",
-   "bytes": 196571,
+   "bytes": 197152,
    "run_id": "dl-r2-bal-c3-m2-141336",
    "evidence": "E-Q"
   },
   {
    "file": "runs/dl-r3-bal-c3-m1-140827.json",
    "source": "runs",
-   "bytes": 192447,
+   "bytes": 192985,
    "run_id": "dl-r3-bal-c3-m1-140827",
    "evidence": "E-Q"
   },
   {
    "file": "runs/dl-r4-bal-c1-a2-142056.json",
    "source": "runs",
-   "bytes": 211863,
+   "bytes": 212591,
    "run_id": "dl-r4-bal-c1-a2-142056",
+   "evidence": "E-Q"
+  },
+  {
+   "file": "runs/dl-r4-bal-c1-a3-145352.json",
+   "source": "runs",
+   "bytes": 200817,
+   "run_id": "dl-r4-bal-c1-a3-145352",
+   "evidence": "E-Q"
+  },
+  {
+   "file": "runs/dl-r5-bal-c3-m1-145523.json",
+   "source": "runs",
+   "bytes": 196852,
+   "run_id": "dl-r5-bal-c3-m1-145523",
    "evidence": "E-Q"
   }
  ],
