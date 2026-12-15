@@ -1,0 +1,12 @@
+== ls -l /dev/ballast
+total 0
+-r--r--r--  1 root root 0 2026-12-15 11:02 events
+-r--r--r--  1 root root 0 2026-12-15 11:02 journal
+-r--r--r--  1 root root 0 2026-12-15 11:02 status
+== ballastctl journal
+# run rmsmoke2: journal records (core trace AC J lines; written + fsync to /data), durable_rec=1 broken=0, records 1..1
+AC 1 0 J rec=1 tx=7 type=NOTE name=invalid_manifest ref=0
+== write attempt
+write_rc=1
+== ballastctl events (O_RDONLY, 1 s)
+3

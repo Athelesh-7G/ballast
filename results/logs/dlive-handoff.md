@@ -22,6 +22,21 @@
   smoke page (cockpit/dist/test/smoke.html, headless Firefox over a localhost server; node is not installed) showed
   PASS lines for every replay incl. R4 a3 and R5.
 
+## PROMPT 30 (final build) status: keep current
+- Owner split: subagent "cockpit" owns cockpit/ and site/ (UI pass, Brief A); the main agent owns supervisor/, tools/,
+  scripts/, results/, replay/runs/, README.md, docs/ and runs every git add/commit.
+- E1 DONE (code + one live check): supervisor/ballast_rm.c (+ .h), /dev/ballast/{status,journal,events}, read-only
+  (no operator-abort event in the core: no ctl path); tools/ballastctl.c (status|journal|events|wait|poll);
+  build in scripts/build-ballastd.sh; runner `--reader` (implies `--resmgr`; the resmgr is OPT-IN after the check).
+  Live check run dl-r1-bal-c1-e1rm-162547 (ran with the resmgr default-on build; same code path as --resmgr):
+  replay/runs/dl-r1-bal-c1-e1rm-162547.json; phase split results/logs/e1-decision-path.txt.
+- E3 DONE: tools/journal-replay-check.py RAWDIR [OUT] (+ tools/jdump.c) -> results/qnx/journal-replay-check.md.
+- E2 R6 DONE in attempt 1: dl-r6-bal-c1-a1-162858 (replay/runs/, summary R6 table, results/logs/r6-a1-journal-records.txt).
+- E4 docs: README (R6/E1 rows, replay paragraph, Proof row, Next, Limits), docs/CLAIMS.md, docs/ARCHITECTURE.md
+  (/dev/ballast + thread layout), scripts/proof-card.sh (/dev/ballast + ballastctl status; smoke
+  results/logs/proof-card-smoke-p30.txt, results/logs/e1-resmgr-smoke.txt). Story URLs pending the subagent.
+- Next: subagent's cockpit/site work (review screenshots, commit), README story URLs, fresh-clone make verify-host (E5).
+
 ## Pending (PROMPT 29)
 - DONE: docs/CODELAB.md (T5; commands not run in PROMPT 29 are marked untested).
 - Fresh-clone make verify-host at the final commit (see results/logs/dlive-p29-verify-host-clone.txt).

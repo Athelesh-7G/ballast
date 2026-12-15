@@ -110,3 +110,34 @@ Notes, each from the cited file:
   sections use a seqlock that readers open read-only (`docs/VEHICLE_HARNESS.md` §3, §17).
 - **Telemetry.** `ballast-telemetry` reads the producer rings read-only and sends records over TCP (port 18300,
   `config/a10.json`) to the host receiver `scripts/telemetry-recv.py`.
+
+## /dev/ballast: the supervisor's read-only resource manager (PROMPT 30, E1)
+
+`supervisor/ballast_rm.c` adds a QNX resource manager to the supervisor (`ChannelCreate` + `dispatch_create_channel`,
+`resmgr_attach`, `iofunc_func_init` / `iofunc_attr_init`, an extended OCB through `iofunc_funcs_t`). It is **opt-in**
+(`ballastd --resmgr`; `scripts/dlive-run.sh --reader` passes it) because the one live check run could not rule out an
+effect on the evidence path (see `results/qnx/dlive-summary.md` and `results/logs/e1-decision-path.txt`).
+
+| Path | Content |
+|---|---|
+| `/dev/ballast/status` | one JSON object: run id, policy, core state, terminal and recovered flags, candidate and previous (name, version, previous container id), placement CPU and runmask, simulated route backend, last decision with its reason, `lka_steer` counts, durable journal record, supervisor pid and clock |
+| `/dev/ballast/journal` | the last 64 journal records as text: the core's canonical-trace `AC … J` lines, the same records the supervisor writes to `/data` with `fsync`, with the durable record number |
+| `/dev/ballast/events` | the supervisor's event-log lines; a read blocks until a new line exists (`O_NONBLOCK`: `EAGAIN`); the client's Ctrl-C is honoured through the unblock handler |
+
+There is **no write path**: the core has no operator-abort event (`docs/SPEC.md` §4 lists START, CHECK, CMP, JD, JF,
+SMP, MODE, TICK, CUNAV), so there is no `/dev/ballast/ctl`; a write returns `EROFS`. The client is `tools/ballastctl.c`
+(`status`, `journal`, `events`, `wait` with exit codes 0 COMMITTED, 1 ROLLED_BACK, 2 REJECTED, 3 error, and `poll HZ S`).
+
+Thread layout of the supervisor process (all on CPU 2: the runmask and inherit mask are set before any thread is created):
+
+| Thread | Policy / priority | Blocks on |
+|---|---|---|
+| main: 5 ms tick, core step, effects, journal | FIFO 70 | its own absolute-time sleep; `fsync` after the effects of a step |
+| evidence (candidate /health, alive, priority) | SCHED_OTHER 10 | HTTP with 300 ms timeouts; shares one record with main under a mutex |
+| resource manager (`--resmgr`) | SCHED_OTHER 10; channel `_NTO_CHF_FIXED_PRIORITY`, so a client cannot raise it | `dispatch_block` with a 100 ms timeout |
+
+Sharing rule (the safety path never waits for the resource manager): the main thread appends status and lines to a
+ring only it touches, and once per tick calls `pthread_mutex_trylock` on a `PTHREAD_PRIO_INHERIT` mutex; if the lock is
+busy it skips that tick's publication (counted as `rm_publish_skipped` in the status) and keeps the lines for the next
+tick. The resource-manager thread holds the mutex only for a `memcpy` of the snapshot. Blocked `events` readers are
+served when the 100 ms dispatch timeout fires, so the main thread never signals or waits for a reader.

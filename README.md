@@ -82,6 +82,14 @@ in every run. "late" means the gateway saw no fresh steering command by the 5000
 | R3 | Tampered 1.5.0 package | REJECTED at CHECK, reason `digest_mismatch`; nothing imported or staged | `results/qnx/dlive-summary.md`; `replay/runs/dl-r3-bal-c3-m1-140827.json` | E-Q |
 | R4 | Supervisor killed (SIGKILL) right after it started rc2 on CPU 1, restarted by QNX HAM, recovers | **Shown live in attempt 3, one run.** HAM (`CONDDEATH` → restart) started the supervisor again 11.9 ms after the kill. The new process read the journal, ran `core_recover`, wrote NOTE `recovery` and DECISION `rollback` reason `recovery` 83.9 ms after the kill, contained rc2 at 84.0 ms and reached ROLLED_BACK at 1117.7 ms (graceful stop timed out, then SIGKILL). 1.4.0 kept its container id. `lka_steer`: 0 late, 3 warn of 2000 cycles in the 20 s after candidate start. Earlier attempts failed: attempt 1 `ham_attach` EINVAL (command line too long); attempt 2 used the abnormal-death condition and HAM did not restart after SIGKILL (432 late of 2000 cycles in 20 s while rc2 ran unsupervised) | `results/qnx/dlive-summary.md` (R4 table); `replay/runs/dl-r4-bal-c1-a3-145352.json`, `dl-r4-bal-c1-a2-142056.json`; `results/logs/dlive-dl-r4-bal-c1-a1-141459.txt`, `…-a2-142056.txt`, `…-a3-145352.txt` | E-Q |
 | R5 | Healthy update reaches COMMITTED: rc2 beside `mirror_ctl` on CPU 3, Ballast policy | **COMMITTED**: PROMOTE 5.77 s and COMMITTED 15.89 s after candidate start, 0 late and 0 warn of 2000 `lka_steer` cycles in the 20 s after start. **Demo values set in the manifest only:** `hold_down_s` 5 and `rollback_window_s` 10 (plan defaults 10 s and 60 s), so the rollout fits inside one harness run (≤ 63 s). `route_switch` and `remove_previous` are simulated; 1.4.0 kept running with the same container id | `results/qnx/dlive-summary.md` (R5 table); `replay/runs/dl-r5-bal-c3-m1-145523.json` (`run.policy_values`, `run.manifest_override`); `results/logs/dlive-dl-r5-bal-c3-m1-145523.txt` | E-Q |
+| R6 | Second crash during recovery: as R4, then the HAM-restarted supervisor is SIGKILLed again after its CONTAIN, while the stop is in progress | **Shown live once (attempt 1).** Times after kill 1: restart 14.1 ms; DECISION `rollback` reason `recovery` 73.6 ms; CONTAIN 73.7 ms; kill 2 at 253.4 ms; restart 260.6 ms; the third process re-issued CONTAIN at 298.5 ms and the stop (its DONE was missing), and wrote ROLLED_BACK at 325.5 ms. The journal holds exactly one NOTE `recovery`, one DECISION `rollback` and one terminal record (RV-10); 1.4.0 kept its container id | `results/qnx/dlive-summary.md` (R6 table); `results/logs/r6-a1-journal-records.txt`; `replay/runs/dl-r6-bal-c1-a1-162858.json` | E-Q |
+| E1 | `/dev/ballast` check: R1 Ballast arm (same manifest, CPU 1, worker period) while `ballastctl poll 10 …` read `/dev/ballast/status` on the target | ROLLED_BACK 126.9 ms after candidate start (earlier R1 Ballast runs: 100.8 and 120.0 ms); 10 late, 0 warn of 12 cycles before the decision; 0 late, 0 warn of 4566 cycles in the 45.65 s after containment; 215 status reads while the supervisor ran (read p50 121 µs, p99 505 µs). Tick overruns and decision-to-contain stayed in the range of the earlier runs, but VALIDATE-to-decision took 41.6 ms because no new gateway sample arrived for about 41 ms; the reader's share in that is not known, so the resource manager is opt-in (`--resmgr`) | `results/qnx/dlive-summary.md`; `results/logs/e1-decision-path.txt`; `replay/runs/dl-r1-bal-c1-e1rm-162547.json` | E-Q |
+
+Host replay of the live journals (E-H on E-Q data): `tools/journal-replay-check.py results/raw/dlive` feeds each live
+run's recorded core inputs (the canonical trace, one sequence per supervisor process) to the real core on the host and
+compares every state transition, action and journal record: 14 of 16 runs are identical; the other two have identical
+decision sequences (an early trial with an older configuration, and one timer value 2 µs apart).
+See `results/qnx/journal-replay-check.md`.
 
 In the live runs the supervisor `supervisor/ballastd.c` (root, FIFO 70 on CPU 2) drives the unchanged `core/` with
 real events. Its CHECK verifies the package SHA-256, the target and the running 1.4.0 version. It stages and starts
@@ -137,6 +145,7 @@ The reference model shares a model family with the core's author, so a mistake i
 | Native IPC: shared memory (`shm_open` in `/dev/shmem`), pulses (`MsgSendPulse`) | `vehicle/common/bv_qnx.c`, `vehicle/common/bv_shm.c`, `vehicle/lka_steer/lka_steer.c`, `vehicle/actuator_gw/actuator_gw.c` |
 | Clock and timers: `clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME)`, `ClockPeriod`, `ClockCycles` | `vehicle/common/bv_qnx.c`; `vehicle/diag/wakeprobe.c`, `vehicle/diag/hiccup.c`, `vehicle/diag/tickset.c` |
 | `mlockall`, `fsync` on `/data` | `supervisor/ballastd.c` (journal); `vehicle/common/bv_qnx.c`; `workloads/probes/fsync_probe.c` |
+| Resource manager `/dev/ballast` (`ChannelCreate(_NTO_CHF_FIXED_PRIORITY)`, `dispatch_create_channel`, `resmgr_attach`, `iofunc_func_init`, `iofunc_attr_init`, extended OCB, deferred reply with `MsgReply` for blocking `events` reads, unblock handling) and its client `ballastctl` | `supervisor/ballast_rm.c` (opt-in with `ballastd --resmgr`; thread layout in `docs/ARCHITECTURE.md`); `tools/ballastctl.c` |
 | `mkqnximage` target build and the `on -C` launcher | `scripts/build-image.sh`; `image/snippets/` |
 
 Measured platform behaviour (with commands and raw outputs) is recorded in
@@ -200,6 +209,14 @@ scripts/demo-live.sh ballast                    # one R1 arm live, events only (
 
 Every image rebuild wipes `/data`; run `scripts/import-images.sh --all` again afterwards.
 
+## Next
+
+- Real route proxy: switch traffic between 1.4.0 and the candidate instead of simulating `route_switch`.
+- Wider crash matrix: supervisor kills at every journal boundary, not only the shown points (R4, R6).
+- 30-trial campaign per scenario with the same preconditions, instead of one or two runs per scenario.
+- Ballast Lab: a page to build a manifest, run it in the simulator and compare with the live replays.
+- `acc_long`: a second protected function (longitudinal control) with its own profile and evidence.
+
 ## Limits
 
 This is an emulated QEMU x86_64 target, not real automotive hardware, and QEMU timing is not hard-real-time proof.
@@ -207,7 +224,8 @@ Ballast covers timing and resource interference and failed health; it does not c
 not a safety certification; it is aligned with UN R156 / ISO 24089 concepts, not compliant with them. In the live runs
 route switching and removal of the previous version are simulated (there is no traffic proxy), the one COMMITTED run
 (R5) used shortened demo values for hold-down and rollback window, and every live scenario is one or two runs on one
-guest boot (HAM crash recovery, R4, was shown once).
+guest boot (HAM crash recovery was shown once, R4, and a second crash during recovery once, R6). `/dev/ballast` is
+opt-in and read-only, and was checked in one live run.
 
 ## Claims discipline
 

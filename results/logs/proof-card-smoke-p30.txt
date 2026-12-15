@@ -1,0 +1,33 @@
+== QNX target (2026-12-15T11:02:29Z UTC)
+QNX noname 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+release 8.0.0  machine x86pc  boot_id 61973f28fcb0bd140ef862b1d353d862
+== qcmctl container list
+NAME                 CONTAINER ID   STATE     CREATED               
+ballast-dl-prev140   08cb8e4dd267   Running   2026-12-15 08:24:53   
+== processes (pidin: pid tid name prio+policy last-cpu)
+     pid tid name               prio cpu
+  290835   1 ham                 10r   0
+  307221   1 ham                 10r   0
+ 1249306   1 telematics_agent    10r   3
+ 9789465   1 ballastd            70f   2
+ 9789465   2 ballastd            10o   2
+ 9789465   3 ballastd            10o   2
+10186779   1 ballastd            70f   2
+10186779   2 ballastd            10o   2
+10186779   3 ballastd            10o   2
+ 9789465 1 tmp/ballast_dlive/ballastd   Runmask : 0x00000004  Inherit Mask: 0x00000004
+== supervisor startup (last run log: dl-r6-bal-c1-a1-162858.ballastd.log)
+ev=PLACEMENT cpu=2 prio=70 rc=0 readback=uid=0 cpu=2 prio=70 runmask_set=0(EOK) run=0x4 inherit=0x4 
+ev=ABILITIES call=procmgr_ability(PRIORITY,SCHEDULE,SIGNAL: ADN_ROOT|AOP_ALLOW|AOP_LOCK) rc=0(EOK)
+== journal records of the last run (tail; route_switch/remove_previous are SIMULATED)
+rec=12 tx=7 type=DONE name=contain aid=4 result=ok cause=-
+rec=13 tx=7 type=DONE name=contain aid=5 result=ok cause=-
+rec=14 tx=7 type=DONE name=stop_graceful aid=6 result=failed cause=error
+rec=15 tx=7 type=DONE name=stop_forced aid=7 result=ok cause=-
+rec=16 tx=7 type=DECISION name=terminal outcome=ROLLED_BACK contain=done route=not_needed stop=done 
+== /dev/ballast (resource manager in the supervisor, read-only; only while ballastd --resmgr runs)
+events journal status
+{"run_id":"rmsmoke3" "state":"IDLE" "candidate":{"name":"ballast-dl-cand"
+"previous":{"name":"ballast-dl-prev140" "container_id":"smoke"} "runmask":"0x1"}
+"last_decision":{"name":"-" "reason":"-"} 
+Ballast proof card | QNX 8.0.5 SDP image in QEMU x86_64 (emulated, not vehicle HW) | ssh rc=0
