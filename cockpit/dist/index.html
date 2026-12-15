@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ballast Cockpit</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand">Ballast <span>Cockpit</span> <em>replay</em></div>
+  <label>Run A <select id="selA"></select></label>
+  <label>Run B <select id="selB"></select></label>
+  <div class="controls">
+    <button id="play" title="Play / pause (space)">Play</button>
+    <label>Speed <select id="speed">
+      <option value="0.05">0.05×</option><option value="0.1">0.1×</option><option value="0.25">0.25×</option>
+      <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+    </select></label>
+    <div id="clock">t = 0</div>
+  </div>
+</header>
+<div id="loaderr"></div>
+<main id="cols"></main>
+<section id="spine">
+  <div class="spinehead">
+    <h2>Causal timeline <small>one clock per run, t = 0 at run start; click an event for its record</small></h2>
+    <div class="zoom"><button id="zFit">Fit events</button><button id="zFull">Full run</button></div>
+  </div>
+  <div class="spinebody">
+    <div class="spineplot"><canvas id="spineCanvas"></canvas><input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Scrub"></div>
+    <aside id="detail"><div class="muted">Click an event on the timeline to see its record.</div></aside>
+  </div>
+</section>
+<script src="./data/replays.js"></script>
+<script type="module" src="./src/app.js"></script>
+</body>
+</html>

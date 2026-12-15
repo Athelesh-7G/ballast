@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ballast: real-time-aware container updates on QNX</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">QNX Global Hackathon 2026 · Automotive &amp; Mobility</p>
+    <h1>Ballast</h1>
+    <p class="line">Ballast stages QNX container updates beside a critical native real-time application, promotes a candidate only while declared health criteria hold, and automatically aborts or rolls back when monitored timing or readiness limits are breached.</p>
+    <p class="cta"><a class="btn" href="../cockpit/dist/index.html">Open the Ballast Cockpit (replay)</a>
+      <a class="btn ghost" href="#reproduce">Reproduce it</a></p>
+    <p class="fine">Every number on this page and in the Cockpit carries its evidence class. E-Q: QNX 8.0.5 on emulated QEMU x86_64. SIM: the host simulator (host-executed, class E-H in the plan). No physical hardware was used.</p>
+  </div>
+</header>
+
+<main class="wrap">
+<section>
+  <h2>The problem</h2>
+  <p>A software-defined vehicle's domain controller runs a <strong>protected native vehicle-control loop</strong> (Lane Keeping: 10 ms period, 5 ms deadline) beside a <strong>non-critical containerized telematics service</strong>. A new service version arrives. It passes its own readiness check, yet its new worker thread runs at the same <code>SCHED_FIFO</code> priority on the same core as the steering loop. A rollout that only asks "is the new service healthy?" ships it, and the steering loop starts missing deadlines.</p>
+  <p>Ballast checks the update is for this ECU and software baseline, verifies the package digest, confirms the vehicle-mode precondition, stages the new version beside the running one, starts it, watches the control loop's deadlines and the service's readiness, then promotes it through a stable endpoint, or keeps the previous version serving. Every step is journaled with the numbers that justified it.</p>
+  <p class="scope">Ballast is the local, target-side part of an update: compatibility and integrity check, staging, activation, real-time-aware validation, promotion, rollback and traceability on one ECU. It is not a cloud OTA backend, a campaign manager or a fleet system. It is aligned with concepts from UN R156 / ISO 24089 (version identification, integrity check, preconditions, rollback target and window, traceable results); it is not compliant, certified or homologated.</p>
+</section>
+
+<section>
+  <h2>Architecture: the processes on the QNX target</h2>
+  <p>Four guest cores. The protected functions and the supervisor have fixed places; the candidate container's core comes from its deployment manifest (<code>cpu_affinity</code>). Placement and priorities below are read from <code>config/functions.json</code> and the plan (§5.2).</p>
+  <figure class="arch">
+  <svg viewBox="0 0 1000 330" role="img" aria-label="Processes per guest CPU">
+    <style>
+      .cpu{fill:#1f1f1f;stroke:#3a3a3a}.lab{fill:#9c9c9c;font:600 15px system-ui}.p{fill:#262626;stroke:#4a4a4a;rx:6}
+      .crit{stroke:#338ced}.sup{stroke:#00a888}.cand{stroke:#9887ef;stroke-dasharray:5 4;fill:#221f36}.t{fill:#efefef;font:14px system-ui}.s{fill:#9c9c9c;font:12px ui-monospace,monospace}
+    </style>
+    <g><rect class="cpu" x="10" y="10" width="235" height="250" rx="8"/><text class="lab" x="24" y="36">CPU 0</text>
+      <rect class="p" x="24" y="52" width="207" height="44"/><text class="t" x="36" y="72">system, HAM</text><text class="s" x="36" y="89">qcmgr is not pinned (floats)</text></g>
+    <g><rect class="cpu" x="257" y="10" width="235" height="250" rx="8"/><text class="lab" x="271" y="36">CPU 1</text>
+      <rect class="p crit" x="271" y="52" width="207" height="44"/><text class="t" x="283" y="72">lka_steer</text><text class="s" x="283" y="89">FIFO 60 · 10 ms / 5 ms</text>
+      <rect class="p cand" x="271" y="108" width="207" height="44"/><text class="t" x="283" y="128">candidate (misconfigured)</text><text class="s" x="283" y="145">rc2 worker FIFO 60</text></g>
+    <g><rect class="cpu" x="504" y="10" width="235" height="250" rx="8"/><text class="lab" x="518" y="36">CPU 2</text>
+      <rect class="p sup" x="518" y="52" width="207" height="44"/><text class="t" x="530" y="72">ballast supervisor</text><text class="s" x="530" y="89">FIFO 70 · core/ + adapters</text>
+      <rect class="p crit" x="518" y="104" width="207" height="44"/><text class="t" x="530" y="124">actuator_gw</text><text class="s" x="530" y="141">FIFO 64 · freshness gate</text>
+      <rect class="p" x="518" y="156" width="207" height="44"/><text class="t" x="530" y="176">vehicle_plant</text><text class="s" x="530" y="193">FIFO 20 · consequence twin</text>
+      <rect class="p" x="518" y="208" width="207" height="44"/><text class="t" x="530" y="228">ballast-telemetry</text><text class="s" x="530" y="245">FIFO 10 · to host</text></g>
+    <g><rect class="cpu" x="751" y="10" width="235" height="250" rx="8"/><text class="lab" x="765" y="36">CPU 3</text>
+      <rect class="p crit" x="765" y="52" width="207" height="44"/><text class="t" x="777" y="72">mirror_ctl</text><text class="s" x="777" y="89">FIFO 50 · 50 ms / 40 ms</text>
+      <rect class="p cand" x="765" y="108" width="207" height="44"/><text class="t" x="777" y="128">candidate (comfort manifest)</text><text class="s" x="777" y="145">rc2 worker FIFO 60</text></g>
+    <text class="s" x="10" y="292">Blue: protected functions. Green: supervisor. Dashed violet: allowed candidate places (CPU 1 or 3);</text>
+    <text class="s" x="10" y="312">CHECK rejects CPU 0 and 2 for normal manifests. Host: Ballast Cockpit (replay of recorded runs), results/; it never decides.</text>
+  </svg>
+  </figure>
+  <h3>Rollout state machine</h3>
+  <figure class="arch">
+  <svg viewBox="0 0 1000 140" role="img" aria-label="Rollout states">
+    <style>.n{fill:#262626;stroke:#5a5a5a}.nt{fill:#efefef;font:600 14px ui-monospace,monospace;text-anchor:middle}.a{stroke:#777;marker-end:url(#ah)}.o{fill:#1f1f1f;stroke:#9c9c9c}</style>
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#777"/></marker></defs>
+    <g id="chain"></g>
+  </svg>
+  </figure>
+  <p class="fine">CHECK → IMPORT → STAGE → START → VALIDATE (hold-down) → PROMOTE → WATCH (rollback window) → COMMITTED; any failed check, missing evidence or deadline violation leads to ROLLED_BACK (or REJECTED at CHECK). Missing evidence is never treated as health. A warning threshold below the deadline can abort before a miss; an observed miss triggers recovery after the violation (detection, not prevention).</p>
+</section>
+
+<section>
+  <h2>The Cockpit</h2>
+  <p>A static replay viewer: vehicle (lane offset, time to line crossing, LKA telltale), ECU (cores, residents, response-time scope with the 3100 µs warning and 5000 µs deadline lines), update timeline and journal, driver HMI strip, and one causal timeline on a single clock. Click any event to see its record. The A/B view pairs two runs only when their <code>match_key</code> is equal (same starting state, seed, candidate digest, placement and interference; only the policy differs) and says why it refuses otherwise.</p>
+  <p><a class="btn" href="../cockpit/dist/index.html">Open the Cockpit</a></p>
+</section>
+
+<section>
+  <h2>Evidence</h2>
+  <p>The table below is generated in your browser from the replay files bundled with the Cockpit (<code>cockpit/dist/data/replays.js</code>); no number on this page is typed by hand. The full pilot statistics are in <a href="../results/qnx/a13-pilot.md"><code>results/qnx/a13-pilot.md</code></a> (generated by <code>scripts/summarize.py</code>) and the claims register is <a href="../docs/CLAIMS.md"><code>docs/CLAIMS.md</code></a>.</p>
+  <table id="evidence">
+    <thead><tr><th>Run</th><th>Class</th><th>Policy</th><th>Candidate / placement</th><th>Outcome</th><th>lka_steer misses (replay window)</th><th>Warnings (replay window)</th><th>Simulated parts</th></tr></thead>
+    <tbody><tr><td colspan="8" class="fine">Loading replay files… (needs <code>cockpit/dist</code>, built by <code>python3 -I cockpit/build.py</code>)</td></tr></tbody>
+  </table>
+  <p class="fine">Pilot runs (A13) have no supervisor: they show what happens when nothing decides. Simulator runs show the decision logic only (no QNX timing, no vehicle twin); their counts are per-window samples of the timing model.</p>
+</section>
+
+<section id="reproduce">
+  <h2>Reproduce it</h2>
+  <ol class="steps">
+    <li><strong>Host verification (E-H):</strong> <code>make verify-host</code> builds the pure C11 core, parser, simulator and vehicle logic and runs every host test; <code>make sim-golden</code> regenerates the simulator golden traces (scenario 10 with both policies, scenario 12 with both placements) and compares them byte for byte.</li>
+    <li><strong>QNX target (E-Q):</strong> build the image with <code>scripts/build-image.sh</code>, start QEMU with <code>scripts/run-qemu.sh</code>, pin it with <code>scripts/pin-qemu.sh</code> and check <code>scripts/pin-qemu.sh --verify</code> (a NOT-READY verdict blocks every timing run).</li>
+    <li><strong>Container images:</strong> <code>scripts/build-container-image.sh telematics-agent-150rc2</code> (pinned in <code>workloads/images.lock.json</code>), then <code>scripts/import-images.sh --all</code>.</li>
+    <li><strong>Timing trials:</strong> <code>scripts/run-conditions.sh --seed S --block K --trials-per-condition N --conditions C0,C2</code> writes one block to <code>results/raw/</code>; <code>scripts/summarize.py --warn-us 3100 DIR…</code> computes the tables.</li>
+    <li><strong>Replay files:</strong> <code>python3 -I scripts/make-replay-from-pilot.py pilot TRIAL_DIR --out replay/fixtures/X.json --functions config/functions.json --lock workloads/images.lock.json --max-cycles 3000</code>; <code>… sim sim/golden/sc10-seed1-full.trace --out … --manifest sim/manifests/telematics-1.5.0-rc2.steering.json</code>.</li>
+    <li><strong>Cockpit:</strong> <code>python3 -I cockpit/build.py</code> then <code>python3 -m http.server</code> from the repository root and open <code>/site/</code> or <code>/cockpit/dist/</code>. The smoke test is <code>cockpit/dist/test/smoke.html</code> in a browser, or <code>node cockpit/test/smoke.mjs</code>.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Limits</h2>
+  <ul class="limits">
+    <li><strong>Emulated, not automotive hardware.</strong> All target results come from QNX 8.0.5 on QEMU x86_64 (KVM) on a laptop. Timing numbers are emulated-system results, not hard-real-time proof, and say nothing about a production ECU.</li>
+    <li><strong>Not a safety certification.</strong> Ballast is a prototype. Nothing here is ISO 26262, R156 or ISO 24089 compliance, certification or homologation.</li>
+    <li><strong>Scope of failures.</strong> Ballast covers timing and resource interference (declared: same-priority contention on one CPU), failed readiness and failed health. It does not detect every OTA bug: functional errors that keep deadlines and readiness green pass.</li>
+    <li><strong>Simulated parts are labelled.</strong> The vehicle is a deterministic consequence twin (<code>vehicle_plant</code>), the vehicle mode is a simulated signal, and simulator runs model the decision logic only. The Cockpit shows a badge for each.</li>
+    <li><strong>One target.</strong> One QEMU target means a local staged blue-green rollout, not a fleet canary.</li>
+  </ul>
+</section>
+</main>
+<footer class="wrap fine">Built on QNX Containers 1.0 · QNX 8.0.5 · emulated on QEMU x86_64. Site and Cockpit are static and use relative paths; they work offline.</footer>
+<script src="../cockpit/dist/data/replays.js"></script>
+<script src="./site.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+{
+ "schema": "ballast-replay-index/1",
+ "files": [
+  {
+   "file": "fixtures/pilot-a13b3t07-C0.json",
+   "source": "fixtures",
+   "bytes": 169110,
+   "run_id": "a13b3t07-C0-on-083203",
+   "evidence": "E-Q"
+  },
+  {
+   "file": "fixtures/pilot-a13b3t08-C2.json",
+   "source": "fixtures",
+   "bytes": 123956,
+   "run_id": "a13b3t08-C2-on-083327",
+   "evidence": "E-Q"
+  },
+  {
+   "file": "fixtures/sim-sc10-seed1-full.json",
+   "source": "fixtures",
+   "bytes": 7858,
+   "run_id": "sim-sc10-seed1-full",
+   "evidence": "SIM"
+  },
+  {
+   "file": "fixtures/sim-sc10-seed1-readiness_only.json",
+   "source": "fixtures",
+   "bytes": 21480,
+   "run_id": "sim-sc10-seed1-readiness_only",
+   "evidence": "SIM"
+  },
+  {
+   "file": "runs/dl-r1-bal-c1-m1-140151.json",
+   "source": "runs",
+   "bytes": 196588,
+   "run_id": "dl-r1-bal-c1-m1-140151",
+   "evidence": "E-Q"
+  },
+  {
+   "file": "runs/dl-r1-bal-c1-m2-141108.json",
+   "source": "runs",
+   "bytes": 197221,
+   "run_id": "dl-r1-bal-c1-m2-141108",
+   "evidence": "E-Q"
+  },
+  {
+   "file": "runs/dl-r1-rdy-c1-m1-140023.json",
+   "source": "runs",
+   "bytes": 212120,
+   "run_id": "dl-r1-rdy-c1-m1-140023",
+   "evidence": "E-Q"
+  },
+  {
+   "file": "runs/dl-r1-rdy-c1-m2-140941.json",
+   "source": "runs",
+   "bytes": 211406,
+   "run_id": "dl-r1-rdy-c1-m2-140941",
+   "evidence": "E-Q"
+  },
+  {
+   "file": "runs/dl-r2-bal-c1-m1-140714.json",
+   "source": "runs",
+   "bytes": 197756,
+   "run_id": "dl-r2-bal-c1-m1-140714",
+   "evidence": "E-Q"
+  },
+  {
+   "file": "runs/dl-r2-bal-c3-m2-141336.json",
+   "source": "runs",
+   "bytes": 196571,
+   "run_id": "dl-r2-bal-c3-m2-141336",
+   "evidence": "E-Q"
+  },
+  {
+   "file": "runs/dl-r3-bal-c3-m1-140827.json",
+   "source": "runs",
+   "bytes": 192447,
+   "run_id": "dl-r3-bal-c3-m1-140827",
+   "evidence": "E-Q"
+  },
+  {
+   "file": "runs/dl-r4-bal-c1-a2-142056.json",
+   "source": "runs",
+   "bytes": 211863,
+   "run_id": "dl-r4-bal-c1-a2-142056",
+   "evidence": "E-Q"
+  }
+ ],
+ "rejected": []
+}
