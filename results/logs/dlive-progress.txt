@@ -1,0 +1,4 @@
+# PROMPT 28 live progress (host time IST)
+2026-12-15 13:57  first live run dl-r1-bal-c1-t1-135634: ROLLBACK reached ATTENTION (killed candidate at prio 1 starved behind the FIFO 1 keep-hot spinner on CPU 1; kill not confirmed). Fix: reap assist (lift dying threads to prio 10 after SIGKILL), grace 1.5 s.
+2026-12-15 13:58  dl-r1-bal-c1-p1-135839: ROLLED_BACK (rollback on 2 warnings; 0 late after containment).
+2026-12-15 14:00  R1 matched pair m1 (same boot, back to back): dl-r1-rdy-c1-m1-140023 (readiness_only: PROMOTE, WATCH, never aborted) and dl-r1-bal-c1-m1-140151 (ballast: ROLLED_BACK); match_key ff5b140639bf... equal.

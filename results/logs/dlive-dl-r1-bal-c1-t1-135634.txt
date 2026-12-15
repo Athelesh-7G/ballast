@@ -1,0 +1,37 @@
+# dlive-run dl-r1-bal-c1-t1-135634 2026-12-15T13:56:34+05:30: scenario R1 policy ballast cpu 1 tampered 0 kill_in_validate 0
+preconditions: turbo {"no_turbo": "1", "scaling_driver": "intel_pstate", "ok": true} (exit 0); power {"ac_online": "1", "ok": true, "power_profile": "performance", "supplies": {"ADP1": {"capacity": null, "online": "1", "status": null, "type": "Mains"}, "BAT1": {"capacity": "91", "online": null, "status": "Charging", "type": "Battery"}}} (exit 0); pin TIMING-READY (results/logs/pin-20261215-135634-verify-40023.txt); profile performance
+results/raw/dlive/dl-r1-bal-c1-t1-135634/manifest.json telematics-agent-150rc2-1.5.0-rc2.tar 74fc3b5651feb38cdebd24478964bb90b6167b30efd36181dd6240b2128ff4fc mask 0x2
+manifest results/raw/dlive/dl-r1-bal-c1-t1-135634/manifest.json package build/images/telematics-agent-150rc2-1.5.0-rc2.tar sha256 74fc3b5651feb38cdebd24478964bb90b6167b30efd36181dd6240b2128ff4fc
+candidate config: {"pod_sandbox_id":"490d9744076e85b079a27d45b0f0d4e651e48ce6a3c91f8b8c8fc48c77b56723","config":{"metadata":{"name":"ballast-dl-cand"},"image":{"image":"local/telematics-agent-150rc2:1.5.0-rc2"},"command":["/telematics_agent"],"args":["--port","18080","--worker","on","--worker-prio","60","--worker-period-us","10050","--worker-busy-us","6000","--selftest-prio-70"],"envs":[{"key":"PATH","value":"/proc/boot:/system/lib"},{"key":"LD_LIBRARY_PATH","value":"/proc/boot:/system/lib"}],"mounts":[{"container_path":"/dev/socket","host_path":"/dev/socket"}],"qnx":{"resources":{"cpu_affinity":"0x2"},"security_context":{"run_as_user":10,"run_as_group":10}}}}
+previous ballast-dl-prev140 id 08cb8e4dd267e7c50cc49ff989f23ae7814b570539f6c1b6d0a07a860df26f2b
+check: processes:
+  none
+check: objects:
+  none
+started plant=2445347 gw=2445348 lka=2445350 mirror=2445351 telemetry=2445346 flags=''
+ballastd --run-id dl-r1-bal-c1-t1-135634 --policy ballast --manifest /tmp/ballast_dlive/dl-r1-bal-c1-t1-135634.manifest.json --pkg /data/ballast/pkg/telematics-agent-150rc2-1.5.0-rc2.tar --cand ballast-dl-cand --cand-json /data/var/ballast_stage/ballast-dl-cand.json --prev ballast-dl-prev140 --journal /data/ballast/journal/dl-r1-bal-c1-t1-135634.journal --observe-s 20 --max-s 70 --helper /tmp/ballast_dlive/ballast-eff.sh  (2026-12-15T13:56:44+05:30)
+ballastd exit 0
+2026-12-15T13:57:07+05:30
+harness session exit 0
+previous after: id 08cb8e4dd267e7c50cc49ff989f23ae7814b570539f6c1b6d0a07a860df26f2b state Running (unchanged: yes)
+throttle_increased False between 'before' and 'after'; per cpu {'0': {'core_throttle_count': 0, 'package_throttle_count': 0}, '1': {'core_throttle_count': 0, 'package_throttle_count': 0}, '2': {'core_throttle_count': 0, 'package_throttle_count': 0}, '3': {'core_throttle_count': 0, 'package_throttle_count': 0}, '4': {'core_throttle_count': 0, 'package_throttle_count': 0}, '5': {'core_throttle_count': 0, 'package_throttle_count': 0}, '6': {'core_throttle_count': 0, 'package_throttle_count': 0}, '7': {'core_throttle_count': 0, 'package_throttle_count': 0}}; unreadable []
+pin after: TIMING-READY; throttle-check exit 0; raw results/raw/dlive/dl-r1-bal-c1-t1-135634; log results/logs/dlive-dl-r1-bal-c1-t1-135634.txt
+t_us=31000 mono_us=892575963 ev=STATE from=IDLE to=CHECK
+t_us=31032 mono_us=892575995 ev=DECISION rec=1 name=update_request reason=none what_cls=0 what=0 fn=-1 m1=0 m2=0 m3=0 outcome=- late_since_start=0 warn_since_start=0
+t_us=81194 mono_us=892626157 ev=CHECK target_ok=1 version_ok=1 digest_ok=1 pkg_sha256=74fc3b5651feb38cdebd24478964bb90b6167b30efd36181dd6240b2128ff4fc manifest_sha256=74fc3b5651feb38cdebd24478964bb90b6167b30efd36181dd6240b2128ff4fc prev_image=local/telematics-
+t_us=81216 mono_us=892626179 ev=STATE from=CHECK to=IMPORT
+t_us=81225 mono_us=892626188 ev=DECISION rec=2 name=check_passed reason=none what_cls=0 what=0 fn=-1 m1=0 m2=0 m3=0 outcome=- late_since_start=0 warn_since_start=0
+t_us=108730 mono_us=892653693 ev=STATE from=IMPORT to=STAGE
+t_us=250106 mono_us=892795069 ev=STATE from=STAGE to=START
+t_us=286007 mono_us=892830970 ev=FIRST_MISS cycle=399 e2e_us=-1 fresh=0 gw_ts_us=892826012
+t_us=624206 mono_us=893169169 ev=STATE from=START to=VALIDATE
+t_us=624294 mono_us=893169257 ev=STATE from=VALIDATE to=ROLLBACK
+t_us=624306 mono_us=893169269 ev=DECISION rec=14 name=rollback reason=evidence_fail what_cls=1 what=4 fn=0 m1=20 m2=0 m3=62 outcome=- late_since_start=20 warn_since_start=0
+t_us=624380 mono_us=893169343 ev=CONTAIN aid=4 pid=2625582 threads=2 set_err=0(EOK) above_1=0 op_us=60 method=SchedSet_prio1
+t_us=624392 mono_us=893169355 ev=STOP mode=graceful aid=5 name=ballast-dl-cand deadline_ms=3000
+t_us=2651080 mono_us=895196043 ev=STOP_DONE mode=graceful running_after=1
+t_us=3050987 mono_us=895595950 ev=STOP mode=forced aid=6 pid=2625582 kill_rc=0(EOK) running_after=1 op_us=399887
+t_us=3108484 mono_us=895653447 ev=STATE from=ROLLBACK to=ATTENTION
+t_us=3108498 mono_us=895653461 ev=DECISION rec=18 name=terminal reason=none what_cls=0 what=0 fn=-1 m1=0 m2=0 m3=0 outcome=ATTENTION late_since_start=20 warn_since_start=0
+t_us=22656008 mono_us=915200971 ev=COUNTS gw_cycles=2265 gw_late=20 gw_warn=0 late_since_start=20 warn_since_start=0 late_before_decision=20 cycles_after_contain=2203 late_after_contain=0 warn_after_contain=0 tick_overruns=109 gw_dropped=0
+t_us=22656098 mono_us=915201061 ev=EXIT state=ATTENTION steps=7839
