@@ -1,0 +1,18 @@
+a8e4204 README: Cockpit story and presentation URLs; handoff updated
+# verify-host: step 1 purity: PASS (8.2 s)
+# verify-host: step 2 spec-trace: PASS (1.8 s)
+# verify-host: step 3 lock-diff: PASS (0.1 s)
+# verify-host: step 4 personal-paths: PASS (1.1 s)
+# verify-host: step 5 unit-tests: PASS (205.8 s)
+# verify-host: step 6 parser-differential: PASS (25.4 s)
+# verify-host: step 7 journal: PASS (11.1 s)
+# verify-host: step 8 fuzz-quick: PASS (22.3 s)
+# verify-host: step 9 sim-determinism: PASS (10.2 s)
+# verify-host: step 10 scenarios: PASS (139.8 s)
+# verify-host: step 11 props: PASS (117.6 s)
+#   props seeds 1..100: failing runs per property: P-1=0 P-1_pass_with_unknown=31 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0
+#   props seeds 1..20: failing runs per property: P-1=0 P-1_pass_with_unknown=31 P-2=0 P-3=0 P-4=0 P-5=0 P-6=0
+# verify-host: step 12 coverage: PASS (162.1 s)
+# verify-host: step 13 ref-model: PASS (190.8 s)
+# verify-host: wall 896.4 s
+# verify-host: PASS

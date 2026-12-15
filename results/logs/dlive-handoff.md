@@ -38,7 +38,8 @@
 - Cockpit UI pass DONE and committed (subagent; smoke SMOKE PASS, 0 FAIL of 160; screenshots untracked in
   results/logs/ui-screens/). README lists ?story=r1..r6 and ?present=1. Known UI nits: one truncated run chip, a few
   grey minor timeline labels touch in R6/A-B, r3 story only ~4 s, pipeline has no ROLLBACK step highlight.
-- Next: E5 fresh-clone make verify-host (log results/logs/p30-verify-host-clone.txt), then the user pushes.
+- E5 DONE: fresh-clone make verify-host at a8e4204: all 13 steps PASS, wall 896.4 s (nice 19, 4 CPUs);
+  results/logs/p30-verify-host-clone.txt. Next: the user reviews and pushes.
 
 ## Pending (PROMPT 29)
 - DONE: docs/CODELAB.md (T5; commands not run in PROMPT 29 are marked untested).
