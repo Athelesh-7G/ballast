@@ -1,19 +1,29 @@
-// cockpit/src/app.js: Ballast Cockpit replay UI. Every frame is drawn from a replay document (ballast-replay/1);
-// nothing is synthesised. Missing data is labelled as not recorded.
+// cockpit/src/app.js: Ballast Cockpit replay UI (cluster-style presentation of ballast-replay/1 documents).
+// Every frame is drawn from the replay documents; nothing is synthesised. Derived values are labelled "derived".
 import {
-  validateReplay, canPair, duration, soFar, rolloutState, supervisorPresent, lkaState, laneDeparted,
-  candidateStatus, hmiMessage, fmtTime, lastAtOrBefore, journalTimes, crashUnrecovered, outcomeText, runLabel, CHAIN, TERMINALS,
+  validateReplay, canPair, duration, soFar, rolloutState, lkaState, laneDeparted, candidateStatus, hmiMessage,
+  fmtTime, lastAtOrBefore, journalTimes, crashUnrecovered, runLabel, CHAIN, TERMINALS,
 } from "./schema.js";
+import {
+  polName, residents, candStart, classify, caption, verdict, headline, interestingWindow, storySpeed, countLines,
+  generations, journalTimesByAction,
+} from "./derive.js";
 
 const C = {
-  bg: "#191919", panel: "#1f1f1f", grid: "#2a2a2a", axis: "#555", text: "#efefef", muted: "#9c9c9c",
-  data: "#338ced", cand: "#9887ef", sup: "#00a888", good: "#0aac23", warning: "#fbb315", serious: "#f18a59",
-  critical: "#dc3c3d", road: "#2b2b2b", roadEdge: "#d8d8d8",
+  bg: "#0b0f13", grid: "#222a34", text: "#eef2f6", muted: "#98a3b0", data: "#4aa3ff", cand: "#a796ff", sup: "#19c2a0",
+  good: "#2fcf5a", warning: "#ffc233", serious: "#ff9a5c", critical: "#ff4d4f",
 };
-const $ = (s, el = document) => el.querySelector(s);
+const $ = (s, root = document) => root.querySelector(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const setText = (e, s) => { if (e && e.textContent !== s) e.textContent = s; };
+const setCls = (e, s) => { if (e && e.className !== s) e.className = s; };
+const SPEEDS = [0.05, 0.1, 0.25, 0.5, 1, 2, 4];
+const Q = new URLSearchParams(location.search);
 
-const S = { runs: [], invalid: [], a: 0, b: -1, t: 0, playing: false, speed: 1, view: null, sel: null, cols: [], last: 0 };
+const S = {
+  runs: [], invalid: [], a: -1, b: -1, t: 0, playing: false, speed: 1, last: 0, views: [], refuse: null,
+  sel: null, tlMode: "fit", tab: null, story: null, present: false, coreSel: null, notice: null,
+};
 
 // ------------------------------------------------------------------ loading
 async function loadAll() {
@@ -30,12 +40,12 @@ async function loadAll() {
   }
   for (const it of entries) {
     const v = it.doc ? validateReplay(it.doc) : { ok: false, errors: [it.err || "unreadable"] };
-    if (v.ok) S.runs.push({ ...it, doc: it.doc, dur: duration(it.doc) });
+    if (v.ok) S.runs.push({ ...it, dur: duration(it.doc) });
     else S.invalid.push({ file: it.file, errors: v.errors });
   }
 }
 
-// ------------------------------------------------------------------ canvas helpers
+// ------------------------------------------------------------------ helpers
 function fit(cv) {
   const dpr = window.devicePixelRatio || 1;
   const w = Math.max(10, cv.clientWidth), h = Math.max(10, cv.clientHeight);
@@ -45,507 +55,776 @@ function fit(cv) {
   g.clearRect(0, 0, w, h);
   return { g, w, h };
 }
-function txt(g, s, x, y, col = C.muted, font = "14px system-ui", align = "left", base = "alphabetic") {
+function txt(g, s, x, y, col = C.muted, font = "16px system-ui", align = "left", base = "alphabetic") {
   g.fillStyle = col; g.font = font; g.textAlign = align; g.textBaseline = base; g.fillText(s, x, y);
 }
+function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function interp(ts, vs, t) {
   const i = lastAtOrBefore(ts, t);
-  if (i < 0) return null;
+  if (i < 0) return vs.length ? vs[0] : null;
   if (i >= ts.length - 1 || ts[i + 1] === ts[i]) return vs[i];
   const f = (t - ts[i]) / (ts[i + 1] - ts[i]);
   return vs[i] + (vs[i + 1] - vs[i]) * f;
 }
-
-// ------------------------------------------------------------------ column (one run)
-function badgeRow(doc) {
-  const r = doc.run;
-  const h = el("div", "colhead");
-  h.append(el("div", "title", runLabel(doc)));
-  h.append(el("span", "badge " + (r.evidence === "SIM" ? "sim" : "eq"), r.evidence === "SIM" ? "SIM · simulator" : `${r.evidence} · recorded on QNX (QEMU)`));
-  h.append(el("span", "badge policy", r.policy === "ballast" ? "policy: Ballast" : "policy: readiness-only"));
-  const ver = r.candidate ? (r.previous ? `${r.previous} → ${r.candidate}` : `candidate ${r.candidate}`) : "no candidate";
-  h.append(el("span", "badge ver", ver));
-  if (r.placement_cpu !== null && r.placement_cpu !== undefined) h.append(el("span", "badge ver", `CPU ${r.placement_cpu}`));
-  h.append(el("span", "badge ver", "key " + r.match_key.slice(0, 8)));
-  if ((r.simulated || []).length) h.append(el("span", "badge simitem", "simulated: " + r.simulated.join(", ")));
-  if (r.note) h.append(el("div", "note", r.note));
-  return h;
+const colOf = (k) => C[k] || C.muted;
+const Tmax = () => Math.max(1, ...S.views.map((v) => v.dur));
+const tag = (doc) => { const p = String(doc.run.run_id).split("-"); return p.length >= 6 && p[0] === "dl" ? p[4] : ""; };
+const shortLabel = (doc) => doc.run.label ? doc.run.label.replace(/\s*\(.*\)$/, "") : `${polName(doc)} CPU ${doc.run.placement_cpu}${tag(doc) ? " " + tag(doc) : ""}${(doc.run.tags || []).includes("resmgr_reader") ? " · resmgr reader" : ""}${crashUnrecovered(doc) ? " · failed attempt" : ""}`;
+/** Max lka response (µs) of the recorded points in (t - win, t]; null censored counts as above the deadline. */
+function recent(series, t, win = 200000, deadline = Infinity) {
+  if (!series || !series.t_us || !series.t_us.length) return undefined;
+  let i = lastAtOrBefore(series.t_us, t), m = null;
+  for (; i >= 0 && series.t_us[i] > t - win; i--) { const e = series.e2e_us[i]; const val = e === null ? deadline + 1 : e; m = m === null ? val : Math.max(m, val); }
+  return m;
 }
 
-function buildColumn(run) {
-  const doc = run.doc, r = doc.run;
-  const col = el("div", "col");
-  col.append(badgeRow(doc));
-  const hmi = el("div", "hmi"); col.append(hmi);
-  const panes = el("div", "panes" + ((doc.series.plant && doc.series.plant.t_us.length) ? "" : " noplant"));
-  // Vehicle
-  const veh = el("div", "pane vehicle");
-  veh.append(el("h3", null, "Vehicle"));
+// ------------------------------------------------------------------ view model
+function makeView(idx, slot) {
+  const run = S.runs[idx], doc = run.doc;
   const hasPlant = !!(doc.series.plant && doc.series.plant.t_us.length);
-  let road = null, ey = null, vstats = null;
-  if (hasPlant) {
-    road = el("canvas", "road"); ey = el("canvas", "ey"); vstats = el("div", "stats");
-    veh.append(road, ey, vstats);
-  } else {
-    veh.append(el("div", "notrec", r.evidence === "SIM"
-      ? "Vehicle twin not recorded: the simulator models decision logic only (no vehicle_plant)."
-      : "Vehicle twin not recorded in this run."));
-  }
-  // ECU
-  const ecu = el("div", "pane ecu");
-  const eh = el("h3", null, "ECU · 4 guest cores"); eh.append(el("small", null, r.evidence === "SIM" ? "placement from the manifest" : "placement as recorded"));
-  ecu.append(eh);
-  const lanes = el("div", "lanes"); ecu.append(lanes);
-  const sup = supervisorPresent(doc);
-  const residents = {
-    0: [["system", "", ""]],
-    1: [["lka_steer", "FIFO 60", "crit"]],
-    2: [["actuator_gw", "FIFO 64", "crit"], ["vehicle_plant", "FIFO 20", ""], ["ballast-telemetry", "FIFO 10", ""],
-        ["ballast supervisor", sup ? "FIFO 70" : "not running", sup ? "sup" : "sup absent"]],
-    3: [["mirror_ctl", "FIFO 50", "crit"]],
-  };
-  const candChips = [];
-  for (let cpu = 0; cpu < 4; cpu++) {
-    const lane = el("div", "lane"); lane.append(el("div", "cpu", "CPU " + cpu));
-    const chips = el("div", "chips");
-    for (const [n, p, c] of residents[cpu]) {
-      const ch = el("span", "chip " + c, n);
-      if (p) { ch.append(el("i", "long", p)); ch.append(el("i", "short", p.startsWith("FIFO ") ? p.slice(5) + "f" : p)); }
-      chips.append(ch);
-    }
-    const pc = Array.isArray(r.placement_cpu) ? r.placement_cpu : [r.placement_cpu];
-    if (r.candidate && pc.includes(cpu)) {
-      const ch = el("span", "chip cand pending", `telematics-agent ${r.candidate}`);
-      const w = ch.appendChild(el("i", null, "worker FIFO 60"));
-      chips.append(ch); candChips.push({ ch, w });
-    }
-    lane.append(chips); lanes.append(lane);
-  }
-  const scope = el("canvas", "scope"); ecu.append(scope);
-  const counts = el("div", "counts"); ecu.append(counts);
-  panes.append(veh, ecu);
-  col.append(panes);
-  // Update
-  const up = el("div", "pane update");
-  const left = el("div", "left"), right = el("div", "right");
-  const uh = el("h3", null, "Update"); uh.append(el("small", null, r.candidate ? (r.previous ? `${r.previous} → ${r.candidate}` : `candidate ${r.candidate}, previous not recorded`) : ""));
-  left.append(uh);
-  const chain = el("div", "chain"); const nodes = {};
-  if (sup) {
-    CHAIN.forEach((s, i) => { if (i) chain.append(el("span", "arrow", "→")); nodes[s] = chain.appendChild(el("span", "node", s)); });
-    left.append(chain);
-    const oc = el("div", "outcomes");
-    for (const s of TERMINALS) nodes[s] = oc.appendChild(el("span", "node", s));
-    left.append(oc);
-  } else {
-    left.append(el("div", "notrec", r.candidate
-      ? "No supervisor in this run: the candidate was started by the test harness and nothing decides about it."
-      : "No supervisor and no candidate in this run (baseline)."));
-  }
-  const outcome = el("div", "outcome"); left.append(outcome);
-  const decision = el("div", "decision"); left.append(decision);
-  const facts = el("div", "facts");
-  facts.innerHTML = "";
-  const f = [["scenario", r.scenario], ["placement", r.placement_cpu === null || r.placement_cpu === undefined ? "-" : "CPU " + r.placement_cpu],
-    ["digest", r.candidate_digest ? r.candidate_digest.slice(0, 19) + "…" : "-"], ["match_key", r.match_key.slice(0, 12) + "…"]];
-  facts.append(...f.map(([k, v]) => { const s = el("span", null, k + " "); s.append(el("b", null, v)); s.append("   "); return s; }));
-  left.append(facts);
-  right.append(el("h3", null, "Journal tail"));
-  const jr = el("div", "journal"); right.append(jr);
-  if (!doc.journal_tail || !doc.journal_tail.length) jr.append(el("div", "muted", "Nothing journaled (no supervisor)."));
-  up.append(left, right);
-  col.append(up);
-  return { run, doc, col, hmi, road, ey, vstats, scope, counts, nodes, decision, outcome, jr, candChips, hasPlant, lastJ: -2 };
+  const keys = doc.events.filter((e) => classify(doc, e).key).map((e) => e.t_us);
+  return { idx, slot, run, doc, dur: run.dur, hasPlant, keys, win: interestingWindow(doc, run.dur) || [0, run.dur], jt: journalTimesByAction(doc, journalTimes(doc)), cache: {} };
 }
 
-// ------------------------------------------------------------------ vehicle drawing
+function layout() {
+  S.views = []; S.refuse = null;
+  if (S.a >= 0 && S.runs[S.a]) {
+    S.views.push(makeView(S.a, "A"));
+    if (S.b >= 0 && S.runs[S.b]) {
+      const p = canPair(S.runs[S.a].doc, S.runs[S.b].doc);
+      if (p.ok) S.views.push(makeView(S.b, "B")); else S.refuse = { p, B: S.runs[S.b] };
+    }
+  }
+  if (S.views.length < 2) S.views.forEach((v) => (v.slot = ""));
+  buildEcu(); buildVehicles(); buildPipeline(); buildHeadline(); buildTabs();
+  if (S.sel && !S.views[S.sel.vi]) S.sel = null;
+  showDetail();
+  render();
+}
+
+// ------------------------------------------------------------------ headline, tabs
+function scenarios() {
+  const set = new Set(S.runs.filter((r) => r.source === "runs").map((r) => r.doc.run.scenario));
+  for (let i = 1; i <= 6; i++) set.add("R" + i);
+  return [...set].sort();
+}
+function runsOf(sc) {
+  if (sc === "Pilot") return S.runs.map((r, i) => i).filter((i) => S.runs[i].source !== "runs");
+  return S.runs.map((r, i) => i).filter((i) => S.runs[i].source === "runs" && S.runs[i].doc.run.scenario === sc);
+}
+function buildTabs() {
+  const nav = $("#tabs"); nav.innerHTML = "";
+  for (const sc of [...scenarios(), "Pilot"]) {
+    const n = runsOf(sc).length;
+    if (!n && sc === "Pilot") continue;
+    const b = el("button", (n ? "" : "empty") + (S.tab === sc ? " on" : ""), sc);
+    b.title = n ? `${n} run(s) of ${sc}` : `no ${sc} run in replay/runs yet`;
+    b.onclick = () => { stopStory(); selectScenario(sc); };
+    nav.append(b);
+  }
+  const chips = $("#runchips"); chips.innerHTML = "";
+  if (S.tab && runsOf(S.tab).length > 1) {
+    for (const i of runsOf(S.tab)) {
+      const b = el("button", S.views.some((v) => v.idx === i) ? "on" : "", shortLabel(S.runs[i].doc));
+      b.onclick = () => { stopStory(); pickRun(i); };
+      chips.append(b);
+    }
+  }
+}
+function buildHeadline() {
+  const docs = S.views.map((v) => v.doc);
+  let hl = S.notice || headline(docs);
+  if (S.refuse) hl = `${headline(docs)} · A/B refused: ${S.refuse.p.reason.split(":")[0]}`;
+  setText($("#hlText"), hl);
+  const b = $("#hlBadges"); b.innerHTML = "";
+  const evs = new Set(docs.map((d) => d.run.evidence));
+  for (const e of evs) b.append(el("span", "badge " + (e === "SIM" ? "sim" : "eq"), e === "SIM" ? "SIM · host simulator" : `${e} · QNX 8.0.5 on QEMU x86_64 (emulated)`));
+  if (docs.some((d) => (d.run.tags || []).includes("resmgr_reader"))) b.append(el("span", "badge plat", "resmgr reader on target"));
+  const sims = new Set(docs.flatMap((d) => d.run.simulated || []));
+  if (sims.size) b.append(el("span", "badge simitem", "simulated: " + [...sims].join(", ")));
+  for (const d of docs) {
+    const mo = d.run.manifest_override;
+    if (mo) { const x = el("span", "badge demo", `demo values: hold-down ${mo.hold_down_s} s, rollback window ${mo.rollback_window_s} s`); x.title = mo.note || "manifest override"; b.append(x); break; }
+  }
+}
+
+function pickRun(i) {
+  const d = S.runs[i].doc;
+  S.a = i; S.b = -1;
+  // a matched partner with the other policy, same tag preferred (R1-style A/B)
+  const partners = S.runs.map((r, j) => j).filter((j) => j !== i && S.runs[j].source === S.runs[i].source && S.runs[j].doc.run.scenario === d.run.scenario
+    && S.runs[j].doc.run.policy !== d.run.policy && canPair(d, S.runs[j].doc).ok);
+  if (partners.length) {
+    const same = partners.find((j) => tag(S.runs[j].doc) === tag(d)) ?? partners[0];
+    if (d.run.policy === "ballast") S.b = same; else { S.b = i; S.a = same; }
+  }
+  S.t = 0; S.sel = null; S.notice = null; layout(); writeHash();
+}
+function defaultRun(sc) {
+  const ids = runsOf(sc);
+  if (!ids.length) return null;
+  const score = (i) => { const d = S.runs[i].doc; return (crashUnrecovered(d) ? 0 : 4) + (d.events.some((e) => TERMINALS.includes(e.type)) ? 2 : 0) + (d.run.policy === "ballast" ? 1 : 0) + (/-m1-/.test(d.run.run_id) ? 0.5 : 0); };
+  return ids.slice().sort((x, y) => score(y) - score(x) || String(S.runs[y].doc.run.started_wall).localeCompare(String(S.runs[x].doc.run.started_wall)))[0];
+}
+function selectScenario(sc) {
+  S.tab = sc;
+  const i = defaultRun(sc);
+  if (i === null) { S.a = -1; S.b = -1; S.notice = `No ${sc} run in replay/runs yet`; S.views = []; layout(); return; }
+  if (sc === "R2") {
+    const ids = runsOf(sc).sort((x, y) => S.runs[x].doc.run.placement_cpu - S.runs[y].doc.run.placement_cpu);
+    S.a = ids[0]; S.b = -1;
+    if (ids.length > 1 && canPair(S.runs[ids[0]].doc, S.runs[ids[1]].doc).ok) S.b = ids[1];
+    S.t = 0; S.sel = null; S.notice = null; layout(); writeHash(); return;
+  }
+  pickRun(i);
+}
+
+// ------------------------------------------------------------------ ECU pane
+function buildEcu() {
+  const box = $("#ecu"); box.innerHTML = "";
+  if (!S.views.length) return;
+  box.append(el("h3", null, "ECU · 4 guest cores"));
+  S.views.forEach((v, vi) => {
+    const doc = v.doc, r = doc.run, res = residents(doc);
+    const blk = el("div", "ecurun");
+    const hd = el("div", "ecuhead"); hd.append(el("b", null, (v.slot ? v.slot + " · " : "") + polName(doc)), el("span", "muted", "placement as recorded"));
+    blk.append(hd);
+    const E = v.ecu = { lanes: [], meters: [], sup: null, cand: [] };
+    for (let cpu = 0; cpu < 4; cpu++) {
+      const lane = el("div", "lane"); lane.append(el("div", "cpu", "CPU " + cpu));
+      const chips = el("div", "chips");
+      for (const x of res[cpu]) {
+        const ch = el("span", "chip " + x.c, x.n);
+        if (x.p) ch.append(el("i", null, x.p));
+        if (x.series && doc.series[x.series] && doc.series[x.series].t_us.length) {
+          const m = el("span", "meter"), fill = el("span"); m.append(fill); const val = el("b", null, "");
+          ch.append(m, val); E.meters.push({ ch, fill, val, series: x.series, base: "chip " + x.c });
+        }
+        if (x.sup) E.sup = { ch, base: "chip " + x.c, i: ch.querySelector("i") };
+        chips.append(ch);
+      }
+      const pc = Array.isArray(r.placement_cpu) ? r.placement_cpu : [r.placement_cpu];
+      if (r.candidate && pc.includes(cpu)) {
+        const ch = el("span", "chip cand pending", `telematics ${r.candidate}`);
+        const st = el("i", null, "not started"); ch.append(st); chips.append(ch);
+        E.cand.push({ ch, st, cpu, sameAsLka: res[cpu].some((x) => x.series === "lka") });
+      }
+      lane.append(chips);
+      lane.onclick = () => { S.coreSel = { vi, cpu }; S.sel = null; showDetail(); updateEcu(); };
+      E.lanes.push(lane); blk.append(lane);
+    }
+    box.append(blk);
+  });
+}
+function updateEcu() {
+  S.views.forEach((v, vi) => {
+    const doc = v.doc, t = S.t, E = v.ecu; if (!E) return;
+    E.lanes.forEach((ln, cpu) => setCls(ln, "lane" + (S.coreSel && S.coreSel.vi === vi && S.coreSel.cpu === cpu ? " sel" : "")));
+    const lka = doc.series.lka, lkaNow = recent(lka, t, 200000, lka.deadline_us);
+    for (const m of E.meters) {
+      const s = doc.series[m.series];
+      const dl = m.series === "lka" ? lka.deadline_us : ((doc.run.mirror_lines || {}).deadline_us ?? 40000);
+      const wn = m.series === "lka" ? lka.warn_us : ((doc.run.mirror_lines || {}).warn_us ?? 30000);
+      const val = recent(s, t, m.series === "lka" ? 200000 : 400000, dl);
+      const frac = val === undefined || val === null ? 0 : Math.min(1, val / (dl * 1.2));
+      m.fill.style.width = (frac * 100).toFixed(1) + "%";
+      setCls(m.ch, m.base + (val > dl ? " lv-late" : val > wn ? " lv-warn" : ""));
+      setText(m.val, val === null || val === undefined ? "–" : val > dl && m.series === "lka" && val === dl + 1 ? "no cmd" : fmtTime(val));
+    }
+    if (E.sup) {
+      const crash = doc.events.filter((e) => e.type === "CRASH" && e.t_us <= t).pop();
+      const rs = doc.events.filter((e) => e.type === "RESTART" && e.t_us <= t);
+      const dead = crash && !(rs.length && rs[rs.length - 1].t_us >= crash.t_us);
+      setCls(E.sup.ch, dead ? "chip killed" : E.sup.base);
+      if (E.sup.i) setText(E.sup.i, dead ? `killed (${(crash.detail || {}).signal || "crash"})` : rs.length ? `FIFO 70 · gen ${rs.length + 1}` : E.sup.base.includes("absent") ? "not running" : "FIFO 70");
+    }
+    const cs = candidateStatus(doc, t);
+    for (const c of E.cand) {
+      const pressure = c.sameAsLka && (cs === "running") && lkaNow !== undefined && lkaNow !== null && lkaNow > lka.warn_us;
+      setCls(c.ch, "chip cand " + (cs || "") + (pressure ? " pressure" : ""));
+      setText(c.st, cs === "rejected" ? "never started" : cs === "pending" ? "not started" : cs === "contained" ? "contained · prio 1"
+        : cs === "stopped" ? "stopped" : cs === "stopping" ? "stopping" : pressure ? "running · steering late" : "running");
+    }
+  });
+}
+
+// ------------------------------------------------------------------ vehicles
+function buildVehicles() {
+  const box = $("#vehicles"); box.innerHTML = "";
+  const n = S.views.length + (S.refuse ? 1 : 0);
+  box.className = "n" + Math.max(1, n);
+  if (!S.views.length) { box.append(el("div", "notice", S.notice || "No valid replay found. Run cockpit/build.py after adding JSON files to replay/runs.")); return; }
+  for (const v of S.views) {
+    const w = el("div", "veh");
+    const vd = el("div", "verdict idle"), who = el("div", "who"), word = el("div", "word"), sub = el("div", "sub");
+    who.append((v.slot ? v.slot + " · " : "") + polName(v.doc) + (v.doc.run.candidate ? ` · ${v.doc.run.previous || "?"} → ${v.doc.run.candidate} · CPU ${v.doc.run.placement_cpu}` : ""));
+    vd.append(who, word, sub);
+    const cv = el("canvas"); const hmi = el("div", "hmi quiet");
+    w.append(vd, cv, hmi); box.append(w);
+    Object.assign(v, { vd, word, sub, cv, hmi });
+  }
+  if (S.refuse) {
+    const r = el("div", "pane refuse");
+    r.append(el("h2", null, "A/B refused: not a matched pair"));
+    r.append(el("div", null, S.refuse.p.reason));
+    const k = el("div"); k.append("A match_key ", el("code", null, S.refuse.p.keyA || "(none)")); r.append(k);
+    const k2 = el("div"); k2.append("B match_key ", el("code", null, S.refuse.p.keyB || "(none)")); r.append(k2);
+    r.append(el("div", "muted", `B = ${runLabel(S.refuse.B.doc)}. Only runs with the same match_key (same starting state, candidate digest, placement, interference, environment) are shown side by side.`));
+    box.append(r);
+  }
+}
+function updateVerdicts() {
+  for (const v of S.views) {
+    const vd = verdict(v.doc, S.t);
+    setCls(v.vd, "verdict " + vd.tone); setText(v.word, vd.word); setText(v.sub, vd.sub);
+    const m = { ...hmiMessage(v.doc, S.t) };
+    if (m.level === "quiet" && String(lkaState(v.doc, S.t) || "").startsWith("ACTIVE")) m.text = "Lane Keeping active";
+    setCls(v.hmi, "hmi " + m.level); setText(v.hmi, m.text);
+  }
+}
+
 function roadPose(s, road) {
   const s0 = road.bend_start_m, k = road.bend_kappa_per_m;
   if (s <= s0 || !k) return { x: s, y: 0, psi: 0 };
   const psi = k * (s - s0);
   return { x: s0 + Math.sin(psi) / k, y: (1 - Math.cos(psi)) / k, psi };
 }
-function worldPos(s, eY, road) {
-  const p = roadPose(s, road);
-  return { x: p.x - eY * Math.sin(p.psi), y: p.y + eY * Math.cos(p.psi), psi: p.psi };
+function worldPos(s, eY, road) { const p = roadPose(s, road); return { x: p.x - eY * Math.sin(p.psi), y: p.y + eY * Math.cos(p.psi), psi: p.psi }; }
+
+function drawTelltale(g, doc, t, x, y) {
+  const st = lkaState(doc, t);
+  const s = st === null ? null : st.replace("?", "");
+  const col = s === "ACTIVE" ? C.good : s === "DEGRADED" ? C.warning : s === "UNAVAILABLE" ? C.critical : "#56616d";
+  rrect(g, x, y, 196, 56, 12); g.fillStyle = "rgba(10,14,18,.85)"; g.fill(); g.strokeStyle = col; g.lineWidth = 2.5; g.stroke(); g.lineWidth = 1;
+  // lane-keeping glyph: two lane lines and a wheel
+  g.strokeStyle = col; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(x + 16, y + 46); g.lineTo(x + 24, y + 12); g.moveTo(x + 54, y + 46); g.lineTo(x + 46, y + 12); g.stroke();
+  g.beginPath(); g.arc(x + 35, y + 30, 8, 0, 7); g.stroke(); g.lineWidth = 1;
+  txt(g, "LKA", x + 66, y + 26, col, "800 20px system-ui");
+  txt(g, s === null ? "not recorded" : s, x + 66, y + 46, s === "ACTIVE" ? "#bff5cc" : col, "700 15px system-ui");
 }
 
-function drawVehicle(c, t) {
-  const p = c.doc.series.plant, road = c.doc.run.road, aux = c.doc.run.plant_aux || {};
-  const { g, w, h } = fit(c.road);
-  if (!road || !aux.s) {
-    txt(g, "Road view not drawn: this run file has no", 12, 24, C.muted, "15px system-ui");
-    txt(g, "road geometry (run.road) or arc length", 12, 44, C.muted, "15px system-ui");
-    txt(g, "(run.plant_aux.s).", 12, 64, C.muted, "15px system-ui");
-    txt(g, "Lateral offset below is recorded.", 12, 92, C.muted, "15px system-ui");
-    drawEy(c, t); plantStats(c, t); return;
+function drawVehicle(v, t) {
+  const { g, w, h } = fit(v.cv);
+  const doc = v.doc, road = doc.run.road, aux = doc.run.plant_aux || {}, p = doc.series.plant;
+  const bgG = g.createLinearGradient(0, 0, 0, h); bgG.addColorStop(0, "#0c1218"); bgG.addColorStop(1, "#0a0d11");
+  g.fillStyle = bgG; g.fillRect(0, 0, w, h);
+  if (!v.hasPlant || !road || !aux.s) {
+    txt(g, v.hasPlant ? "no road geometry in this run" : "no plant data in this run", w / 2, h / 2 - 6, C.muted, "600 24px system-ui", "center");
+    txt(g, doc.run.evidence === "SIM" ? "the simulator models the decision logic only" : "the vehicle view is drawn only from series.plant", w / 2, h / 2 + 24, "#6f7b88", "17px system-ui", "center");
+    drawTelltale(g, doc, t, 14, 14);
+    return;
   }
   const s = interp(p.t_us, aux.s, t) ?? aux.s[0];
   const eY = interp(p.t_us, p.e_y, t) ?? 0;
   const ePsi = aux.e_psi ? (interp(p.t_us, aux.e_psi, t) ?? 0) : 0;
   const ref = roadPose(s, road);
-  const scale = Math.min(w / 16, h / 34); // px per metre
-  const cx = w / 2, cy = h * 0.72;
-  const halfLane = road.departure_m + 0.9; // lane half-width: departure offset + half car width (visual only)
+  const halfLane = road.departure_m + 0.9; // lane half-width: departure offset + half car width (display geometry)
+  const scale = Math.min(w / 11.5, h / 13); // px per metre
+  const cx = w / 2, cy = h * 0.58;
+  const ahead = cy / scale + 6, behind = (h - cy) / scale + 6;
+  const departed = laneDeparted(doc, t) || Math.abs(eY) >= road.departure_m;
   g.save();
-  g.fillStyle = "#151515"; g.fillRect(0, 0, w, h);
-  g.translate(cx, cy); g.scale(scale, -scale); // world y (left of travel) up-right handed
-  g.rotate(Math.PI / 2 - ref.psi);
-  g.translate(-ref.x, -ref.y);
-  // road surface and lines over s-25 .. s+45
-  const strip = (off) => { const pts = []; for (let q = s - 25; q <= s + 45; q += 1) { const P = roadPose(q, road); pts.push([P.x - off * Math.sin(P.psi), P.y + off * Math.cos(P.psi)]); } return pts; };
-  const L = strip(halfLane + 3.5), R = strip(-halfLane - 1.2);
+  g.translate(cx, cy); g.scale(scale, -scale); g.rotate(Math.PI / 2 - ref.psi); g.translate(-ref.x, -ref.y);
+  const q0 = Math.floor((s - behind) / 6) * 6;
+  const strip = (off) => { const pts = []; for (let q = q0; q <= s + ahead; q += 1) { const P = roadPose(q, road); pts.push([P.x - off * Math.sin(P.psi), P.y + off * Math.cos(P.psi)]); } return pts; };
+  const L = strip(halfLane + 3.6), R = strip(-halfLane - 1.0);
   g.beginPath(); L.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); R.slice().reverse().forEach(([x, y]) => g.lineTo(x, y)); g.closePath();
-  g.fillStyle = C.road; g.fill();
+  g.fillStyle = "#252b32"; g.fill();
   const line = (pts, col, wd, dash) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.strokeStyle = col; g.lineWidth = wd; g.setLineDash(dash || []); g.stroke(); g.setLineDash([]); };
-  line(strip(halfLane), "#e6e6e6", 0.15, [3, 3]);
-  line(strip(-halfLane), "#e6e6e6", 0.18);
-  line(strip(halfLane + 3.5), "#7a7a7a", 0.12);
-  // bend start marker
-  if (Math.abs(road.bend_start_m - s) < 45) {
-    const P = roadPose(road.bend_start_m, road);
-    g.beginPath(); g.moveTo(P.x - (halfLane + 3.5) * Math.sin(P.psi), P.y + (halfLane + 3.5) * Math.cos(P.psi));
-    g.lineTo(P.x + (halfLane + 1.2) * Math.sin(P.psi), P.y - (halfLane + 1.2) * Math.cos(P.psi));
-    g.strokeStyle = "#5a5a5a"; g.lineWidth = 0.1; g.setLineDash([0.6, 0.6]); g.stroke(); g.setLineDash([]);
+  // ego lane tint
+  const EL = strip(halfLane), ER = strip(-halfLane);
+  g.beginPath(); EL.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); ER.slice().reverse().forEach(([x, y]) => g.lineTo(x, y)); g.closePath();
+  g.fillStyle = departed ? "rgba(255,77,79,.10)" : "rgba(74,163,255,.07)"; g.fill();
+  line(L, "#7d8792", 0.14);
+  line(strip(-halfLane - 1.0), "#4a525b", 0.08);
+  const leftBad = departed && eY > 0, rightBad = departed && eY <= 0;
+  line(EL, leftBad ? C.critical : "#e9eef3", leftBad ? 0.3 : 0.15, [3, 3]);
+  line(ER, rightBad ? C.critical : "#e9eef3", rightBad ? 0.3 : 0.17);
+  // trail (last 2 s)
+  const i1 = lastAtOrBefore(p.t_us, t), i0 = Math.max(0, lastAtOrBefore(p.t_us, t - 2e6));
+  if (i1 > i0) {
+    g.beginPath();
+    for (let i = i0; i <= i1; i++) { const W = worldPos(aux.s[i], p.e_y[i], road); i === i0 ? g.moveTo(W.x, W.y) : g.lineTo(W.x, W.y); }
+    const W = worldPos(s, eY, road); g.lineTo(W.x, W.y);
+    g.strokeStyle = departed ? "rgba(255,77,79,.55)" : "rgba(74,163,255,.45)"; g.lineWidth = 0.35; g.stroke();
   }
-  // trail over the last 4 s
-  const i1 = lastAtOrBefore(p.t_us, t), i0 = Math.max(0, lastAtOrBefore(p.t_us, t - 4e6));
-  g.beginPath();
-  for (let i = i0; i <= i1; i++) { const W = worldPos(aux.s[i], p.e_y[i], road); i === i0 ? g.moveTo(W.x, W.y) : g.lineTo(W.x, W.y); }
-  g.strokeStyle = laneDeparted(c.doc, t) ? C.critical : C.data; g.lineWidth = 0.25; g.stroke();
-  // car
   const W = worldPos(s, eY, road);
-  const visible = Math.abs(eY) < 9;
+  const visHalf = (w / 2) / scale - 1;
+  const visible = Math.abs(eY) < visHalf;
   if (visible) {
     g.save(); g.translate(W.x, W.y); g.rotate(W.psi + ePsi);
-    g.fillStyle = "#e9e9e9"; g.fillRect(-2.2, -0.9, 4.4, 1.8);
-    g.fillStyle = "#333"; g.fillRect(0.6, -0.75, 1.0, 1.5);
-    g.fillStyle = C.data; g.fillRect(2.0, -0.9, 0.2, 1.8);
+    g.fillStyle = "rgba(0,0,0,.35)"; rrect(g, -2.2, -1.05, 4.6, 2.1, 0.5); g.fill();
+    g.fillStyle = "#111"; for (const [wx, wy] of [[1.35, 0.86], [1.35, -0.86], [-1.35, 0.86], [-1.35, -0.86]]) g.fillRect(wx - 0.35, wy - 0.14, 0.7, 0.28);
+    g.fillStyle = departed ? "#ffd0d0" : "#e6ecf2"; rrect(g, -2.3, -0.92, 4.6, 1.84, 0.55); g.fill();
+    if (departed) { g.strokeStyle = C.critical; g.lineWidth = 0.14; g.stroke(); }
+    g.fillStyle = "#2a3542"; rrect(g, 0.35, -0.75, 1.0, 1.5, 0.25); g.fill();
+    g.fillStyle = "#3a4552"; rrect(g, -1.75, -0.7, 0.7, 1.4, 0.2); g.fill();
+    g.fillStyle = "#fff6c8"; g.fillRect(2.18, 0.5, 0.1, 0.3); g.fillRect(2.18, -0.8, 0.1, 0.3);
     g.restore();
   }
   g.restore();
   if (!visible) {
-    const side = eY > 0 ? -1 : 1;
-    txt(g, `${side < 0 ? "◀" : "▶"} car off road: e_y = ${eY.toFixed(1)} m`, side < 0 ? 12 : w - 12, cy, C.critical, "600 17px system-ui", side < 0 ? "left" : "right");
+    const left = eY > 0;
+    txt(g, left ? "◀ car off the road" : "car off the road ▶", left ? 18 : w - 18, cy, C.critical, "800 24px system-ui", left ? "left" : "right");
   }
-  txt(g, `s = ${s.toFixed(0)} m`, 10, 20, C.muted, "14px system-ui");
-  txt(g, s < road.bend_start_m ? `bend in ${(road.bend_start_m - s).toFixed(0)} m` : `in bend (κ ${road.bend_kappa_per_m} 1/m)`, 10, 38, C.muted, "14px system-ui");
-  // lateral offset trace
-  drawEy(c, t);
-  plantStats(c, t);
-}
-
-function plantStats(c, t) {
-  const p = c.doc.series.plant;
-  const eY = interp(p.t_us, p.e_y, t) ?? 0;
+  // overlays: telltale, steering gauge, offset + TLC
+  drawTelltale(g, doc, t, 14, 14);
+  const delta = interp(p.t_us, p.delta, t) ?? 0;
+  const gx = w - 92, gy = 64, R0 = 46, FS = 0.02, sweep = Math.PI * 0.42;
+  g.lineWidth = 6; g.strokeStyle = "#26303b"; g.beginPath(); g.arc(gx, gy, R0, -Math.PI / 2 - sweep, -Math.PI / 2 + sweep); g.stroke();
+  const a = -Math.PI / 2 + Math.max(-1, Math.min(1, delta / FS)) * sweep;
+  g.strokeStyle = C.data; g.beginPath(); g.arc(gx, gy, R0, Math.min(-Math.PI / 2, a), Math.max(-Math.PI / 2, a)); g.stroke(); g.lineWidth = 1;
+  // wheel glyph rotated by the same gauge angle
+  g.save(); g.translate(gx, gy); g.rotate(a + Math.PI / 2);
+  g.strokeStyle = "#cfd8e2"; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 28, 0, 7); g.stroke();
+  g.lineWidth = 4; g.beginPath(); g.moveTo(-28, 0); g.lineTo(28, 0); g.moveTo(0, 0); g.lineTo(0, 28); g.stroke();
+  g.fillStyle = "#cfd8e2"; g.beginPath(); g.arc(0, 0, 6, 0, 7); g.fill(); g.restore(); g.lineWidth = 1;
+  txt(g, `δ ${delta.toFixed(4)} rad`, gx, gy + 52, C.text, "700 17px system-ui", "center");
+  txt(g, `steering applied (±${FS} rad)`, gx, gy + 70, C.muted, "14px system-ui", "center");
+  // bottom panel
+  const bh = 66; g.fillStyle = "rgba(9,13,17,.86)"; g.fillRect(0, h - bh, w, bh);
+  txt(g, "lateral offset", 16, h - bh + 20, C.muted, "15px system-ui");
+  const offTxt = Math.abs(eY) >= 100 ? `${eY.toFixed(0)} m` : `${eY >= 0 ? "+" : "−"}${Math.abs(eY).toFixed(2)} m`;
+  txt(g, offTxt, 16, h - 12, departed ? "#ff7d7f" : C.text, "800 34px system-ui");
   const tl = interp(p.t_us, p.tlc_ms, t);
-  const delta = interp(p.t_us, p.delta, t);
-  const lka = lkaState(c.doc, t);
-  const tlcTxt = tl === null ? "-" : tl < 0 ? "none" : tl === 0 ? "crossed" : tl > 60000 ? "> 60 s" : `${(tl / 1000).toFixed(2)} s`;
-  c.vstats.innerHTML = "";
-  const tt = el("span", "telltale " + (lka ? lka.replace("?", "") : "none"), lka === null ? "LKA state not recorded" : lka.startsWith("ACTIVE") ? "LKA" : lka === "DEGRADED" ? "LKA limited" : "LKA unavailable");
-  c.vstats.append(tt);
-  for (const [k, v] of [["lateral offset", `${eY.toFixed(2)} m`], ["TLC", tlcTxt], ["δ applied", `${(delta ?? 0).toFixed(4)} rad`]]) {
-    const sp = el("span", null, k + " "); sp.append(el("b", null, v)); c.vstats.append(sp);
-  }
+  const bx = Math.max(w * 0.48, 210), bw = w - bx - 16;
+  txt(g, "TLC", bx, h - bh + 20, C.muted, "15px system-ui");
+  const tlTxt = tl === null ? "–" : tl < 0 ? "none predicted" : tl === 0 ? "crossed" : tl > 10000 ? "> 10 s" : `${(tl / 1000).toFixed(2)} s`;
+  txt(g, tlTxt, w - 16, h - bh + 20, tl !== null && tl >= 0 && tl < 1000 ? "#ff7d7f" : C.text, "700 17px system-ui", "right");
+  const frac = tl === null || tl < 0 ? 1 : Math.min(1, tl / 3000);
+  rrect(g, bx, h - 32, bw, 16, 8); g.fillStyle = "#1c242d"; g.fill();
+  if (frac > 0) { rrect(g, bx, h - 32, Math.max(10, bw * frac), 16, 8); g.fillStyle = tl !== null && tl >= 0 && tl < 1000 ? C.critical : tl !== null && tl >= 0 && tl < 2000 ? C.warning : C.good; g.fill(); }
+  txt(g, "3 s", bx + bw, h - 4, "#6f7b88", "12px system-ui", "right");
+  txt(g, s < road.bend_start_m ? `bend in ${(road.bend_start_m - s).toFixed(0)} m` : "in the bend", 16, 96, C.muted, "600 16px system-ui");
 }
 
-function drawEy(c, t) {
-  const p = c.doc.series.plant, dep = c.doc.run.road ? c.doc.run.road.departure_m : null;
-  const { g, w, h } = fit(c.ey);
-  const T = c.run.dur || 1, lim = 3;
-  const X = (tt) => 44 + (w - 52) * tt / T, Y = (v) => h / 2 - (Math.max(-lim, Math.min(lim, v)) / lim) * (h / 2 - 8);
-  g.strokeStyle = C.grid; g.beginPath(); g.moveTo(44, Y(0)); g.lineTo(w - 8, Y(0)); g.stroke();
-  if (dep) for (const v of [dep, -dep]) { g.strokeStyle = C.critical; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(44, Y(v)); g.lineTo(w - 8, Y(v)); g.stroke(); g.setLineDash([]); }
-  txt(g, "e_y", 4, 14, C.muted, "13px system-ui"); txt(g, `±${lim} m`, 4, h - 4, C.muted, "12px system-ui");
-  g.beginPath();
-  for (let i = 0; i < p.t_us.length && p.t_us[i] <= t; i++) { const x = X(p.t_us[i]), y = Y(p.e_y[i]); i ? g.lineTo(x, y) : g.moveTo(x, y); }
-  g.strokeStyle = C.data; g.lineWidth = 2; g.stroke(); g.lineWidth = 1;
-  g.strokeStyle = "#fff"; g.beginPath(); g.moveTo(X(t), 2); g.lineTo(X(t), h - 2); g.stroke();
-  if (dep) txt(g, `lane line ±${dep} m (clipped at ±${lim} m)`, w - 10, 14, C.muted, "12px system-ui", "right");
-}
-
-// ------------------------------------------------------------------ ECU scope
-function drawScope(c, t) {
-  const doc = c.doc, s = doc.series.lka;
-  if (!s.t_us.length && doc.run.windows) { drawWindows(c, t); drawCounts(c, t); return; }
-  const { g, w, h } = fit(c.scope);
-  const span = Math.min(3e6, Math.max(c.run.dur, 1));
-  const t1 = Math.max(t, span), t0 = t1 - span;
-  const yMax = 6500, pl = 56, pr = 10, pt = 22, pb = 20;
-  const X = (tt) => pl + (w - pl - pr) * (tt - t0) / span, Y = (v) => pt + (h - pt - pb) * (1 - Math.min(v, yMax) / yMax);
-  g.fillStyle = "#171717"; g.fillRect(pl, pt, w - pl - pr, h - pt - pb);
-  for (const v of [1000, 2000, 3000, 4000, 5000, 6000]) { g.strokeStyle = C.grid; g.beginPath(); g.moveTo(pl, Y(v)); g.lineTo(w - pr, Y(v)); g.stroke(); txt(g, (v / 1000) + " ms", pl - 6, Y(v) + 4, C.muted, "12px system-ui", "right"); }
-  g.strokeStyle = C.warning; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(pl, Y(s.warn_us)); g.lineTo(w - pr, Y(s.warn_us)); g.stroke(); g.setLineDash([]);
-  g.strokeStyle = C.critical; g.lineWidth = 1.5; g.beginPath(); g.moveTo(pl, Y(s.deadline_us)); g.lineTo(w - pr, Y(s.deadline_us)); g.stroke(); g.lineWidth = 1;
-  txt(g, `warning ${s.warn_us} µs`, w - pr - 4, Y(s.warn_us) - 4, C.warning, "600 12px system-ui", "right");
-  txt(g, `deadline ${s.deadline_us} µs`, w - pr - 4, Y(s.deadline_us) - 4, "#ff8a8a", "600 12px system-ui", "right");
-  txt(g, "lka_steer response time (e2e)", pl, 15, C.text, "600 13px system-ui");
-  txt(g, `${fmtTime(t0)} … ${fmtTime(t1)}`, w - pr, 15, C.muted, "12px system-ui", "right");
-  if (s.t_us.length) {
-    const i0 = Math.max(0, lastAtOrBefore(s.t_us, t0)), i1 = lastAtOrBefore(s.t_us, t);
-    for (let i = i0; i <= i1; i++) {
-      if (s.t_us[i] < t0) continue;
-      const e = s.e2e_us[i], x = X(s.t_us[i]);
-      if (e === null) { g.fillStyle = C.critical; g.fillRect(x - 1, pt, 2, 9); continue; }
-      g.fillStyle = e > s.deadline_us ? C.critical : e > s.warn_us ? C.warning : C.data;
-      g.fillRect(x - 1, Y(e) - 1, 2.5, 2.5);
+// ------------------------------------------------------------------ pipeline
+function buildPipeline() {
+  const box = $("#pipeline"); box.innerHTML = "";
+  if (!S.views.length) return;
+  box.append(el("h3", null, "Update pipeline"));
+  for (const v of S.views) {
+    const doc = v.doc, r = doc.run;
+    const P = v.pip = { nodes: {} };
+    const blk = el("div", "piprun");
+    const info = el("div", "pipinfo");
+    const add = (k, val) => { const s = el("span", null, k + " "); s.append(el("b", null, val)); info.append(s); };
+    add(v.slot ? v.slot : "run", polName(doc));
+    if (r.candidate) add("version", `${r.previous || "?"} → ${r.candidate}`);
+    if (r.placement_cpu !== null && r.placement_cpu !== undefined) add("placement", `CPU ${r.placement_cpu}`);
+    blk.append(info);
+    const sup = (doc.journal_tail && doc.journal_tail.length) || doc.events.some((e) => e.type === "CHECK");
+    if (!sup) {
+      blk.append(el("div", "muted", r.candidate ? "No supervisor in this run: the candidate was started by the test harness; nothing decides about it." : "No supervisor and no candidate (baseline)."));
+      box.append(blk); continue;
     }
-    txt(g, "▮ top band = no command by the deadline (censored)", pl + 4, h - 5, C.muted, "12px system-ui");
+    const chain = el("div", "chain");
+    CHAIN.forEach((s, i) => { if (i) chain.append(el("span", "arrow", "›")); P.nodes[s] = chain.appendChild(el("span", "node", s)); });
+    chain.append(el("span", "arrow", "»"));
+    for (const s of TERMINALS) P.nodes[s] = chain.appendChild(el("span", "node term" + (s === "ROLLED_BACK" ? " rb" : ""), s));
+    blk.append(chain);
+    if (doc.events.some((e) => e.type === "CRASH" || e.type === "RESTART")) { P.gens = el("div", "gens"); blk.append(P.gens); }
+    P.prog = el("div", "prog"); blk.append(P.prog);
+    P.prev = el("div", "prevline"); blk.append(P.prev);
+    const j = el("div", "journal"); j.append(el("div", "jt", "journal on /data (fsync), newest last"));
+    P.jr = el("div"); j.append(P.jr); blk.append(j);
+    box.append(blk);
   }
-  g.strokeStyle = "#fff"; g.beginPath(); g.moveTo(X(t), pt); g.lineTo(X(t), h - pb); g.stroke();
-  drawCounts(c, t);
+}
+function updatePipeline() {
+  const nJ = S.views.length > 1 ? 3 : 7;
+  for (const v of S.views) {
+    const doc = v.doc, P = v.pip, t = S.t; if (!P || !P.jr) continue;
+    const st = rolloutState(doc, t);
+    const reached = new Set(doc.events.filter((e) => e.t_us <= t).map((e) => e.type));
+    for (const [k, n] of Object.entries(P.nodes)) setCls(n, "node" + (TERMINALS.includes(k) ? " term" + (k === "ROLLED_BACK" ? " rb" : "") : "") + (k === st ? " current" : reached.has(k) ? " done" : ""));
+    if (P.gens) {
+      const gens = generations(doc);
+      const key = gens.map((gn) => `${gn.gen}${gn.from <= t}${gn.endT !== null && gn.endT <= t}`).join("|") + st;
+      if (P.gens.dataset.k !== key) {
+        P.gens.dataset.k = key; P.gens.innerHTML = "";
+        gens.forEach((gn, i) => {
+          const started = gn.from <= t, ended = gn.endT !== null && gn.endT <= t;
+          let line = `supervisor gen ${gn.gen}: `;
+          if (!started) line += "not started yet";
+          else if (ended) line += gn.end + ` at ${fmtTime(gn.endT)}`;
+          else line += i ? `restarted by HAM ${gens[i - 1].endT !== null ? fmtTime(gn.from - gens[i - 1].endT) + " after the kill" : ""}, core_recover` : "running";
+          P.gens.append(el("div", !started ? "future" : ended ? "killed" : "live", line));
+        });
+      }
+    }
+    // derived progress of the policy windows
+    const pv = doc.run.policy_values || {};
+    const val = doc.events.find((e) => e.type === "VALIDATE"), wat = doc.events.find((e) => e.type === "WATCH");
+    let prog = "";
+    if (st === "VALIDATE" && val && pv.hold_down_s) prog = ["hold-down", (t - val.t_us) / 1e6, pv.hold_down_s];
+    else if (st === "WATCH" && wat && pv.rollback_window_s) prog = ["rollback window", (t - wat.t_us) / 1e6, pv.rollback_window_s];
+    const pk = prog ? prog[0] + prog[1].toFixed(1) : "";
+    if (P.prog.dataset.k !== pk) {
+      P.prog.dataset.k = pk; P.prog.innerHTML = "";
+      if (prog) {
+        P.prog.append(`${prog[0]} ${Math.min(prog[1], prog[2]).toFixed(1)} of ${prog[2]} s (derived from policy_values${doc.run.manifest_override ? ", demo values" : ""})`);
+        const bar = el("div", "bar"), f = el("span"); f.style.width = Math.min(100, 100 * prog[1] / prog[2]) + "%"; bar.append(f); P.prog.append(bar);
+      }
+    }
+    const term = doc.events.filter((e) => TERMINALS.includes(e.type) && e.t_us <= t).pop();
+    const prevTxt = !doc.run.previous ? "" : term && term.type === "COMMITTED" ? `previous ${doc.run.previous}: kept as fallback until removal (removal ${((doc.run.simulated || []).includes("remove_previous") ? "simulated" : "recorded")})`
+      : term && term.type === "ROLLED_BACK" ? `previous ${doc.run.previous}: running${doc.run.previous_container_unchanged ? ", same container (not re-created)" : ""}`
+      : `previous ${doc.run.previous}: running`;
+    setText(P.prev, prevTxt);
+    const vis = (doc.journal_tail || []).filter((j) => v.jt[String(j.seq)] <= t);
+    const jk = String(vis.length);
+    if (P.jr.dataset.k !== jk) {
+      P.jr.dataset.k = jk; P.jr.innerHTML = "";
+      vis.slice(-nJ).forEach((j, i, a) => { const d = el("div", i === a.length - 1 ? "newest" : ""); d.append(el("span", "seq", "#" + j.seq), `${j.type} ${j.text}`); P.jr.append(d); });
+      if (!vis.length) P.jr.append(el("div", "muted", "(no record yet)"));
+    }
+  }
 }
 
-function drawWindows(c, t) {
-  const doc = c.doc;
-  const { g, w, h } = fit(c.scope);
-  const span = Math.max(1, ...S.cols.map((k) => k.run.dur)), t0 = 0, t1 = span;
-  const wins = doc.run.windows.filter((x) => x.fn === 0);
-  const yMax = Math.max(2, ...wins.map((x) => Math.max(x.late, x.warn)));
-  const pl = 56, pr = 10, pt = 22, pb = 20;
-  const X = (tt) => pl + (w - pl - pr) * (tt - t0) / span, Y = (v) => pt + (h - pt - pb) * (1 - v / yMax);
-  g.fillStyle = "#171717"; g.fillRect(pl, pt, w - pl - pr, h - pt - pb);
-  for (let v = 0; v <= yMax; v += Math.max(1, Math.ceil(yMax / 4))) { g.strokeStyle = C.grid; g.beginPath(); g.moveTo(pl, Y(v)); g.lineTo(w - pr, Y(v)); g.stroke(); txt(g, String(v), pl - 6, Y(v) + 4, C.muted, "12px system-ui", "right"); }
-  txt(g, "lka_steer per-window counts (simulator, 100-sample windows)", pl, 15, C.text, "600 13px system-ui");
-  txt(g, `0 … ${fmtTime(t1)}`, w - pr, 15, C.muted, "12px system-ui", "right");
-  const bw = Math.max(2, Math.min(10, (w - pl - pr) / Math.max(wins.length, 1) * 0.4));
-  for (const x of wins) {
-    if (x.t_us > t) continue;
-    const xx = X(x.t_us);
-    g.fillStyle = C.data; g.fillRect(xx - 1, Y(0) - 2, 2, 2);
-    if (x.warn) { g.fillStyle = C.warning; g.fillRect(xx - bw - 1, Y(x.warn), bw, Y(0) - Y(x.warn)); }
-    if (x.late) { g.fillStyle = C.critical; g.fillRect(xx + 1, Y(x.late), bw, Y(0) - Y(x.late)); }
-  }
-  txt(g, "no per-cycle response times in the simulator · bars: warnings (amber), misses (red) per window", pl + 4, h - 5, C.muted, "12px system-ui");
-  g.strokeStyle = "#fff"; g.beginPath(); g.moveTo(X(t), pt); g.lineTo(X(t), h - pb); g.stroke();
+// ------------------------------------------------------------------ scope strip (lka_steer response time)
+let scopeMap = null;
+function drawScope() {
+  const cv = $("#scope"); const { g, w, h } = fit(cv);
+  const n = S.views.length; if (!n) { scopeMap = null; return; }
+  const pl = 200, pr = 150, T = Tmax(), trackH = h / n;
+  const X = (tt) => pl + (w - pl - pr) * tt / T;
+  scopeMap = { pl, pr, w, T, trackH, X };
+  S.views.forEach((v, vi) => {
+    const doc = v.doc, s = doc.series.lka, y0 = vi * trackH, pt = y0 + 8, pb = y0 + trackH - 18;
+    const yMax = 7000, Y = (val) => pb - (pb - pt) * Math.min(val, yMax) / yMax;
+    if (vi) { g.strokeStyle = "#2a323d"; g.beginPath(); g.moveTo(0, y0); g.lineTo(w, y0); g.stroke(); }
+    const sf = soFar(doc, S.t);
+    txt(g, (v.slot ? v.slot + " · " : "") + polName(doc), 14, y0 + 24, C.text, "700 18px system-ui");
+    txt(g, "lka_steer response", 14, y0 + 44, C.muted, "15px system-ui");
+    txt(g, `misses so far ${sf.late}`, 14, y0 + 64, sf.late ? "#ff7d7f" : C.muted, "700 16px system-ui");
+    // the timeline's detail window, shaded
+    const win = tlWindow(vi);
+    g.fillStyle = "rgba(74,163,255,.07)"; g.fillRect(X(win[0]), pt, Math.max(2, X(win[1]) - X(win[0])), pb - pt);
+    g.strokeStyle = "rgba(74,163,255,.35)"; g.strokeRect(X(win[0]) + .5, pt + .5, Math.max(2, X(win[1]) - X(win[0])), pb - pt);
+    if (!s.t_us.length) {
+      txt(g, doc.run.windows ? "simulator: no per-cycle response times (window counts only)" : "no lka_steer series in this run", pl + 10, (pt + pb) / 2 + 6, C.muted, "16px system-ui");
+    } else {
+      for (const [val, col, wd, lab] of [[s.warn_us, C.warning, 2, `warning ${s.warn_us} µs`], [s.deadline_us, C.critical, 2.5, `deadline ${s.deadline_us} µs`]]) {
+        g.strokeStyle = col; g.lineWidth = wd; g.setLineDash(val === s.warn_us ? [8, 5] : []); g.beginPath(); g.moveTo(pl, Y(val)); g.lineTo(w - pr, Y(val)); g.stroke(); g.setLineDash([]); g.lineWidth = 1;
+        txt(g, lab, w - pr + 8, Y(val) + 5, col, "700 15px system-ui");
+      }
+      const i1 = lastAtOrBefore(s.t_us, S.t);
+      for (let i = 0; i <= i1; i++) {
+        const e = s.e2e_us[i], x = X(s.t_us[i]);
+        if (e === null) { g.fillStyle = C.critical; g.fillRect(x - 1, pt, 2, 8); continue; }
+        g.fillStyle = e > s.deadline_us ? C.critical : e > s.warn_us ? C.warning : C.data;
+        g.fillRect(x - 1.2, Y(e) - 1.2, 2.6, 2.6);
+      }
+    }
+    for (let tt = 0; tt <= T; tt += 5e6) { if (vi === n - 1) txt(g, fmtTime(tt).replace(".00", ""), X(tt), h - 3, "#6f7b88", "13px system-ui", "center"); }
+  });
+  const x = X(S.t); g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h - 14); g.stroke(); g.lineWidth = 1;
+  txt(g, "drag to scrub · full run", w - 10, h - 3, "#6f7b88", "13px system-ui", "right");
 }
 
-function drawCounts(c, t) {
-  const doc = c.doc;
-  const k = doc.counts, sf = soFar(doc, t);
-  c.counts.innerHTML = "";
-  const add = (cls, label, v) => { const sp = el("span", cls, label + " "); sp.append(el("b", null, v)); c.counts.append(sp); };
-  add("late", "misses", `${k.lka_late} / ${k.lka_cycles}`);
-  add("warn", "warnings", `${k.lka_warn} / ${k.lka_cycles}`);
-  add("", "so far", `${sf.late} misses, ${sf.warn} warnings`);
-  const sw = doc.run.series_window_us;
-  if (Array.isArray(sw) && k.full_run) add("mir", "whole run", `${k.full_run.late} misses, ${k.full_run.warn} warnings / ${k.full_run.cycles}`);
-  else if (Array.isArray(sw)) add("mir", "window", `${fmtTime(sw[0])} … ${fmtTime(sw[1])}`);
-  const m = doc.series.mirror;
-  if (m && m.t_us.length) {
-    let late = 0, n = 0; for (let i = 0; i < m.t_us.length && m.t_us[i] <= t; i++) { n++; if (m.e2e_us[i] > ((doc.run.mirror_lines || {}).deadline_us ?? Infinity)) late++; }
-    add("mir", "mirror_ctl misses", `${late} / ${n} so far`);
-  }
-}
-
-// ------------------------------------------------------------------ update pane, HMI, chips
-function updateColumn(c, t) {
-  const doc = c.doc;
-  const st = rolloutState(doc, t);
-  const reached = new Set(doc.events.filter((e) => e.t_us <= t).map((e) => e.type));
-  for (const [k, n] of Object.entries(c.nodes)) n.className = "node" + (k === st ? " current" : reached.has(k) ? " done" : "");
-  const crash = crashUnrecovered(doc);
-  if (crash && crash.t_us <= t) { c.outcome.className = "outcome bad"; c.outcome.textContent = `Supervisor killed (${(crash.detail || {}).signal || "CRASH"}) at ${fmtTime(crash.t_us)} during ${rolloutState(doc, crash.t_us) || "?"}; not restarted in this run: failed attempt, candidate left running`; }
-  else if (t >= c.run.dur && !TERMINALS.includes(st || "")) { c.outcome.className = "outcome"; c.outcome.textContent = "Run ended: " + outcomeText(doc); }
-  else if (st === "WATCH" || st === "PROMOTE") { c.outcome.className = "outcome"; c.outcome.textContent = doc.run.policy === "readiness_only" ? "promoted (readiness only): never aborted" : "promoted, watching (rollback window open)"; }
-  else { c.outcome.className = "outcome"; c.outcome.textContent = ""; }
-  const dec = doc.events.filter((e) => e.type === "DECISION" && e.t_us <= t).pop();
-  c.decision.textContent = dec ? "DECISION " + Object.entries(dec.detail).filter(([k]) => !["record", "tx"].includes(k)).map(([k, v]) => `${k}=${v}`).join(" ") : "";
-  // journal
-  const jt = c.jt || (c.jt = journalTimes(doc));
-  const vis = (doc.journal_tail || []).filter((j) => jt[String(j.seq)] <= t);
-  if (vis.length !== c.lastJ && doc.journal_tail && doc.journal_tail.length) {
-    c.jr.innerHTML = "";
-    vis.slice(document.getElementById("cols").classList.contains("two") ? -4 : -6).forEach((j, i, a) => { const d = el("div", i === a.length - 1 ? "newest" : ""); d.append(el("span", "seq", "#" + j.seq)); d.append(j.text); c.jr.append(d); });
-    if (!vis.length) c.jr.append(el("div", "muted", "(no record yet)"));
-    c.lastJ = vis.length;
-  }
-  const m = hmiMessage(doc, t);
-  c.hmi.className = "hmi " + m.level; c.hmi.textContent = m.text;
-  const cs = candidateStatus(doc, t);
-  for (const { ch, w } of c.candChips) {
-    ch.className = "chip cand " + (cs || "");
-    w.textContent = cs === "rejected" ? "rejected, never started" : cs === "pending" ? "not started" : cs === "contained" ? "contained" : cs === "stopped" ? "stopped" : cs === "stopping" ? "stopping" : "worker FIFO 60";
-  }
-  if (c.hasPlant) drawVehicle(c, t);
-  drawScope(c, t);
-}
-
-// ------------------------------------------------------------------ causal timeline (spine)
-const SPINE_TYPES = {
-  START: ["candidate start", C.cand], FIRST_WARN: ["first warning", C.warning], FIRST_MISS: ["first miss", C.critical],
-  DECISION: ["DECISION", C.sup], CONTAIN: ["contain", C.sup], STOP: ["candidate stopped", C.sup], ROUTE: ["route", C.sup],
-  ROLLED_BACK: ["ROLLED_BACK", C.text], COMMITTED: ["COMMITTED", C.text], REJECTED: ["REJECTED", C.text],
-  PROMOTE: ["PROMOTE", C.muted], CHECK: ["CHECK", C.muted], VALIDATE: ["VALIDATE", C.muted], WATCH: ["WATCH", C.muted],
-  CRASH: ["supervisor crash", C.critical], RESTART: ["restart", C.sup], RECOVER: ["recover", C.sup],
-};
-function evLabel(e) {
-  if (e.type === "HEALTH") {
-    const d = e.detail || {};
-    if (d.what === "lane departure") return ["lane departure", C.critical];
-    if (d.to !== undefined) return [`LKA ${d.to}`, d.to === "UNAVAILABLE" ? C.critical : d.to === "DEGRADED" ? C.serious : C.good];
-    if (d.ready !== undefined) return [String(d.ready) === "1" ? `candidate ready${d.http ? " (http " + d.http + ")" : ""}` : "candidate not ready", C.cand];
-    return [d.what || d.signal || "health", C.muted];
-  }
-  if (e.type === "STOP") {
-    const d = e.detail || {};
-    const after = d.running_after !== undefined ? String(d.running_after) : d.running !== undefined ? String(d.running) : null;
-    if (d.deadline_ms !== undefined && after === null) return [`stop requested (${d.mode || "stop"})`, C.sup];
-    if (after === "1") return [`${d.mode || "stop"} stop: still running`, C.serious];
-    return [`candidate stopped${d.mode ? " (" + d.mode + ")" : ""}`, C.sup];
-  }
-  const d = SPINE_TYPES[e.type] || [e.type, C.muted];
-  if (e.type === "DECISION" && e.detail.name) return [`DECISION ${e.detail.name}`, d[1]];
-  if (e.type === "DECISION" && e.detail.to) return [`DECISION → ${e.detail.to}`, d[1]];
-  if (e.type === "FIRST_WARN" && e.detail.e2e_us) return [`first warning ${e.detail.e2e_us} µs`, d[1]];
-  if (e.type === "FIRST_MISS") return [e.detail.censored ? "first miss (no cmd)" : e.detail.e2e_us ? `first miss ${e.detail.e2e_us} µs` : "first miss", d[1]];
-  return d;
-}
-function spineEvents(doc) {
-  return doc.events.map((e, i) => ({ e, i })).filter(({ e }) => e.type !== "JOURNAL" && !["IMPORT", "STAGE"].includes(e.type));
-}
-function viewRange() {
-  const T = Math.max(1, ...S.cols.map((c) => c.run.dur));
-  if (!S.view) S.view = [0, T];
-  return S.view;
+// ------------------------------------------------------------------ timeline
+function tlWindow(vi) {
+  const v = S.views[vi]; if (!v) return [0, 1];
+  if (S.tlMode === "full") return [0, Tmax()];
+  if (S.tlMode === "same") return [Math.min(...S.views.map((x) => x.win[0])), Math.max(...S.views.map((x) => x.win[1]))];
+  return v.win;
 }
 let hits = [];
-function drawSpine() {
-  const cv = $("#spineCanvas");
-  const { g, w, h } = fit(cv);
-  const [v0, v1] = viewRange();
-  const pl = 210, pr = 16, top = 22;
-  const X = (t) => pl + (w - pl - pr) * (t - v0) / (v1 - v0);
-  // axis
-  const span = v1 - v0, steps = [1e2, 2e2, 5e2, 1e3, 2e3, 5e3, 1e4, 2e4, 5e4, 1e5, 2e5, 5e5, 1e6, 2e6, 5e6, 1e7];
-  const step = steps.find((s) => span / s <= 10) || 1e7;
-  for (let tt = Math.ceil(v0 / step) * step; tt <= v1; tt += step) {
-    const x = X(tt); g.strokeStyle = C.grid; g.beginPath(); g.moveTo(x, top); g.lineTo(x, h); g.stroke();
-    txt(g, fmtTime(tt), x, 14, C.muted, "12px system-ui", "center");
-  }
+function niceStep(span) { const st = [1e2, 2e2, 5e2, 1e3, 2e3, 5e3, 1e4, 2e4, 5e4, 1e5, 2e5, 5e5, 1e6, 2e6, 5e6, 1e7]; return st.find((s) => span / s <= 8) || 1e7; }
+function drawTimeline() {
+  const cv = $("#timeline"); const { g, w, h } = fit(cv);
   hits = [];
-  const n = S.cols.length, trackH = (h - top) / n;
-  S.cols.forEach((c, ci) => {
-    const y0 = top + ci * trackH, ym = y0 + 16;
-    txt(g, (n > 1 ? (ci ? "B  " : "A  ") : "") + (c.doc.run.policy === "ballast" ? "Ballast" : "readiness-only"), 10, y0 + 22, C.text, "600 15px system-ui");
-    txt(g, c.doc.run.evidence + " · " + c.doc.run.run_id.slice(0, 22), 10, y0 + 42, C.muted, "12px system-ui");
-    g.strokeStyle = "#444"; g.beginPath(); g.moveTo(pl, ym); g.lineTo(w - pr, ym); g.stroke();
-    if (ci) { g.strokeStyle = C.line || "#333"; g.beginPath(); g.moveTo(0, y0); g.lineTo(w, y0); g.stroke(); }
-    const occ = [];
-    let hidden = 0;
-    const rowH = 17, maxRows = Math.max(1, Math.floor((trackH - 30) / rowH));
-    const PRIO = { DECISION: 0, FIRST_MISS: 1, HEALTH: 1, CONTAIN: 2, STOP: 2, ROUTE: 2, ROLLED_BACK: 2, COMMITTED: 2, REJECTED: 2, START: 3, FIRST_WARN: 3, CRASH: 0, RESTART: 2, RECOVER: 2 };
-    const items = spineEvents(c.doc).filter(({ e }) => e.t_us >= v0 && e.t_us <= v1).map(({ e, i }) => {
-      const [label, col] = evLabel(e); g.font = "600 13px system-ui";
-      const routine = e.type === "DECISION" && ["update_request", "check_passed"].includes(e.detail && e.detail.name);
-      return { e, i, x: X(e.t_us), label, col, lw: g.measureText(label).width + 8, p: routine ? 4 : (PRIO[e.type] ?? 5) };
-    });
-    items.slice().sort((a, b) => a.p - b.p || a.x - b.x).forEach((it) => {
+  const n = S.views.length; if (!n) return;
+  const pl = 200, pr = 14, trackH = h / n, rowH = 19;
+  const scales = [];
+  S.views.forEach((v, vi) => {
+    const doc = v.doc, [v0, v1] = tlWindow(vi), y0 = vi * trackH, ym = y0 + 32;
+    const X = (tt) => pl + (w - pl - pr) * (tt - v0) / (v1 - v0);
+    scales.push(v1 - v0);
+    if (vi) { g.strokeStyle = "#2a323d"; g.beginPath(); g.moveTo(0, y0); g.lineTo(w, y0); g.stroke(); }
+    txt(g, (v.slot ? v.slot + " · " : "") + polName(doc), 14, y0 + 26, C.text, "700 18px system-ui");
+    txt(g, `scale ${fmtTime(v0)} – ${fmtTime(v1)}`, 14, y0 + 48, C.warning, "600 15px system-ui");
+    const step = niceStep(v1 - v0);
+    for (let tt = Math.ceil(v0 / step) * step; tt <= v1; tt += step) {
+      const x = X(tt); g.strokeStyle = C.grid; g.beginPath(); g.moveTo(x, y0 + 18); g.lineTo(x, y0 + trackH); g.stroke();
+      txt(g, fmtTime(tt), x, y0 + 15, "#7d8792", "13px system-ui", "center");
+    }
+    g.strokeStyle = "#4a5562"; g.lineWidth = 2; g.beginPath(); g.moveTo(pl, ym); g.lineTo(w - pr, ym); g.stroke(); g.lineWidth = 1;
+    // clusters of events closer than 5 px
+    const evs = doc.events.map((e, i) => ({ e, i, c: classify(doc, e) })).filter(({ e }) => e.type !== "JOURNAL" && e.t_us >= v0 && e.t_us <= v1);
+    const clusters = [];
+    for (const it of evs) {
+      const x = X(it.e.t_us), last = clusters[clusters.length - 1];
+      if (last && x - last.x0 < 5) { last.items.push(it); last.x1 = x; } else clusters.push({ x0: x, x1: x, items: [it] });
+    }
+    for (const cl of clusters) {
+      cl.prio = Math.min(...cl.items.map((x) => x.c.prio));
+      const named = cl.items.filter((x) => x.c.prio <= 3).sort((a, b) => a.c.prio - b.c.prio || a.e.t_us - b.e.t_us);
+      const seen = new Set(); const labels = [];
+      for (const x of named) if (!seen.has(x.c.label)) { seen.add(x.c.label); labels.push(x.c.label); }
+      cl.label = labels.slice(0, 3).join(" · ") + (labels.length > 3 ? ` +${labels.length - 3}` : "");
+      cl.col = colOf((named[0] || cl.items[0]).c.col);
+      cl.x = (cl.x0 + cl.x1) / 2; cl.t = cl.items[0].e.t_us;
+      g.font = "700 16px system-ui"; cl.lw = cl.label ? g.measureText(cl.label).width + 10 : 0;
+    }
+    const maxRows = Math.max(1, Math.floor((trackH - 42) / rowH));
+    const occ = []; let hidden = 0;
+    clusters.filter((c) => c.label).sort((a, b) => a.prio - b.prio || a.x - b.x).forEach((cl) => {
+      const right = cl.x + cl.lw <= w - pr;
+      const x0 = right ? cl.x : cl.x - cl.lw, x1 = x0 + cl.lw;
       for (let r = 0; r < maxRows; r++) {
         const row = occ[r] || (occ[r] = []);
-        const x0 = it.x + it.lw > w - pr ? it.x - it.lw : it.x, x1 = x0 + it.lw;
-        if (row.every(([a0, a1]) => x1 < a0 - 2 || x0 > a1 + 2)) { row.push([x0, x1]); it.r = r; return; }
+        if (row.every(([a0, a1]) => x1 < a0 - 4 || x0 > a1 + 4)) { row.push([x0, x1]); cl.r = r; cl.right = right; return; }
       }
-      it.r = -1; hidden++;
+      cl.r = -1; hidden++;
     });
-    for (const { e, i, x, label, col, lw, r } of items) {
-      const labelled = r >= 0;
-      const ly = ym + 15 + Math.max(r, 0) * rowH;
-      const past = e.t_us <= S.t;
-      const selected = S.sel && S.sel.col === ci && S.sel.idx === i;
-      g.globalAlpha = past ? 1 : 0.38;
-      if (labelled) { g.strokeStyle = col; g.beginPath(); g.moveTo(x, ym - 7); g.lineTo(x, ly - 10); g.stroke(); }
-      g.fillStyle = col; g.beginPath(); g.arc(x, ym, selected ? 7 : 5, 0, 7); g.fill();
-      if (selected) { g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.arc(x, ym, 9, 0, 7); g.stroke(); g.lineWidth = 1; }
-      const flip = x + lw > w - pr;
-      if (labelled) { txt(g, label, flip ? x - 3 : x + 3, ly, past ? C.text : C.muted, "600 13px system-ui", flip ? "right" : "left"); g.fillStyle = col; g.fillRect(x, ly - 11, 2, 13); }
+    for (const cl of clusters) {
+      const past = cl.t <= S.t;
+      const selected = S.sel && S.sel.vi === vi && cl.items.some((x) => S.sel.idxs.includes(x.i));
+      g.globalAlpha = past ? 1 : 0.4;
+      if (!cl.label || cl.r < 0) {
+        g.fillStyle = cl.label ? cl.col : "#6f7b88"; g.beginPath(); g.arc(cl.x, ym, cl.label ? 5 : 3, 0, 7); g.fill();
+        hits.push({ x0: cl.x - 6, x1: cl.x + 6, y0: ym - 9, y1: ym + 9, vi, idxs: cl.items.map((x) => x.i) });
+      } else {
+        const ly = ym + 22 + cl.r * rowH;
+        g.strokeStyle = cl.col; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cl.x, ym); g.lineTo(cl.x, ly - 4); g.stroke(); g.lineWidth = 1;
+        g.fillStyle = cl.col; g.beginPath(); g.arc(cl.x, ym, 6.5, 0, 7); g.fill();
+        txt(g, cl.label, cl.right ? cl.x + 5 : cl.x - 5, ly + 1, past ? C.text : C.muted, "700 16px system-ui", cl.right ? "left" : "right", "middle");
+        hits.push({ x0: cl.right ? cl.x - 6 : cl.x - cl.lw, x1: cl.right ? cl.x + cl.lw : cl.x + 6, y0: ym - 9, y1: ly + 10, vi, idxs: cl.items.map((x) => x.i) });
+      }
+      if (selected) { g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.arc(cl.x, ym, 10, 0, 7); g.stroke(); g.lineWidth = 1; }
       g.globalAlpha = 1;
-      hits.push(labelled ? { x0: x - 6, x1: x + lw, y0: ym - 10, y1: ly + 4, col: ci, idx: i } : { x0: x - 6, x1: x + 6, y0: ym - 10, y1: ym + 10, col: ci, idx: i });
     }
-    if (hidden) txt(g, `${hidden} label(s) hidden: zoom (wheel)`, 10, y0 + 60, C.warning, "12px system-ui");
+    if (hidden) txt(g, `${hidden} minor label(s) hidden`, 14, y0 + 68, "#7d8792", "14px system-ui");
+    // playhead (or an edge marker when outside this track's window)
+    if (S.t >= v0 && S.t <= v1) { g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.moveTo(X(S.t), y0 + 18); g.lineTo(X(S.t), y0 + trackH); g.stroke(); g.lineWidth = 1; }
+    else txt(g, S.t > v1 ? `t = ${fmtTime(S.t)} ▶` : `◀ t = ${fmtTime(S.t)}`, S.t > v1 ? w - pr - 4 : pl + 4, ym - 8, "#cfd8e2", "700 14px system-ui", S.t > v1 ? "right" : "left");
+    v.tlX = { X, v0, v1, pl, pr, w, y0, trackH };
   });
-  // playhead
-  if (S.t >= v0 && S.t <= v1) { g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.moveTo(X(S.t), top - 4); g.lineTo(X(S.t), h); g.stroke(); g.lineWidth = 1; }
-  cv._map = { X, pl, pr, w, v0, v1 };
+  const differ = scales.length > 1 && Math.max(...scales) / Math.min(...scales) > 1.5;
+  setText($("#tlScale"), differ ? "tracks use different time scales (each fitted to its own events)" : S.tlMode === "full" ? "full run, shared scale" : "");
 }
 
+// ------------------------------------------------------------------ detail aside
 function showDetail() {
-  const d = $("#detail");
-  d.innerHTML = "";
-  if (!S.sel) { d.append(el("div", "muted", "Click an event on the timeline to see its record.")); return; }
-  const c = S.cols[S.sel.col]; if (!c) return;
-  const e = c.doc.events[S.sel.idx];
-  d.append(el("h4", null, `${e.type} at ${fmtTime(e.t_us)} (t_us ${e.t_us})`));
-  d.append(el("div", "muted", `run ${c.doc.run.run_id} · ${c.doc.run.evidence}${e.seq !== null && e.seq !== undefined ? " · journal seq " + e.seq : ""}`));
-  d.append(el("pre", null, JSON.stringify(e.detail, null, 1)));
+  const d = $("#detail"); d.innerHTML = "";
+  if (S.sel && S.views[S.sel.vi]) {
+    const v = S.views[S.sel.vi];
+    if (S.sel.point) {
+      const p = S.sel.point, s = v.doc.series.lka;
+      d.append(el("h4", null, `lka_steer cycle at ${fmtTime(p.t)}`));
+      d.append(el("div", null, p.e === null ? "no command by the deadline (censored, counted late)" : `response ${p.e} µs · warning ${s.warn_us} µs · deadline ${s.deadline_us} µs`));
+      d.append(el("div", "muted", `${v.doc.run.run_id} · ${v.doc.run.evidence}`));
+      return;
+    }
+    const evs = S.sel.idxs.map((i) => v.doc.events[i]);
+    d.append(el("h4", null, evs.map((e) => e.type).join(" · ") + ` at ${fmtTime(evs[0].t_us)}`));
+    d.append(el("div", "muted", `${v.doc.run.run_id} · ${v.doc.run.evidence}${evs[0].seq !== null && evs[0].seq !== undefined ? " · journal seq " + evs[0].seq : ""}`));
+    d.append(el("pre", null, evs.map((e) => `${e.type} t_us=${e.t_us} ${JSON.stringify(e.detail)}`).join("\n")));
+    return;
+  }
+  if (S.coreSel && S.views[S.coreSel.vi]) {
+    const v = S.views[S.coreSel.vi], cpu = S.coreSel.cpu, res = residents(v.doc)[cpu];
+    d.append(el("h4", null, `CPU ${cpu} · ${v.slot || polName(v.doc)}`));
+    d.append(el("div", null, res.map((x) => `${x.n}${x.p ? " (" + x.p + ")" : ""}`).join(", ") + (v.doc.run.candidate && v.doc.run.placement_cpu === cpu ? ` + candidate ${v.doc.run.candidate}` : "")));
+    const lines = [];
+    if (res.some((x) => x.series === "lka")) { const sf = soFar(v.doc, S.t); lines.push(`lka_steer so far: ${sf.late} misses, ${sf.warn} warnings in ${sf.points} recorded points`); }
+    if (v.doc.run.placement_cpu === cpu) lines.push(`placement from run.placement_cpu (${v.doc.run.evidence}); residents: ${v.doc.run.residents ? "run.residents" : "D-live layout"}`);
+    for (const l of lines) d.append(el("div", "muted", l));
+    return;
+  }
+  d.append(el("div", "muted", "Click an event, a scope point or a core to see its record. Keys: space play, ← → events, + − speed, ? help."));
 }
 
-// ------------------------------------------------------------------ layout and state
-function layout() {
-  const cols = $("#cols");
-  cols.innerHTML = "";
-  S.cols = [];
-  const A = S.runs[S.a];
-  if (!A) { cols.append(el("div", "notrec", "No valid replay found. Run cockpit/build.py after adding JSON files to replay/fixtures or replay/runs.")); return; }
-  S.cols.push(buildColumn(A));
-  let refuse = null;
-  if (S.b >= 0) {
-    const B = S.runs[S.b];
-    const p = canPair(A.doc, B.doc);
-    if (p.ok) S.cols.push(buildColumn(B));
-    else refuse = { p, B };
-  }
-  cols.className = S.cols.length > 1 || refuse ? "two" : "one";
-  for (const c of S.cols) cols.append(c.col);
-  if (refuse) {
-    const r = el("div", "refuse");
-    r.append(el("h2", null, "A/B refused: these runs are not a matched pair"));
-    r.append(el("div", null, refuse.p.reason));
-    const k = el("div"); k.append("A match_key "); k.append(el("code", null, refuse.p.keyA || "(none)")); r.append(k);
-    const k2 = el("div"); k2.append("B match_key "); k2.append(el("code", null, refuse.p.keyB || "(none)")); r.append(k2);
-    r.append(el("div", "muted", `B = ${runLabel(refuse.B.doc)} (${refuse.B.doc.run.evidence}). Matched runs share the starting vehicle state, seed, candidate image digest and placement, interference pattern and environment; only the policy differs (plan 4A.5).`));
-    const wrap = el("div", "col"); wrap.append(r); cols.append(wrap);
-  }
-  S.view = null;
-  if (S.sel && !S.cols[S.sel.col]) S.sel = null;
-  render();
-}
-
+// ------------------------------------------------------------------ render loop
 function render() {
-  const T = Math.max(1, ...S.cols.map((c) => c.run.dur));
-  S.t = Math.max(0, Math.min(S.t, T));
-  for (const c of S.cols) updateColumn(c, S.t);
-  drawSpine();
-  $("#clock").textContent = "t = " + fmtTime(S.t);
-  $("#scrub").value = String(Math.round(1000 * S.t / T));
-  $("#play").textContent = S.playing ? "Pause" : "Play";
+  S.t = Math.max(0, Math.min(S.t, Tmax()));
+  updateVerdicts();
+  for (const v of S.views) drawVehicle(v, S.t);
+  updateEcu(); updatePipeline(); drawScope(); drawTimeline();
+  setText($("#clock"), "t = " + fmtTime(S.t));
+  setText($("#play"), S.playing ? "Pause" : "Play");
+  updateCaption();
 }
-
 function frame(now) {
   if (S.playing) {
-    const dt = S.last ? (now - S.last) : 0;
+    const dt = S.last ? Math.min(100, now - S.last) : 0;
     S.last = now;
-    const T = Math.max(1, ...S.cols.map((c) => c.run.dur));
-    S.t += dt * 1000 * S.speed;
-    if (S.t >= T) { S.t = T; S.playing = false; }
+    const sp = S.story ? storySpeed(S.story.keys, S.t) * S.story.mult : S.speed;
+    S.t += dt * 1000 * sp;
+    const end = S.story ? S.story.endT : Tmax();
+    if (S.t >= end) { S.t = end; if (S.story) storyNext(); else S.playing = false; }
     render();
-    writeHash();
+    if (!S.story) writeHash();
   }
   if (S.playing) requestAnimationFrame(frame); else S.last = 0;
 }
-
-function play(on) { S.playing = on; S.last = 0; if (on) { const T = Math.max(1, ...S.cols.map((c) => c.run.dur)); if (S.t >= T) S.t = 0; requestAnimationFrame(frame); } render(); }
-
-function fitEvents() {
-  let lo = Infinity, hi = -Infinity;
-  for (const c of S.cols) for (const { e } of spineEvents(c.doc)) { lo = Math.min(lo, e.t_us); hi = Math.max(hi, e.t_us); }
-  if (!Number.isFinite(lo)) return;
-  const pad = Math.max((hi - lo) * 0.08, 2000);
-  S.view = [Math.max(0, lo - pad), hi + pad * 2];
+function play(on) {
+  S.playing = on; S.last = 0;
+  if (on) { if (!S.story && S.t >= Tmax()) S.t = 0; requestAnimationFrame(frame); }
   render();
 }
+function seek(t) { S.t = t; render(); writeHash(); }
+function keyTimes() {
+  const ts = new Set();
+  S.views.forEach((v) => { const [v0, v1] = tlWindow(S.views.indexOf(v)); v.doc.events.forEach((e) => { if (classify(v.doc, e).prio <= 3 && e.t_us >= v0 && e.t_us <= v1) ts.add(e.t_us); }); });
+  return [...ts].sort((a, b) => a - b);
+}
+function stepEvent(dir) {
+  const ks = keyTimes();
+  const nx = dir > 0 ? ks.find((k) => k > S.t + 1) : ks.slice().reverse().find((k) => k < S.t - 1);
+  if (nx !== undefined) { S.playing = false; seek(nx); }
+}
 
+// ------------------------------------------------------------------ story mode
+function storyProgram(name) {
+  const sc = "R" + String(name).replace(/^r/i, "");
+  const ids = runsOf(sc);
+  if (!ids.length) return { sc, segs: [] };
+  if (sc === "R2") {
+    const sorted = ids.slice().sort((x, y) => S.runs[x].doc.run.placement_cpu - S.runs[y].doc.run.placement_cpu);
+    if (sorted.length > 1 && canPair(S.runs[sorted[0]].doc, S.runs[sorted[1]].doc).ok) return { sc, segs: [{ a: sorted[0], b: sorted[1] }] };
+    const segs = []; const seenCpu = new Set();
+    for (const i of sorted) { const c = S.runs[i].doc.run.placement_cpu; if (!seenCpu.has(c)) { seenCpu.add(c); segs.push({ a: i, b: -1 }); } }
+    return { sc, segs, note: sorted.length > 1 ? `not paired: ${canPair(S.runs[sorted[0]].doc, S.runs[sorted[1]].doc).reason.split(":")[0]}; shown one after the other` : "" };
+  }
+  const i = defaultRun(sc);
+  S.a = i; S.b = -1; pickRun(i);
+  return { sc, segs: [{ a: S.a, b: S.b }] };
+}
+function startStory(name) {
+  stopStory(true);
+  const prog = storyProgram(name);
+  document.body.classList.add("present"); S.present = true;
+  if (!prog.segs.length) {
+    S.tab = prog.sc; S.a = -1; S.b = -1; S.notice = `No ${prog.sc} run in replay/runs yet: the ${prog.sc} story appears when its replay file is added`;
+    layout(); return;
+  }
+  S.story = { name, prog, seg: -1, mult: 1, keys: [], endT: 0 };
+  storyNext();
+}
+function storyNext() {
+  const st = S.story; if (!st) return;
+  st.seg++;
+  if (st.seg >= st.prog.segs.length) { S.playing = false; showSummary(); return; }
+  const sg = st.prog.segs[st.seg];
+  S.tab = st.prog.sc; S.a = sg.a; S.b = sg.b; S.t = 0; S.sel = null; S.notice = null; layout();
+  if (st.prog.note) setText($("#hlText"), `${$("#hlText").textContent} · ${st.prog.note} (${st.seg + 1} of ${st.prog.segs.length})`);
+  st.keys = S.views.flatMap((v) => v.keys);
+  const lastKey = Math.max(0, ...st.keys);
+  st.endT = Math.min(Tmax(), lastKey + 1.5e6);
+  st.segStart = performance.now();
+  $("#summary").hidden = true;
+  S.playing = true; S.last = 0; requestAnimationFrame(frame);
+}
+function stopStory(quiet) {
+  if (!S.story) return;
+  S.story = null; S.playing = false; $("#caption").hidden = true; $("#summary").hidden = true;
+  if (!quiet) render();
+}
+/** Story length in seconds of wall time for the current program (integrates the speed ramp). */
+function storyLength(name) {
+  const prog = storyProgramNoLayout(name);
+  let total = 0;
+  for (const sg of prog.segs) {
+    const docs = [sg.a, sg.b].filter((i) => i >= 0).map((i) => S.runs[i]);
+    const keys = docs.flatMap((r) => r.doc.events.filter((e) => classify(r.doc, e).key).map((e) => e.t_us));
+    const end = Math.min(Math.max(...docs.map((r) => r.dur)), Math.max(0, ...keys) + 1.5e6);
+    for (let t = 0; t < end;) { const sp = storySpeed(keys, t); const dt = 1000 / 60 * 1000 * sp; t += dt; total += 1 / 60; }
+  }
+  return total;
+}
+function storyProgramNoLayout(name) {
+  const sv = { a: S.a, b: S.b };
+  const sc = "R" + String(name).replace(/^r/i, "");
+  const ids = runsOf(sc);
+  if (!ids.length) return { segs: [] };
+  if (sc === "R2") {
+    const sorted = ids.slice().sort((x, y) => S.runs[x].doc.run.placement_cpu - S.runs[y].doc.run.placement_cpu);
+    if (sorted.length > 1 && canPair(S.runs[sorted[0]].doc, S.runs[sorted[1]].doc).ok) return { segs: [{ a: sorted[0], b: sorted[1] }] };
+    const seen = new Set(); return { segs: sorted.filter((i) => { const c = S.runs[i].doc.run.placement_cpu; if (seen.has(c)) return false; seen.add(c); return true; }).map((i) => ({ a: i, b: -1 })) };
+  }
+  const i = defaultRun(sc), d = S.runs[i].doc;
+  const partner = S.runs.map((r, j) => j).find((j) => j !== i && S.runs[j].source === "runs" && S.runs[j].doc.run.scenario === sc && S.runs[j].doc.run.policy !== d.run.policy && canPair(d, S.runs[j].doc).ok && tag(S.runs[j].doc) === tag(d));
+  Object.assign(S, sv);
+  return { segs: [{ a: i, b: partner === undefined ? -1 : partner }] };
+}
+function updateCaption() {
+  const cap = $("#caption");
+  if (!S.story || !S.views.length) { cap.hidden = true; return; }
+  cap.hidden = false;
+  let best = null;
+  for (const v of S.views) for (const e of v.doc.events) if (e.t_us <= S.t && classify(v.doc, e).key && (!best || e.t_us >= best.e.t_us)) best = { v, e };
+  let line, sub;
+  if (best) { line = caption(best.v.doc, best.e); sub = `t = ${fmtTime(best.e.t_us)} · ${best.v.doc.run.evidence}`; }
+  else { const d = S.views[0].doc, s = d.series.lka; line = `${d.run.previous || "Previous version"} running · update ${d.run.candidate} arriving`; sub = `watching lka_steer: warning ${s.warn_us} µs, deadline ${s.deadline_us} µs`; }
+  const sp = storySpeed(S.story.keys, S.t);
+  const k = line + sub + sp;
+  if (cap.dataset.k !== k) { cap.dataset.k = k; cap.innerHTML = ""; cap.append(line); cap.append(el("small", null, `${sub} · playback ${sp < 1 ? "slowed to " + sp + "×" : sp + "×"}`)); }
+}
+function showSummary() {
+  const box = $("#summary"); box.innerHTML = ""; box.hidden = false;
+  const st = S.story;
+  const segs = st ? st.prog.segs : [{ a: S.a, b: S.b }];
+  const ids = segs.flatMap((sg) => [sg.a, sg.b]).filter((i) => i >= 0);
+  const card = el("div", "card");
+  card.append(el("h2", null, st ? `${st.prog.sc} · summary` : "Summary"));
+  card.append(el("div", "muted", headline(ids.length === 2 && segs.length === 1 ? ids.map((i) => S.runs[i].doc) : [S.runs[ids[0]].doc])));
+  const runs = el("div", "runs n" + Math.min(2, ids.length));
+  for (const i of ids) {
+    const d = S.runs[i].doc, vd = verdict(d, Infinity);
+    const col = el("div");
+    col.append(el("div", "muted", `${polName(d)} · ${d.run.candidate || "no candidate"} · CPU ${d.run.placement_cpu}`));
+    col.append(el("div", "rv " + vd.tone, vd.word));
+    col.append(el("div", null, vd.sub));
+    const tb = el("table");
+    for (const l of countLines(d)) { const tr = el("tr"); tr.append(el("td", null, l.label), el("td", "v " + (l.bad ? "bad" : "ok"), l.v)); tb.append(tr); }
+    if (d.run.ham && d.run.ham.supervisor_process_starts) { const tr = el("tr"); tr.append(el("td", null, `supervisor process starts (HAM ${d.run.ham.condition})`), el("td", "v ok", String(d.run.ham.supervisor_process_starts))); tb.append(tr); }
+    if (d.run.previous) { const tr = el("tr"); tr.append(el("td", null, `previous ${d.run.previous} container unchanged`), el("td", "v ok", d.run.previous_container_unchanged ? "yes" : "not recorded")); tb.append(tr); }
+    col.append(tb);
+    const ft = el("div", "foot");
+    ft.append(el("span", "badge " + (d.run.evidence === "SIM" ? "sim" : "eq"), d.run.evidence));
+    if ((d.run.simulated || []).length) ft.append(el("span", "badge simitem", "simulated: " + d.run.simulated.join(", ")));
+    if (d.run.manifest_override) ft.append(el("span", "badge demo", `demo values: hold-down ${d.run.manifest_override.hold_down_s} s, rollback window ${d.run.manifest_override.rollback_window_s} s`));
+    ft.append(el("span", null, d.run.run_id));
+    col.append(ft);
+    runs.append(col);
+  }
+  card.append(runs);
+  card.append(el("div", "foot", "Counts are lka_steer cycles from the run's actuator_gw record, as stored in the replay file (counts.*). QNX 8.0.5 on QEMU x86_64 (emulated), not vehicle hardware."));
+  const btns = el("div", "btns");
+  const again = el("button", null, "Replay story"); again.onclick = () => startStory(st ? st.name : "r1");
+  const close = el("button", null, "Explore"); close.onclick = () => { stopStory(); };
+  btns.append(again, close); card.append(btns);
+  box.append(card);
+}
+
+// ------------------------------------------------------------------ help overlay
+function showHelp(on) {
+  const box = $("#help");
+  if (!on) { box.hidden = true; return; }
+  box.innerHTML = ""; box.hidden = false;
+  const items = [
+    ["#vehicles", "The car", "what the driver sees: lane position, steering, the LKA telltale and the driver message, replayed from the vehicle model of the run", "below"],
+    ["#ecu", "The cores", "where the update runs: four QNX guest cores, the steering loop on CPU 1, the candidate container on its core", "right"],
+    ["#tlbox", "The timeline", "what happened when: supervisor decisions, containment, stop and the outcome; the strip above it is the steering response time", "above"],
+  ];
+  for (const [sel, title, body, where] of items) {
+    const r = $(sel).getBoundingClientRect();
+    const ring = el("div", "ring"); Object.assign(ring.style, { left: r.left - 4 + "px", top: r.top - 4 + "px", width: r.width + 8 + "px", height: r.height + 8 + "px" }); box.append(ring);
+    const c = el("div", "callout"); c.append(el("b", null, title), body);
+    if (where === "below") Object.assign(c.style, { left: r.left + r.width / 2 - 210 + "px", top: r.top + r.height * 0.45 + "px" });
+    if (where === "right") Object.assign(c.style, { left: r.left + 16 + "px", top: r.bottom - 190 + "px", maxWidth: Math.min(420, r.width - 32) + "px" });
+    if (where === "above") Object.assign(c.style, { left: r.left + r.width / 2 - 210 + "px", top: r.top - 175 + "px" });
+    box.append(c);
+  }
+  const x = el("button", "helpclose", "Close (Esc)"); x.onclick = () => showHelp(false); box.append(x);
+  box.onclick = (e) => { if (e.target === box) showHelp(false); };
+}
+
+// ------------------------------------------------------------------ URL state
 let hashTimer = 0;
 function writeHash() {
   clearTimeout(hashTimer);
@@ -555,74 +834,92 @@ function writeHash() {
     if (A) p.set("a", A.doc.run.run_id);
     if (B) p.set("b", B.doc.run.run_id);
     p.set("t", (S.t / 1e6).toFixed(3)); p.set("speed", String(S.speed));
-    history.replaceState(null, "", "#" + p.toString());
+    history.replaceState(null, "", location.search + "#" + p.toString());
   }, 250);
 }
 function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
   const find = (id) => S.runs.findIndex((r) => r.doc.run.run_id === id);
-  if (p.get("a") && find(p.get("a")) >= 0) S.a = find(p.get("a"));
+  if (p.get("a") && find(p.get("a")) >= 0) { S.a = find(p.get("a")); S.b = -1; S.tab = S.runs[S.a].source === "runs" ? S.runs[S.a].doc.run.scenario : "Pilot"; }
   if (p.get("b") && find(p.get("b")) >= 0) S.b = find(p.get("b"));
   if (p.get("t")) S.t = parseFloat(p.get("t")) * 1e6 || 0;
   if (p.get("speed")) { S.speed = parseFloat(p.get("speed")) || 1; $("#speed").value = String(S.speed); }
   return p;
 }
 
+// ------------------------------------------------------------------ main
 async function main() {
   await loadAll();
   if (S.invalid.length) $("#loaderr").textContent = "Not loaded (failed schema check): " + S.invalid.map((x) => `${x.file}: ${x.errors.slice(0, 3).join("; ")}`).join(" | ");
   const selA = $("#selA"), selB = $("#selB");
   const optText = (r) => `[${r.doc.run.evidence}] ${runLabel(r.doc)}`;
-  S.runs.forEach((r, i) => { selA.append(new Option(optText(r), i)); });
+  S.runs.forEach((r, i) => selA.append(new Option(optText(r), i)));
   selB.append(new Option("(none: single run)", -1));
-  S.runs.forEach((r, i) => { selB.append(new Option(optText(r), i)); });
-  if (!location.hash) {
-    const pick = (pol) => S.runs.map((r, i) => [r, i]).filter(([r]) => r.doc.run.scenario === "R1" && r.doc.run.policy === pol && r.doc.run.evidence === "E-Q")
-      .sort((x, y) => (/-m1-/.test(y[0].doc.run.run_id) ? 1 : 0) - (/-m1-/.test(x[0].doc.run.run_id) ? 1 : 0));
-    for (const [rb, ib] of pick("ballast")) {
-      const m = pick("readiness_only").find(([rr]) => rr.doc.run.match_key === rb.doc.run.match_key);
-      if (m) { S.a = ib; S.b = m[1]; break; }
-    }
-  }
-  const p = readHash();
-  selA.value = String(S.a); selB.value = String(S.b);
-  selA.onchange = () => { S.a = +selA.value; layout(); writeHash(); };
-  selB.onchange = () => { S.b = +selB.value; layout(); writeHash(); };
+  S.runs.forEach((r, i) => selB.append(new Option(optText(r), i)));
+  selA.onchange = () => { stopStory(); S.a = +selA.value; S.tab = S.runs[S.a].source === "runs" ? S.runs[S.a].doc.run.scenario : "Pilot"; S.notice = null; layout(); writeHash(); };
+  selB.onchange = () => { stopStory(); S.b = +selB.value; layout(); writeHash(); };
   $("#speed").onchange = (e) => { S.speed = parseFloat(e.target.value); writeHash(); };
-  $("#play").onclick = () => play(!S.playing);
-  $("#scrub").oninput = (e) => { const T = Math.max(1, ...S.cols.map((c) => c.run.dur)); S.t = T * (+e.target.value) / 1000; render(); writeHash(); };
-  $("#zFit").onclick = fitEvents;
-  $("#zFull").onclick = () => { S.view = null; render(); };
-  const cv = $("#spineCanvas");
-  cv.addEventListener("click", (ev) => {
-    const r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+  $("#play").onclick = () => { if (S.story && !S.playing) { S.playing = true; S.last = 0; requestAnimationFrame(frame); render(); } else play(!S.playing); };
+  $("#prev").onclick = () => stepEvent(-1); $("#next").onclick = () => stepEvent(1);
+  $("#storyBtn").onclick = () => startStory((S.tab && /^R\d+$/.test(S.tab) ? S.tab : "R1").toLowerCase());
+  $("#presentBtn").onclick = () => { S.present = !S.present; document.body.classList.toggle("present", S.present); render(); };
+  $("#helpBtn").onclick = () => showHelp($("#help").hidden);
+  const modeBtns = { fit: $("#zFit"), same: $("#zSame"), full: $("#zFull") };
+  for (const [m, b] of Object.entries(modeBtns)) b.onclick = () => { S.tlMode = m; for (const [k, x] of Object.entries(modeBtns)) x.classList.toggle("on", k === m); render(); };
+  const tl = $("#timeline");
+  tl.addEventListener("click", (ev) => {
+    const r = tl.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
     const hit = hits.slice().reverse().find((hh) => x >= hh.x0 && x <= hh.x1 && y >= hh.y0 && y <= hh.y1);
-    if (hit) { S.sel = { col: hit.col, idx: hit.idx }; S.t = S.cols[hit.col].doc.events[hit.idx].t_us; showDetail(); }
-    else if (cv._map && x >= cv._map.pl) { const m = cv._map; S.t = m.v0 + (m.v1 - m.v0) * (x - m.pl) / (m.w - m.pl - m.pr); }
-    render(); writeHash();
+    if (hit) { S.sel = { vi: hit.vi, idxs: hit.idxs }; S.coreSel = null; S.t = S.views[hit.vi].doc.events[hit.idxs[0]].t_us; }
+    else {
+      const v = S.views.find((vv) => vv.tlX && y >= vv.tlX.y0 && y < vv.tlX.y0 + vv.tlX.trackH);
+      if (v && x >= v.tlX.pl) { const m = v.tlX; S.t = m.v0 + (m.v1 - m.v0) * (x - m.pl) / (m.w - m.pl - m.pr); }
+    }
+    S.playing = false; showDetail(); render(); writeHash();
   });
-  cv.addEventListener("wheel", (ev) => {
-    ev.preventDefault();
-    const m = cv._map; if (!m) return;
-    const r = cv.getBoundingClientRect(), x = ev.clientX - r.left;
-    const at = m.v0 + (m.v1 - m.v0) * Math.max(0, (x - m.pl)) / (m.w - m.pl - m.pr);
-    const f = ev.deltaY > 0 ? 1.25 : 0.8;
-    const T = Math.max(1, ...S.cols.map((c) => c.run.dur));
-    S.view = [Math.max(0, at - (at - m.v0) * f), Math.min(T, at + (m.v1 - at) * f)];
-    if (S.view[1] - S.view[0] < 500) S.view = [at - 250, at + 250];
-    render();
-  }, { passive: false });
+  const sc = $("#scope");
+  let drag = null;
+  const scopeT = (ev) => { const r = sc.getBoundingClientRect(), x = ev.clientX - r.left; const m = scopeMap; return m ? Math.max(0, Math.min(m.T, (x - m.pl) / (m.w - m.pl - m.pr) * m.T)) : 0; };
+  sc.addEventListener("pointerdown", (ev) => { sc.setPointerCapture(ev.pointerId); drag = { x: ev.clientX, moved: false }; S.playing = false; seek(scopeT(ev)); });
+  sc.addEventListener("pointermove", (ev) => { if (!drag) return; if (Math.abs(ev.clientX - drag.x) > 3) drag.moved = true; seek(scopeT(ev)); });
+  sc.addEventListener("pointerup", (ev) => {
+    if (drag && !drag.moved && scopeMap) {
+      const r = sc.getBoundingClientRect(), y = ev.clientY - r.top, vi = Math.min(S.views.length - 1, Math.floor(y / scopeMap.trackH));
+      const v = S.views[vi], s = v && v.doc.series.lka, t = scopeT(ev);
+      if (s && s.t_us.length) {
+        const i = lastAtOrBefore(s.t_us, t), j = Math.min(s.t_us.length - 1, i + 1);
+        const k = i < 0 ? j : Math.abs(s.t_us[i] - t) <= Math.abs(s.t_us[j] - t) ? i : j;
+        if (Math.abs(scopeMap.X(s.t_us[k]) - scopeMap.X(t)) < 8) { S.sel = { vi, idxs: [], point: { t: s.t_us[k], e: s.e2e_us[k] } }; S.coreSel = null; seek(s.t_us[k]); showDetail(); }
+      }
+    }
+    drag = null;
+  });
   window.addEventListener("keydown", (ev) => {
     if (ev.target.tagName === "SELECT") return;
-    if (ev.code === "Space") { ev.preventDefault(); play(!S.playing); }
-    if (ev.code === "ArrowRight" || ev.code === "ArrowLeft") { const T = Math.max(1, ...S.cols.map((c) => c.run.dur)); S.t += (ev.code === "ArrowRight" ? 1 : -1) * T / 200; render(); writeHash(); }
+    if (ev.code === "Space") { ev.preventDefault(); $("#play").click(); }
+    else if (ev.code === "ArrowRight") { ev.preventDefault(); stepEvent(1); }
+    else if (ev.code === "ArrowLeft") { ev.preventDefault(); stepEvent(-1); }
+    else if (ev.key === "+" || ev.key === "=") { const i = SPEEDS.indexOf(S.speed); S.speed = SPEEDS[Math.min(SPEEDS.length - 1, (i < 0 ? 4 : i) + 1)]; $("#speed").value = String(S.speed); if (S.story) S.story.mult = Math.min(4, S.story.mult * 2); writeHash(); }
+    else if (ev.key === "-") { const i = SPEEDS.indexOf(S.speed); S.speed = SPEEDS[Math.max(0, (i < 0 ? 4 : i) - 1)]; $("#speed").value = String(S.speed); if (S.story) S.story.mult = Math.max(0.25, S.story.mult / 2); writeHash(); }
+    else if (ev.key === "?") showHelp($("#help").hidden);
+    else if (ev.key === "Escape") { showHelp(false); $("#summary").hidden = true; }
   });
   window.addEventListener("resize", render);
-  layout();
-  if (p.get("view") === "events") fitEvents();
-  else if (p.get("view")) { const [v0, v1] = p.get("view").split(",").map((x) => parseFloat(x) * 1e6); if (v1 > v0) { S.view = [v0, v1]; render(); } }
-  if (p.get("sel")) { const [c, i] = p.get("sel").split(":").map(Number); if (S.cols[c] && S.cols[c].doc.events[i]) { S.sel = { col: c, idx: i }; showDetail(); render(); } }
+
+  if (Q.get("present") === "1") { S.present = true; document.body.classList.add("present"); }
+  const p = readHash();
+  if (S.a < 0) selectScenario(Q.get("scenario") || "R1"); else layout();
+  selA.value = String(S.a); selB.value = String(S.b);
+  if (p.get("view") === "events" || p.get("view") === "fit") $("#zFit").click();
+  if (p.get("view") === "full") $("#zFull").click();
+  if (Q.get("story")) startStory(Q.get("story"));
+  else if (!Q.get("nohelp") && !localStorage.getItem("ballast-help-seen")) {
+    localStorage.setItem("ballast-help-seen", "1");
+    showHelp(true); setTimeout(() => showHelp(false), 9000);
+  }
   if (p.get("play") === "1") play(true);
+  // test hooks (headless screenshots): seek, story length, summary
+  window.cockpit = { S, seek: (t) => { S.playing = false; seek(t); }, storyLength, showSummary, startStory, render, keyTimes };
   document.body.dataset.ready = "1";
 }
 main();

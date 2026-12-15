@@ -8,30 +8,45 @@
 </head>
 <body>
 <header id="top">
-  <div class="brand">Ballast <span>Cockpit</span> <em>replay</em></div>
-  <label>Run A <select id="selA"></select></label>
-  <label>Run B <select id="selB"></select></label>
+  <div class="brand">Ballast <span>Cockpit</span></div>
+  <nav id="tabs" aria-label="Scenarios"></nav>
+  <div id="runchips"></div>
+  <div id="picker">
+    <label>A <select id="selA"></select></label>
+    <label>B <select id="selB"></select></label>
+  </div>
   <div class="controls">
+    <button id="prev" title="Previous event (left arrow)">◀</button>
     <button id="play" title="Play / pause (space)">Play</button>
-    <label>Speed <select id="speed">
+    <button id="next" title="Next event (right arrow)">▶</button>
+    <select id="speed" title="Speed (+ / -)">
       <option value="0.05">0.05×</option><option value="0.1">0.1×</option><option value="0.25">0.25×</option>
       <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
-    </select></label>
+    </select>
     <div id="clock">t = 0</div>
+    <button id="storyBtn" title="Hands-free story of this scenario">Story</button>
+    <button id="presentBtn" title="Presentation mode (?present=1)">Present</button>
+    <button id="helpBtn" title="How to read this (?)">?</button>
   </div>
 </header>
+<div id="headline"><div id="hlText"></div><div id="hlBadges"></div></div>
 <div id="loaderr"></div>
-<main id="cols"></main>
-<section id="spine">
-  <div class="spinehead">
-    <h2>Causal timeline <small>one clock per run, t = 0 at run start; click an event for its record</small></h2>
-    <div class="zoom"><button id="zFit">Fit events</button><button id="zFull">Full run</button></div>
+<main id="stage">
+  <section id="ecu" class="pane"></section>
+  <section id="vehicles"></section>
+  <section id="pipeline" class="pane"></section>
+</main>
+<div id="caption" hidden></div>
+<section id="scopebox" class="pane"><canvas id="scope"></canvas></section>
+<section id="tlbox" class="pane">
+  <div class="tlhead">
+    <h2>What happened when</h2><span id="tlScale"></span>
+    <div class="zoom"><button id="zFit" class="on">Fit events</button><button id="zSame">Same scale</button><button id="zFull">Full run</button></div>
   </div>
-  <div class="spinebody">
-    <div class="spineplot"><canvas id="spineCanvas"></canvas><input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Scrub"></div>
-    <aside id="detail"><div class="muted">Click an event on the timeline to see its record.</div></aside>
-  </div>
+  <div class="tlbody"><div class="tlwrap"><canvas id="timeline"></canvas></div><aside id="detail"></aside></div>
 </section>
+<div id="help" class="overlay" hidden></div>
+<div id="summary" class="overlay" hidden></div>
 <script src="./data/replays.js"></script>
 <script type="module" src="./src/app.js"></script>
 </body>
