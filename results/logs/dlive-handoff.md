@@ -23,7 +23,8 @@
   PASS lines for every replay incl. R4 a3 and R5.
 
 ## Pending (PROMPT 29)
-- T5 docs/CODELAB.md; fresh-clone make verify-host.
+- DONE: docs/CODELAB.md (T5; commands not run in PROMPT 29 are marked untested).
+- Fresh-clone make verify-host at the final commit (see results/logs/dlive-p29-verify-host-clone.txt).
 
 ## Exact next commands
     scripts/pin-qemu.sh --verify                    # must say TIMING-READY
