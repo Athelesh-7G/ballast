@@ -36,13 +36,13 @@
 - **Missing direct-kill ability (§4A.7).** If containment works but the supervisor cannot signal a container process, the stop depends on `qcmctl` through the container-control thread, and the stop bound is a **measured, not guaranteed** quantity, stated as such in the README. Containment and route restore are the safety claims; the stop is cleanup (§4A.7 table).
 - **Control-thread contract (§5.2, §7.2).** The container-control thread runs each `qcmctl` as a child process with a timeout and kills the child at expiry; a rollback request makes the control thread abandon its wait for any forward `qcmctl` and is served first; killing the child ends only the local client and is **not** cancellation of what `qcmgr` already accepted (before any conflicting operation the supervisor reads state back and reconciles); the rollback thread's own deadline does not depend on the control thread.
 
-### Changes in v13.6 (corrections from the v13.5 evidence audit, `docs/PLAN_V13_5_TRACE.md`; one thread added, architecture otherwise unchanged)
+### Changes in v13.6 (corrections from the v13.5 evidence audit; one thread added, architecture otherwise unchanged)
 - **The rollback thread never calls `qcmctl` (§5.2, §7.2, §4A.7).** v13.5 said stop runs "without waiting for the I/O thread", but `qcmctl` was assigned to the I/O thread, which also waits on `fsync()` for tens of milliseconds, so a stop request would have queued behind a disk wait. A **container-control thread** (FIFO 65, no `/data` access, bounded timeouts) now runs every `qcmctl` call, and the journal thread keeps the name "I/O thread" and is the only thread that touches `/data`. The rollback thread posts the stop request through the ring without waiting and, on its own deadline checked at its 5 ms tick, escalates with a direct `kill()` by process ID, a non-blocking system call (`[VERIFY]` signalling ability, step A containment probe).
 - **Recovery's pre-action reads are bounded (§7.4).** The common recovery order no longer reads container state through `qcmctl`/`qcmgr` before acting (that contradicted the R3b premise that the stop path depends on `qcmgr`). It maps and validates the ring, slots and descriptor against a fixed deadline (a region not mapped in time counts as absent), and reads only bounded sources: the proxy's backend query with a timeout, the candidate's process ID from the descriptor (now written after START) (and, if that is absent, no pid-based action: the v13.6 `/proc` UID scan was withdrawn in v13.7), and per-thread priorities from the process status. `qcmctl` container state is read on the container-control thread and never gates contain, route restore or stop.
 - **Smaller gaps closed (§7.2).** A dropped ring record is journaled as `NOTE:ring_overflow` with counters and never blocks anything; the record's timestamp is the monitor thread's tick index (no system call) and the I/O thread adds the drain time, labelled as such; when both `/dev/shmem` slots hold unpersisted records the mirror is skipped and flagged.
 - **Explorer description (§9).** The L2 row now lists crashes at every act step and at every mirror and drain step, as the model table already did.
 
-### Changes in v13.5 (corrections from the v13.4 evidence audit, `docs/PLAN_V13_4_TRACE.md`; architecture unchanged)
+### Changes in v13.5 (corrections from the v13.4 evidence audit; architecture unchanged)
 - **The `/dev/shmem` publish is off the safety path (§7.2, §7.4).** v13.4 published the decision to `/dev/shmem` before containment with no bound and no failure rule. Now the rollback thread's only step before containment is a write to a preallocated, locked, pre-touched, lock-free in-memory ring (fixed-size record, CRC over a fixed byte count, one release store, no system call, no lock, no allocation, never waits; a full ring drops the record and sets a flag). Contain, route restore and stop follow immediately and never depend on `/dev/shmem`, the I/O thread or any disk operation. The I/O thread (FIFO 65) polls the ring and mirrors it into `/dev/shmem` best effort (a failure can block only that thread), then journals. If the record cannot be published the reason is reported as unavailable, never invented. Recovery follows the same rule and writes its fresh record to the other of two slots, so it cannot overwrite a record whose reason is not yet persisted. All of this is DESIGN until measured on the target (P-A7-4).
 - **Recovery never waits for `/data` before a safety action (§7.3, §7.4).** §7.3 steps 1 and 5 no longer imply a journal read first. The last-known-good identity for a same-boot route restore comes from a small `/dev/shmem` descriptor written by the forward path, and only if that is missing from the journal (I/O thread); until the identity is known the proxy is held closed (fail closed), while containment and stop proceed.
 - **The common recovery order is reconciled with the same-boot restart rule (§7.4).** The act steps run when a rollback is known (a valid record, or the route already on last-known-good while the candidate runs); otherwise the same-boot rule applies and recovery changes no route by itself. CP-18(b) no longer reads `/data`.
@@ -51,7 +51,7 @@
 - **Explorer model (§9).** The model state now includes the ring, the two `/dev/shmem` slots, the descriptor and crash points at every act and drain step.
 - **Wording.** The refused mask string in A7 was `"3"` (mask value 3, CPUs 0 and 1), never `"0x3"`. The non-root FIFO 70 refusal is no longer listed as unmeasured and is attributed to A7, not A6.
 
-### Changes in v13.4 (corrections from the v13.3 evidence audit, `docs/PLAN_V13_3_TRACE.md`; architecture unchanged)
+### Changes in v13.4 (corrections from the v13.3 evidence audit; architecture unchanged)
 - **Crash-point matrix rewritten for the RAM-first rollback (§7.4, §7.2).** v13.3 made rollback act-first but left CP-9 ("after INTENT(rollback route)") and the claim that CP-9/CP-10 cover the crash points; a rollback no longer writes an INTENT before acting, so that row described a sequence that does not exist. CP-9 is redefined and CP-12 to CP-18 are added for each point of the RAM-first sequence (decision record, containment, route restore, stop, the concurrent drain on the I/O thread, a kernel reboot before the drain, and an unavailable `/dev/shmem` record, with the supervisor-survives and supervisor-killed cases kept apart). Each row states what happens to the candidate, the route, the decision reason and the durable journal, and a same-boot restart rule resolves CP-8/CP-9, which the journal cannot distinguish. Containment applied by a dead supervisor is never assumed to hold, because a non-root candidate can raise its own priority to 63. Recovery follows the same act-first rule as the live path: contain, restore the route and stop without waiting for `/data`, with the I/O thread persisting asynchronously; and it distinguishes an invalid journal tail, a complete CRC-valid but unsynced DECISION (fsynced, never duplicated, not durable until the call returns) and a known-synced one. These rows are DESIGN requirements until step A/E tests them.
 - **`cpu_affinity` refusal corrected (§5.2).** The mask string refused at start in A7 was `"3"` (mask value 3, written without a `0x` prefix), which covers existing CPUs 0 and 1; it was refused because it does not match a CPU cluster, not because it matches no CPU. `CHECK` therefore also rejects any mask that is not a valid cluster mask, not only an empty list or an unknown CPU.
 - **Priority ability wording corrected (§5.2, §18).** Priorities above 63 need the `PROCMGR_AID_PRIORITY` ability. Root holds it by default; in A6 a root process with the ability denied was refused (EPERM).
@@ -114,7 +114,7 @@ Each change below names the measurement that caused it (`docs/PLATFORM_FACTS.md`
 - §7.2 forward actions write-ahead; rollback actions act first, then sync (no `fsync` in front of safety).
 - §6.3 vehicle-mode precondition rechecked at START and PROMOTE; F-19, F-20; scenario 13.
 - §13 step A C3 is a scripted stop; R1–R4 in step E; ordering inside steps; video trimmed to three beats.
-- Containerized proxy no longer a committed fallback. Related work moved to `docs/RELATED_WORK.md` (not part of the plan).
+- Containerized proxy no longer a committed fallback.
 
 ### Changes in v10
 - §4A **Vehicle realism**: protected-function profiles (`lka_steer`, `mirror_ctl`; `acc_long` extension), vehicle-side supervision (`actuator_gw`), consequence twin (`vehicle_plant`), realistic update packages (`telematics-agent` 1.4.0 → 1.5.0 and rc builds), Ballast Cockpit with live, replay and A/B modes. Criticality-aware policy: scenario 12.
@@ -129,7 +129,7 @@ Each change below names the measurement that caused it (`docs/PLATFORM_FACTS.md`
 - Prize rule resolved (one bonus max); weak source replaced.
 
 ### Changes in v9
-- §2 Ambre: canonical repo `Tradoooo/ambre`; every figure now carries its scope (full single-scenario vs multi-scenario campaign vs PC vs QEMU) and Ambre's disclosed gaps.
+- §2 Verification approach: every figure now carries its scope (full single-scenario vs multi-scenario campaign vs PC vs QEMU).
 - §3 Automotive update lifecycle (six stages), concrete vehicle story, manifest with version, digest, target and precondition fields; R156 date corrected (in force 22 Jan 2021).
 - §5.2 Explicit CPU allocation and priority table; experiments R0-R3 separate interference from supervisor resilience; G6 clarified.
 - §6 New CHECK state (compatibility, digest, precondition) before IMPORT; BI-13.
@@ -185,46 +185,46 @@ The gate asked one question: *can a container run on QNX 8.0.5 on QEMU beside a 
 
 ---
 
-## 2. Why rigor is the differentiator (benchmark: Ambre)
+## 2. Why rigor is the differentiator
 
-A fellow Automotive & Mobility entry, **Ambre** (QNX 8.0 event data recorder that survives power loss), sets the quality bar. Canonical repo: `github.com/Tradoooo/ambre` (the earlier `BaptisteFaisy/ambre` link resolves to it; not a fork). Site: `tradoooo.github.io/ambre/`. Related repo by the same author: `Tradoooo/relais`.
+Ballast's claims are only as strong as the evidence behind them, so how results are produced and scoped is part of the product. This section states the scoping rule and the verification practices; sections 8, 9 and 11 define them.
 
-### 2.1 What Ambre actually reports (read from its README on 27 Nov 2026, not independently re-run)
+### 2.1 Every figure carries its scope
 
 Each figure has a different scope. Never quote one without its scope.
 
-| Figure | Scope stated in the README | Where it ran |
+| Figure type | Scope that must accompany it | Where it ran |
 |---|---|---|
-| 48,936 checks, 0 failures | 23 unit/integration suites (+162 Python tests) | PC |
-| 64,591 states, 0 violations of I1-I8 | **full** exploration of the 30 s reference scenario (`make explore-full`) | PC |
-| 1,379,264 states, 2,567,421 acquisitions, 0 violations | "campaign of record" over **18 scenarios** | PC |
-| 10,000 scenarios, byte-identical decisions | C implementation vs a **Python twin** of the trigger logic | PC |
-| 98.40% line coverage (1,349/1,371) | its portable `fmt/` library only | PC |
-| 200/200 QEMU power cuts OK | power cut of the QNX 8.0 guest under QEMU | QEMU |
-| 500 forced process kills: 498 OK, **2 unresolved I7 verdicts published** | POSIX `SIGKILL`, not power cuts | PC |
+| unit and integration check counts | which suites, and how many tests per suite | host (E-H) |
+| states explored, 0 violations | **full** exploration of one defined scenario model (`exhausted: true`) | host (E-H) |
+| states explored across scenarios | a **campaign** over a stated list of scenarios, never quoted as a single-scenario figure | host (E-H) |
+| byte-identical decisions | the C core vs the **Python reference model**, over a stated number of traces | host (E-H) |
+| line coverage | the files measured (`core/`), with every uncovered line explained | host (E-H) |
+| guest power-cut results | power cut of the QNX 8.0.5 guest under QEMU, never described as physical power loss | QEMU (E-Q) |
+| supervisor-kill results | process kills, never presented as power-loss durability | QEMU (E-Q) |
 
-Ambre's own disclosed gaps: latency was measured on PC/POSIX only ("nothing measured on QNX"); several latency targets are marked not met; its security policy compiles but is not applied; kernel trace and priority inheritance on target were not run; HAM supervision is missing; the product image was statically checked but never booted; hardware cuts are blocked. Its browser emulator runs the same explorer code compiled to WebAssembly, with a machine-checked native/browser conformance file.
+A figure whose scope is not stated, or that was not re-run for this repository, is not quoted.
 
-Earlier summaries treated "1.37M states" as a single headline. It is a multi-scenario campaign figure; the exhaustive single-scenario figure is 64,591. **Our own competitive claims must meet the same scoping discipline we demand of our evidence.**
+A multi-scenario campaign figure is never presented as the exhaustive figure for one scenario. Ballast's own claims meet the same scoping discipline as its evidence.
 
-### 2.2 Practices we adopt, adapted to Ballast
+### 2.2 Verification practices used
 
-| Ambre / relais practice | Ballast adaptation |
+| Practice | Ballast implementation |
 |---|---|
 | Portable core shared by target, simulator, explorer and browser | `core/`: pure C11 policy + state machine + invariants; same source in the QNX supervisor, host simulator and explorer (and the optional WASM Lab) |
 | Full exploration of a defined scenario + multi-scenario campaign | Explorer over a **defined finite rollout model** (section 9.1): exhaustive per scenario, then a scenario campaign; each result reported with its model |
-| Invariants I1-I8 on every explored state | **BI-1...BI-13** (section 8) on every state, in tests, simulator, explorer and as runtime assertions |
-| C vs Python twin, byte-identical decisions | **Python reference model** of the policy; differential testing with byte-identical decision traces (section 9, L3b) |
+| Invariants checked on every explored state | **BI-1...BI-13** (section 8) on every state, in tests, simulator, explorer and as runtime assertions |
+| C core vs Python reference, byte-identical decisions | **Python reference model** of the policy; differential testing with byte-identical decision traces (section 9, L3b) |
 | Native vs browser conformance file | for the optional Ballast Lab extension: `make web-conformance` (not a core exit gate) |
 | Mutant bench, per-line coverage with justified gaps | Mutant bench (9.6); `docs/COVERAGE.md` explains every uncovered line |
 | Publishing unresolved findings | Any unexplained result goes in `docs/CLAIMS.md` as **open**, not hidden |
 | QEMU power cuts of the guest | Guest power-cut test of the journal (7.5), labelled separately from supervisor-kill tests |
 
-### 2.3 What does not transfer
-Ambre's numbers belong to its storage problem. Ballast reports its own numbers for its own model: transitions, partial deployment, routing consistency, scheduling interference and recovery.
+### 2.3 Scope of Ballast's numbers
+Ballast reports its own numbers for its own model: transitions, partial deployment, routing consistency, scheduling interference and recovery.
 
-### 2.4 Where Ballast can stand apart
-- **Real-time evidence measured on QNX itself.** Ambre's latency evidence is PC-only; Ballast's core claim (a candidate's effect on a critical loop's deadlines) is measured on QNX 8.0.5 under QEMU, multi-trial, with raw data (class E-Q, emulated timing).
+### 2.4 What Ballast's evidence adds
+- **Real-time evidence measured on QNX itself.** Ballast's core claim (a candidate's effect on a critical loop's deadlines) is measured on QNX 8.0.5 under QEMU, multi-trial, with raw data (class E-Q, emulated timing).
 - **QNX Containers 1.0**, QNX's newest capability, driven end to end.
 - **Decisions under missing evidence and under supervisor failure**, proven by exploration and by fault injection on the target.
 
@@ -299,7 +299,7 @@ Judges should see **what a late control loop means for the car**, not just a mis
 
 ### 4A.1 Protected vehicle functions (replace the generic `crit`)
 
-The gate's `crit` (10 ms period, 5 ms deadline) becomes a real-looking vehicle function. Each function has a **profile** in `config/functions.json`: period, deadline, warning threshold, criticality class and budget. Ballast judges a candidate against the profiles of the functions on the **CPU the candidate is placed on** (§5.2). This idea of per-component timing contracts follows research such as DLR's contract-based update work (see `docs/RELATED_WORK.md`).
+The gate's `crit` (10 ms period, 5 ms deadline) becomes a real-looking vehicle function. Each function has a **profile** in `config/functions.json`: period, deadline, warning threshold, criticality class and budget. Ballast judges a candidate against the profiles of the functions on the **CPU the candidate is placed on** (§5.2). This idea of per-component timing contracts follows research such as DLR's contract-based update work.
 
 | Function (process, CPU) | What it does | Period / deadline | Class `[ASSUMPTION]` | Ballast budget per 1 s window | Order |
 |---|---|---|---|---|---|
@@ -831,7 +831,7 @@ Each timing class keeps its own stale and reaction thresholds and its own outcom
 
 **Counterexamples.** On violation the explorer switches to BFS to report the **shortest** trace, writes it as `tests/regress/<id>.trace`, and that trace is replayable by the simulator, the Python reference model and the QNX fault scripts. It then becomes a permanent regression test.
 
-**Report (`results/explore/*.json`).** Model bounds, scenario, states, transitions, max depth, **`exhausted: true|false`** (true only if the frontier emptied), violations, wall time, git SHA. Exit non-zero on any violation. Results come in two kinds, as in Ambre: per-scenario **full** exploration, and a **campaign** over all scenarios. Each is quoted with its scope.
+**Report (`results/explore/*.json`).** Model bounds, scenario, states, transitions, max depth, **`exhausted: true|false`** (true only if the frontier emptied), violations, wall time, git SHA. Exit non-zero on any violation. Results come in two kinds: per-scenario **full** exploration, and a **campaign** over all scenarios. Each is quoted with its scope.
 
 ### 9.2 Fault-injection matrix (L5/L6 and mirrored in the explorer)
 
@@ -1041,8 +1041,8 @@ Work proceeds in this order. **Every exit gate uses only components built in tha
 
 ### H. Package and submit
 - Final README, video under 3:00 (public YouTube, no copyrighted music), Devpost form, category Automotive & Mobility, codelab URL in its field, build instructions naming QNX 8.0.5, QEMU x86_64 and the toolchain.
-- Re-run the competitor check for QNX Containers lifecycle projects.
 - **Exit:** submission complete; every link checked from a logged-out browser.
+
 
 ### Extensions (after F, in this order; each is modular and must leave the verification suite green)
 1. **`/dev/ballast` native resource manager:** read state, write commands; strengthens the *Best use of QNX-specific Technologies* entry.
@@ -1118,8 +1118,8 @@ The video shows scenario 10 (A/B with rc2), 12 and 8 (supervisor crash) through 
 | "warning threshold can abort before a miss" | "proves a candidate can never cause a problem" |
 | "explored N states with the model described; 0 violations" | quoting a state count without what it covers |
 | "aligned with R156/ISO 24089 concepts" | "compliant with R156" |
-| "no QNX Containers lifecycle competitor found in the sampled audit" | "category is empty" |
 | "one target: local staged blue-green" | "fleet canary" |
+
 
 ### 16.2 Working agreement with Claude Code
 1. Read this plan fully; work in the order of section 13.
@@ -1195,8 +1195,8 @@ Container runtime files are added to the image per gate G1 (`system_files.custom
 - `[VERIFY]` whether the `qcmgr`/`qrunc` priority (RR 10, A6) can be raised.
 - `[VERIFY]` the cause of the `/data` write stalls without `fsync` (8 of 13 intervals were about 10 s, which is consistent with the filesystem's 10 s snapshot but not established; the other intervals do not fit it); whether reads, `open()` and `exec` on `/data` also stall; whether `secpol` can deny a container's runmask changes; whether a server thread (`io-sock`, `devb-eide`) runs at its client's priority (P-A6-1; R0 A/B).
 - `[VERIFY]` whether a process-manager symlink mount of a native path (for example under `/dev/shmem`) would give native-to-container sharing (G7); not on the critical path.
-- Ambre figures in §2.1 were read from its README, not re-run.
-- **Architecture frozen at v13.1/v13.2/v13.3.** Changes from here come only from measured platform facts (step A) or defects found in testing, each recorded in the changelog with its cause. Research on similar projects stays in `docs/RELATED_WORK.md`.
+
+- **Architecture frozen at v13.1/v13.2/v13.3.** Changes from here come only from measured platform facts (step A) or defects found in testing, each recorded in the changelog with its cause.
 
 ---
 
@@ -1208,6 +1208,6 @@ Container runtime files are added to the image per gate G1 (`system_files.custom
 - QNX 8.0 docs: Priority range (`PROCMGR_AID_PRIORITY` above 63); Power-Safe filesystem performance and snapshots (`fsync()` snapshot, `O_SYNC` ignored); `fs-qnx6.so` (sync support); High Availability Manager (`ham`, Guardian, restart actions).
 - AUTOSAR Classic Platform, Specification of Watchdog Manager (alive, deadline and logical supervision).
 - Prize rules: QNX Global Hackathon 2026 listing (one overall, one bonus, Community Choice per project).
-- Ambre: github.com/Tradoooo/ambre (README §4 processes, §7-§9 validation numbers and limits; site tradoooo.github.io/ambre/); related method: github.com/Tradoooo/relais (pull requests on portable core, explorer, coverage, checks).
+
 - QNX Containers facts: QNX Containers 1.0 documentation (as verified in the original brief and the gate).
 - Gate evidence: `docs/gate/Ballast_Feasibility_Gate_Report_2026-11-27.md`.
