@@ -7,46 +7,61 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+<!-- #app is a fixed design stage (DESIGN_W x DESIGN_H CSS px) scaled to fit the window by src/app.js (fitStage) -->
+<div id="app">
 <header id="top">
   <div class="brand">Ballast <span>Cockpit</span></div>
-  <nav id="tabs" aria-label="Scenarios"></nav>
-  <div id="runchips"></div>
-  <div id="picker">
-    <label>A <select id="selA"></select></label>
-    <label>B <select id="selB"></select></label>
-  </div>
-  <div class="controls">
-    <button id="prev" title="Previous event (left arrow)">◀</button>
-    <button id="play" title="Play / pause (space)">Play</button>
-    <button id="next" title="Next event (right arrow)">▶</button>
-    <select id="speed" title="Speed (+ / -)">
-      <option value="0.05">0.05×</option><option value="0.1">0.1×</option><option value="0.25">0.25×</option>
-      <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
-    </select>
-    <div id="clock">t = 0</div>
-    <button id="storyBtn" class="primary" title="Hands-free story of this scenario">Play story</button>
-    <button id="presentBtn" title="Presentation mode (?present=1)">Present</button>
-    <button id="helpBtn" title="How to read this (?)">?</button>
-  </div>
+  <nav id="tabs" aria-label="Runs"></nav>
+  <span id="prov" class="prov"></span>
 </header>
-<div id="headline"><div id="hlText"></div><div id="hlBadges"></div></div>
+<div id="titlebar">
+  <div class="trow"><div id="hlText"></div><div id="hlBadges"></div></div>
+  <div id="legend"></div>
+  <div id="storyLine"></div>
+  <div id="caption" hidden></div>
+</div>
+<div id="transport">
+  <button id="play" title="Play / pause (space)">Play</button>
+  <select id="speed" title="Speed (+ / -)">
+    <option value="0.05">0.05×</option><option value="0.1">0.1×</option><option value="0.25">0.25×</option>
+    <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+  </select>
+  <input id="scrub" type="range" min="0" max="1000" step="1" value="0" title="Time scrubber: drag to move through the run" aria-label="Time">
+  <div id="clock">t = 0</div>
+  <button id="helpBtn" title="How to read this (?)">How to read this</button>
+  <button id="sumBtn" title="Outcome and counts of the runs on screen">Summary</button>
+  <button id="detBtn" title="More controls and the exact QNX details of this run" aria-expanded="false">Details</button>
+</div>
 <div id="loaderr"></div>
 <main id="stage">
   <section id="ecu" class="pane"></section>
   <section id="vehicles"></section>
   <section id="pipeline" class="pane"></section>
 </main>
-<div id="caption" hidden></div>
 <section id="scopebox" class="pane"><canvas id="scope"></canvas></section>
 <section id="tlbox" class="pane">
-  <div class="tlhead">
-    <h2>What happened when</h2><span id="tlScale"></span>
-    <div class="zoom"><button id="zFit" class="on">Fit events</button><button id="zSame">Same scale</button><button id="zFull">Full run</button></div>
-  </div>
+  <div class="tlhead"><h2>What happened when</h2><span id="tlScale"></span></div>
   <div class="tlbody"><div class="tlwrap"><canvas id="timeline"></canvas></div><aside id="detail"></aside></div>
 </section>
+<aside id="details" hidden aria-label="Details">
+  <div class="dhead"><h2>Details</h2><button id="detClose" title="Close (Esc)">Close</button></div>
+  <div class="dsec"><h3>Step through events</h3>
+    <div class="drow"><button id="prev" title="Previous event (left arrow)">◀ previous event</button><button id="next" title="Next event (right arrow)">next event ▶</button></div></div>
+  <div class="dsec"><h3>Story and presentation</h3>
+    <div class="drow"><button id="storyBtn" title="Hands-free story of this scenario">Play story</button><button id="presentBtn" title="Presentation mode (?present=1)">Present</button></div></div>
+  <div class="dsec" id="chipsec"><h3>Runs of this tab</h3><div id="runchips"></div></div>
+  <div class="dsec"><h3>Choose runs</h3>
+    <div id="picker">
+      <label>A <select id="selA"></select></label>
+      <label>B <select id="selB"></select></label>
+    </div></div>
+  <div class="dsec"><h3>Timeline scale</h3>
+    <div class="drow zoom"><button id="zFit" class="on">Fit events</button><button id="zSame">Same scale</button><button id="zFull">Full run</button></div></div>
+  <div class="dsec"><h3>QNX details of the runs on screen</h3><div id="qnxinfo"></div></div>
+</aside>
 <div id="help" class="overlay" hidden></div>
 <div id="summary" class="overlay" hidden></div>
+</div>
 <script src="./data/replays.js"></script>
 <script type="module" src="./src/app.js"></script>
 </body>

@@ -7,7 +7,9 @@
 <script src="../data/replays.js"></script>
 <script type="module">
 import { run } from "./smoke-core.js";
-const r = run(window.BALLAST_REPLAYS || []);
+const files = {};
+for (const f of ["index.html", "style.css", "src/app.js"]) files[f] = await (await fetch("../" + f)).text();
+const r = run(window.BALLAST_REPLAYS || [], files);
 const out = document.getElementById("out"); out.textContent = "";
 for (const l of r.lines) { const s = document.createElement("div"); s.className = l.startsWith("FAIL") || l === "SMOKE FAIL" ? "f" : "p"; s.textContent = l; out.append(s); }
 document.title = r.pass ? "SMOKE PASS" : "SMOKE FAIL";

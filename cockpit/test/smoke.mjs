@@ -11,6 +11,8 @@ for (const src of ["fixtures", "runs"]) {
   if (!existsSync(d)) continue;
   for (const f of readdirSync(d).filter((x) => x.endsWith(".json")).sort()) entries.push({ file: `${src}/${f}`, doc: JSON.parse(readFileSync(join(d, f), "utf8")) });
 }
-const r = run(entries);
+const files = {};
+for (const f of ["index.html", "style.css", "src/app.js"]) files[f] = readFileSync(join(repo, "cockpit", f), "utf8");
+const r = run(entries, files);
 console.log(r.lines.join("\n"));
 process.exit(r.pass ? 0 : 1);

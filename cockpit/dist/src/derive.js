@@ -1,20 +1,30 @@
 // cockpit/src/derive.js: pure derivations for the presentation layer (labels, verdicts, captions, story program).
 // No DOM. Every number shown comes from the replay document; the text here is wording only.
-import { TERMINALS, CHAIN, fmtTime, rolloutState, crashUnrecovered, canPair } from "./schema.js";
+import { TERMINALS, CHAIN, fmtTime, rolloutState, crashUnrecovered, canPair, soFar, laneDeparted } from "./schema.js";
 
 const D = (e) => (e && e.detail) || {};
 export const polName = (doc) => (doc.run.policy === "ballast" ? "Ballast" : "readiness-only");
 
+/** The D-live placement (a copy of config/functions.json "placement" and functions.lka_steer.period_ms, and of the
+ *  supervisor placement in supervisor/ballastd.c). Configuration values, not measurements. */
+export const LAYOUT = {
+  guest_cpus: 4,
+  lka_steer: { cpu: 1, policy: "FIFO", prio: 60, period_ms: 10 },
+  actuator_gw: { cpu: 2, policy: "FIFO", prio: 64 },
+  vehicle_plant: { cpu: 2, policy: "FIFO", prio: 20 },
+  mirror_ctl: { cpu: 3, policy: "FIFO", prio: 50 },
+  supervisor: { cpu: 2, policy: "FIFO", prio: 70 },
+};
+const fifo = (k) => `${LAYOUT[k].policy} ${LAYOUT[k].prio}`;
 /** Default residents per guest core (the D-live layout); run.residents (pilot fixtures) overrides the cores it names. */
 export function residents(doc) {
   const sup = (doc.journal_tail && doc.journal_tail.length) || doc.events.some((e) => e.type === "CHECK" || e.type === "DECISION");
-  const res = {
-    0: [{ n: "system (QNX)", p: "", c: "" }],
-    1: [{ n: "lka_steer", p: "FIFO 60", c: "crit", series: "lka" }],
-    2: [{ n: "actuator_gw", p: "FIFO 64", c: "crit" }, { n: "vehicle_plant", p: "FIFO 20", c: "" },
-        { n: "ballast supervisor", p: sup ? "FIFO 70" : "not running", c: sup ? "sup" : "absent", sup: true }],
-    3: [{ n: "mirror_ctl", p: "FIFO 50", c: "crit", series: "mirror" }],
-  };
+  const res = { 0: [{ n: "system (QNX)", p: "", c: "" }], 1: [], 2: [], 3: [] };
+  res[LAYOUT.lka_steer.cpu].push({ n: "lka_steer", p: fifo("lka_steer"), c: "crit", series: "lka" });
+  res[LAYOUT.actuator_gw.cpu].push({ n: "actuator_gw", p: fifo("actuator_gw"), c: "crit" });
+  res[LAYOUT.vehicle_plant.cpu].push({ n: "vehicle_plant", p: fifo("vehicle_plant"), c: "" });
+  res[LAYOUT.supervisor.cpu].push({ n: "ballast supervisor", p: sup ? fifo("supervisor") : "not running", c: sup ? "sup" : "absent", sup: true });
+  res[LAYOUT.mirror_ctl.cpu].push({ n: "mirror_ctl", p: fifo("mirror_ctl"), c: "crit", series: "mirror" });
   const rr = doc.run.residents;
   if (rr && typeof rr === "object") {
     for (const [name, line] of Object.entries(rr)) {
@@ -278,6 +288,147 @@ export function journalTimesByAction(doc, base) {
     out[k] = Math.max(t, prev); prev = out[k];
   }
   return out;
+}
+
+/* ------------------------------------------------------------------ presentation identity (A/B), display only */
+/** Policy identity: a colour outside the green/amber/red status set, a shape badge (filled square or hollow ring), a line style, the display name,
+ *  the role line and the car plate. Keyed by run.policy; the data and ids are unchanged. */
+export const IDENTITY = {
+  ballast: { color: "#5b8dff", badge: "square", line: "solid", name: "Ballast", plate: "BALLAST",
+    role: "Ballast: judges the update by steering-loop timing" },
+  readiness_only: { color: "#e7a8ff", badge: "hollow", line: "dotted", name: "Readiness-only", plate: "READINESS-ONLY",
+    role: "readiness-only (baseline): judges the update by container readiness only" },
+};
+export const identity = (doc) => IDENTITY[doc.run.policy] || IDENTITY.ballast;
+/** Panel name: "A  Ballast" in the A/B view, "Ballast" alone. */
+export const panelName = (doc, slot) => (slot ? `${slot}  ` : "") + identity(doc).name;
+
+/* ------------------------------------------------------------------ road display geometry */
+/** Display geometry of the car view (metres). The lane half-width is the recorded departure threshold
+ *  (run.road.departure_m: the car centre offset at which a wheel touches the line) plus half the drawn car width;
+ *  the road surface adds one neighbouring lane on the left and a shoulder on the right. */
+export const CAR_HALF_WIDTH_M = 0.9;
+export const NEIGHBOUR_LANE_M = 3.6;
+export const SHOULDER_M = 1.0;
+export function roadEdges(road) {
+  const half = road.departure_m + CAR_HALF_WIDTH_M;
+  return { half, left: half + NEIGHBOUR_LANE_M, right: -(half + SHOULDER_M) };
+}
+/** The car centre is beyond the drawn road surface (left edge or right shoulder). */
+export function offRoad(eY, road) {
+  if (!road || !Number.isFinite(eY) || !Number.isFinite(road.departure_m)) return false;
+  const e = roadEdges(road);
+  return eY > e.left || eY < e.right;
+}
+/** Lateral offset text: "off the road" past the road edge, else the signed offset in metres. */
+export function offsetText(eY, road) {
+  if (offRoad(eY, road)) return "off the road";
+  return `${eY >= 0 ? "+" : "−"}${Math.abs(eY).toFixed(2)} m`;
+}
+
+/* ------------------------------------------------------------------ QNX vocabulary and provenance */
+const hex = (cpu) => "0x" + (1 << cpu).toString(16);
+/** Steering task details: placement from LAYOUT (config/functions.json), warn/deadline from series.lka. */
+export function steerDetails(doc) {
+  const L = LAYOUT.lka_steer, s = doc.series.lka || {};
+  return { task: "lka_steer", policy: `SCHED_${L.policy}`, prio: L.prio, cpu: L.cpu, runmask: hex(L.cpu),
+    cycle: `${L.period_ms} ms`, deadline: `${s.deadline_us} µs`, warn: `${s.warn_us} µs` };
+}
+export function steerTip(doc) {
+  const d = steerDetails(doc);
+  return `${d.task}: ${d.policy} priority ${d.prio} on CPU ${d.cpu} (runmask ${d.runmask}); cycle ${d.cycle}, deadline ${d.deadline}, warning ${d.warn}`;
+}
+/** Candidate placement as recorded (run.placement_cpu) and the runmask that placement means. */
+export function candTip(doc) {
+  const r = doc.run, pc = r.placement_cpu;
+  if (!r.candidate) return "no candidate in this run";
+  return `candidate telematics ${r.candidate} (previous ${r.previous || "?"}) placed on CPU ${pc}` + (Number.isInteger(pc) ? ` (runmask ${hex(pc)})` : "") +
+    (pc === LAYOUT.lka_steer.cpu ? ", the steering core" : "");
+}
+/** Provenance chip from run.evidence. */
+export function provenance(doc) {
+  const ev = doc.run.evidence;
+  if (ev === "SIM") return { text: "Host simulator (SIM)", cls: "sim",
+    tip: `Host simulator: replays the decision logic only; ${doc.run.note || ""}`.replace(/; $/, "") };
+  return { text: "Recorded on QNX 8.0.5 (guest, QEMU)", cls: "qnx",
+    tip: `Evidence ${ev}: recorded on the QNX 8.0.5 guest (QEMU x86_64, emulated), ${LAYOUT.guest_cpus} guest CPUs. ` +
+      `run ${doc.run.run_id}${doc.run.started_wall ? ", started " + doc.run.started_wall : ""}${doc.run.boot_id ? ", boot " + doc.run.boot_id : ""}` };
+}
+
+/* ------------------------------------------------------------------ title, legend, story line (fixed templates) */
+/** Run title from the run records: what ran and the outcome per policy (verdict at the end of the run). */
+export function runTitle(docs, slots) {
+  const a = docs[0]; if (!a) return "";
+  const r = a.run, lka = LAYOUT.lka_steer.cpu;
+  const where = (d) => d.run.placement_cpu === lka ? `CPU ${d.run.placement_cpu}, the steering core` : `CPU ${d.run.placement_cpu}`;
+  const what = r.candidate ? `Telematics update ${r.previous || "?"} → ${r.candidate}` : "Steering loop alone, no update";
+  const out = docs.map((d, i) => `${slots[i] ? slots[i] + " " : ""}${identity(d).name} ${verdict(d, Infinity).word}`);
+  if (docs.length === 2) {
+    const same = a.run.placement_cpu === docs[1].run.placement_cpu;
+    return `${what} on ${same ? where(a) : `CPU ${a.run.placement_cpu} (A) and CPU ${docs[1].run.placement_cpu} (B)`} · Outcome: ${out.join(", ")}`;
+  }
+  return r.candidate ? `${what} on ${where(a)} · Outcome: ${out[0]}` : what;
+}
+/** Legend line of the A/B view, from what the two runs share (match_key: same update, same start state). */
+export function legendLine(docs) {
+  if (docs.length !== 2) return "";
+  const [a, b] = docs, samePol = a.run.policy === b.run.policy, sameCpu = a.run.placement_cpu === b.run.placement_cpu;
+  if (!samePol && sameCpu) return "A and B run the same update on the same core. Only the update policy differs.";
+  if (samePol && !sameCpu) return "A and B run the same update with the same policy. Only the core differs.";
+  if (samePol && sameCpu) return "A and B run the same update with the same policy on the same core.";
+  return "A and B run the same update. The update policy and the core differ.";
+}
+const STEP_WORD = { rollback: "roll back", promote: "promote", reject: "reject" };
+/** Phase of one run at t: alone | update | miss | crash | decision | outcome (from the recorded events only). */
+export function phaseOf(doc, t) {
+  const ev = doc.events.filter((e) => e.t_us <= t);
+  if (ev.some((e) => TERMINALS.includes(e.type))) return "outcome";
+  if (ev.some((e) => e.type === "WATCH") && doc.run.policy === "readiness_only") return "outcome";
+  const dec = decisionEv(doc);
+  if (dec && dec.t_us <= t) return "decision";
+  if (ev.some((e) => e.type === "CRASH" || e.type === "RESTART")) return "crash";
+  if (ev.some((e) => e.type === "FIRST_MISS")) return "miss";
+  if (ev.some((e) => e.type === "START" || e.type === "CHECK" && D(e).digest_ok !== undefined)) return "update";
+  return "alone";
+}
+const PHASES = ["alone", "update", "miss", "crash", "decision", "outcome"];
+/** One-line story at t for the runs on screen (1 or 2), filled from the events and fields of the replay files. */
+export function storyLine(docs, t, slots = []) {
+  if (!docs.length) return "";
+  const who = (i) => `${slots[i] ? slots[i] + " " : ""}${identity(docs[i]).name}`;
+  const ph = docs.map((d) => phaseOf(d, t));
+  const top = PHASES[Math.max(...ph.map((p) => PHASES.indexOf(p)))];
+  const a = docs[0], r = a.run, s = steerDetails(a);
+  const since = (d, e) => { const st = candStart(d); return st && e.t_us >= st.t_us ? ` ${fmtTime(e.t_us - st.t_us)} after the update started` : ""; };
+  if (top === "alone") return `Steering loop ${s.task} runs alone on CPU ${s.cpu} (${s.policy} ${s.prio}, deadline ${s.deadline}); ${r.previous || "the previous version"} is running.`;
+  if (top === "update") {
+    if (!docs.some((d) => candStart(d) && candStart(d).t_us <= t)) return `Update ${r.candidate} arrives; the supervisor checks the package.`;
+    const pc = r.placement_cpu;
+    return `Update ${r.candidate} starts on CPU ${pc}${pc === s.cpu ? ", the steering core" : ""}${docs.length === 2 ? " in both runs" : ""}; ${s.task} keeps its ${s.deadline} deadline so far.`;
+  }
+  if (top === "miss") {
+    const firsts = docs.map((d, i) => ({ i, e: d.events.find((e) => e.type === "FIRST_MISS" && e.t_us <= t) })).filter((x) => x.e).sort((x, y) => x.e.t_us - y.e.t_us);
+    const f = firsts[0];
+    return `First ${s.task} deadline miss (${s.deadline}): ${who(f.i)},${since(docs[f.i], f.e)}.`;
+  }
+  const clause = (i) => {
+    const d = docs[i], p = ph[i], term = d.events.filter((e) => TERMINALS.includes(e.type) && e.t_us <= t).pop();
+    const dec = decisionEv(d), sf = soFar(d, t);
+    if (p === "outcome" && term) {
+      const prev = term.type === "ROLLED_BACK" && d.run.previous ? `, ${d.run.previous} kept` : term.type === "COMMITTED" ? `, ${d.run.candidate} installed` : "";
+      return `${who(i)} ${term.type.replace("_", " ")}${since(d, term)}${prev}`;
+    }
+    if (p === "outcome" || (dec && dec.t_us <= t && D(dec).name === "promote")) {
+      const late = dec && D(dec).name === "promote" ? D(dec).late_since_start : sf.late;
+      return `${who(i)} promoted the update with ${late} deadline misses since it started`;
+    }
+    if (p === "decision") return `${who(i)} decides to ${STEP_WORD[D(dec).name] || D(dec).name} (reason ${D(dec).reason})${since(d, dec)}`;
+    if (p === "crash") { const c = d.events.filter((e) => e.type === "CRASH" && e.t_us <= t).pop(), rs = d.events.filter((e) => e.type === "RESTART" && e.t_us <= t).pop();
+      return rs && (!c || rs.t_us >= c.t_us) ? `${who(i)}: supervisor restarted by HAM, recovering from the journal` : `${who(i)}: supervisor killed${c && D(c).signal ? " (" + D(c).signal + ")" : ""} during the update`; }
+    if (!d.run.candidate) return `${who(i)}: no update`;
+    return `${who(i)} still deciding, ${sf.late} deadline misses so far${laneDeparted(d, t) ? ", the car has crossed the lane line" : ""}`;
+  };
+  return docs.map((d, i) => clause(i)).join(" · ") + ".";
 }
 
 export { CHAIN, TERMINALS, canPair };
